@@ -41,6 +41,24 @@ updates:
       # until it is known whether that is a real duplicate toast or state leaking between tests.
       - dependency-name: "sonner"
         versions: ["2.0.8"]
+      # Storybook 10, Vitest 5 and ESLint 10 wait in #53 for vitest-dev/vitest#11587 (a FormData body
+      # with a file hangs in jsdom); #53 removes these entries when it ships.
+      - dependency-name: "storybook"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@storybook/*"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "eslint-plugin-storybook"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@chromatic-com/storybook"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "vitest"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@vitest/*"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "eslint"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@eslint/*"
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: github-actions
     directory: /
