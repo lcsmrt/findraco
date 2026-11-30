@@ -137,8 +137,8 @@ export function DatePicker({
           selected={value}
           defaultMonth={value}
           captionLayout="dropdown"
-          fromYear={fromYear}
-          toYear={toYear}
+          startMonth={new Date(fromYear, 0)}
+          endMonth={new Date(toYear, 11)}
           disabled={disabledDates}
           autoFocus
           onSelect={(date) => {
@@ -250,8 +250,8 @@ export function DateRangePicker({
           selected={value}
           defaultMonth={value?.from ?? value?.to}
           captionLayout="dropdown"
-          fromYear={fromYear}
-          toYear={toYear}
+          startMonth={new Date(fromYear, 0)}
+          endMonth={new Date(toYear, 11)}
           numberOfMonths={numberOfMonths}
           disabled={disabledDates}
           autoFocus
