@@ -43,7 +43,6 @@ import org.springframework.security.oauth2.server.authorization.OAuth2Authorizat
 import org.springframework.security.oauth2.server.authorization.OAuth2TokenType;
 import org.springframework.security.oauth2.server.authorization.authentication.OAuth2AuthorizationCodeRequestAuthenticationContext;
 import org.springframework.security.oauth2.server.authorization.authentication.OAuth2AuthorizationCodeRequestAuthenticationException;
-import org.springframework.security.oauth2.server.authorization.authentication.OAuth2AuthorizationCodeRequestAuthenticationProvider;
 import org.springframework.security.oauth2.server.authorization.authentication.OAuth2AuthorizationCodeRequestAuthenticationToken;
 import org.springframework.security.oauth2.server.authorization.authentication.OAuth2AuthorizationCodeRequestAuthenticationValidator;
 import org.springframework.security.oauth2.server.authorization.authentication.OAuth2AuthorizationConsentAuthenticationToken;
@@ -173,11 +172,8 @@ public class AuthorizationServerConfig {
                                         converter instanceof OAuth2AuthorizationConsentAuthenticationConverter
                                                 ? denyAware(converter)
                                                 : converter))
-                                .authenticationProviders(providers -> providers.forEach(provider -> {
-                                    if (provider instanceof OAuth2AuthorizationCodeRequestAuthenticationProvider code) {
-                                        code.setAuthenticationValidator(authorizationRequestValidator(mcpResource));
-                                    }
-                                }))))
+                                .authorizationCodeRequestAuthenticationValidator(
+                                        authorizationRequestValidator(mcpResource))))
                 .authorizeHttpRequests(authorize -> authorize
                         .requestMatchers(HttpMethod.GET, OAuthRoutes.CLIENT_INFO)
                         .permitAll()

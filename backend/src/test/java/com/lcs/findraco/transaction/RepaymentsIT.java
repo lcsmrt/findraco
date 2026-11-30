@@ -99,9 +99,9 @@ class RepaymentsIT extends AbstractContactMoneyIT {
         Plan plan = fixtures.aPlan(owner);
         Contact mae = fixtures.aContact(plan, "Mãe");
         Contact bia = fixtures.aContact(plan, "Bia");
-        Transaction maeOct = purchase(plan, owner, mae, "200.00", 60);
+        Transaction maeOct = purchase(plan, owner, mae, "200.00", 70);
         Transaction maeNov = purchase(plan, owner, mae, "300.00", 30);
-        Transaction biaOct = purchase(plan, owner, bia, "200.00", 60);
+        Transaction biaOct = purchase(plan, owner, bia, "200.00", 70);
         Transaction biaNov = purchase(plan, owner, bia, "300.00", 30);
 
         JsonNode novOnly =
@@ -141,9 +141,9 @@ class RepaymentsIT extends AbstractContactMoneyIT {
         Contact bia = fixtures.aContact(plan, "Bia");
         // The newer purchase is stored first, so the order is the date's, not the id's.
         Transaction maeNov = purchase(plan, owner, mae, "300.00", 30);
-        Transaction maeOct = purchase(plan, owner, mae, "200.00", 60);
+        Transaction maeOct = purchase(plan, owner, mae, "200.00", 70);
         Transaction biaNov = purchase(plan, owner, bia, "300.00", 30);
-        Transaction biaOct = purchase(plan, owner, bia, "200.00", 60);
+        Transaction biaOct = purchase(plan, owner, bia, "200.00", 70);
 
         JsonNode three = created(plan, owner, repayment("300.00", mae));
         assertThat(allocationsOf(three.path("id").asLong()))
@@ -167,7 +167,7 @@ class RepaymentsIT extends AbstractContactMoneyIT {
         Plan plan = fixtures.aPlan(owner);
         Contact mae = fixtures.aContact(plan, "Mãe");
         Contact bia = fixtures.aContact(plan, "Bia");
-        long maeOct = shareOf(purchase(plan, owner, mae, "200.00", 60));
+        long maeOct = shareOf(purchase(plan, owner, mae, "200.00", 70));
         long maeNov = shareOf(purchase(plan, owner, mae, "300.00", 30));
         long planned = shareOf(fixtures.aContactPurchase(plan, owner, mae, "120.00", today().plusDays(10), "Planned"));
         long biaShare = shareOf(purchase(plan, owner, bia, "50.00", 5));
@@ -326,7 +326,8 @@ class RepaymentsIT extends AbstractContactMoneyIT {
         User owner = fixtures.aUser();
         Plan plan = fixtures.aPlan(owner);
         Contact mae = fixtures.aContact(plan, "Mãe");
-        Transaction oct = purchase(plan, owner, mae, "200.00", 60);
+        // 40 days apart, so the two purchases always fall in different months whatever today is.
+        Transaction oct = purchase(plan, owner, mae, "200.00", 70);
         Transaction nov = purchase(plan, owner, mae, "300.00", 30);
         JsonNode pix = created(plan, owner, repayment("300.00", mae));
         long pixId = pix.path("id").asLong();
