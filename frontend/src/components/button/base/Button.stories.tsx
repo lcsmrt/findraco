@@ -1,4 +1,4 @@
-import { fn } from "storybook/internal/test";
+import { fn } from "storybook/test";
 import { Button } from "./Button";
 import { Meta, StoryObj } from "@storybook/react-vite";
 
