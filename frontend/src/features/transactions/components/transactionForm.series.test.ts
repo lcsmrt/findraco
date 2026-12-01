@@ -449,7 +449,7 @@ describe("toSeriesEditPayload", () => {
       ...installmentTransaction,
       items: [{ id: 1, description: "Tv", amount: 30, quantity: 3 }],
     };
-    const values = buildDefaultValues(occurrence, 1, installmentDefinition);
+    const values = transactionFormSchema.parse(buildDefaultValues(occurrence, 1, installmentDefinition));
 
     const body = toSeriesEditPayload(values, occurrence, installmentDefinition, "ALL", false, undefined);
 

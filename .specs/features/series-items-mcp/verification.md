@@ -43,6 +43,7 @@
 | C33 | `McpReadToolsIT` `rowsListItems` | yes |
 | C34 | `McpUpdateToolIT` `descriptionAsksForScope` | yes |
 | C35 | `SeriesItemsIT` `occurrencesKeepTheItemOrder` | yes - removing `@OrderBy("id")` on `Transaction.items` makes it fail (mutated, restored) |
+| C36 | `transactionForm.series.test.ts` `toSeriesEditPayload > keeps the item quantities` | yes - sending no quantity from `itemsToPayload` makes it fail (mutated by the orchestrator after round 1, restored); added with the fix of finding 2, after this Verifier's run |
 
 ## Findings
 
