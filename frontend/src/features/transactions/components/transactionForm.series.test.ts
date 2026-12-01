@@ -444,6 +444,20 @@ describe("toSeriesEditPayload", () => {
     });
   });
 
+  it("keeps the item quantities", () => {
+    const occurrence: Transaction = {
+      ...installmentTransaction,
+      items: [{ id: 1, description: "Tv", amount: 30, quantity: 3 }],
+    };
+    const values = buildDefaultValues(occurrence, 1, installmentDefinition);
+
+    const body = toSeriesEditPayload(values, occurrence, installmentDefinition, "ALL", false, undefined);
+
+    expect(body.series.items).toEqual([
+      { description: "Tv", amount: 30, categoryId: undefined, quantity: 3 },
+    ]);
+  });
+
   it("sends the flag the form shows and the Status only for an occurrence that requires confirmation", () => {
     const form = { ...baseValues, seriesEdit: true, recurring: false, requiresConfirmation: false, confirmed: true };
     const required = { ...installmentTransaction, requiresConfirmation: true, status: "ACTUAL" as const };
@@ -685,8 +699,8 @@ describe("buildDefaultValues", () => {
 
     expect(defaults.seriesEdit).toBe(true);
     expect(defaults.items).toEqual([
-      { description: "Milk", amount: 12.5, category: groceries },
-      { description: "Bread", amount: 7, category: null },
+      { description: "Milk", amount: 12.5, category: groceries, quantity: 1 },
+      { description: "Bread", amount: 7, category: null, quantity: 1 },
     ]);
   });
 });

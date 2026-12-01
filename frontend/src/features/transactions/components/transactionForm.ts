@@ -152,6 +152,8 @@ export const transactionFormSchema = z
           })
           .nullable()
           .optional(),
+        /** Not shown in the form: carried so an edit sends back the quantity the item has. */
+        quantity: z.number().int().positive().optional(),
       }),
     ),
   })
@@ -688,6 +690,7 @@ function itemsToPayload(values: TransactionFormOutput): ItemInput[] {
         description: item.description,
         amount: item.amount,
         categoryId: item.category?.id,
+        quantity: item.quantity,
       }));
 }
 
@@ -890,6 +893,7 @@ export function buildDefaultValues(
         description: item.description,
         amount: item.amount,
         category: item.category ?? null,
+        quantity: item.quantity,
       })),
     };
   }
