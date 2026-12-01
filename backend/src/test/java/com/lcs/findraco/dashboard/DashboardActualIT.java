@@ -101,7 +101,8 @@ class DashboardActualIT extends AbstractIntegrationTest {
         aTransaction(plan, owner, TransactionType.DEBIT, "100.00", day);
         aPendingOccurrence(plan, owner, "40.00", day.plusDays(1));
 
-        JsonNode summary = summary(plan, owner);
+        // The period is the next month itself: today ± 30 days misses its second day when today is the 1st.
+        JsonNode summary = summary(plan, owner, day, day.plusDays(5));
         JsonNode trend = read(get(DashboardRoutes.DASHBOARD + "/trend", plan.getId())
                 .with(testAuthHelper.asUser(owner))
                 .param("startDate", day.toString())
@@ -192,10 +193,18 @@ class DashboardActualIT extends AbstractIntegrationTest {
     }
 
     private JsonNode summary(Plan plan, User reader) throws Exception {
+        return summary(
+                plan,
+                reader,
+                fixtures.today(reader).minusDays(30),
+                fixtures.today(reader).plusDays(30));
+    }
+
+    private JsonNode summary(Plan plan, User reader, LocalDate from, LocalDate to) throws Exception {
         return read(get(DashboardRoutes.DASHBOARD, plan.getId())
                 .with(testAuthHelper.asUser(reader))
-                .param("startDate", fixtures.today(reader).minusDays(30).toString())
-                .param("endDate", fixtures.today(reader).plusDays(30).toString()));
+                .param("startDate", from.toString())
+                .param("endDate", to.toString()));
     }
 
     private JsonNode read(MockHttpServletRequestBuilder request) throws Exception {

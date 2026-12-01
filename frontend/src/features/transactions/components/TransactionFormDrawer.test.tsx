@@ -1434,3 +1434,68 @@ describe("TransactionFormDrawer repayment", () => {
     expect(screen.queryByRole("option", { name: "Contact payment" })).toBeNull();
   });
 });
+
+describe("TransactionFormDrawer", () => {
+  afterEach(cleanup);
+
+  it("shows items when creating a series", async () => {
+    const user = userEvent.setup();
+    const requests = recordRequests();
+    server.use(
+      transactionHandlers.createSeries({ seriesId: "s-1", count: 1, occurrences: [savedTransaction] }),
+    );
+    renderDrawer({ members: [lucas] });
+
+    await user.type(screen.getByLabelText("Description"), "Market");
+    await user.type(screen.getByLabelText("Amount"), "9990");
+    await user.click(
+      screen.getByRole("checkbox", { name: "Repeat or split into installments?" }),
+    );
+    await user.click(screen.getByRole("button", { name: "Recurring" }));
+
+    expect(screen.getByRole("button", { name: "Add item" })).toBeTruthy();
+    await user.click(screen.getByRole("button", { name: "Add item" }));
+    await user.type(screen.getByLabelText("Item 1 description"), "Milk");
+    await user.type(screen.getByLabelText("Item 1 amount"), "1250");
+    await user.click(screen.getByRole("button", { name: "Create" }));
+
+    const body = await sentBody(requests, "POST");
+    expect(requests.find((request) => request.method === "POST")?.url).toMatch(
+      /\/plan\/5\/transaction\/series$/,
+    );
+    expect(body.items).toEqual([{ description: "Milk", amount: 12.5 }]);
+  });
+
+  it("shows items when editing a series", async () => {
+    const monthly: RecurrenceDefinitionResponse = {
+      id: 9,
+      version: 0,
+      seriesId: "s-1",
+      type: "DEBIT",
+      amount: 150.5,
+      description: "Market",
+      mode: "RECURRING",
+      interval: "MONTHLY",
+      startDate: "2026-05-01",
+      splitMode: "EQUAL",
+      participants: [],
+      requiresConfirmation: false,
+    };
+    const occurrence: Transaction = {
+      ...savedTransaction,
+      id: 55,
+      seriesId: "s-1",
+      description: "Market",
+      items: [{ id: 1, description: "Milk", amount: 12.5, quantity: 1 }],
+    };
+    server.use(transactionHandlers.series(monthly));
+    renderDrawer({ mode: "edit", transaction: occurrence, members: [lucas] });
+
+    await waitFor(() =>
+      expect(screen.getByRole("button", { name: "Save" })).toHaveProperty("disabled", false),
+    );
+
+    expect(screen.getByText("Items")).toBeTruthy();
+    expect(screen.getByLabelText("Item 1 description")).toHaveProperty("value", "Milk");
+  });
+});

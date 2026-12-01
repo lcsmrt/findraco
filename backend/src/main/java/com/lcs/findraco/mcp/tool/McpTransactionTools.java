@@ -1,12 +1,14 @@
 package com.lcs.findraco.mcp.tool;
 
 import com.lcs.findraco.mcp.exception.McpToolException;
+import com.lcs.findraco.mcp.request.McpItemRequest;
 import com.lcs.findraco.mcp.response.McpRepaymentResponse;
 import com.lcs.findraco.mcp.response.McpSavedTransactionResponse;
 import com.lcs.findraco.mcp.response.McpSettledResponse;
 import com.lcs.findraco.mcp.response.McpTransactionPageResponse;
 import com.lcs.findraco.mcp.response.McpTransactionResponse;
 import com.lcs.findraco.mcp.service.McpCategoryResolver;
+import com.lcs.findraco.mcp.service.McpItemResolver;
 import com.lcs.findraco.mcp.service.McpMemberResolver;
 import com.lcs.findraco.mcp.service.McpPlanResolver;
 import com.lcs.findraco.mcp.service.McpToolRunner;
@@ -17,6 +19,7 @@ import com.lcs.findraco.plan.response.ContactStatementShareResponse;
 import com.lcs.findraco.plan.service.ContactStatementService;
 import com.lcs.findraco.shared.error.DomainException;
 import com.lcs.findraco.shared.error.ProblemType;
+import com.lcs.findraco.transaction.model.SeriesEditScope;
 import com.lcs.findraco.transaction.model.SplitMode;
 import com.lcs.findraco.transaction.model.TransactionKind;
 import com.lcs.findraco.transaction.model.TransactionStatus;
@@ -24,7 +27,9 @@ import com.lcs.findraco.transaction.model.TransactionType;
 import com.lcs.findraco.transaction.request.ConfirmTransactionRequest;
 import com.lcs.findraco.transaction.request.CreateTransactionRequest;
 import com.lcs.findraco.transaction.request.TransactionFilter;
+import com.lcs.findraco.transaction.request.TransactionItemRequest;
 import com.lcs.findraco.transaction.request.TransactionParticipantRequest;
+import com.lcs.findraco.transaction.request.UpdateSeriesRequest;
 import com.lcs.findraco.transaction.request.UpdateTransactionRequest;
 import com.lcs.findraco.transaction.response.RepaymentResponse;
 import com.lcs.findraco.transaction.response.TransactionResponse;
@@ -50,6 +55,7 @@ public class McpTransactionTools {
     private final McpToolRunner runner;
     private final McpCategoryResolver categories;
     private final McpMemberResolver members;
+    private final McpItemResolver itemResolver;
     private final McpValidation validation;
     private final TransactionService transactionService;
     private final ContactStatementService statementService;
@@ -59,6 +65,7 @@ public class McpTransactionTools {
             McpToolRunner runner,
             McpCategoryResolver categories,
             McpMemberResolver members,
+            McpItemResolver itemResolver,
             McpValidation validation,
             TransactionService transactionService,
             ContactStatementService statementService,
@@ -66,6 +73,7 @@ public class McpTransactionTools {
         this.runner = runner;
         this.categories = categories;
         this.members = members;
+        this.itemResolver = itemResolver;
         this.validation = validation;
         this.transactionService = transactionService;
         this.statementService = statementService;
@@ -76,7 +84,7 @@ public class McpTransactionTools {
             name = "list_transactions",
             title = "List transactions",
             description = "Lists the transactions of a plan, newest first, at most 50 per call, each with id, "
-                    + "description, amount, date, type, category and status (ACTUAL happened, FORECAST is expected "
+                    + "description, amount, date, type, category, items (description, amount, category) and status (ACTUAL happened, FORECAST is expected "
                     + "and not confirmed yet, PENDING is due but waits for its confirmation) and kind (none for a "
                     + "normal income or expense; TRANSFER, CARD_BILL_PAYMENT, SAVINGS and REPAYMENT count in no "
                     + "total, REFUND lowers the spending of its category; a REPAYMENT is a contact paying back and "
@@ -153,8 +161,10 @@ public class McpTransactionTools {
                     + "two or more split it equally. A contact is someone without an account (see list_contacts); "
                     + "a contact's share is money to receive and counts in none of the plan's totals, so use it "
                     + "when the user paid for someone else. The date is today unless given; the category is by name (see "
-                    + "list_categories) and the transaction is uncategorized without one. Installments, "
-                    + "recurrences and splits by fixed amounts are not created from here. A kind marks what is not "
+                    + "list_categories) and the transaction is uncategorized without one. items breaks the "
+                    + "amount into lines (description, amount, optional category name and quantity; their sum at "
+                    + "most the amount, the rest stays on the transaction's own category). Installments and "
+                    + "recurrences are created with create_series; splits by fixed amounts are not created from here. A kind marks what is not "
                     + "plain income or expense: TRANSFER (between members), CARD_BILL_PAYMENT (paying the card bill) "
                     + "and SAVINGS (money set aside) count in no total and take no category or items, and one member; "
                     + "REFUND is a CREDIT that gives back spending and needs the expense category it pays back. "
@@ -185,8 +195,17 @@ public class McpTransactionTools {
                             required = false,
                             description = "Name of the contact who paid back; with kind REPAYMENT only, and "
                                     + "required with it")
-                    String contact) {
+                    String contact,
+            @McpToolParam(
+                            required = false,
+                            description = "The lines the amount is made of, at most 100; not with a TRANSFER, "
+                                    + "CARD_BILL_PAYMENT, SAVINGS or REPAYMENT")
+                    List<McpItemRequest> items) {
         return runner.inPlan("create_transaction", plan, resolved -> {
+            boolean withItems = items != null && !items.isEmpty();
+            if (withItems && kind != null && kind.isNeutral()) {
+                throw new McpToolException("items cannot be passed with kind " + kind + ": it takes no items.");
+            }
             boolean repayment = kind == TransactionKind.REPAYMENT;
             boolean withContact = contact != null && !contact.isBlank();
             if (withContact && !repayment) {
@@ -216,7 +235,7 @@ public class McpTransactionTools {
                     null,
                     SplitMode.EQUAL,
                     participants,
-                    null,
+                    withItems ? itemResolver.resolve(items, resolved.name(), resolved.ctx()) : null,
                     kind,
                     contactId,
                     null));
@@ -261,15 +280,20 @@ public class McpTransactionTools {
     @McpTool(
             name = "update_transaction",
             title = "Update transaction",
-            description = "Corrects the amount, the date, the description, the category or the kind of one "
+            description = "Corrects the amount, the date, the description, the category, the kind or the items of one "
                     + "transaction (TRANSFER, CARD_BILL_PAYMENT, SAVINGS or REFUND; removeKind makes it a plain "
-                    + "income or expense again); "
-                    + "everything else stays as stored. For an occurrence of a series only that occurrence changes "
-                    + "(a later edit of the whole series in the app may reset it to the series values). A transaction "
+                    + "income or expense again); everything else stays as stored. items replaces the whole list of "
+                    + "lines (read the current ones with list_transactions and send them all back with the "
+                    + "change), removeItems leaves none, and without either the stored items stay. For an "
+                    + "occurrence of a series, scope says how far the change reaches: THIS_ONE (the default) changes "
+                    + "only that occurrence, THIS_AND_FOLLOWING changes it, every later one and the coming months, ALL "
+                    + "changes every occurrence of the series (a new date is refused with ALL; kind is for one "
+                    + "occurrence only). When the request does not say how far a change to a series occurrence "
+                    + "reaches, ask the user which scope applies before calling; a price change \"from this month on\" "
+                    + "is THIS_AND_FOLLOWING. scope is ignored for a transaction outside a series. A transaction "
                     + "split by fixed amounts cannot change its amount here. Pass at least one of amount, date, "
-                    + "description, category, removeCategory (which leaves it uncategorized), kind and removeKind. "
-                    + "Find the id with "
-                    + "list_transactions.",
+                    + "description, category, removeCategory (which leaves it uncategorized), kind, removeKind, items "
+                    + "and removeItems. Find the id with list_transactions.",
             annotations =
                     @McpTool.McpAnnotations(destructiveHint = false, idempotentHint = true, openWorldHint = false))
     public CallToolResult updateTransaction(
@@ -287,6 +311,18 @@ public class McpTransactionTools {
                     TransactionKind kind,
             @McpToolParam(required = false, description = "true to make it a plain income or expense again")
                     Boolean removeKind,
+            @McpToolParam(
+                            required = false,
+                            description = "The complete new list of lines, at most 100, replacing the stored ones; "
+                                    + "their sum at most the amount")
+                    List<McpItemRequest> items,
+            @McpToolParam(required = false, description = "true to leave the transaction with no items")
+                    Boolean removeItems,
+            @McpToolParam(
+                            required = false,
+                            description = "For an occurrence of a series: THIS_ONE (default), THIS_AND_FOLLOWING or "
+                                    + "ALL; ask the user when unclear")
+                    SeriesEditScope scope,
             @McpToolParam(required = false, description = "Plan name or id; the default plan when omitted")
                     String plan) {
         return runner.inPlan("update_transaction", plan, resolved -> {
@@ -300,36 +336,65 @@ public class McpTransactionTools {
             if (withKind && clearKind) {
                 throw new McpToolException("Pass either kind or removeKind, not both.");
             }
+            boolean withItems = items != null;
+            boolean clearItems = Boolean.TRUE.equals(removeItems);
+            if (withItems && clearItems) {
+                throw new McpToolException("Pass either items or removeItems, not both.");
+            }
             if (amount == null
                     && date == null
                     && description == null
                     && !withCategory
                     && !clearCategory
                     && !withKind
-                    && !clearKind) {
+                    && !clearKind
+                    && !withItems
+                    && !clearItems) {
                 throw new McpToolException("Pass at least one of amount, date and description (or category, "
-                        + "removeCategory, kind or removeKind) to change.");
+                        + "removeCategory, kind, removeKind, items or removeItems) to change.");
             }
             Long categoryId = withCategory ? categories.resolve(category, resolved.name(), resolved.ctx()) : null;
+            List<TransactionItemRequest> newItems = withItems
+                    ? itemResolver.resolve(items, resolved.name(), resolved.ctx())
+                    : clearItems ? List.of() : null;
             TransactionResponse stored = transactionService.getById(id, resolved.ctx());
             if (amount != null && amount.compareTo(stored.amount()) != 0 && stored.splitMode() == SplitMode.EXACT) {
                 throw new McpToolException("Transaction " + id + " is split by fixed amounts, so its amount "
                         + "cannot change from here. Edit it in the app.");
             }
-            UpdateTransactionRequest request = validation.valid(McpUpdateCopy.of(
-                    stored,
-                    amount,
-                    date,
-                    description,
-                    withCategory || clearCategory,
-                    categoryId,
-                    withKind || clearKind,
-                    kind));
-            // SPEC_DEVIATION: design.md sends an occurrence of a series through editSeries with scope THIS_ONE.
-            // Reason: that edit keeps the occurrence's own date and takes its category and split from the series
-            // definition, so it could neither move the date (spec Edit 1) nor keep every other field as stored.
-            // The plain update changes this one row only, in one transaction, with its own version.
             try {
+                if (stored.seriesId() != null && scope != null && scope != SeriesEditScope.THIS_ONE) {
+                    if (withKind || clearKind) {
+                        throw new McpToolException(
+                                "kind and removeKind change one occurrence only; use scope " + "THIS_ONE for them.");
+                    }
+                    UpdateSeriesRequest request = validation.valid(McpUpdateCopy.ofSeries(
+                            stored,
+                            transactionService.getSeriesDefinition(stored.seriesId(), resolved.ctx()),
+                            scope,
+                            amount,
+                            date,
+                            description,
+                            withCategory || clearCategory,
+                            categoryId,
+                            newItems));
+                    transactionService.editSeries(stored.seriesId(), request, resolved.ctx());
+                    return saved(resolved, transactionService.getById(id, resolved.ctx()));
+                }
+                UpdateTransactionRequest request = validation.valid(McpUpdateCopy.of(
+                        stored,
+                        amount,
+                        date,
+                        description,
+                        withCategory || clearCategory,
+                        categoryId,
+                        withKind || clearKind,
+                        kind,
+                        newItems));
+                // SPEC_DEVIATION: design.md sends an occurrence of a series through editSeries with scope THIS_ONE.
+                // Reason: that edit keeps the occurrence's own date and takes its category and split from the series
+                // definition, so it could neither move the date (spec Edit 1) nor keep every other field as stored.
+                // The plain update changes this one row only, in one transaction, with its own version.
                 return saved(resolved, transactionService.update(id, request, resolved.ctx()));
             } catch (DomainException exception) {
                 if (exception.type() != ProblemType.STALE_VERSION) {

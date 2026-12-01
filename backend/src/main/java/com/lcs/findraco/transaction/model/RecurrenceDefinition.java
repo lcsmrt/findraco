@@ -19,6 +19,7 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 import org.hibernate.annotations.OptimisticLock;
+import org.jspecify.annotations.Nullable;
 
 @Entity
 @Table(name = "recurrence_definitions")
@@ -86,7 +87,7 @@ public class RecurrenceDefinition {
     private boolean requiresConfirmation;
 
     /**
-     * Counts the changes to what an occurrence carries: amount, description, category, split and, for an
+     * Counts the changes to what an occurrence carries: amount, description, category, split, items and, for an
      * installment series, the number of parcels. A trashed row is restored against it, so a change to the
      * series' end, an exception or a flag leaves it alone.
      */
@@ -111,6 +112,10 @@ public class RecurrenceDefinition {
 
     @OneToMany(mappedBy = "definition", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<RecurrenceDefinitionParticipant> participants = new ArrayList<>();
+
+    @OneToMany(mappedBy = "definition", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OrderBy("id")
+    private List<RecurrenceDefinitionItem> items = new ArrayList<>();
 
     protected RecurrenceDefinition() {}
 
@@ -148,7 +153,8 @@ public class RecurrenceDefinition {
                 draft.parcelsNumber(),
                 draft.endDate(),
                 draft.splitMode(),
-                draft.participants());
+                draft.participants(),
+                draft.items());
         definition.applyPattern(pattern, definition.checkedSplit(pattern));
         return definition;
     }
@@ -178,6 +184,8 @@ public class RecurrenceDefinition {
         if (type != TransactionType.DEBIT && pattern.participants().stream().anyMatch(Share::isContact)) {
             throw new TransactionExceptions.ContactShareNotAllowedException();
         }
+        // Every occurrence copies the items, so they must fit one occurrence's amount.
+        Transaction.requireItemsFit(pattern.items(), type, pattern.amount());
         return SPLIT_RESOLVER.split(pattern.amount(), pattern.splitMode(), pattern.participants());
     }
 
@@ -189,6 +197,8 @@ public class RecurrenceDefinition {
         endDate = pattern.endDate();
         splitMode = pattern.splitMode();
         applySplit(split);
+        items.clear();
+        pattern.items().forEach(item -> items.add(new RecurrenceDefinitionItem(this, item)));
     }
 
     private boolean changesRule(SeriesPattern pattern, List<Share> split) {
@@ -197,6 +207,7 @@ public class RecurrenceDefinition {
                 || !Objects.equals(description, pattern.description())
                 || (mode == RecurrenceMode.INSTALLMENT && !Objects.equals(parcelsNumber, pattern.parcelsNumber()))
                 || splitMode != pattern.splitMode()
+                || !itemKeys(itemDrafts()).equals(itemKeys(pattern.items()))
                 || !sharesByParty(participants.stream()
                                 .map(RecurrenceDefinitionParticipant::toShare)
                                 .toList())
@@ -206,6 +217,23 @@ public class RecurrenceDefinition {
     private static Long categoryId(Category category) {
         return category != null ? category.getId() : null;
     }
+
+    /** What tells two breakdowns apart: each line's text, amount in cents, quantity and category, in order. */
+    private static List<ItemKey> itemKeys(List<ItemDraft> drafts) {
+        return drafts.stream()
+                .map(item -> new ItemKey(
+                        item.description(),
+                        item.amount().setScale(2, RoundingMode.HALF_UP),
+                        item.quantity() != null ? item.quantity() : 1,
+                        categoryId(item.category())))
+                .toList();
+    }
+
+    private record ItemKey(
+            String description,
+            BigDecimal amount,
+            int quantity,
+            @Nullable Long categoryId) {}
 
     /** Each party's share, scaled to cents so 60 and 60.00 are the same share. */
     private static Map<String, BigDecimal> sharesByParty(List<Share> shares) {
@@ -435,5 +463,14 @@ public class RecurrenceDefinition {
 
     public List<RecurrenceDefinitionParticipant> getParticipants() {
         return Collections.unmodifiableList(participants);
+    }
+
+    public List<RecurrenceDefinitionItem> getItems() {
+        return Collections.unmodifiableList(items);
+    }
+
+    /** The items an occurrence of the series copies. */
+    public List<ItemDraft> itemDrafts() {
+        return items.stream().map(RecurrenceDefinitionItem::toDraft).toList();
     }
 }

@@ -183,6 +183,65 @@ class McpCaptureToolsIT extends AbstractMcpIntegrationTest {
     }
 
     @Test
+    void createStoresItems() throws Exception {
+        User user = userIn("UTC");
+        Plan plan = plan(user, "Home", true);
+        Category food = fixtures.aCategory(plan, TransactionType.DEBIT, "Food");
+
+        JsonNode created = clientOf(user)
+                .callJson(
+                        "create_transaction",
+                        Map.of(
+                                "type",
+                                "DEBIT",
+                                "amount",
+                                100,
+                                "description",
+                                "Market",
+                                "items",
+                                List.of(
+                                        Map.of("description", "Bread", "amount", 30, "category", "food", "quantity", 2),
+                                        Map.of("description", "Soap", "amount", 20))));
+
+        JsonNode stored =
+                stored(plan, user, created.path("transaction").path("id").asLong());
+        assertThat(stored.path("items")).hasSize(2);
+        JsonNode bread = stored.path("items").get(0);
+        assertThat(bread.path("description").asString()).isEqualTo("Bread");
+        assertThat(bread.path("amount").decimalValue()).isEqualByComparingTo("30.00");
+        assertThat(bread.path("quantity").asInt()).isEqualTo(2);
+        assertThat(bread.path("category").path("id").asLong()).isEqualTo(food.getId());
+        JsonNode soap = stored.path("items").get(1);
+        assertThat(soap.path("description").asString()).isEqualTo("Soap");
+        assertThat(soap.path("category").isNull()).isTrue();
+        assertThat(created.path("transaction").path("items")).hasSize(2);
+    }
+
+    @Test
+    void itemsWithNeutralKindCreateNothing() throws Exception {
+        User user = userIn("UTC");
+        plan(user, "Home", true);
+
+        String error = errorText(clientOf(user)
+                .callTool(
+                        "create_transaction",
+                        Map.of(
+                                "type",
+                                "DEBIT",
+                                "amount",
+                                100,
+                                "description",
+                                "Savings",
+                                "kind",
+                                "SAVINGS",
+                                "items",
+                                List.of(Map.of("description", "Bread", "amount", 30)))));
+
+        assertThat(error).contains("items", "SAVINGS");
+        assertThat(count()).isZero();
+    }
+
+    @Test
     void createSchemaHasNoSeriesOrSplit() throws Exception {
         JsonNode tools = clientOf(fixtures.aUser()).listTools();
 
@@ -196,7 +255,16 @@ class McpCaptureToolsIT extends AbstractMcpIntegrationTest {
         JsonNode schema = create.path("inputSchema");
         assertThat(schema.path("properties").propertyNames())
                 .containsExactlyInAnyOrder(
-                        "type", "amount", "description", "date", "category", "plan", "attributedTo", "kind", "contact");
+                        "type",
+                        "amount",
+                        "description",
+                        "date",
+                        "category",
+                        "plan",
+                        "attributedTo",
+                        "kind",
+                        "contact",
+                        "items");
         assertThat(schema.path("required").valueStream().map(JsonNode::asString))
                 .containsExactlyInAnyOrder("type", "amount", "description");
     }

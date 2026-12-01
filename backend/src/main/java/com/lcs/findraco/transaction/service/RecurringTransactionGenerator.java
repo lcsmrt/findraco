@@ -105,7 +105,7 @@ public class RecurringTransactionGenerator {
                 details,
                 definition.getSplitMode(),
                 shares,
-                List.of(),
+                definition.itemDrafts(),
                 null,
                 definition));
     }

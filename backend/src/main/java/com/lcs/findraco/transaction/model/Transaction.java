@@ -90,7 +90,9 @@ public class Transaction {
     @OneToMany(mappedBy = "transaction", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<TransactionParticipant> participants = new ArrayList<>();
 
+    // Listed in the order they were entered; a series copies its items in that order too.
     @OneToMany(mappedBy = "transaction", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OrderBy("id")
     private List<TransactionItem> items = new ArrayList<>();
 
     protected Transaction() {}
@@ -376,7 +378,8 @@ public class Transaction {
         }
     }
 
-    private static void requireItemsFit(List<ItemDraft> candidates, TransactionType type, BigDecimal amount) {
+    /** Each item is described, positive and of the row's type, and together they never exceed the amount. */
+    static void requireItemsFit(List<ItemDraft> candidates, TransactionType type, BigDecimal amount) {
         BigDecimal total = BigDecimal.ZERO;
         for (ItemDraft item : candidates) {
             if (item.description() == null || item.description().isBlank()) {

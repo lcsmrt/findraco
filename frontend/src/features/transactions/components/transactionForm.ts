@@ -1,6 +1,7 @@
 import type { Category } from "@/api/dtos";
 import {
   CreateTransactionSeriesRequest,
+  ItemInput,
   Transaction,
   ParticipantInput,
   ParticipantShare,
@@ -151,6 +152,8 @@ export const transactionFormSchema = z
           })
           .nullable()
           .optional(),
+        /** Not shown in the form: carried so an edit sends back the quantity the item has. */
+        quantity: z.number().int().positive().optional(),
       }),
     ),
   })
@@ -676,14 +679,19 @@ export function toPayload(
     contactId: repayment ? values.repaymentContact?.id : undefined,
     // Sent explicitly, ticked or not: an omitted list would have the server settle the oldest first.
     allocations: repayment ? tickedAllocations(values.allocations ?? []) : undefined,
-    items: hidesItems(values.kind)
-      ? []
-      : values.items.map((item) => ({
-          description: item.description,
-          amount: item.amount,
-          categoryId: item.category?.id,
-        })),
+    items: itemsToPayload(values),
   };
+}
+
+function itemsToPayload(values: TransactionFormOutput): ItemInput[] {
+  return hidesItems(values.kind)
+    ? []
+    : values.items.map((item) => ({
+        description: item.description,
+        amount: item.amount,
+        categoryId: item.category?.id,
+        quantity: item.quantity,
+      }));
 }
 
 /**
@@ -764,6 +772,7 @@ export function toSeriesCreatePayload(
         : undefined,
     splitMode,
     participants,
+    items: itemsToPayload(values),
     requiresConfirmation: values.requiresConfirmation,
   };
 }
@@ -803,6 +812,7 @@ export function toSeriesEditPayload(
           : undefined,
       splitMode,
       participants,
+      items: itemsToPayload(values),
       requiresConfirmation: values.requiresConfirmation,
     },
     version: definition.version,
@@ -879,13 +889,12 @@ export function buildDefaultValues(
         ? { id: transaction.repayment.contactId, name: transaction.repayment.contactName }
         : null,
       allocations: [],
-      items: isSeriesEdit
-        ? []
-        : transaction.items.map((item) => ({
-            description: item.description,
-            amount: item.amount,
-            category: item.category ?? null,
-          })),
+      items: transaction.items.map((item) => ({
+        description: item.description,
+        amount: item.amount,
+        category: item.category ?? null,
+        quantity: item.quantity,
+      })),
     };
   }
   return {

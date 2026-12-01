@@ -33,11 +33,12 @@ public class TransactionCategoryService {
         Category category = entityManager.getReference(Category.class, categoryId);
         return new CategoryReferenceCounts(
                 transactionRepository.countByCategory(category),
-                transactionRepository.countItemsByCategory(category),
+                transactionRepository.countItemsByCategory(category)
+                        + recurrenceDefinitionRepository.countItemsByCategory(category),
                 recurrenceDefinitionRepository.countByCategory(category));
     }
 
-    /** Moves every transaction, item and recurrence definition of one category to another, in one transaction. */
+    /** Moves every transaction, item, recurrence definition and series item of one category to another, in one transaction. */
     @Transactional
     public void reassignCategory(long fromCategoryId, long toCategoryId) {
         Category from = entityManager.getReference(Category.class, fromCategoryId);
@@ -46,6 +47,8 @@ public class TransactionCategoryService {
         transactionRepository.bumpVersionsOfItemsIn(from);
         transactionRepository.reassignItemCategory(from, to);
         recurrenceDefinitionRepository.reassignCategory(from, to);
+        recurrenceDefinitionRepository.bumpVersionsOfItemsIn(from);
+        recurrenceDefinitionRepository.reassignItemCategory(from, to);
     }
 
     /** Leaves the transactions, items and definitions still pointing at a category (trashed ones) with none. */
@@ -56,5 +59,7 @@ public class TransactionCategoryService {
         transactionRepository.bumpVersionsOfItemsIn(category);
         transactionRepository.clearItemCategory(category);
         recurrenceDefinitionRepository.clearCategory(category);
+        recurrenceDefinitionRepository.bumpVersionsOfItemsIn(category);
+        recurrenceDefinitionRepository.clearItemCategory(category);
     }
 }

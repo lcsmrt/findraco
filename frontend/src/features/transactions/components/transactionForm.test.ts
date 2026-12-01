@@ -223,7 +223,7 @@ describe("buildDefaultValues — plain transaction", () => {
     expect(defaults.attributionMode).toBe("ME");
     expect(defaults.participants).toEqual([]);
     expect(defaults.items).toEqual([
-      { description: "Base rent", amount: 150.5, category: null },
+      { description: "Base rent", amount: 150.5, category: null, quantity: 1 },
     ]);
     expect(defaults.date).toEqual(new Date(2026, 6, 1));
   });

@@ -165,7 +165,8 @@ public class SeriesRegenerator {
                         slot.parcelsNumber(),
                         tx.getKind()),
                 def.getSplitMode(),
-                shares);
+                shares,
+                def.itemDrafts());
     }
 
     private Transaction buildNewOccurrence(TargetOccurrence slot, RecurrenceDefinition def, List<Share> shares) {
@@ -178,7 +179,7 @@ public class SeriesRegenerator {
                 null,
                 slot.parcelsNumber());
         return Transaction.create(new TransactionDraft(
-                def.getPlan(), def.getCreatedBy(), details, def.getSplitMode(), shares, List.of(), null, def));
+                def.getPlan(), def.getCreatedBy(), details, def.getSplitMode(), shares, def.itemDrafts(), null, def));
     }
 
     private void ensureWithinCap(int count) {

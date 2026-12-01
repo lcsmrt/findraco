@@ -540,7 +540,8 @@ public class TransactionService {
                         dto.endDate(),
                         split.mode(),
                         split.shares(),
-                        dto.requiresConfirmation() == null || dto.requiresConfirmation())));
+                        dto.requiresConfirmation() == null || dto.requiresConfirmation(),
+                        items(dto.items(), ctx))));
 
         List<Transaction> occurrences = recurringTransactionGenerator.generate(dto, definition, split.shares());
         if (dto.mode() == RecurrenceMode.RECURRING && !occurrences.isEmpty()) {
@@ -707,6 +708,7 @@ public class TransactionService {
         List<Transaction> occurrences = transactionRepository.findAllByPlanAndSeriesId(plan(ctx), seriesId);
 
         Category category = category(series.categoryId(), ctx);
+        List<ItemDraft> items = items(series.items(), ctx);
 
         if (series.parcelsNumber() != null
                 && !Objects.equals(series.parcelsNumber(), definition.getParcelsNumber())
@@ -769,7 +771,8 @@ public class TransactionService {
                             pivot.getParcelsNumber(),
                             pivot.getKind()),
                     split.mode(),
-                    split.shares());
+                    split.shares(),
+                    items);
             if (dto.pivotConfirmed() != null) {
                 pivot.markConfirmed(dto.pivotConfirmed());
             }
@@ -794,7 +797,8 @@ public class TransactionService {
                 series.parcelsNumber(),
                 series.endDate(),
                 split.mode(),
-                split.shares()));
+                split.shares(),
+                items));
 
         if (dateChange != null) {
             dateChange.apply(definition, occurrences, endTyped);
