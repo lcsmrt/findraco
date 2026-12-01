@@ -53,12 +53,20 @@ const savedTransaction: Transaction = {
   splitMode: "EQUAL",
   participants: [],
   items: [],
-  status: "ACTUAL", requiresConfirmation: false,
+  status: "ACTUAL",
+  requiresConfirmation: false,
 };
 
 function authValue(): AuthContextValue {
   return {
-    user: { id: lucas.userId, name: lucas.name, email: lucas.email, timeZone: "America/Sao_Paulo", timeZoneMode: "AUTOMATIC", language: null },
+    user: {
+      id: lucas.userId,
+      name: lucas.name,
+      email: lucas.email,
+      timeZone: "America/Sao_Paulo",
+      timeZoneMode: "AUTOMATIC",
+      language: null,
+    },
     setUser: vi.fn(),
     status: "authenticated",
     signIn: vi.fn(),
@@ -68,7 +76,10 @@ function authValue(): AuthContextValue {
   };
 }
 
-function planValue(manageCategories: boolean, myRole: Plan["myRole"] = "OWNER"): PlanContextValue {
+function planValue(
+  manageCategories: boolean,
+  myRole: Plan["myRole"] = "OWNER",
+): PlanContextValue {
   const plan: Plan = {
     id: PLAN_ID,
     name: "Home",
@@ -309,6 +320,7 @@ describe("TransactionFormDrawer toggles", () => {
     seriesId: "s-1",
     count: 1,
     occurrences: [savedTransaction],
+    skippedIds: [],
   };
 
   async function fillRequired(user: ReturnType<typeof userEvent.setup>) {
@@ -364,7 +376,9 @@ describe("TransactionFormDrawer owned-category attribution", () => {
 
   async function chooseCategory(user: ReturnType<typeof userEvent.setup>) {
     await user.click(screen.getByLabelText("Category"));
-    await user.click(await screen.findByRole("option", { name: "Livia's gym" }));
+    await user.click(
+      await screen.findByRole("option", { name: "Livia's gym" }),
+    );
   }
 
   it("attributes the transaction to the owner of the chosen category (CAT-17)", async () => {
@@ -402,18 +416,40 @@ describe("TransactionFormDrawer owned-category attribution", () => {
 });
 
 describe("TransactionFormDrawer category quick-create", () => {
-  const food: Category = { id: 1, version: 0, type: "DEBIT", description: "Food" };
-  const pet: Category = { id: 77, version: 0, type: "DEBIT", description: "Pet" };
+  const food: Category = {
+    id: 1,
+    version: 0,
+    type: "DEBIT",
+    description: "Food",
+  };
+  const pet: Category = {
+    id: 77,
+    version: 0,
+    type: "DEBIT",
+    description: "Pet",
+  };
 
   function page(content: Category[]) {
-    return { content, page: 0, size: 1000, totalElements: content.length, totalPages: 0, last: true };
+    return {
+      content,
+      page: 0,
+      size: 1000,
+      totalElements: content.length,
+      totalPages: 0,
+      last: true,
+    };
   }
 
   function createRow() {
-    return screen.findByRole("button", { name: 'Create expense category "Pet"' });
+    return screen.findByRole("button", {
+      name: 'Create expense category "Pet"',
+    });
   }
 
-  async function searchFor(user: ReturnType<typeof userEvent.setup>, text: string) {
+  async function searchFor(
+    user: ReturnType<typeof userEvent.setup>,
+    text: string,
+  ) {
     await user.click(screen.getByLabelText("Category"));
     await user.type(await screen.findByLabelText("Search categories"), text);
   }
@@ -436,13 +472,19 @@ describe("TransactionFormDrawer category quick-create", () => {
     await searchFor(user, "  Pet ");
     await user.click(await createRow());
 
-    expect(await sentBody(requests, "POST")).toEqual({ type: "DEBIT", description: "Pet" });
+    expect(await sentBody(requests, "POST")).toEqual({
+      type: "DEBIT",
+      description: "Pet",
+    });
   });
 
   it("selects the created category, keeps the other values and opens no other sheet", async () => {
     const user = userEvent.setup();
     const requests = recordRequests();
-    server.use(categoryHandlers.create(pet), transactionHandlers.create(savedTransaction));
+    server.use(
+      categoryHandlers.create(pet),
+      transactionHandlers.create(savedTransaction),
+    );
     renderDrawer({ members: [lucas], categories: [food] });
 
     await user.type(screen.getByLabelText("Description"), "Vet visit");
@@ -450,27 +492,46 @@ describe("TransactionFormDrawer category quick-create", () => {
     await searchFor(user, "Pet");
     await user.click(await createRow());
 
-    await waitFor(() => expect(screen.getByLabelText("Category").textContent).toBe("Pet"));
-    expect(screen.getByLabelText<HTMLInputElement>("Description").value).toBe("Vet visit");
-    expect(screen.getByLabelText<HTMLInputElement>("Amount").value).toBe("R$\u00a099,90");
+    await waitFor(() =>
+      expect(screen.getByLabelText("Category").textContent).toBe("Pet"),
+    );
+    expect(screen.getByLabelText<HTMLInputElement>("Description").value).toBe(
+      "Vet visit",
+    );
+    expect(screen.getByLabelText<HTMLInputElement>("Amount").value).toBe(
+      "R$\u00a099,90",
+    );
     expect(screen.getAllByRole("dialog")).toHaveLength(1);
 
     await user.click(screen.getByRole("button", { name: "Create" }));
     await waitFor(() =>
-      expect(requests.filter((request) => request.method === "POST")).toHaveLength(2),
+      expect(
+        requests.filter((request) => request.method === "POST"),
+      ).toHaveLength(2),
     );
-    const transaction = requests.filter((request) => request.method === "POST")[1];
-    expect(await transaction.json()).toMatchObject({ categoryId: 77, description: "Vet visit" });
+    const transaction = requests.filter(
+      (request) => request.method === "POST",
+    )[1];
+    expect(await transaction.json()).toMatchObject({
+      categoryId: 77,
+      description: "Vet visit",
+    });
   });
 
   it("hides the create row without the manage-categories permission", async () => {
     const user = userEvent.setup();
-    renderDrawer({ members: [lucas], categories: [food], manageCategories: false });
+    renderDrawer({
+      members: [lucas],
+      categories: [food],
+      manageCategories: false,
+    });
 
     await searchFor(user, "Pet");
 
     expect(await screen.findByText("No results")).toBeTruthy();
-    expect(screen.queryByRole("button", { name: 'Create expense category "Pet"' })).toBeNull();
+    expect(
+      screen.queryByRole("button", { name: 'Create expense category "Pet"' }),
+    ).toBeNull();
   });
 
   it("shows the created toast", async () => {
@@ -481,7 +542,9 @@ describe("TransactionFormDrawer category quick-create", () => {
     await searchFor(user, "Pet");
     await user.click(await createRow());
 
-    await waitFor(() => expect(toast.success).toHaveBeenCalledWith('Category "Pet" created'));
+    await waitFor(() =>
+      expect(toast.success).toHaveBeenCalledWith('Category "Pet" created'),
+    );
     expect(toast.success).toHaveBeenCalledTimes(1);
   });
 
@@ -497,9 +560,15 @@ describe("TransactionFormDrawer category quick-create", () => {
     await searchFor(user, "Pet");
     await user.click(await createRow());
 
-    await waitFor(() => expect(screen.getByRole("button", { name: 'Create expense category "Pet"' })).toHaveProperty("disabled", true));
+    await waitFor(() =>
+      expect(
+        screen.getByRole("button", { name: 'Create expense category "Pet"' }),
+      ).toHaveProperty("disabled", true),
+    );
     release?.();
-    await waitFor(() => expect(screen.getByLabelText("Category").textContent).toBe("Pet"));
+    await waitFor(() =>
+      expect(screen.getByLabelText("Category").textContent).toBe("Pet"),
+    );
   });
 
   it("shows the problem copy and keeps the search when creation fails", async () => {
@@ -511,11 +580,22 @@ describe("TransactionFormDrawer category quick-create", () => {
     await searchFor(user, "Pet");
     await user.click(await createRow());
 
-    await waitFor(() => expect(toast.error).toHaveBeenCalledWith("Some fields are invalid.", undefined));
+    await waitFor(() =>
+      expect(toast.error).toHaveBeenCalledWith(
+        "Some fields are invalid.",
+        undefined,
+      ),
+    );
     expect(toast.success).not.toHaveBeenCalled();
-    expect(screen.getByLabelText<HTMLInputElement>("Search categories").value).toBe("Pet");
-    expect(screen.getByLabelText("Category").textContent).toBe("Select a category...");
-    expect(screen.getByLabelText<HTMLInputElement>("Description").value).toBe("Vet visit");
+    expect(
+      screen.getByLabelText<HTMLInputElement>("Search categories").value,
+    ).toBe("Pet");
+    expect(screen.getByLabelText("Category").textContent).toBe(
+      "Select a category...",
+    );
+    expect(screen.getByLabelText<HTMLInputElement>("Description").value).toBe(
+      "Vet visit",
+    );
   });
 
   it("clears a quick-created category when the type changes", async () => {
@@ -525,13 +605,17 @@ describe("TransactionFormDrawer category quick-create", () => {
 
     await searchFor(user, "Pet");
     await user.click(await createRow());
-    await waitFor(() => expect(screen.getByLabelText("Category").textContent).toBe("Pet"));
+    await waitFor(() =>
+      expect(screen.getByLabelText("Category").textContent).toBe("Pet"),
+    );
 
     // The refetch after the creation now lists it, as the API would.
     server.use(categoryHandlers.list(page([food, pet])));
     await user.click(screen.getByRole("button", { name: "Credit" }));
     await waitFor(() =>
-      expect(screen.getByLabelText("Category").textContent).toBe("Select a category..."),
+      expect(screen.getByLabelText("Category").textContent).toBe(
+        "Select a category...",
+      ),
     );
 
     await user.click(screen.getByRole("button", { name: "Debit" }));
@@ -564,7 +648,12 @@ describe("TransactionFormDrawer series edit (STD-07 AC 2)", () => {
     participants: [],
     requiresConfirmation: false,
   };
-  const updatedSeries = { seriesId: "s-1", count: 12, occurrences: [occurrence] };
+  const updatedSeries = {
+    seriesId: "s-1",
+    count: 12,
+    occurrences: [occurrence],
+    skippedIds: [],
+  };
 
   function writes(requests: Request[]) {
     return requests
@@ -578,9 +667,16 @@ describe("TransactionFormDrawer series edit (STD-07 AC 2)", () => {
       transactionHandlers.series(installments),
       transactionHandlers.updateSeries(updatedSeries),
     );
-    const rendered = renderDrawer({ mode: "edit", transaction: occurrence, members: [lucas] });
+    const rendered = renderDrawer({
+      mode: "edit",
+      transaction: occurrence,
+      members: [lucas],
+    });
     await waitFor(() =>
-      expect(screen.getByRole("button", { name: "Save" })).toHaveProperty("disabled", false),
+      expect(screen.getByRole("button", { name: "Save" })).toHaveProperty(
+        "disabled",
+        false,
+      ),
     );
     return rendered;
   }
@@ -596,9 +692,15 @@ describe("TransactionFormDrawer series edit (STD-07 AC 2)", () => {
     server.use(transactionHandlers.series(installments));
     renderDrawer({ mode: "edit", transaction: occurrence, members: [lucas] });
 
-    expect(screen.getByRole("button", { name: "Save" })).toHaveProperty("disabled", true);
+    expect(screen.getByRole("button", { name: "Save" })).toHaveProperty(
+      "disabled",
+      true,
+    );
     await waitFor(() =>
-      expect(screen.getByRole("button", { name: "Save" })).toHaveProperty("disabled", false),
+      expect(screen.getByRole("button", { name: "Save" })).toHaveProperty(
+        "disabled",
+        false,
+      ),
     );
   });
 
@@ -613,7 +715,9 @@ describe("TransactionFormDrawer series edit (STD-07 AC 2)", () => {
 
     await user.click(screen.getByRole("button", { name: "Save" }));
     const dialog = await scopeDialog();
-    await user.click(dialog.getByRole("radio", { name: new RegExp(`^${label}`) }));
+    await user.click(
+      dialog.getByRole("radio", { name: new RegExp(`^${label}`) }),
+    );
     await user.click(dialog.getByRole("button", { name: "Continue" }));
 
     const body = await sentBody(requests, "PUT");
@@ -652,7 +756,9 @@ describe("TransactionFormDrawer series edit (STD-07 AC 2)", () => {
     const dialog = await scopeDialog();
     await user.click(dialog.getByRole("button", { name: "Cancel" }));
 
-    await waitFor(() => expect(screen.queryByRole("radio", { name: /^This one/ })).toBeNull());
+    await waitFor(() =>
+      expect(screen.queryByRole("radio", { name: /^This one/ })).toBeNull(),
+    );
     expect(writes(requests)).toEqual([]);
     expect(onOpenChange).not.toHaveBeenCalledWith(false);
   });
@@ -715,17 +821,32 @@ describe("TransactionFormDrawer series date", () => {
     seriesId: "s-1",
     description: "Gym (5/12)",
   };
-  const edited = { seriesId: "s-2", count: 4, occurrences: [april] };
+  const edited = {
+    seriesId: "s-2",
+    count: 4,
+    occurrences: [april],
+    skippedIds: [],
+  };
 
-  async function openSeries(definition: RecurrenceDefinitionResponse, occurrence: Transaction) {
+  async function openSeries(
+    definition: RecurrenceDefinitionResponse,
+    occurrence: Transaction,
+  ) {
     server.use(transactionHandlers.series(definition));
     renderDrawer({ mode: "edit", transaction: occurrence, members: [lucas] });
     await waitFor(() =>
-      expect(screen.getByRole("button", { name: "Salvar" })).toHaveProperty("disabled", false),
+      expect(screen.getByRole("button", { name: "Salvar" })).toHaveProperty(
+        "disabled",
+        false,
+      ),
     );
   }
 
-  async function typeDate(user: ReturnType<typeof userEvent.setup>, text: string, label = "Data") {
+  async function typeDate(
+    user: ReturnType<typeof userEvent.setup>,
+    text: string,
+    label = "Data",
+  ) {
     const field = screen.getByLabelText(label);
     await user.clear(field);
     await user.type(field, text);
@@ -739,7 +860,9 @@ describe("TransactionFormDrawer series date", () => {
   it("shows the opened occurrence's date", async () => {
     await openSeries(monthly, april);
 
-    expect(screen.getByLabelText<HTMLInputElement>("Data").value).toBe("16/04/2026");
+    expect(screen.getByLabelText<HTMLInputElement>("Data").value).toBe(
+      "16/04/2026",
+    );
   });
 
   it("offers only this and following when the date changed", async () => {
@@ -749,8 +872,12 @@ describe("TransactionFormDrawer series date", () => {
     await typeDate(user, "18/04/2026");
     await user.click(screen.getByRole("button", { name: "Salvar" }));
 
-    expect(await screen.findByRole("radio", { name: /^Só esta/ })).toBeDefined();
-    expect(screen.getByRole("radio", { name: /^Esta e as seguintes/ })).toBeDefined();
+    expect(
+      await screen.findByRole("radio", { name: /^Só esta/ }),
+    ).toBeDefined();
+    expect(
+      screen.getByRole("radio", { name: /^Esta e as seguintes/ }),
+    ).toBeDefined();
     expect(screen.queryByRole("radio", { name: /^Todas/ })).toBeNull();
   });
 
@@ -760,8 +887,12 @@ describe("TransactionFormDrawer series date", () => {
 
     await user.click(screen.getByRole("button", { name: "Salvar" }));
 
-    expect(await screen.findByRole("radio", { name: /^Só esta/ })).toBeDefined();
-    expect(screen.getByRole("radio", { name: /^Esta e as seguintes/ })).toBeDefined();
+    expect(
+      await screen.findByRole("radio", { name: /^Só esta/ }),
+    ).toBeDefined();
+    expect(
+      screen.getByRole("radio", { name: /^Esta e as seguintes/ }),
+    ).toBeDefined();
     expect(screen.getByRole("radio", { name: /^Todas/ })).toBeDefined();
   });
 
@@ -801,28 +932,47 @@ describe("TransactionFormDrawer series date", () => {
     {
       slug: "series-month-change-confirmed",
       language: "en",
-      message: "The start month only changes when no occurrence is confirmed. Nothing was changed.",
+      message:
+        "The start month only changes when no occurrence is confirmed. Nothing was changed.",
     },
     {
       slug: "series-month-change-confirmed",
       language: "pt-BR",
-      message: "O mês de início só muda quando nenhuma ocorrência está confirmada. Nada foi alterado.",
+      message:
+        "O mês de início só muda quando nenhuma ocorrência está confirmada. Nada foi alterado.",
     },
-  ] as const)("shows the series date problems from the API", async ({ slug, language, message }) => {
-    const user = userEvent.setup();
-    await i18n.changeLanguage(language);
-    server.use(transactionHandlers.series(monthly), transactionHandlers.updateSeriesRejected(422, slug));
-    renderDrawer({ mode: "edit", transaction: april, members: [lucas] });
-    const save = language === "en" ? "Save" : "Salvar";
-    await waitFor(() => expect(screen.getByRole("button", { name: save })).toHaveProperty("disabled", false));
+  ] as const)(
+    "shows the series date problems from the API",
+    async ({ slug, language, message }) => {
+      const user = userEvent.setup();
+      await i18n.changeLanguage(language);
+      server.use(
+        transactionHandlers.series(monthly),
+        transactionHandlers.updateSeriesRejected(422, slug),
+      );
+      renderDrawer({ mode: "edit", transaction: april, members: [lucas] });
+      const save = language === "en" ? "Save" : "Salvar";
+      await waitFor(() =>
+        expect(screen.getByRole("button", { name: save })).toHaveProperty(
+          "disabled",
+          false,
+        ),
+      );
 
-    await typeDate(user, "18/05/2026", language === "en" ? "Date" : "Data");
-    await user.click(screen.getByRole("button", { name: save }));
-    // "This one" is the scope the dialog starts on.
-    await user.click(await screen.findByRole("button", { name: language === "en" ? "Continue" : "Continuar" }));
+      await typeDate(user, "18/05/2026", language === "en" ? "Date" : "Data");
+      await user.click(screen.getByRole("button", { name: save }));
+      // "This one" is the scope the dialog starts on.
+      await user.click(
+        await screen.findByRole("button", {
+          name: language === "en" ? "Continue" : "Continuar",
+        }),
+      );
 
-    await waitFor(() => expect(toast.error).toHaveBeenCalledWith(message, undefined));
-  });
+      await waitFor(() =>
+        expect(toast.error).toHaveBeenCalledWith(message, undefined),
+      );
+    },
+  );
 
   it("sends the series' new end date on the next edit", async () => {
     const user = userEvent.setup();
@@ -831,14 +981,31 @@ describe("TransactionFormDrawer series date", () => {
     await openSeries(monthly, april);
 
     // The first edit moves the series' end from 16/06 to 18/06.
-    server.use(transactionHandlers.series({ ...monthly, version: 4, endDate: "2026-06-18" }));
+    server.use(
+      transactionHandlers.series({
+        ...monthly,
+        version: 4,
+        endDate: "2026-06-18",
+      }),
+    );
     await typeDate(user, "18/04/2026");
     await user.click(screen.getByRole("button", { name: "Salvar" }));
-    await user.click(await screen.findByRole("radio", { name: /^Esta e as seguintes/ }));
+    await user.click(
+      await screen.findByRole("radio", { name: /^Esta e as seguintes/ }),
+    );
     await user.click(screen.getByRole("button", { name: "Continuar" }));
     await waitFor(() => expect(writes(requests)).toHaveLength(1));
-    await waitFor(() => expect(screen.getByLabelText<HTMLInputElement>("Data de término").value).toBe("18/06/2026"));
-    await waitFor(() => expect(screen.getByRole("button", { name: "Salvar" })).toHaveProperty("disabled", false));
+    await waitFor(() =>
+      expect(
+        screen.getByLabelText<HTMLInputElement>("Data de término").value,
+      ).toBe("18/06/2026"),
+    );
+    await waitFor(() =>
+      expect(screen.getByRole("button", { name: "Salvar" })).toHaveProperty(
+        "disabled",
+        false,
+      ),
+    );
 
     await user.click(screen.getByRole("button", { name: "Salvar" }));
     await user.click(await screen.findByRole("button", { name: "Continuar" }));
@@ -861,10 +1028,16 @@ describe("TransactionFormDrawer series date", () => {
     const requests = recordRequests();
     server.use(transactionHandlers.updateSeries(edited));
     // June's occurrence was moved alone to 02/07, past the series' end on 16/06.
-    const movedJune: Transaction = { ...april, startDate: "2026-07-02", endDate: "2026-07-02" };
+    const movedJune: Transaction = {
+      ...april,
+      startDate: "2026-07-02",
+      endDate: "2026-07-02",
+    };
     await openSeries(monthly, movedJune);
 
-    expect(screen.getByLabelText<HTMLInputElement>("Data").value).toBe("02/07/2026");
+    expect(screen.getByLabelText<HTMLInputElement>("Data").value).toBe(
+      "02/07/2026",
+    );
     const amount = screen.getByLabelText("Valor");
     await user.clear(amount);
     await user.type(amount, "9000");
@@ -891,24 +1064,39 @@ describe("TransactionFormDrawer language", () => {
 
     await act(() => i18n.changeLanguage("pt-BR"));
 
-    expect(screen.getByLabelText<HTMLInputElement>("Descrição").value).toBe("Rent");
+    expect(screen.getByLabelText<HTMLInputElement>("Descrição").value).toBe(
+      "Rent",
+    );
     expect(screen.getByText("O valor deve ser positivo")).toBeDefined();
     expect(screen.getByRole("button", { name: "Criar" })).toBeDefined();
   });
 
   it("shows user data as typed in Portuguese", async () => {
     await i18n.changeLanguage("pt-BR");
-    const groceries: Category = { id: 3, version: 0, type: "DEBIT", description: "Groceries" };
+    const groceries: Category = {
+      id: 3,
+      version: 0,
+      type: "DEBIT",
+      description: "Groceries",
+    };
     renderDrawer({
       mode: "edit",
-      transaction: { ...savedTransaction, description: "Monthly rent", category: groceries },
+      transaction: {
+        ...savedTransaction,
+        description: "Monthly rent",
+        category: groceries,
+      },
       members: [lucas],
       categories: [groceries],
     });
 
     expect(screen.getByText("Editar transação")).toBeDefined();
-    expect(screen.getByLabelText<HTMLInputElement>("Descrição").value).toBe("Monthly rent");
-    expect(screen.getByLabelText("Categoria").textContent).toContain("Groceries");
+    expect(screen.getByLabelText<HTMLInputElement>("Descrição").value).toBe(
+      "Monthly rent",
+    );
+    expect(screen.getByLabelText("Categoria").textContent).toContain(
+      "Groceries",
+    );
   });
 });
 
@@ -939,7 +1127,10 @@ describe("TransactionFormDrawer", () => {
   };
 
   /** Edits one occurrence ("This one") and returns the PUT body. */
-  async function saveThisOne(user: ReturnType<typeof userEvent.setup>, requests: Request[]) {
+  async function saveThisOne(
+    user: ReturnType<typeof userEvent.setup>,
+    requests: Request[],
+  ) {
     await user.click(screen.getByRole("button", { name: "Save" }));
     const radio = await screen.findByRole("radio", { name: /^This one/ });
     const dialog = within(radio.closest<HTMLElement>("[role='dialog']")!);
@@ -951,11 +1142,19 @@ describe("TransactionFormDrawer", () => {
   async function renderOccurrence(transaction: Transaction) {
     server.use(
       transactionHandlers.series(definition),
-      transactionHandlers.updateSeries({ seriesId: "s-1", count: 1, occurrences: [transaction] }),
+      transactionHandlers.updateSeries({
+        seriesId: "s-1",
+        count: 1,
+        occurrences: [transaction],
+        skippedIds: [],
+      }),
     );
     renderDrawer({ mode: "edit", transaction, members: [lucas] });
     await waitFor(() =>
-      expect(screen.getByRole("button", { name: "Save" })).toHaveProperty("disabled", false),
+      expect(screen.getByRole("button", { name: "Save" })).toHaveProperty(
+        "disabled",
+        false,
+      ),
     );
   }
 
@@ -963,19 +1162,35 @@ describe("TransactionFormDrawer", () => {
     const user = userEvent.setup();
     const requests = recordRequests();
     server.use(
-      transactionHandlers.createSeries({ seriesId: "s-1", count: 1, occurrences: [confirmedOccurrence] }),
+      transactionHandlers.createSeries({
+        seriesId: "s-1",
+        count: 1,
+        occurrences: [confirmedOccurrence],
+        skippedIds: [],
+      }),
     );
     renderDrawer({ members: [lucas] });
 
     await user.type(screen.getByLabelText("Description"), "Electricity");
     await user.type(screen.getByLabelText("Amount"), "20000");
-    await user.click(screen.getByRole("checkbox", { name: "Repeat or split into installments?" }));
+    await user.click(
+      screen.getByRole("checkbox", {
+        name: "Repeat or split into installments?",
+      }),
+    );
     await user.click(screen.getByRole("button", { name: "Recurring" }));
 
-    expect(screen.getByRole("switch", { name: "Requires confirmation" }).getAttribute("aria-checked")).toBe("true");
+    expect(
+      screen
+        .getByRole("switch", { name: "Requires confirmation" })
+        .getAttribute("aria-checked"),
+    ).toBe("true");
     await user.click(screen.getByRole("button", { name: "Create" }));
 
-    expect(await sentBody(requests, "POST")).toMatchObject({ mode: "RECURRING", requiresConfirmation: true });
+    expect(await sentBody(requests, "POST")).toMatchObject({
+      mode: "RECURRING",
+      requiresConfirmation: true,
+    });
   });
 
   it("status keeps its value when another field changes", async () => {
@@ -983,12 +1198,24 @@ describe("TransactionFormDrawer", () => {
     const requests = recordRequests();
     await renderOccurrence({ ...confirmedOccurrence, status: "FORECAST" });
 
-    expect(screen.getByRole("button", { name: "Forecast" }).getAttribute("aria-pressed")).toBe("true");
-    expect(screen.getByRole("button", { name: "Actual" }).getAttribute("aria-pressed")).toBe("false");
+    expect(
+      screen
+        .getByRole("button", { name: "Forecast" })
+        .getAttribute("aria-pressed"),
+    ).toBe("true");
+    expect(
+      screen
+        .getByRole("button", { name: "Actual" })
+        .getAttribute("aria-pressed"),
+    ).toBe("false");
     const amount = screen.getByLabelText("Amount");
     await user.clear(amount);
     await user.type(amount, "18740");
-    expect(screen.getByRole("button", { name: "Forecast" }).getAttribute("aria-pressed")).toBe("true");
+    expect(
+      screen
+        .getByRole("button", { name: "Forecast" })
+        .getAttribute("aria-pressed"),
+    ).toBe("true");
 
     expect(await saveThisOne(user, requests)).toMatchObject({
       scope: "THIS_ONE",
@@ -1004,7 +1231,10 @@ describe("TransactionFormDrawer", () => {
 
     await user.click(screen.getByRole("button", { name: "Forecast" }));
 
-    expect(await saveThisOne(user, requests)).toMatchObject({ scope: "THIS_ONE", pivotConfirmed: false });
+    expect(await saveThisOne(user, requests)).toMatchObject({
+      scope: "THIS_ONE",
+      pivotConfirmed: false,
+    });
   });
 
   it("keeps a former member's share when saving", async () => {
@@ -1019,9 +1249,15 @@ describe("TransactionFormDrawer", () => {
       ],
     };
     server.use(transactionHandlers.update(shared));
-    renderDrawer({ mode: "edit", transaction: shared, members: [lucas, livia] });
+    renderDrawer({
+      mode: "edit",
+      transaction: shared,
+      members: [lucas, livia],
+    });
 
-    const former = await screen.findByRole("checkbox", { name: "Ana Lima (no longer in the plan)" });
+    const former = await screen.findByRole("checkbox", {
+      name: "Ana Lima (no longer in the plan)",
+    });
     expect(former.getAttribute("aria-checked")).toBe("true");
     await user.click(screen.getByRole("button", { name: "Save" }));
 
@@ -1047,7 +1283,11 @@ describe("TransactionFormDrawer", () => {
     server.use(transactionHandlers.update(shared));
     renderDrawer({ mode: "edit", transaction: shared, members: [lucas] });
 
-    expect(await screen.findByRole("checkbox", { name: "Ana Lima (no longer in the plan)" })).toBeTruthy();
+    expect(
+      await screen.findByRole("checkbox", {
+        name: "Ana Lima (no longer in the plan)",
+      }),
+    ).toBeTruthy();
     const amount = screen.getByLabelText("Amount");
     await user.clear(amount);
     await user.type(amount, "12000");
@@ -1063,11 +1303,16 @@ describe("TransactionFormDrawer", () => {
     renderDrawer({ members: [lucas] });
 
     // A new transaction opens on today's date, so a clear button would show if the field allowed it.
-    expect((screen.getByLabelText("Date") as HTMLInputElement).value).not.toBe("");
+    expect((screen.getByLabelText("Date") as HTMLInputElement).value).not.toBe(
+      "",
+    );
     expect(screen.queryByRole("button", { name: "Clear date" })).toBeNull();
   });
 
-  async function chooseKind(user: ReturnType<typeof userEvent.setup>, name: string) {
+  async function chooseKind(
+    user: ReturnType<typeof userEvent.setup>,
+    name: string,
+  ) {
     await user.click(screen.getByRole("combobox", { name: "Movement kind" }));
     await user.click(await screen.findByRole("option", { name }));
   }
@@ -1075,14 +1320,26 @@ describe("TransactionFormDrawer", () => {
   it("saves a neutral kind without category or split", async () => {
     const user = userEvent.setup();
     const requests = recordRequests();
-    const food: Category = { id: 1, version: 0, type: "DEBIT", description: "Food" };
-    server.use(transactionHandlers.create({ ...savedTransaction, kind: "CARD_BILL_PAYMENT" }));
+    const food: Category = {
+      id: 1,
+      version: 0,
+      type: "DEBIT",
+      description: "Food",
+    };
+    server.use(
+      transactionHandlers.create({
+        ...savedTransaction,
+        kind: "CARD_BILL_PAYMENT",
+      }),
+    );
     renderDrawer({ members: [lucas, livia], categories: [food] });
     await user.type(screen.getByLabelText("Description"), "Card bill");
     await user.type(screen.getByLabelText("Amount"), "150000");
     await user.click(screen.getByLabelText("Category"));
     await user.click(await screen.findByRole("option", { name: "Food" }));
-    await user.click(await screen.findByRole("button", { name: "Someone else" }));
+    await user.click(
+      await screen.findByRole("button", { name: "Someone else" }),
+    );
 
     await chooseKind(user, "Card bill");
 
@@ -1112,11 +1369,18 @@ describe("TransactionFormDrawer", () => {
       participants: [{ id: livia.userId, name: "Livia", shareAmount: 500 }],
     };
     server.use(transactionHandlers.update(livias));
-    renderDrawer({ mode: "edit", transaction: livias, members: [lucas, livia] });
+    renderDrawer({
+      mode: "edit",
+      transaction: livias,
+      members: [lucas, livia],
+    });
 
     // The members load first: a form reset after them would drop what is typed.
     await waitFor(() =>
-      expect(screen.getByRole("button", { name: "Save" })).toHaveProperty("disabled", false),
+      expect(screen.getByRole("button", { name: "Save" })).toHaveProperty(
+        "disabled",
+        false,
+      ),
     );
     await user.clear(screen.getByLabelText("Description"));
     await user.type(screen.getByLabelText("Description"), "Pix to Lucas");
@@ -1133,8 +1397,19 @@ describe("TransactionFormDrawer", () => {
   it("keeps the category of a refund, from the expense categories", async () => {
     const user = userEvent.setup();
     const requests = recordRequests();
-    const food: Category = { id: 1, version: 0, type: "DEBIT", description: "Food" };
-    server.use(transactionHandlers.create({ ...savedTransaction, type: "CREDIT", kind: "REFUND" }));
+    const food: Category = {
+      id: 1,
+      version: 0,
+      type: "DEBIT",
+      description: "Food",
+    };
+    server.use(
+      transactionHandlers.create({
+        ...savedTransaction,
+        type: "CREDIT",
+        kind: "REFUND",
+      }),
+    );
     renderDrawer({ members: [lucas], categories: [food] });
     await user.type(screen.getByLabelText("Description"), "Pizza back");
     await user.type(screen.getByLabelText("Amount"), "5000");
@@ -1168,7 +1443,9 @@ describe("TransactionFormDrawer", () => {
     server.use(transactionHandlers.update(saved));
     renderDrawer({ mode: "edit", transaction: saved, members: [lucas, livia] });
 
-    expect(screen.getByRole("combobox", { name: "Movement kind" }).textContent).toContain("Savings");
+    expect(
+      screen.getByRole("combobox", { name: "Movement kind" }).textContent,
+    ).toContain("Savings");
     expect(screen.queryByLabelText("Category")).toBeNull();
     await user.click(screen.getByRole("button", { name: "Save" }));
 
@@ -1177,22 +1454,40 @@ describe("TransactionFormDrawer", () => {
   });
 
   it("one-off shows no confirmation controls", () => {
-    renderDrawer({ mode: "edit", transaction: savedTransaction, members: [lucas] });
+    renderDrawer({
+      mode: "edit",
+      transaction: savedTransaction,
+      members: [lucas],
+    });
 
-    expect(screen.queryByRole("switch", { name: "Requires confirmation" })).toBeNull();
+    expect(
+      screen.queryByRole("switch", { name: "Requires confirmation" }),
+    ).toBeNull();
     expect(screen.queryByRole("button", { name: "Forecast" })).toBeNull();
   });
 });
 
-const mae: Contact = { id: 7, name: "Mãe", archived: false, owed: 500, credit: 0, version: 0 };
+const mae: Contact = {
+  id: 7,
+  name: "Mãe",
+  archived: false,
+  owed: 500,
+  credit: 0,
+  version: 0,
+};
 
 // The amount field writes a no-break space after the currency symbol.
 function fieldAmount(label: string) {
-  return screen.getByLabelText<HTMLInputElement>(label).value.replace(/\s/g, " ");
+  return screen
+    .getByLabelText<HTMLInputElement>(label)
+    .value.replace(/\s/g, " ");
 }
 
 function isChecked(name: string) {
-  return screen.getByRole("checkbox", { name }).getAttribute("aria-checked") === "true";
+  return (
+    screen.getByRole("checkbox", { name }).getAttribute("aria-checked") ===
+    "true"
+  );
 }
 
 describe("TransactionFormDrawer contacts", () => {
@@ -1210,7 +1505,9 @@ describe("TransactionFormDrawer contacts", () => {
 
     await openSplit(user);
 
-    const names = screen.getAllByRole("checkbox").map((box) => box.getAttribute("aria-label"));
+    const names = screen
+      .getAllByRole("checkbox")
+      .map((box) => box.getAttribute("aria-label"));
     expect(names.filter((name) => name !== null)).toEqual([
       "Lucas",
       "Livia",
@@ -1236,7 +1533,10 @@ describe("TransactionFormDrawer contacts", () => {
 
     const body = await sentBody(requests, "POST");
     expect(body).toMatchObject({ amount: 80, splitMode: "EQUAL" });
-    expect(body.participants).toEqual([{ memberId: lucas.userId }, { contactId: mae.id }]);
+    expect(body.participants).toEqual([
+      { memberId: lucas.userId },
+      { contactId: mae.id },
+    ]);
   });
 
   it("offers a plan of one member the split when it has a contact", async () => {
@@ -1247,13 +1547,21 @@ describe("TransactionFormDrawer contacts", () => {
 
   it("offers no contact to a contributor", async () => {
     const requests = recordRequests();
-    renderDrawer({ members: [lucas, livia], contacts: [mae], role: "CONTRIBUTOR" });
+    renderDrawer({
+      members: [lucas, livia],
+      contacts: [mae],
+      role: "CONTRIBUTOR",
+    });
 
     await screen.findByLabelText("Description");
 
     expect(screen.queryByRole("button", { name: "Split" })).toBeNull();
     expect(screen.queryByText("Mãe")).toBeNull();
-    expect(requests.some((request) => new URL(request.url).pathname.endsWith("/contacts"))).toBe(false);
+    expect(
+      requests.some((request) =>
+        new URL(request.url).pathname.endsWith("/contacts"),
+      ),
+    ).toBe(false);
   });
 });
 
@@ -1270,14 +1578,30 @@ describe("TransactionFormDrawer repayment", () => {
         month: "2026-11",
         repayments: [],
         shares: [
-          { participantId: 21, transactionId: 2, date: "2026-11-10", description: "Dinner", share: 300, allocated: 0, status: "OPEN" },
+          {
+            participantId: 21,
+            transactionId: 2,
+            date: "2026-11-10",
+            description: "Dinner",
+            share: 300,
+            allocated: 0,
+            status: "OPEN",
+          },
         ],
       },
       {
         month: "2026-10",
         repayments: [],
         shares: [
-          { participantId: 20, transactionId: 1, date: "2026-10-05", description: "Market", share: 200, allocated: 0, status: "OPEN" },
+          {
+            participantId: 20,
+            transactionId: 1,
+            date: "2026-10-05",
+            description: "Market",
+            share: 200,
+            allocated: 0,
+            status: "OPEN",
+          },
         ],
       },
     ],
@@ -1286,7 +1610,9 @@ describe("TransactionFormDrawer repayment", () => {
   async function chooseKind(user: ReturnType<typeof userEvent.setup>) {
     await user.click(screen.getByRole("button", { name: "Credit" }));
     await user.click(screen.getByRole("combobox", { name: "Movement kind" }));
-    await user.click(await screen.findByRole("option", { name: "Contact payment" }));
+    await user.click(
+      await screen.findByRole("option", { name: "Contact payment" }),
+    );
   }
 
   async function chooseContact(user: ReturnType<typeof userEvent.setup>) {
@@ -1298,7 +1624,10 @@ describe("TransactionFormDrawer repayment", () => {
   it("turns an income into a contact payment", async () => {
     const user = userEvent.setup();
     const requests = recordRequests();
-    server.use(contactHandlers.statement(statement), transactionHandlers.create({ ...savedTransaction, type: "CREDIT" }));
+    server.use(
+      contactHandlers.statement(statement),
+      transactionHandlers.create({ ...savedTransaction, type: "CREDIT" }),
+    );
     renderDrawer({ members: [lucas], contacts: [mae] });
     await user.type(screen.getByLabelText("Description"), "Pix from Mãe");
 
@@ -1336,7 +1665,10 @@ describe("TransactionFormDrawer repayment", () => {
   it("gives the payment one receiving member whatever split came before, and lets the user choose who", async () => {
     const user = userEvent.setup();
     const requests = recordRequests();
-    server.use(contactHandlers.statement(statement), transactionHandlers.create({ ...savedTransaction, type: "CREDIT" }));
+    server.use(
+      contactHandlers.statement(statement),
+      transactionHandlers.create({ ...savedTransaction, type: "CREDIT" }),
+    );
     renderDrawer({ members: [lucas, livia], contacts: [mae] });
     await user.type(screen.getByLabelText("Description"), "Pix from Mãe");
     await user.type(screen.getByLabelText("Amount"), "10000");
@@ -1352,7 +1684,11 @@ describe("TransactionFormDrawer repayment", () => {
     await user.click(screen.getByRole("button", { name: "Create" }));
 
     const body = await sentBody(requests, "POST");
-    expect(body).toMatchObject({ kind: "REPAYMENT", splitMode: "EQUAL", participants: [{ memberId: livia.userId }] });
+    expect(body).toMatchObject({
+      kind: "REPAYMENT",
+      splitMode: "EQUAL",
+      participants: [{ memberId: livia.userId }],
+    });
   });
 
   it("shows the excess as credit", async () => {
@@ -1393,7 +1729,16 @@ describe("TransactionFormDrawer repayment", () => {
       ...statement,
       months: [
         statement.months[0],
-        { ...statement.months[1], shares: [{ ...statement.months[1].shares[0], allocated: 200, status: "PAID" }] },
+        {
+          ...statement.months[1],
+          shares: [
+            {
+              ...statement.months[1].shares[0],
+              allocated: 200,
+              status: "PAID",
+            },
+          ],
+        },
       ],
     };
     const stored: Transaction = {
@@ -1408,8 +1753,16 @@ describe("TransactionFormDrawer repayment", () => {
         allocations: [{ participantId: 20, transactionId: 1, amount: 200 }],
       },
     };
-    server.use(contactHandlers.statement(settled), transactionHandlers.update(stored));
-    renderDrawer({ mode: "edit", transaction: stored, members: [lucas], contacts: [mae] });
+    server.use(
+      contactHandlers.statement(settled),
+      transactionHandlers.update(stored),
+    );
+    renderDrawer({
+      mode: "edit",
+      transaction: stored,
+      members: [lucas],
+      contacts: [mae],
+    });
 
     await screen.findByRole("checkbox", { name: "Market" });
     expect(isChecked("Market")).toBe(true);
@@ -1431,7 +1784,9 @@ describe("TransactionFormDrawer repayment", () => {
     await user.click(screen.getByRole("combobox", { name: "Movement kind" }));
 
     expect(await screen.findByRole("option", { name: "Refund" })).toBeTruthy();
-    expect(screen.queryByRole("option", { name: "Contact payment" })).toBeNull();
+    expect(
+      screen.queryByRole("option", { name: "Contact payment" }),
+    ).toBeNull();
   });
 });
 
@@ -1442,14 +1797,21 @@ describe("TransactionFormDrawer", () => {
     const user = userEvent.setup();
     const requests = recordRequests();
     server.use(
-      transactionHandlers.createSeries({ seriesId: "s-1", count: 1, occurrences: [savedTransaction] }),
+      transactionHandlers.createSeries({
+        seriesId: "s-1",
+        count: 1,
+        occurrences: [savedTransaction],
+        skippedIds: [],
+      }),
     );
     renderDrawer({ members: [lucas] });
 
     await user.type(screen.getByLabelText("Description"), "Market");
     await user.type(screen.getByLabelText("Amount"), "9990");
     await user.click(
-      screen.getByRole("checkbox", { name: "Repeat or split into installments?" }),
+      screen.getByRole("checkbox", {
+        name: "Repeat or split into installments?",
+      }),
     );
     await user.click(screen.getByRole("button", { name: "Recurring" }));
 
@@ -1492,10 +1854,16 @@ describe("TransactionFormDrawer", () => {
     renderDrawer({ mode: "edit", transaction: occurrence, members: [lucas] });
 
     await waitFor(() =>
-      expect(screen.getByRole("button", { name: "Save" })).toHaveProperty("disabled", false),
+      expect(screen.getByRole("button", { name: "Save" })).toHaveProperty(
+        "disabled",
+        false,
+      ),
     );
 
     expect(screen.getByText("Items")).toBeTruthy();
-    expect(screen.getByLabelText("Item 1 description")).toHaveProperty("value", "Milk");
+    expect(screen.getByLabelText("Item 1 description")).toHaveProperty(
+      "value",
+      "Milk",
+    );
   });
 });

@@ -848,6 +848,9 @@ public class TransactionService {
         combined.forEach(row -> fitAllocations(row, ctx));
 
         return TransactionSeriesResponse.from(
-                combined, transaction -> permissions(transaction, ctx), userService.today(ctx.userId()));
+                combined,
+                result.skipped(),
+                transaction -> permissions(transaction, ctx),
+                userService.today(ctx.userId()));
     }
 }

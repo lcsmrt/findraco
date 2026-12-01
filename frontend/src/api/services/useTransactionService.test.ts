@@ -36,7 +36,12 @@ import {
 } from "./useTransactionService";
 
 function planContext(activePlanId: number | null): PlanContextValue {
-  return { activePlanId, setActivePlanId: () => {}, plans: [], isLoading: false };
+  return {
+    activePlanId,
+    setActivePlanId: () => {},
+    plans: [],
+    isLoading: false,
+  };
 }
 
 const plan5 = planContext(5);
@@ -65,7 +70,12 @@ const body: CreateTransactionRequest["body"] = {
   startDate: "2026-10-01",
 };
 
-const series: TransactionSeriesResponse = { seriesId: "s1", count: 1, occurrences: [transaction] };
+const series: TransactionSeriesResponse = {
+  seriesId: "s1",
+  count: 1,
+  occurrences: [transaction],
+  skippedIds: [],
+};
 
 const definition: RecurrenceDefinitionResponse = {
   id: 3,
@@ -93,7 +103,9 @@ function seedLists(client: QueryClient) {
   client.setQueryData(["transactions", 5, undefined], { content: [] });
   client.setQueryData(["categoryUsage", 5, 12], { transactions: 1 });
   client.setQueryData(["categorySpending", 5, { startDate: "2026-10-01" }], []);
-  client.setQueryData(["dashboardSummary", 5, { startDate: "2026-10-01" }], { totalIncome: 0 });
+  client.setQueryData(["dashboardSummary", 5, { startDate: "2026-10-01" }], {
+    totalIncome: 0,
+  });
   client.setQueryData(["dashboardTrend", 5, { months: 6 }], []);
   client.setQueryData(["transactionTrash", 5, undefined], { content: [] });
   client.setQueryData(["neutralCandidates", 5, undefined], { content: [] });
@@ -107,15 +119,27 @@ function invalidated(client: QueryClient) {
   return {
     lists: client.getQueryState(["transactions", 5, undefined])?.isInvalidated,
     usage: client.getQueryState(["categoryUsage", 5, 12])?.isInvalidated,
-    spending: client.getQueryState(["categorySpending", 5, { startDate: "2026-10-01" }])?.isInvalidated,
-    summary: client.getQueryState(["dashboardSummary", 5, { startDate: "2026-10-01" }])?.isInvalidated,
-    trend: client.getQueryState(["dashboardTrend", 5, { months: 6 }])?.isInvalidated,
-    trash: client.getQueryState(["transactionTrash", 5, undefined])?.isInvalidated,
-    candidates: client.getQueryState(["neutralCandidates", 5, undefined])?.isInvalidated,
+    spending: client.getQueryState([
+      "categorySpending",
+      5,
+      { startDate: "2026-10-01" },
+    ])?.isInvalidated,
+    summary: client.getQueryState([
+      "dashboardSummary",
+      5,
+      { startDate: "2026-10-01" },
+    ])?.isInvalidated,
+    trend: client.getQueryState(["dashboardTrend", 5, { months: 6 }])
+      ?.isInvalidated,
+    trash: client.getQueryState(["transactionTrash", 5, undefined])
+      ?.isInvalidated,
+    candidates: client.getQueryState(["neutralCandidates", 5, undefined])
+      ?.isInvalidated,
     contacts: client.getQueryState(["contacts", 5, false])?.isInvalidated,
     statement: client.getQueryState(["contactStatement", 5, 7])?.isInvalidated,
     series: client.getQueryState(["transactionSeries", 5, "s1"])?.isInvalidated,
-    otherSeries: client.getQueryState(["transactionSeries", 5, "other"])?.isInvalidated,
+    otherSeries: client.getQueryState(["transactionSeries", 5, "other"])
+      ?.isInvalidated,
   };
 }
 
@@ -167,7 +191,17 @@ describe("useGetTransactions", () => {
 
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
     expect(requests.map(sent)).toEqual([
-      ["GET", path, { page: "0", size: "10", sortBy: "amount", sortDirection: "desc", type: "DEBIT" }],
+      [
+        "GET",
+        path,
+        {
+          page: "0",
+          size: "10",
+          sortBy: "amount",
+          sortDirection: "desc",
+          type: "DEBIT",
+        },
+      ],
     ]);
     expect(result.current.data).toEqual(page);
   });
@@ -178,7 +212,10 @@ describe("useGetTransactionSeries", () => {
     server.use(handlers.series(definition));
     const requests = recordRequests();
 
-    const { result } = renderHookWithProviders(() => useGetTransactionSeries("s1"), { plan: plan5 });
+    const { result } = renderHookWithProviders(
+      () => useGetTransactionSeries("s1"),
+      { plan: plan5 },
+    );
 
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
     expect(requests.map(sent)).toEqual([["GET", `${path}/series/s1`, {}]]);
@@ -192,10 +229,13 @@ describe("transaction mutations", () => {
     const requests = recordRequests();
     const onSuccess = vi.fn();
 
-    const { result, queryClient } = renderHookWithProviders(() => useCreateTransaction({ onSuccess }), {
-      plan: plan5,
-      seed: seedLists,
-    });
+    const { result, queryClient } = renderHookWithProviders(
+      () => useCreateTransaction({ onSuccess }),
+      {
+        plan: plan5,
+        seed: seedLists,
+      },
+    );
     result.current.mutate({ body });
 
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
@@ -211,15 +251,25 @@ describe("transaction mutations", () => {
     server.use(handlers.update(transaction));
     const requests = recordRequests();
 
-    const { result, queryClient } = renderHookWithProviders(() => useUpdateTransaction(), {
-      plan: plan5,
-      seed: seedLists,
+    const { result, queryClient } = renderHookWithProviders(
+      () => useUpdateTransaction(),
+      {
+        plan: plan5,
+        seed: seedLists,
+      },
+    );
+    result.current.mutate({
+      params: { id: 40 },
+      body: { ...body, items: [], version: 3 },
     });
-    result.current.mutate({ params: { id: 40 }, body: { ...body, items: [], version: 3 } });
 
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
     expect(requests.map(sent)).toEqual([["PUT", `${path}/40`, {}]]);
-    expect(await requests[0].json()).toEqual({ ...body, items: [], version: 3 });
+    expect(await requests[0].json()).toEqual({
+      ...body,
+      items: [],
+      version: 3,
+    });
     expect(result.current.data).toEqual(transaction);
     expect(invalidated(queryClient)).toMatchObject(transactionData);
     expect(toast.success).toHaveBeenCalledWith("Transaction updated.");
@@ -230,16 +280,22 @@ describe("transaction mutations", () => {
     const requests = recordRequests();
     const onSuccess = vi.fn();
 
-    const { result, queryClient } = renderHookWithProviders(() => useDeleteTransaction({ onSuccess }), {
-      plan: plan5,
-      seed: seedLists,
-    });
+    const { result, queryClient } = renderHookWithProviders(
+      () => useDeleteTransaction({ onSuccess }),
+      {
+        plan: plan5,
+        seed: seedLists,
+      },
+    );
     result.current.mutate(40);
 
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
     expect(requests.map(sent)).toEqual([["DELETE", `${path}/40`, {}]]);
     expect(invalidated(queryClient)).toMatchObject(transactionData);
-    expect(toast.success).toHaveBeenCalledWith("Transaction deleted.", expect.anything());
+    expect(toast.success).toHaveBeenCalledWith(
+      "Transaction deleted.",
+      expect.anything(),
+    );
     expect(onSuccess).toHaveBeenCalledWith({ deletionId: 1 }, 40);
   });
 
@@ -247,9 +303,14 @@ describe("transaction mutations", () => {
     server.use(handlers.importCsv({ imported: 12, skippedDuplicates: 3 }));
     const requests = recordRequests();
     const onSuccess = vi.fn();
-    const file = new File(["date,amount\n"], "nubank.csv", { type: "text/csv" });
+    const file = new File(["date,amount\n"], "nubank.csv", {
+      type: "text/csv",
+    });
 
-    const { result } = renderHookWithProviders(() => useImportNubankCsv({ onSuccess }), { plan: plan5 });
+    const { result } = renderHookWithProviders(
+      () => useImportNubankCsv({ onSuccess }),
+      { plan: plan5 },
+    );
     result.current.mutate(file);
 
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
@@ -257,13 +318,21 @@ describe("transaction mutations", () => {
     // reads, so the request arrives as the text "[object FormData]" here, never in a browser.
     expect(requests.map(sent)).toEqual([["POST", `${path}/import`, {}]]);
     expect(result.current.data).toEqual({ imported: 12, skippedDuplicates: 3 });
-    expect(onSuccess).toHaveBeenCalledWith({ imported: 12, skippedDuplicates: 3 }, file);
+    expect(onSuccess).toHaveBeenCalledWith(
+      { imported: 12, skippedDuplicates: 3 },
+      file,
+    );
   });
 });
 
 describe("confirmTransaction", () => {
   it("posts amount, date and version", async () => {
-    const confirmed: Transaction = { ...transaction, amount: 187.4, startDate: "2026-10-12", status: "ACTUAL" };
+    const confirmed: Transaction = {
+      ...transaction,
+      amount: 187.4,
+      startDate: "2026-10-12",
+      status: "ACTUAL",
+    };
     server.use(handlers.confirm(confirmed));
     const requests = recordRequests();
     const onSuccess = vi.fn();
@@ -272,15 +341,22 @@ describe("confirmTransaction", () => {
       body: { amount: 187.4, startDate: "2026-10-12", version: 3 },
     };
 
-    const { result, queryClient } = renderHookWithProviders(() => useConfirmTransaction({ onSuccess }), {
-      plan: plan5,
-      seed: seedLists,
-    });
+    const { result, queryClient } = renderHookWithProviders(
+      () => useConfirmTransaction({ onSuccess }),
+      {
+        plan: plan5,
+        seed: seedLists,
+      },
+    );
     result.current.mutate(request);
 
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
     expect(requests.map(sent)).toEqual([["POST", `${path}/40/confirm`, {}]]);
-    expect(await requests[0].json()).toEqual({ amount: 187.4, startDate: "2026-10-12", version: 3 });
+    expect(await requests[0].json()).toEqual({
+      amount: 187.4,
+      startDate: "2026-10-12",
+      version: 3,
+    });
     expect(result.current.data).toEqual(confirmed);
     expect(invalidated(queryClient)).toMatchObject(transactionData);
     expect(toast.success).toHaveBeenCalledWith("Transaction confirmed.");
@@ -289,7 +365,12 @@ describe("confirmTransaction", () => {
 });
 
 describe("series mutations", () => {
-  const seriesBody = { ...body, mode: "INSTALLMENT" as const, parcelsNumber: 3, currentParcel: 1 };
+  const seriesBody = {
+    ...body,
+    mode: "INSTALLMENT" as const,
+    parcelsNumber: 3,
+    currentParcel: 1,
+  };
 
   it(`create POSTs the series body, returns the series, refreshes the transaction, dashboard and category data and shows "Series created." (NAV-02 AC 3, 4; NAV-05 AC 2)`, async () => {
     server.use(handlers.createSeries(series));
@@ -317,7 +398,12 @@ describe("series mutations", () => {
     const onSuccess = vi.fn();
     const request: UpdateTransactionSeriesRequest = {
       params: { seriesId: "s1" },
-      body: { scope: "THIS_AND_FOLLOWING", pivotOccurrenceId: 40, series: seriesBody, version: 2 },
+      body: {
+        scope: "THIS_AND_FOLLOWING",
+        pivotOccurrenceId: 40,
+        series: seriesBody,
+        version: 2,
+      },
     };
 
     const { result, queryClient } = renderHookWithProviders(
@@ -330,7 +416,11 @@ describe("series mutations", () => {
     expect(requests.map(sent)).toEqual([["PUT", `${path}/series/s1`, {}]]);
     expect(await requests[0].json()).toEqual(request.body);
     expect(result.current.data).toEqual(series);
-    expect(invalidated(queryClient)).toEqual({ ...transactionData, series: true, otherSeries: false });
+    expect(invalidated(queryClient)).toEqual({
+      ...transactionData,
+      series: true,
+      otherSeries: false,
+    });
     expect(toast.success).toHaveBeenCalledWith("Series updated.");
     expect(onSuccess).toHaveBeenCalledWith(series, request);
   });
@@ -339,7 +429,11 @@ describe("series mutations", () => {
     server.use(handlers.removeSeries());
     const requests = recordRequests();
     const onSuccess = vi.fn();
-    const request = { seriesId: "s1", scope: "THIS_AND_FOLLOWING" as const, pivotOccurrenceId: 40 };
+    const request = {
+      seriesId: "s1",
+      scope: "THIS_AND_FOLLOWING" as const,
+      pivotOccurrenceId: 40,
+    };
 
     const { result, queryClient } = renderHookWithProviders(
       () => useDeleteTransactionSeries({ onSuccess }),
@@ -349,25 +443,41 @@ describe("series mutations", () => {
 
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
     expect(requests.map(sent)).toEqual([
-      ["DELETE", `${path}/series/s1`, { scope: "THIS_AND_FOLLOWING", pivotOccurrenceId: "40" }],
+      [
+        "DELETE",
+        `${path}/series/s1`,
+        { scope: "THIS_AND_FOLLOWING", pivotOccurrenceId: "40" },
+      ],
     ]);
-    expect(invalidated(queryClient)).toEqual({ ...transactionData, series: true, otherSeries: false });
-    expect(toast.success).toHaveBeenCalledWith("Series deleted.", expect.anything());
+    expect(invalidated(queryClient)).toEqual({
+      ...transactionData,
+      series: true,
+      otherSeries: false,
+    });
+    expect(toast.success).toHaveBeenCalledWith(
+      "Series deleted.",
+      expect.anything(),
+    );
     expect(onSuccess).toHaveBeenCalledWith({ deletionId: 1 }, request);
   });
 
-  it("restore POSTs the deletion's restore URL, refreshes the transaction data and the trash and shows \"Transaction restored.\"", async () => {
+  it('restore POSTs the deletion\'s restore URL, refreshes the transaction data and the trash and shows "Transaction restored."', async () => {
     server.use(handlers.restore(6));
     const requests = recordRequests();
 
-    const { result, queryClient } = renderHookWithProviders(() => useRestoreDeletion(), {
-      plan: plan5,
-      seed: seedLists,
-    });
+    const { result, queryClient } = renderHookWithProviders(
+      () => useRestoreDeletion(),
+      {
+        plan: plan5,
+        seed: seedLists,
+      },
+    );
     result.current.mutate(9);
 
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
-    expect(requests.map(sent)).toEqual([["POST", `${path}/trash/9/restore`, {}]]);
+    expect(requests.map(sent)).toEqual([
+      ["POST", `${path}/trash/9/restore`, {}],
+    ]);
     expect(result.current.data).toEqual({ restored: 6 });
     expect(invalidated(queryClient)).toMatchObject(transactionData);
     expect(toast.success).toHaveBeenCalledWith("Transaction restored.");
@@ -399,12 +509,17 @@ describe("useGetTransactionTrash", () => {
     server.use(handlers.trash(page));
     const requests = recordRequests();
 
-    const { result } = renderHookWithProviders(() => useGetTransactionTrash({ page: 0, size: 20 }), {
-      plan: plan5,
-    });
+    const { result } = renderHookWithProviders(
+      () => useGetTransactionTrash({ page: 0, size: 20 }),
+      {
+        plan: plan5,
+      },
+    );
 
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
-    expect(requests.map(sent)).toEqual([["GET", `${path}/trash`, { page: "0", size: "20" }]]);
+    expect(requests.map(sent)).toEqual([
+      ["GET", `${path}/trash`, { page: "0", size: "20" }],
+    ]);
     expect(result.current.data).toEqual(page);
   });
 });
@@ -424,28 +539,44 @@ describe("neutral candidates", () => {
     server.use(handlers.neutralCandidates(page));
     const requests = recordRequests();
 
-    const { result } = renderHookWithProviders(() => useGetNeutralCandidates({ page: 0, size: 50 }), {
-      plan: plan5,
-    });
+    const { result } = renderHookWithProviders(
+      () => useGetNeutralCandidates({ page: 0, size: 50 }),
+      {
+        plan: plan5,
+      },
+    );
 
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
-    expect(requests.map(sent)).toEqual([["GET", `${path}/neutral-candidates`, { page: "0", size: "50" }]]);
+    expect(requests.map(sent)).toEqual([
+      ["GET", `${path}/neutral-candidates`, { page: "0", size: "50" }],
+    ]);
     expect(result.current.data).toEqual(page);
   });
 
-  it("applying a kind POSTs the kind and version, refreshes the transaction data and the review and shows \"Movement marked.\"", async () => {
-    server.use(handlers.setKind({ ...transaction, kind: "TRANSFER", version: 1 }));
+  it('applying a kind POSTs the kind and version, refreshes the transaction data and the review and shows "Movement marked."', async () => {
+    server.use(
+      handlers.setKind({ ...transaction, kind: "TRANSFER", version: 1 }),
+    );
     const requests = recordRequests();
 
-    const { result, queryClient } = renderHookWithProviders(() => useSetTransactionKind(), {
-      plan: plan5,
-      seed: seedLists,
+    const { result, queryClient } = renderHookWithProviders(
+      () => useSetTransactionKind(),
+      {
+        plan: plan5,
+        seed: seedLists,
+      },
+    );
+    result.current.mutate({
+      params: { id: 40 },
+      body: { kind: "TRANSFER", version: 0 },
     });
-    result.current.mutate({ params: { id: 40 }, body: { kind: "TRANSFER", version: 0 } });
 
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
     expect(requests.map(sent)).toEqual([["POST", `${path}/40/kind`, {}]]);
-    expect(await requests[0].clone().json()).toEqual({ kind: "TRANSFER", version: 0 });
+    expect(await requests[0].clone().json()).toEqual({
+      kind: "TRANSFER",
+      version: 0,
+    });
     expect(result.current.data).toMatchObject({ kind: "TRANSFER", version: 1 });
     expect(invalidated(queryClient)).toMatchObject(transactionData);
     expect(toast.success).toHaveBeenCalledWith("Movement marked.");

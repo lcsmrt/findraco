@@ -126,10 +126,7 @@ public final class McpUpdateCopy {
                 stored.version());
     }
 
-    private static String seriesDescription(@Nullable String description, RecurrenceDefinitionResponse series) {
-        if (description == null) {
-            return series.description();
-        }
+    private static String seriesDescription(String description, RecurrenceDefinitionResponse series) {
         return series.mode() == RecurrenceMode.INSTALLMENT
                 ? INSTALLMENT_SUFFIX_WITH_SPACE.matcher(description).replaceFirst("")
                 : description;
@@ -146,8 +143,9 @@ public final class McpUpdateCopy {
     }
 
     /**
-     * The edit of the series {@code stored} belongs to, under {@code scope}: the series as stored with the changed
-     * fields on top, as the app's series form sends it. The occurrence's own date moves through {@code pivotDate};
+     * The edit of the series {@code stored} belongs to, under {@code scope}: the occurrence as stored with the changed
+     * fields on top, as the app's series form sends it, so a field left out takes the occurrence's value and not an
+     * older one the series template may still hold. The series keeps its own pattern (mode, start, parcels, end). The occurrence's own date moves through {@code pivotDate};
      * its items stay unless {@code items} replaces them (an empty list removes them). A description loses a
      * trailing "(k/N)", which the series adds to each parcel itself. With {@code participants} the series splits
      * equally between them instead of its stored split.
@@ -169,23 +167,27 @@ public final class McpUpdateCopy {
                 stored.id(),
                 new CreateSeriesRequest(
                         series.type(),
-                        amount != null ? amount : series.amount(),
-                        seriesDescription(description, series),
-                        changeCategory ? categoryId : series.categoryId(),
+                        amount != null ? amount : stored.amount(),
+                        seriesDescription(description != null ? description : stored.description(), series),
+                        changeCategory
+                                ? categoryId
+                                : stored.category() == null
+                                        ? null
+                                        : stored.category().id(),
                         series.mode(),
                         series.startDate(),
                         installments ? series.parcelsNumber() : null,
                         null,
                         series.interval(),
                         installments ? null : series.endDate(),
-                        participants != null ? SplitMode.EQUAL : series.splitMode(),
+                        participants != null ? SplitMode.EQUAL : stored.splitMode(),
                         participants != null
                                 ? participants
-                                : series.participants().stream()
+                                : stored.participants().stream()
                                         .map(participant -> new TransactionParticipantRequest(
-                                                participant.memberId(),
+                                                participant.id(),
                                                 participant.contactId(),
-                                                series.splitMode() == SplitMode.EXACT
+                                                stored.splitMode() == SplitMode.EXACT
                                                         ? participant.shareAmount()
                                                         : null))
                                         .toList(),
