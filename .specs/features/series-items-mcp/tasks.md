@@ -128,7 +128,7 @@ T8 → T9
 
 **Done when**:
 
-- [ ] C15 passes
+- [x] C15 passes
 - [ ] Phase build gate green
 
 **Tests**: integration

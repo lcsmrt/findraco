@@ -52,6 +52,26 @@ public interface RecurrenceDefinitionRepository extends JpaRepository<Recurrence
     @Query("UPDATE VERSIONED RecurrenceDefinition rd SET rd.category = NULL WHERE rd.category = :source")
     int clearCategory(@Param("source") Category source);
 
+    // A series' items are part of its definition, so this repository reads and moves them, as the transaction
+    // repository does for transaction items.
+    @Query("SELECT COUNT(it) FROM RecurrenceDefinitionItem it "
+            + "WHERE it.category = :category AND it.definition.deletion IS NULL")
+    long countItemsByCategory(@Param("category") Category category);
+
+    // Moving an item changes its definition: the version goes up first, while the items still point at the source.
+    @Modifying(flushAutomatically = true)
+    @Query("UPDATE RecurrenceDefinition rd SET rd.version = rd.version + 1 "
+            + "WHERE rd IN (SELECT it.definition FROM RecurrenceDefinitionItem it WHERE it.category = :source)")
+    int bumpVersionsOfItemsIn(@Param("source") Category source);
+
+    @Modifying(flushAutomatically = true)
+    @Query("UPDATE RecurrenceDefinitionItem it SET it.category = :target WHERE it.category = :source")
+    int reassignItemCategory(@Param("source") Category source, @Param("target") Category target);
+
+    @Modifying(flushAutomatically = true)
+    @Query("UPDATE RecurrenceDefinitionItem it SET it.category = NULL WHERE it.category = :source")
+    int clearItemCategory(@Param("source") Category source);
+
     // Top-up due-set: open-ended RECURRING definitions whose mark has not reached the requested date.
     // The mark moves to that date whether or not an occurrence fell in the window, so a definition is
     // not due again until the horizon moves. Bounded series never match. Locked PESSIMISTIC_WRITE so a

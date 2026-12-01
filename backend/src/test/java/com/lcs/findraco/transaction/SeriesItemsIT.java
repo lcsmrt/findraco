@@ -322,6 +322,52 @@ class SeriesItemsIT extends AbstractIntegrationTest {
                 .isZero();
     }
 
+    @Test
+    void categoryReassignReachesTemplateItems() throws Exception {
+        User owner = fixtures.aUser();
+        Plan plan = fixtures.aPlan(owner);
+        Category home = fixtures.aCategory(plan, TransactionType.DEBIT, "Home");
+        Category leisure = fixtures.aCategory(plan, TransactionType.DEBIT, "Leisure");
+        Category house = fixtures.aCategory(plan, TransactionType.DEBIT, "House");
+        Map<String, Object> body = openEnded("Subscription", "100.00", today());
+        body.put("items", homeAndLeisure(home, leisure));
+        String seriesId = json(createSeries(plan, owner, body).andExpect(status().isCreated()))
+                .get("seriesId")
+                .asString();
+        long version = fixtures.seriesVersion(seriesId);
+
+        mockMvc.perform(delete(CategoryRoutes.CATEGORY + "/{id}", plan.getId(), home.getId())
+                        .param("reassignTo", house.getId().toString())
+                        .with(testAuthHelper.asUser(owner)))
+                .andExpect(status().isNoContent());
+
+        assertThat(jdbc.queryForList("SELECT category_id FROM recurrence_definition_items ORDER BY id", Long.class))
+                .containsExactly(house.getId(), leisure.getId());
+        assertThat(fixtures.seriesVersion(seriesId)).isGreaterThan(version);
+        long before = occurrenceCount(seriesId);
+        topUpService.topUp(plan.getId(), today().plusMonths(1));
+        long added = jdbc.queryForObject(
+                "SELECT id FROM transactions WHERE series_id = ? ORDER BY start_date OFFSET ?",
+                Long.class,
+                seriesId,
+                before);
+        assertThat(itemLines(fetch(plan, owner, added)))
+                .containsExactly("Internet 70.00 x1 " + house.getId(), "Streaming 30.00 x2 " + leisure.getId());
+
+        // A trashed series keeps no claim on a category: deleting it clears the series' items too.
+        mockMvc.perform(delete(TX + "/series/{seriesId}", plan.getId(), seriesId)
+                        .param("scope", "ALL")
+                        .with(testAuthHelper.asUser(owner)))
+                .andExpect(status().isOk());
+        mockMvc.perform(delete(CategoryRoutes.CATEGORY + "/{id}", plan.getId(), leisure.getId())
+                        .with(testAuthHelper.asUser(owner)))
+                .andExpect(status().isNoContent());
+
+        assertThat(jdbc.queryForObject(
+                        "SELECT COUNT(*) FROM recurrence_definition_items WHERE category_id IS NULL", Long.class))
+                .isEqualTo(1);
+    }
+
     private static List<String> itemLines(JsonNode transaction) {
         List<String> lines = new ArrayList<>();
         for (JsonNode item : transaction.get("items")) {
