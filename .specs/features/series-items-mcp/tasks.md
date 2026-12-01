@@ -220,7 +220,7 @@ T8 → T9
 
 **Done when**:
 
-- [ ] Phase build gate green
+- [x] Phase build gate green
 
 **Tests**: none
 **Gate**: build
