@@ -280,9 +280,11 @@ public class McpTransactionTools {
     @McpTool(
             name = "update_transaction",
             title = "Update transaction",
-            description = "Corrects the amount, the date, the description, the category, the kind or the items of one "
-                    + "transaction (TRANSFER, CARD_BILL_PAYMENT, SAVINGS or REFUND; removeKind makes it a plain "
-                    + "income or expense again); everything else stays as stored. items replaces the whole list of "
+            description = "Corrects the amount, the date, the description, the category, the kind, the items or who "
+                    + "one transaction is for (TRANSFER, CARD_BILL_PAYMENT, SAVINGS or REFUND; removeKind makes it a "
+                    + "plain income or expense again); everything else stays as stored. attributedTo replaces who it "
+                    + "is for, as in create_transaction: one name puts the whole amount on that person, two or more "
+                    + "split it equally (a split by fixed amounts becomes equal). items replaces the whole list of "
                     + "lines (read the current ones with list_transactions and send them all back with the "
                     + "change), removeItems leaves none, and without either the stored items stay. For an "
                     + "occurrence of a series, scope says how far the change reaches: THIS_ONE (the default) changes "
@@ -291,9 +293,10 @@ public class McpTransactionTools {
                     + "occurrence only). When the request does not say how far a change to a series occurrence "
                     + "reaches, ask the user which scope applies before calling; a price change \"from this month on\" "
                     + "is THIS_AND_FOLLOWING. scope is ignored for a transaction outside a series. A transaction "
-                    + "split by fixed amounts cannot change its amount here. Pass at least one of amount, date, "
-                    + "description, category, removeCategory (which leaves it uncategorized), kind, removeKind, items "
-                    + "and removeItems. Find the id with list_transactions.",
+                    + "split by fixed amounts cannot change its amount here unless attributedTo is passed too. Pass "
+                    + "at least one of amount, date, description, category, removeCategory (which leaves it "
+                    + "uncategorized), kind, removeKind, attributedTo, items and removeItems. Find the id with "
+                    + "list_transactions.",
             annotations =
                     @McpTool.McpAnnotations(destructiveHint = false, idempotentHint = true, openWorldHint = false))
     public CallToolResult updateTransaction(
@@ -311,6 +314,12 @@ public class McpTransactionTools {
                     TransactionKind kind,
             @McpToolParam(required = false, description = "true to make it a plain income or expense again")
                     Boolean removeKind,
+            @McpToolParam(
+                            required = false,
+                            description = "Names of the plan members or contacts it is for now (first or full "
+                                    + "name), at most 20, replacing the stored ones; the amount is split equally "
+                                    + "between them")
+                    List<String> attributedTo,
             @McpToolParam(
                             required = false,
                             description = "The complete new list of lines, at most 100, replacing the stored ones; "
@@ -341,6 +350,7 @@ public class McpTransactionTools {
             if (withItems && clearItems) {
                 throw new McpToolException("Pass either items or removeItems, not both.");
             }
+            boolean withPeople = attributedTo != null && !attributedTo.isEmpty();
             if (amount == null
                     && date == null
                     && description == null
@@ -348,19 +358,25 @@ public class McpTransactionTools {
                     && !clearCategory
                     && !withKind
                     && !clearKind
+                    && !withPeople
                     && !withItems
                     && !clearItems) {
                 throw new McpToolException("Pass at least one of amount, date and description (or category, "
-                        + "removeCategory, kind, removeKind, items or removeItems) to change.");
+                        + "removeCategory, kind, removeKind, attributedTo, items or removeItems) to change.");
             }
+            List<TransactionParticipantRequest> participants =
+                    withPeople ? members.resolve(attributedTo, resolved.name(), resolved.ctx()) : null;
             Long categoryId = withCategory ? categories.resolve(category, resolved.name(), resolved.ctx()) : null;
             List<TransactionItemRequest> newItems = withItems
                     ? itemResolver.resolve(items, resolved.name(), resolved.ctx())
                     : clearItems ? List.of() : null;
             TransactionResponse stored = transactionService.getById(id, resolved.ctx());
-            if (amount != null && amount.compareTo(stored.amount()) != 0 && stored.splitMode() == SplitMode.EXACT) {
+            if (amount != null
+                    && amount.compareTo(stored.amount()) != 0
+                    && stored.splitMode() == SplitMode.EXACT
+                    && !withPeople) {
                 throw new McpToolException("Transaction " + id + " is split by fixed amounts, so its amount "
-                        + "cannot change from here. Edit it in the app.");
+                        + "cannot change from here unless attributedTo splits it equally again. Edit it in the app.");
             }
             try {
                 if (stored.seriesId() != null && scope != null && scope != SeriesEditScope.THIS_ONE) {
@@ -377,7 +393,8 @@ public class McpTransactionTools {
                             description,
                             withCategory || clearCategory,
                             categoryId,
-                            newItems));
+                            newItems,
+                            participants));
                     transactionService.editSeries(stored.seriesId(), request, resolved.ctx());
                     return saved(resolved, transactionService.getById(id, resolved.ctx()));
                 }
@@ -390,7 +407,8 @@ public class McpTransactionTools {
                         categoryId,
                         withKind || clearKind,
                         kind,
-                        newItems));
+                        newItems,
+                        participants));
                 // SPEC_DEVIATION: design.md sends an occurrence of a series through editSeries with scope THIS_ONE.
                 // Reason: that edit keeps the occurrence's own date and takes its category and split from the series
                 // definition, so it could neither move the date (spec Edit 1) nor keep every other field as stored.
