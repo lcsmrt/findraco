@@ -9,7 +9,7 @@ Implement these tasks with the `tlc-spec-driven` skill: **activate it by name an
 ---
 
 **Design**: `.specs/features/series-items-mcp/design.md`
-**Status**: Approved
+**Status**: Done
 **Approved**: 2026-12-01 - user: "Pode fazer fi, let's go"
 **Build**: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -DskipITs -Dsurefire.skip=true; cd frontend && pnpm lint; cd frontend && pnpm build
 **Run unit**: cd frontend && pnpm exec vitest run --project=unit --reporter=verbose src/features/transactions/components
