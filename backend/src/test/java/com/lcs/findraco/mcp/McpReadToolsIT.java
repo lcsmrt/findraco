@@ -120,7 +120,7 @@ class McpReadToolsIT extends AbstractMcpIntegrationTest {
                 SplitMode.EQUAL,
                 List.of(new Share(user, null)),
                 List.of(
-                        new ItemDraft("Bread", new BigDecimal("30.00"), 2, food),
+                        new ItemDraft("Bread", new BigDecimal("30.00"), 3, food),
                         new ItemDraft("Soap", new BigDecimal("20.00"), null, null)),
                 null,
                 null));
@@ -132,6 +132,7 @@ class McpReadToolsIT extends AbstractMcpIntegrationTest {
         assertThat(items).hasSize(2);
         assertThat(items.get(0).path("description").asString()).isEqualTo("Bread");
         assertThat(items.get(0).path("amount").decimalValue()).isEqualByComparingTo("30.00");
+        assertThat(items.get(0).path("quantity").asInt()).isEqualTo(3);
         assertThat(items.get(0).path("category").asString()).isEqualTo("Food");
         assertThat(items.get(1).path("description").asString()).isEqualTo("Soap");
         assertThat(items.get(1).path("category").isNull()).isTrue();
