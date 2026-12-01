@@ -4,6 +4,7 @@ import com.lcs.findraco.mcp.exception.McpToolException;
 import com.lcs.findraco.mcp.request.McpItemRequest;
 import com.lcs.findraco.mcp.response.McpRepaymentResponse;
 import com.lcs.findraco.mcp.response.McpSavedTransactionResponse;
+import com.lcs.findraco.mcp.response.McpSeriesEditResponse;
 import com.lcs.findraco.mcp.response.McpSettledResponse;
 import com.lcs.findraco.mcp.response.McpTransactionPageResponse;
 import com.lcs.findraco.mcp.response.McpTransactionResponse;
@@ -33,6 +34,7 @@ import com.lcs.findraco.transaction.request.UpdateSeriesRequest;
 import com.lcs.findraco.transaction.request.UpdateTransactionRequest;
 import com.lcs.findraco.transaction.response.RepaymentResponse;
 import com.lcs.findraco.transaction.response.TransactionResponse;
+import com.lcs.findraco.transaction.response.TransactionSeriesResponse;
 import com.lcs.findraco.transaction.service.TransactionService;
 import com.lcs.findraco.user.service.UserService;
 import io.modelcontextprotocol.spec.McpSchema.CallToolResult;
@@ -290,7 +292,10 @@ public class McpTransactionTools {
                     + "occurrence of a series, scope says how far the change reaches: THIS_ONE (the default) changes "
                     + "only that occurrence, THIS_AND_FOLLOWING changes it, every later one and the coming months, ALL "
                     + "changes every occurrence of the series (a new date is refused with ALL; kind is for one "
-                    + "occurrence only). When the request does not say how far a change to a series occurrence "
+                    + "occurrence only). THIS_AND_FOLLOWING and ALL skip the occurrences that are confirmed or "
+                    + "marked with a kind (with THIS_AND_FOLLOWING, all but the one of the id), and the answer "
+                    + "names them in skippedIds; change one of them with scope THIS_ONE. A field left out takes "
+                    + "the value of the occurrence of the id. When the request does not say how far a change to a series occurrence "
                     + "reaches, ask the user which scope applies before calling; a price change \"from this month on\" "
                     + "is THIS_AND_FOLLOWING. scope is ignored for a transaction outside a series. A transaction "
                     + "split by fixed amounts cannot change its amount here unless attributedTo is passed too. Pass "
@@ -330,7 +335,7 @@ public class McpTransactionTools {
             @McpToolParam(
                             required = false,
                             description = "For an occurrence of a series: THIS_ONE (default), THIS_AND_FOLLOWING or "
-                                    + "ALL; ask the user when unclear")
+                                    + "ALL, which skip confirmed occurrences; ask the user when unclear")
                     SeriesEditScope scope,
             @McpToolParam(required = false, description = "Plan name or id; the default plan when omitted")
                     String plan) {
@@ -395,8 +400,9 @@ public class McpTransactionTools {
                             categoryId,
                             newItems,
                             participants));
-                    transactionService.editSeries(stored.seriesId(), request, resolved.ctx());
-                    return saved(resolved, transactionService.getById(id, resolved.ctx()));
+                    TransactionSeriesResponse edited =
+                            transactionService.editSeries(stored.seriesId(), request, resolved.ctx());
+                    return seriesEdited(resolved, transactionService.getById(id, resolved.ctx()), edited);
                 }
                 UpdateTransactionRequest request = validation.valid(McpUpdateCopy.of(
                         stored,
@@ -458,6 +464,21 @@ public class McpTransactionTools {
                         stored.amount().subtract(allocated),
                         statement.owed(),
                         statement.credit()));
+    }
+
+    private static McpSeriesEditResponse seriesEdited(
+            McpPlanResolver.ResolvedPlan plan, TransactionResponse pivot, TransactionSeriesResponse edited) {
+        List<Long> skipped = edited.skippedIds();
+        String note = null;
+        if (skipped.contains(pivot.id())) {
+            note = "Transaction " + pivot.id() + " is confirmed or marked with a kind, so it kept its values; only "
+                    + "the other open occurrences changed. To change it, call again with scope THIS_ONE.";
+        } else if (!skipped.isEmpty()) {
+            note = "Occurrences " + skipped + " are confirmed or marked with a kind, so they kept their values. "
+                    + "To change one, call again on its id with scope THIS_ONE.";
+        }
+        return new McpSeriesEditResponse(
+                plan.name(), McpTransactionResponse.from(pivot), edited.count(), skipped, note);
     }
 
     private static McpSavedTransactionResponse saved(McpPlanResolver.ResolvedPlan plan, TransactionResponse stored) {

@@ -1530,9 +1530,16 @@
           },
           "seriesId" : {
             "type" : "string"
+          },
+          "skippedIds" : {
+            "items" : {
+              "format" : "int64",
+              "type" : "integer"
+            },
+            "type" : "array"
           }
         },
-        "required" : [ "count", "occurrences", "seriesId" ],
+        "required" : [ "count", "occurrences", "seriesId", "skippedIds" ],
         "type" : "object"
       },
       "TransactionSortField" : {

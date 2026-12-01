@@ -45,8 +45,12 @@ public class SeriesRegenerator {
         this.series = series;
     }
 
+    /** {@code skipped}: the occurrences in the edit's reach that kept their values because they are frozen. */
     public record SeriesEditResult(
-            List<Transaction> toUpdate, List<Transaction> toCreate, List<Transaction> toDelete) {}
+            List<Transaction> toUpdate,
+            List<Transaction> toCreate,
+            List<Transaction> toDelete,
+            List<Transaction> skipped) {}
 
     /** A single target slot computed from the (post-edit) recurrence definition template. */
     private record TargetOccurrence(YearMonth month, LocalDate date, String description, Integer parcelsNumber) {}
@@ -112,7 +116,11 @@ public class SeriesRegenerator {
         }
         toDelete.addAll(existingByMonth.values());
 
-        return new SeriesEditResult(toUpdate, toCreate, toDelete);
+        List<Transaction> skipped = frozen.stream()
+                .filter(tx -> !filterByPivot || !slotMonth(tx).isBefore(pivotMonth))
+                .sorted(Comparator.comparing(Transaction::getScheduledDate))
+                .toList();
+        return new SeriesEditResult(toUpdate, toCreate, toDelete, skipped);
     }
 
     private static YearMonth slotMonth(Transaction tx) {

@@ -29,7 +29,8 @@ export type TransactionStatus = "ACTUAL" | "FORECAST" | "PENDING";
  * What a row is besides income or expense. TRANSFER, CARD_BILL_PAYMENT, SAVINGS and REPAYMENT (a contact
  * paying back) count in no total; REFUND is a credit that lowers the spending of its (expense) category.
  */
-export type TransactionKind = "TRANSFER" | "CARD_BILL_PAYMENT" | "SAVINGS" | "REFUND" | "REPAYMENT";
+export type TransactionKind =
+  "TRANSFER" | "CARD_BILL_PAYMENT" | "SAVINGS" | "REFUND" | "REPAYMENT";
 
 /** How much of one contact share, on one purchase, a repayment settles. */
 export type RepaymentAllocation = {
@@ -123,7 +124,7 @@ export type PagedTransactionsFilter = {
   startDateTo?: string;
   amountMin?: number;
   amountMax?: number;
-}
+};
 
 export type CreateTransactionRequest = {
   body: {
@@ -153,7 +154,10 @@ export type CreateTransactionRequest = {
 /** A full replace: `items` is required, and an empty list removes the transaction's items. */
 export type UpdateTransactionRequest = {
   params: { id: number };
-  body: Omit<CreateTransactionRequest["body"], "items"> & { items: ItemInput[]; version: number };
+  body: Omit<CreateTransactionRequest["body"], "items"> & {
+    items: ItemInput[];
+    version: number;
+  };
 };
 
 export type RecurrenceMode = "INSTALLMENT" | "RECURRING";
@@ -186,6 +190,8 @@ export type TransactionSeriesResponse = {
   seriesId: string;
   count: number;
   occurrences: Transaction[];
+  /** Occurrences an edit reached but left as they were: confirmed or marked with a kind. */
+  skippedIds: number[];
 };
 
 export type SeriesEditScope = "THIS_ONE" | "THIS_AND_FOLLOWING" | "ALL";

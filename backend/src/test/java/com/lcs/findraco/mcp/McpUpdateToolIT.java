@@ -306,6 +306,59 @@ class McpUpdateToolIT extends AbstractMcpIntegrationTest {
     }
 
     @Test
+    void allReportsSkippedOccurrencesAndKeepsThePivotValues() throws Exception {
+        User user = userIn("UTC");
+        Plan plan = plan(user, "Home", true);
+        JsonNode series = series(plan, user, today().plusMonths(1).withDayOfMonth(5), 3, null);
+        JsonNode occurrences = series.path("occurrences");
+        long first = occurrences.get(0).path("id").asLong();
+        jdbc.update(
+                "UPDATE transactions SET confirmation = 'CONFIRMED', description = 'Flat rent' WHERE id = ?", first);
+
+        JsonNode result =
+                clientOf(user).callJson("update_transaction", Map.of("id", first, "amount", 120, "scope", "ALL"));
+
+        assertThat(result.path("skippedIds").get(0).asLong()).isEqualTo(first);
+        assertThat(result.path("skippedIds")).hasSize(1);
+        assertThat(result.path("changed").asInt()).isEqualTo(2);
+        assertThat(result.path("note").asString()).contains("THIS_ONE");
+        assertThat(result.path("transaction").path("amount").decimalValue()).isEqualByComparingTo("100.00");
+        assertAmounts(plan, user, series, "100.00", "120.00", "120.00");
+        for (int index : List.of(1, 2)) {
+            assertThat(stored(plan, user, occurrences.get(index).path("id").asLong())
+                            .path("description")
+                            .asString())
+                    .isEqualTo("Flat rent");
+        }
+    }
+
+    @Test
+    void followingNamesTheConfirmedOnesItSkipped() throws Exception {
+        User user = userIn("UTC");
+        Plan plan = plan(user, "Home", true);
+        JsonNode series = series(plan, user, today().plusMonths(1).withDayOfMonth(5), 3, null);
+        JsonNode occurrences = series.path("occurrences");
+        long third = occurrences.get(2).path("id").asLong();
+        jdbc.update("UPDATE transactions SET confirmation = 'CONFIRMED' WHERE id = ?", third);
+
+        JsonNode result = clientOf(user)
+                .callJson(
+                        "update_transaction",
+                        Map.of(
+                                "id",
+                                occurrences.get(1).path("id").asLong(),
+                                "amount",
+                                110,
+                                "scope",
+                                "THIS_AND_FOLLOWING"));
+
+        assertThat(result.path("skippedIds")).hasSize(1);
+        assertThat(result.path("skippedIds").get(0).asLong()).isEqualTo(third);
+        assertThat(result.path("note").asString()).contains(String.valueOf(third));
+        assertAmounts(plan, user, series, "100.00", "110.00", "100.00");
+    }
+
+    @Test
     void scopedRuleBreakChangesNothing() throws Exception {
         User user = userIn("UTC");
         Plan plan = plan(user, "Home", true);
