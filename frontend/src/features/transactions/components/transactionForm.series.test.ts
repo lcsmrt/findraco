@@ -340,6 +340,7 @@ describe("toSeriesCreatePayload", () => {
       endDate: undefined,
       splitMode: undefined,
       participants: undefined,
+      items: [],
       requiresConfirmation: true,
     });
   });
@@ -382,6 +383,7 @@ describe("toSeriesCreatePayload", () => {
       endDate: "2026-12-01",
       splitMode: undefined,
       participants: undefined,
+      items: [],
       requiresConfirmation: true,
     });
   });
@@ -435,6 +437,7 @@ describe("toSeriesEditPayload", () => {
         endDate: undefined,
         splitMode: undefined,
         participants: undefined,
+        items: [],
         requiresConfirmation: true,
       },
       version: 6,
@@ -663,5 +666,65 @@ describe("transactionForm series date", () => {
     expect(transactionFormSchema.safeParse({ ...recurring, date: new Date(2026, 5, 18) }).success).toBe(true);
     // An end date before the opened occurrence is still refused.
     expect(transactionFormSchema.safeParse({ ...recurring, date: new Date(2026, 5, 18), endDate: new Date(2026, 5, 10) }).success).toBe(false);
+  });
+});
+
+const groceries = { id: 7, version: 0, type: "DEBIT", description: "Groceries" } as const;
+
+describe("buildDefaultValues", () => {
+  it("loads the occurrence items on a series edit", () => {
+    const occurrence: Transaction = {
+      ...installmentTransaction,
+      items: [
+        { id: 1, description: "Milk", amount: 12.5, quantity: 1, category: groceries },
+        { id: 2, description: "Bread", amount: 7, quantity: 1 },
+      ],
+    };
+
+    const defaults = buildDefaultValues(occurrence, 1, installmentDefinition);
+
+    expect(defaults.seriesEdit).toBe(true);
+    expect(defaults.items).toEqual([
+      { description: "Milk", amount: 12.5, category: groceries },
+      { description: "Bread", amount: 7, category: null },
+    ]);
+  });
+});
+
+describe("toSeriesCreatePayload", () => {
+  it("sends the items", () => {
+    const body = toSeriesCreatePayload(
+      {
+        ...baseValues,
+        recurrenceMode: "RECURRING",
+        items: [
+          { description: "Milk", amount: 12.5, category: groceries },
+          { description: "Bread", amount: 7, category: null },
+        ],
+      },
+      false,
+      undefined,
+    );
+
+    expect(body.items).toEqual([
+      { description: "Milk", amount: 12.5, categoryId: 7 },
+      { description: "Bread", amount: 7, categoryId: undefined },
+    ]);
+  });
+
+});
+
+describe("toSeriesEditPayload", () => {
+  it("sends the items", () => {
+    const body = toSeriesEditPayload(
+      { ...baseValues, seriesEdit: true, items: [{ description: "Milk", amount: 12.5, category: groceries }] },
+      installmentTransaction,
+      installmentDefinition,
+      "ALL",
+      false,
+      undefined,
+    );
+
+    expect(body.series.items).toEqual([{ description: "Milk", amount: 12.5, categoryId: 7 }]);
   });
 });

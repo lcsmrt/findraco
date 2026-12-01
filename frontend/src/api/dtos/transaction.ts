@@ -175,6 +175,8 @@ export type CreateTransactionSeriesRequest = {
     endDate?: string;
     splitMode?: SplitMode;
     participants?: ParticipantInput[];
+    /** Copied onto every occurrence; a series edit replaces them. */
+    items?: ItemInput[];
     /** Omitted means required: the server stamps a new series as requiring confirmation. */
     requiresConfirmation?: boolean;
   };

@@ -1434,3 +1434,40 @@ describe("TransactionFormDrawer repayment", () => {
     expect(screen.queryByRole("option", { name: "Contact payment" })).toBeNull();
   });
 });
+
+describe("TransactionFormDrawer", () => {
+  afterEach(cleanup);
+
+  it("shows items when editing a series", async () => {
+    const monthly: RecurrenceDefinitionResponse = {
+      id: 9,
+      version: 0,
+      seriesId: "s-1",
+      type: "DEBIT",
+      amount: 150.5,
+      description: "Market",
+      mode: "RECURRING",
+      interval: "MONTHLY",
+      startDate: "2026-05-01",
+      splitMode: "EQUAL",
+      participants: [],
+      requiresConfirmation: false,
+    };
+    const occurrence: Transaction = {
+      ...savedTransaction,
+      id: 55,
+      seriesId: "s-1",
+      description: "Market",
+      items: [{ id: 1, description: "Milk", amount: 12.5, quantity: 1 }],
+    };
+    server.use(transactionHandlers.series(monthly));
+    renderDrawer({ mode: "edit", transaction: occurrence, members: [lucas] });
+
+    await waitFor(() =>
+      expect(screen.getByRole("button", { name: "Save" })).toHaveProperty("disabled", false),
+    );
+
+    expect(screen.getByText("Items")).toBeTruthy();
+    expect(screen.getByLabelText("Item 1 description")).toHaveProperty("value", "Milk");
+  });
+});

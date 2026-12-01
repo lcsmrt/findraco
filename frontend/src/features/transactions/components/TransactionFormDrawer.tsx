@@ -273,22 +273,20 @@ export function TransactionFormDrawer({
           )}
         </FormField>
 
-        {!isSeriesEdit && (
-          <HiddenForKinds control={control} hiddenFor={hidesItems}>
-            <ItemsField
-              control={control}
-              disabled={isPending}
-              renderCategory={(picker) => (
-                <CategoryCombobox
-                  value={picker.value}
-                  onValueChange={picker.onValueChange}
-                  type={picker.type}
-                  disabled={picker.disabled}
-                />
-              )}
-            />
-          </HiddenForKinds>
-        )}
+        <HiddenForKinds control={control} hiddenFor={hidesItems}>
+          <ItemsField
+            control={control}
+            disabled={isPending}
+            renderCategory={(picker) => (
+              <CategoryCombobox
+                value={picker.value}
+                onValueChange={picker.onValueChange}
+                type={picker.type}
+                disabled={picker.disabled}
+              />
+            )}
+          />
+        </HiddenForKinds>
 
         {showAttribution && (
           <HiddenForKinds control={control} hiddenFor={isNeutralKind}>
