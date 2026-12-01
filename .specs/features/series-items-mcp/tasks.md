@@ -110,7 +110,7 @@ T8 → T9
 
 **Done when**:
 
-- [ ] C3, C4, C5, C13, C14 pass
+- [x] C3, C4, C5, C13, C14 pass
 
 **Tests**: integration
 **Gate**: quick

@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.lcs.findraco.category.controller.CategoryRoutes;
@@ -17,6 +18,7 @@ import com.lcs.findraco.transaction.service.OpenEndedSeriesTopUpService;
 import com.lcs.findraco.user.model.User;
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -186,6 +188,173 @@ class SeriesItemsIT extends AbstractIntegrationTest {
                 .andExpect(status().isOk());
 
         assertHomeAndLeisure(fetch(plan, owner, id), home, leisure);
+    }
+
+    @Test
+    void thisOneEditReplacesPivotItemsOnly() throws Exception {
+        User owner = fixtures.aUser();
+        Plan plan = fixtures.aPlan(owner);
+        Category home = fixtures.aCategory(plan, TransactionType.DEBIT, "Home");
+        Category leisure = fixtures.aCategory(plan, TransactionType.DEBIT, "Leisure");
+        Map<String, Object> body = bounded("Subscription", "100.00", today(), today().plusMonths(3));
+        body.put("items", homeAndLeisure(home, leisure));
+        JsonNode created = json(createSeries(plan, owner, body).andExpect(status().isCreated()));
+        String seriesId = created.get("seriesId").asString();
+        List<Long> ids = ids(created);
+
+        body.put("items", List.of(item("Internet", "100.00", home)));
+        editSeries(plan, owner, seriesId, "THIS_ONE", ids.get(1), body).andExpect(status().isOk());
+
+        assertThat(itemLines(fetch(plan, owner, ids.get(1)))).containsExactly("Internet 100.00 x1 " + home.getId());
+        for (long id : List.of(ids.get(0), ids.get(2), ids.get(3))) {
+            assertHomeAndLeisure(fetch(plan, owner, id), home, leisure);
+        }
+        // The series itself keeps its items.
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM recurrence_definition_items", Long.class))
+                .isEqualTo(2);
+    }
+
+    @Test
+    void thisAndFollowingEditReplacesLaterItems() throws Exception {
+        User owner = fixtures.aUser();
+        Plan plan = fixtures.aPlan(owner);
+        Category home = fixtures.aCategory(plan, TransactionType.DEBIT, "Home");
+        Category leisure = fixtures.aCategory(plan, TransactionType.DEBIT, "Leisure");
+        Map<String, Object> body = openEnded("Subscription", "100.00", today());
+        body.put("items", homeAndLeisure(home, leisure));
+        JsonNode created = json(createSeries(plan, owner, body).andExpect(status().isCreated()));
+        String seriesId = created.get("seriesId").asString();
+        List<Long> ids = ids(created);
+
+        body.put("amount", new BigDecimal("110.00"));
+        body.put("items", List.of(item("Internet", "80.00", home), item("Streaming", "30.00", leisure)));
+        editSeries(plan, owner, seriesId, "THIS_AND_FOLLOWING", ids.get(2), body)
+                .andExpect(status().isOk());
+
+        String newInternet = "Internet 80.00 x1 " + home.getId();
+        String newStreaming = "Streaming 30.00 x1 " + leisure.getId();
+        assertHomeAndLeisure(fetch(plan, owner, ids.get(0)), home, leisure);
+        assertHomeAndLeisure(fetch(plan, owner, ids.get(1)), home, leisure);
+        for (long id : ids.subList(2, ids.size())) {
+            assertThat(itemLines(fetch(plan, owner, id))).containsExactly(newInternet, newStreaming);
+        }
+
+        long before = occurrenceCount(seriesId);
+        topUpService.topUp(plan.getId(), today().plusMonths(2));
+        List<Long> added = jdbc.queryForList(
+                "SELECT id FROM transactions WHERE series_id = ? ORDER BY start_date OFFSET ?",
+                Long.class,
+                seriesId,
+                before);
+        assertThat(added).hasSize(2);
+        for (long id : added) {
+            assertThat(itemLines(fetch(plan, owner, id))).containsExactly(newInternet, newStreaming);
+        }
+    }
+
+    @Test
+    void allEditReplacesEveryOccurrenceItems() throws Exception {
+        User owner = fixtures.aUser();
+        Plan plan = fixtures.aPlan(owner);
+        Category home = fixtures.aCategory(plan, TransactionType.DEBIT, "Home");
+        Category leisure = fixtures.aCategory(plan, TransactionType.DEBIT, "Leisure");
+        Map<String, Object> body = installments("Sofa", "100.00", today(), 4);
+        body.put("items", homeAndLeisure(home, leisure));
+        JsonNode created = json(createSeries(plan, owner, body).andExpect(status().isCreated()));
+        String seriesId = created.get("seriesId").asString();
+
+        body.put("items", List.of(item("Fabric", "60.00", home)));
+        editSeries(plan, owner, seriesId, "ALL", null, body).andExpect(status().isOk());
+
+        for (long id : ids(created)) {
+            assertThat(itemLines(fetch(plan, owner, id))).containsExactly("Fabric 60.00 x1 " + home.getId());
+        }
+    }
+
+    @Test
+    void amountBelowItemsIsRefused() throws Exception {
+        User owner = fixtures.aUser();
+        Plan plan = fixtures.aPlan(owner);
+        Category home = fixtures.aCategory(plan, TransactionType.DEBIT, "Home");
+        Category leisure = fixtures.aCategory(plan, TransactionType.DEBIT, "Leisure");
+        Map<String, Object> body = bounded("Subscription", "100.00", today(), today().plusMonths(3));
+        body.put("items", homeAndLeisure(home, leisure));
+        JsonNode created = json(createSeries(plan, owner, body).andExpect(status().isCreated()));
+        String seriesId = created.get("seriesId").asString();
+        List<Long> ids = ids(created);
+        long version = fixtures.seriesVersion(seriesId);
+
+        body.put("amount", new BigDecimal("90.00"));
+        editSeries(plan, owner, seriesId, "ALL", null, body)
+                .andExpect(problem(HttpStatus.UNPROCESSABLE_CONTENT, "items-exceed-amount"));
+        editSeries(plan, owner, seriesId, "THIS_ONE", ids.get(0), body)
+                .andExpect(problem(HttpStatus.UNPROCESSABLE_CONTENT, "items-exceed-amount"));
+
+        assertThat(fixtures.seriesVersion(seriesId)).isEqualTo(version);
+        for (long id : ids) {
+            JsonNode occurrence = fetch(plan, owner, id);
+            assertThat(occurrence.get("amount").decimalValue()).isEqualByComparingTo("100.00");
+            assertHomeAndLeisure(occurrence, home, leisure);
+        }
+    }
+
+    @Test
+    void emptyItemsRemoveThemInScope() throws Exception {
+        User owner = fixtures.aUser();
+        Plan plan = fixtures.aPlan(owner);
+        Category home = fixtures.aCategory(plan, TransactionType.DEBIT, "Home");
+        Category leisure = fixtures.aCategory(plan, TransactionType.DEBIT, "Leisure");
+        Map<String, Object> body = bounded("Subscription", "100.00", today(), today().plusMonths(3));
+        body.put("items", homeAndLeisure(home, leisure));
+        JsonNode created = json(createSeries(plan, owner, body).andExpect(status().isCreated()));
+        String seriesId = created.get("seriesId").asString();
+        List<Long> ids = ids(created);
+
+        body.put("items", List.of());
+        editSeries(plan, owner, seriesId, "THIS_AND_FOLLOWING", ids.get(1), body)
+                .andExpect(status().isOk());
+
+        assertHomeAndLeisure(fetch(plan, owner, ids.get(0)), home, leisure);
+        for (long id : ids.subList(1, ids.size())) {
+            assertThat(fetch(plan, owner, id).get("items")).isEmpty();
+        }
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM recurrence_definition_items", Long.class))
+                .isZero();
+    }
+
+    private static List<String> itemLines(JsonNode transaction) {
+        List<String> lines = new ArrayList<>();
+        for (JsonNode item : transaction.get("items")) {
+            lines.add(item.get("description").asString() + " "
+                    + item.get("amount").decimalValue().setScale(2) + " x"
+                    + item.get("quantity").asInt() + " "
+                    + item.get("category").get("id").asLong());
+        }
+        return lines;
+    }
+
+    private static List<Long> ids(JsonNode seriesResponse) {
+        List<Long> ids = new ArrayList<>();
+        seriesResponse
+                .get("occurrences")
+                .forEach(occurrence -> ids.add(occurrence.get("id").asLong()));
+        return ids;
+    }
+
+    private ResultActions editSeries(
+            Plan plan, User owner, String seriesId, String scope, Long pivotId, Map<String, Object> series)
+            throws Exception {
+        Map<String, Object> request = new LinkedHashMap<>();
+        request.put("scope", scope);
+        if (pivotId != null) {
+            request.put("pivotOccurrenceId", pivotId);
+        }
+        request.put("version", fixtures.seriesVersion(seriesId));
+        request.put("series", series);
+        return mockMvc.perform(put(TX + "/series/{seriesId}", plan.getId(), seriesId)
+                .with(testAuthHelper.asUser(owner))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(request)));
     }
 
     private static void assertHomeAndLeisure(JsonNode transaction, Category home, Category leisure) {
