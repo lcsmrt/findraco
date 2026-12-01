@@ -1438,6 +1438,34 @@ describe("TransactionFormDrawer repayment", () => {
 describe("TransactionFormDrawer", () => {
   afterEach(cleanup);
 
+  it("shows items when creating a series", async () => {
+    const user = userEvent.setup();
+    const requests = recordRequests();
+    server.use(
+      transactionHandlers.createSeries({ seriesId: "s-1", count: 1, occurrences: [savedTransaction] }),
+    );
+    renderDrawer({ members: [lucas] });
+
+    await user.type(screen.getByLabelText("Description"), "Market");
+    await user.type(screen.getByLabelText("Amount"), "9990");
+    await user.click(
+      screen.getByRole("checkbox", { name: "Repeat or split into installments?" }),
+    );
+    await user.click(screen.getByRole("button", { name: "Recurring" }));
+
+    expect(screen.getByRole("button", { name: "Add item" })).toBeTruthy();
+    await user.click(screen.getByRole("button", { name: "Add item" }));
+    await user.type(screen.getByLabelText("Item 1 description"), "Milk");
+    await user.type(screen.getByLabelText("Item 1 amount"), "1250");
+    await user.click(screen.getByRole("button", { name: "Create" }));
+
+    const body = await sentBody(requests, "POST");
+    expect(requests.find((request) => request.method === "POST")?.url).toMatch(
+      /\/plan\/5\/transaction\/series$/,
+    );
+    expect(body.items).toEqual([{ description: "Milk", amount: 12.5 }]);
+  });
+
   it("shows items when editing a series", async () => {
     const monthly: RecurrenceDefinitionResponse = {
       id: 9,
