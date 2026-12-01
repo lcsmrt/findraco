@@ -129,7 +129,7 @@ T8 → T9
 **Done when**:
 
 - [x] C15 passes
-- [ ] Phase build gate green
+- [x] Phase build gate green
 
 **Tests**: integration
 **Gate**: build
@@ -337,7 +337,7 @@ Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -Dit
 ## Handoff
 
 **Settled mid-build:** none
-**Dispatched:** worker A (Phase 1, T1–T4, Opus) at 5255c292
+**Dispatched:** worker A (Phase 1, T1–T4, Opus) at 5255c292, returned (20367418; gate red on a pre-existing date bug in DashboardActualIT, fixed ee4e5fa2); worker B (Phase 2, T5–T7, Sonnet) at ee4e5fa2
 **Walked:** -
 
 ---
