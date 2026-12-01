@@ -90,7 +90,9 @@ public class Transaction {
     @OneToMany(mappedBy = "transaction", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<TransactionParticipant> participants = new ArrayList<>();
 
+    // Listed in the order they were entered; a series copies its items in that order too.
     @OneToMany(mappedBy = "transaction", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OrderBy("id")
     private List<TransactionItem> items = new ArrayList<>();
 
     protected Transaction() {}

@@ -88,6 +88,7 @@ A series (installment or recurring) carries no line items. Its definition stores
 8. WHEN a member opens the create form with repetition turned on THEN the frontend SHALL show the items field.
 9. WHEN a member opens the edit form of a series occurrence THEN the frontend SHALL show the items field loaded with that occurrence's items.
 10. The category breakdown SHALL count series occurrence items exactly as one-off items (AD-007 partition).
+11. The system SHALL list every occurrence's items in the order they were given. (Added at the walk, W1.)
 
 **Independent Test**: Create a monthly series of R$ 100 with items R$ 70 Home + R$ 30 Leisure; every occurrence lists both items and the dashboard puts R$ 70 in Home and R$ 30 in Leisure for each month.
 
@@ -163,8 +164,9 @@ A series (installment or recurring) carries no line items. Its definition stores
 | MCPS-05 | P3-3..5 update items | - | Pending |
 | MCPS-06 | P3-6..9, P3-11 scoped update | - | Pending |
 | SITM-10 | P3-10 list shows items | - | Pending |
+| SITM-11 | P1-11 item order kept (walk W1) | - | Pending |
 
-**Coverage:** 14 total, 0 mapped to tasks.
+**Coverage:** 15 total, 0 mapped to tasks.
 
 ---
 

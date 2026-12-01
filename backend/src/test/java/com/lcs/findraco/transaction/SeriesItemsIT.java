@@ -65,6 +65,26 @@ class SeriesItemsIT extends AbstractIntegrationTest {
     }
 
     @Test
+    void occurrencesKeepTheItemOrder() throws Exception {
+        User owner = fixtures.aUser();
+        Plan plan = fixtures.aPlan(owner);
+        Category home = fixtures.aCategory(plan, TransactionType.DEBIT, "Home");
+        Category leisure = fixtures.aCategory(plan, TransactionType.DEBIT, "Leisure");
+        Map<String, Object> body = installments("Sofa", "100.00", today(), 12);
+        body.put("items", homeAndLeisure(home, leisure));
+        createSeries(plan, owner, body).andExpect(status().isCreated());
+
+        JsonNode page = json(mockMvc.perform(
+                        get(TX, plan.getId()).with(testAuthHelper.asUser(owner)).param("size", "50"))
+                .andExpect(status().isOk()));
+
+        assertThat(page.get("content")).hasSize(12);
+        for (JsonNode row : page.get("content")) {
+            assertHomeAndLeisure(row, home, leisure);
+        }
+    }
+
+    @Test
     void topUpCopiesTemplateItems() throws Exception {
         User owner = fixtures.aUser();
         Plan plan = fixtures.aPlan(owner);

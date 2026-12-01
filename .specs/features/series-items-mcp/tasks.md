@@ -332,13 +332,16 @@ Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -Dit
 **C34** - The update_transaction description tells Claude to ask for the scope when unclear (MCPS-06, P3 AC 11)
 Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -Dit.test='McpUpdateToolIT#descriptionAsksForScope' -Dsurefire.skip=true
 
+**C35** - Every occurrence of a series lists its items in the order given, in the transaction list (SITM-11, P1 AC 11)
+Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -Dit.test='SeriesItemsIT#occurrencesKeepTheItemOrder' -Dsurefire.skip=true
+
 ---
 
 ## Handoff
 
 **Settled mid-build:** none
-**Dispatched:** worker A (Phase 1, T1–T4, Opus) at 5255c292, returned (20367418; gate red on a pre-existing date bug in DashboardActualIT, fixed ee4e5fa2); worker B (Phase 2, T5–T7, Sonnet) at ee4e5fa2, returned (0b1b5d96); worker C (Phase 3, T8–T9, Sonnet) at 0b1b5d96
-**Walked:** -
+**Dispatched:** worker A (Phase 1, T1–T4, Opus) at 5255c292, returned (20367418; gate red on a pre-existing date bug in DashboardActualIT, fixed ee4e5fa2); worker B (Phase 2, T5–T7, Sonnet) at ee4e5fa2, returned (0b1b5d96); worker C (Phase 3, T8–T9, Sonnet) at 0b1b5d96, returned (12bc55cf)
+**Walked:** 2026-12-01, local stack (backend on a throwaway Postgres 17 in Docker at :55432, `vite` dev at :5173, Playwright headless; user walk@example.com / Walk12345!, signed up through the API). P1: Transações → Nova transação → Descrição "Assinatura combo", Valor R$ 100, "Repetir ou dividir em parcelas?" on, Recorrente, Adicionar item ×2 (Internet R$ 70, Streaming R$ 30) → Criar: 13 monthly occurrences (Dec 2026 – Dec 2027), each with both items (API). Próximo período → Editar on Jan 2027: "Editar série" shows Itens loaded with Internet R$ 70 / Streaming R$ 30, Restante R$ 0,00; Valor R$ 110, item 1 R$ 80 → Salvar → "Esta e as seguintes" → Continuar: Dec stays R$ 100 (70/30), Jan onward R$ 110 (80/30). P2/P3 (MCP) walked by their ITs only. Found: (W1) item order differs between occurrences (Streaming before Internet on some): `Transaction.items` had no `@OrderBy`, so rows came back in database order; added SITM-11/C35 and fixed.
 
 ---
 
