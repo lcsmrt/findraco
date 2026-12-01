@@ -74,7 +74,7 @@ T8 → T9
 
 **Done when**:
 
-- [ ] C7 passes
+- [x] C7 passes
 
 **Tests**: unit
 **Gate**: quick
@@ -331,6 +331,14 @@ Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -Dit
 
 **C34** - The update_transaction description tells Claude to ask for the scope when unclear (MCPS-06, P3 AC 11)
 Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -Dit.test='McpUpdateToolIT#descriptionAsksForScope' -Dsurefire.skip=true
+
+---
+
+## Handoff
+
+**Settled mid-build:** none
+**Dispatched:** worker A (Phase 1, T1–T4, Opus) at 5255c292
+**Walked:** -
 
 ---
 

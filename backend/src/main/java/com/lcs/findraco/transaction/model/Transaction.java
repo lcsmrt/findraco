@@ -376,7 +376,8 @@ public class Transaction {
         }
     }
 
-    private static void requireItemsFit(List<ItemDraft> candidates, TransactionType type, BigDecimal amount) {
+    /** Each item is described, positive and of the row's type, and together they never exceed the amount. */
+    static void requireItemsFit(List<ItemDraft> candidates, TransactionType type, BigDecimal amount) {
         BigDecimal total = BigDecimal.ZERO;
         for (ItemDraft item : candidates) {
             if (item.description() == null || item.description().isBlank()) {

@@ -13,6 +13,7 @@ import com.lcs.findraco.category.model.CategoryMemberLimit;
 import com.lcs.findraco.plan.model.Contact;
 import com.lcs.findraco.shared.security.ValidPassword;
 import com.lcs.findraco.transaction.model.RecurrenceDefinition;
+import com.lcs.findraco.transaction.model.RecurrenceDefinitionItem;
 import com.lcs.findraco.transaction.model.RecurrenceDefinitionParticipant;
 import com.lcs.findraco.transaction.model.Transaction;
 import com.lcs.findraco.transaction.model.TransactionItem;
@@ -198,6 +199,7 @@ class ArchitectureTest {
         TransactionItem.class,
         RecurrenceDefinition.class,
         RecurrenceDefinitionParticipant.class,
+        RecurrenceDefinitionItem.class,
         Category.class,
         CategoryMemberLimit.class,
         Contact.class
@@ -208,6 +210,7 @@ class ArchitectureTest {
             TransactionParticipant.class.getName(),
             TransactionItem.class.getName(),
             RecurrenceDefinitionParticipant.class.getName(),
+            RecurrenceDefinitionItem.class.getName(),
             CategoryMemberLimit.class.getName());
 
     @ArchTest

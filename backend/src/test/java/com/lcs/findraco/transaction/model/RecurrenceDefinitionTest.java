@@ -103,6 +103,34 @@ class RecurrenceDefinitionTest {
     }
 
     @Test
+    void itemsMustFitTheAmount() {
+        List<ItemDraft> aboveTheAmount = List.of(
+                new ItemDraft("Internet", new BigDecimal("60.00"), null, null),
+                new ItemDraft("Streaming", new BigDecimal("30.01"), null, null));
+        List<ItemDraft> withinTheAmount = List.of(
+                new ItemDraft("Internet", new BigDecimal("60.00"), 1, null),
+                new ItemDraft("Streaming", new BigDecimal("30.00"), 2, null));
+        RecurrenceDefinition definition =
+                RecurrenceDefinition.create(recurring(RecurrenceInterval.MONTHLY, null, null, SplitMode.EQUAL, self()));
+
+        assertThatThrownBy(() -> RecurrenceDefinition.create(withItems(aboveTheAmount)))
+                .isInstanceOf(TransactionExceptions.ItemsTotalExceedsAmountException.class);
+        assertThatThrownBy(() -> definition.editPattern(
+                        new SeriesPattern(null, AMOUNT, "Gym", null, null, SplitMode.EQUAL, self(), aboveTheAmount)))
+                .isInstanceOf(TransactionExceptions.ItemsTotalExceedsAmountException.class);
+        assertThat(definition.getItems()).isEmpty();
+        assertThat(definition.getRuleRevision()).isZero();
+
+        definition.editPattern(
+                new SeriesPattern(null, AMOUNT, "Gym", null, null, SplitMode.EQUAL, self(), withinTheAmount));
+        assertThat(definition.itemDrafts()).containsExactlyElementsOf(withinTheAmount);
+        assertThat(definition.getRuleRevision()).isEqualTo(1);
+        // A parcel's items fit the parcel's amount, not the whole purchase.
+        assertThat(RecurrenceDefinition.create(withItems(withinTheAmount)).itemDrafts())
+                .hasSize(2);
+    }
+
+    @Test
     void shortenToEndsInstallmentsByCountAndRecurringByDate() {
         RecurrenceDefinition installments = RecurrenceDefinition.create(installments(6, 2));
         RecurrenceDefinition recurring =
@@ -214,6 +242,26 @@ class RecurrenceDefinitionTest {
                 .containsExactly(mae);
         assertThatThrownBy(() -> RecurrenceDefinition.create(income))
                 .isInstanceOf(TransactionExceptions.ContactShareNotAllowedException.class);
+    }
+
+    private SeriesDraft withItems(List<ItemDraft> items) {
+        return new SeriesDraft(
+                plan,
+                owner,
+                null,
+                TransactionType.DEBIT,
+                AMOUNT,
+                "Laptop",
+                RecurrenceMode.INSTALLMENT,
+                null,
+                6,
+                null,
+                START,
+                null,
+                SplitMode.EQUAL,
+                self(),
+                true,
+                items);
     }
 
     private SeriesDraft recurring(
