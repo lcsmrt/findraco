@@ -183,8 +183,8 @@ T8 → T9
 
 **Done when**:
 
-- [ ] C26, C27, C28, C29, C30, C31, C32, C34 pass
-- [ ] Phase build gate green
+- [x] C26, C27, C28, C29, C30, C31, C32, C34 pass
+- [x] Phase build gate green
 
 **Tests**: integration
 **Gate**: build

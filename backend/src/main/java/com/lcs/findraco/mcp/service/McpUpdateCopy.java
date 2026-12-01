@@ -1,25 +1,33 @@
 package com.lcs.findraco.mcp.service;
 
+import com.lcs.findraco.transaction.model.RecurrenceMode;
+import com.lcs.findraco.transaction.model.SeriesEditScope;
+import com.lcs.findraco.transaction.model.SplitMode;
 import com.lcs.findraco.transaction.model.TransactionKind;
+import com.lcs.findraco.transaction.request.CreateSeriesRequest;
 import com.lcs.findraco.transaction.request.RepaymentAllocationRequest;
 import com.lcs.findraco.transaction.request.TransactionItemRequest;
 import com.lcs.findraco.transaction.request.TransactionParticipantRequest;
+import com.lcs.findraco.transaction.request.UpdateSeriesRequest;
 import com.lcs.findraco.transaction.request.UpdateTransactionRequest;
+import com.lcs.findraco.transaction.response.RecurrenceDefinitionResponse;
 import com.lcs.findraco.transaction.response.TransactionResponse;
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Builds the edit of a transaction that changes only the amount, the date, the description, the category or the kind. The API's edit replaces
+ * Builds the edit of a transaction that changes only the amount, the date, the description, the category, the kind or the items. The API's edit replaces
  * every field, items and participants included, so each stored field is copied into the request, and a field left out
  * here would be wiped from the transaction.
  */
 public final class McpUpdateCopy {
 
     private static final Pattern INSTALLMENT_SUFFIX = Pattern.compile("\\(\\d+/\\d+\\)$");
+    private static final Pattern INSTALLMENT_SUFFIX_WITH_SPACE = Pattern.compile("\\s*\\(\\d+/\\d+\\)$");
 
     private McpUpdateCopy() {}
 
@@ -66,6 +74,20 @@ public final class McpUpdateCopy {
             @Nullable Long categoryId,
             boolean changeKind,
             @Nullable TransactionKind kind) {
+        return of(stored, amount, date, description, changeCategory, categoryId, changeKind, kind, null);
+    }
+
+    /** As above; with {@code items} the transaction's items are replaced by them, the stored ones stay when null. */
+    public static UpdateTransactionRequest of(
+            TransactionResponse stored,
+            @Nullable BigDecimal amount,
+            @Nullable LocalDate date,
+            @Nullable String description,
+            boolean changeCategory,
+            @Nullable Long categoryId,
+            boolean changeKind,
+            @Nullable TransactionKind kind,
+            @Nullable List<TransactionItemRequest> items) {
         Long keptCategoryId =
                 stored.category() == null ? null : stored.category().id();
         TransactionKind resultingKind = changeKind ? kind : stored.kind();
@@ -85,13 +107,7 @@ public final class McpUpdateCopy {
                         .map(participant -> new TransactionParticipantRequest(
                                 participant.id(), participant.contactId(), participant.shareAmount()))
                         .toList(),
-                stored.items().stream()
-                        .map(item -> new TransactionItemRequest(
-                                item.description(),
-                                item.amount(),
-                                item.category() == null ? null : item.category().id(),
-                                item.quantity()))
-                        .toList(),
+                items != null ? items : storedItems(stored),
                 resultingKind,
                 staysRepayment ? stored.repayment().contactId() : null,
                 staysRepayment && !amountChanges
@@ -101,5 +117,69 @@ public final class McpUpdateCopy {
                                 .toList()
                         : null,
                 stored.version());
+    }
+
+    private static String seriesDescription(@Nullable String description, RecurrenceDefinitionResponse series) {
+        if (description == null) {
+            return series.description();
+        }
+        return series.mode() == RecurrenceMode.INSTALLMENT
+                ? INSTALLMENT_SUFFIX_WITH_SPACE.matcher(description).replaceFirst("")
+                : description;
+    }
+
+    private static List<TransactionItemRequest> storedItems(TransactionResponse stored) {
+        return stored.items().stream()
+                .map(item -> new TransactionItemRequest(
+                        item.description(),
+                        item.amount(),
+                        item.category() == null ? null : item.category().id(),
+                        item.quantity()))
+                .toList();
+    }
+
+    /**
+     * The edit of the series {@code stored} belongs to, under {@code scope}: the series as stored with the changed
+     * fields on top, as the app's series form sends it. The occurrence's own date moves through {@code pivotDate};
+     * its items stay unless {@code items} replaces them (an empty list removes them). A description loses a
+     * trailing "(k/N)", which the series adds to each parcel itself.
+     */
+    public static UpdateSeriesRequest ofSeries(
+            TransactionResponse stored,
+            RecurrenceDefinitionResponse series,
+            SeriesEditScope scope,
+            @Nullable BigDecimal amount,
+            @Nullable LocalDate date,
+            @Nullable String description,
+            boolean changeCategory,
+            @Nullable Long categoryId,
+            @Nullable List<TransactionItemRequest> items) {
+        boolean installments = series.mode() == RecurrenceMode.INSTALLMENT;
+        return new UpdateSeriesRequest(
+                scope,
+                stored.id(),
+                new CreateSeriesRequest(
+                        series.type(),
+                        amount != null ? amount : series.amount(),
+                        seriesDescription(description, series),
+                        changeCategory ? categoryId : series.categoryId(),
+                        series.mode(),
+                        series.startDate(),
+                        installments ? series.parcelsNumber() : null,
+                        null,
+                        series.interval(),
+                        installments ? null : series.endDate(),
+                        series.splitMode(),
+                        series.participants().stream()
+                                .map(participant -> new TransactionParticipantRequest(
+                                        participant.memberId(),
+                                        participant.contactId(),
+                                        series.splitMode() == SplitMode.EXACT ? participant.shareAmount() : null))
+                                .toList(),
+                        items != null ? items : storedItems(stored),
+                        null),
+                null,
+                date,
+                series.version());
     }
 }

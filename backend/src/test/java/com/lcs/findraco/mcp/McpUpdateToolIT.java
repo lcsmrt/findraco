@@ -20,6 +20,7 @@ import com.lcs.findraco.transaction.model.TransactionDetails;
 import com.lcs.findraco.transaction.model.TransactionDraft;
 import com.lcs.findraco.transaction.model.TransactionType;
 import com.lcs.findraco.transaction.request.CreateSeriesRequest;
+import com.lcs.findraco.transaction.request.TransactionItemRequest;
 import com.lcs.findraco.transaction.service.TransactionService;
 import com.lcs.findraco.user.model.User;
 import java.math.BigDecimal;
@@ -152,31 +153,54 @@ class McpUpdateToolIT extends AbstractMcpIntegrationTest {
         assertThat(after.path("items").get(1).path("description").asString()).isEqualTo("Milk");
     }
 
+    /** A monthly series of {@code count} occurrences of 100.00 created through the API, as the app does. */
+    private JsonNode series(Plan plan, User user, LocalDate start, int count, List<TransactionItemRequest> items)
+            throws Exception {
+        return objectMapper.readTree(mockMvc.perform(post(TransactionRoutes.TRANSACTION + "/series", plan.getId())
+                        .with(testAuthHelper.asUser(user))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(new CreateSeriesRequest(
+                                TransactionType.DEBIT,
+                                new BigDecimal("100.00"),
+                                "Rent",
+                                null,
+                                RecurrenceMode.RECURRING,
+                                start,
+                                null,
+                                null,
+                                RecurrenceInterval.MONTHLY,
+                                start.plusMonths(count - 1),
+                                SplitMode.EQUAL,
+                                null,
+                                items,
+                                null))))
+                .andReturn()
+                .getResponse()
+                .getContentAsString());
+    }
+
+    private void assertAmounts(Plan plan, User user, JsonNode series, String... amounts) throws Exception {
+        for (int index = 0; index < amounts.length; index++) {
+            assertThat(stored(
+                                    plan,
+                                    user,
+                                    series.path("occurrences")
+                                            .get(index)
+                                            .path("id")
+                                            .asLong())
+                            .path("amount")
+                            .decimalValue())
+                    .as("occurrence %s", index)
+                    .isEqualByComparingTo(amounts[index]);
+        }
+    }
+
     @Test
     void occurrenceEditIsThisOne() throws Exception {
         User user = userIn("UTC");
         Plan plan = plan(user, "Home", true);
         LocalDate start = today().plusMonths(1).withDayOfMonth(5);
-        JsonNode series =
-                objectMapper.readTree(mockMvc.perform(post(TransactionRoutes.TRANSACTION + "/series", plan.getId())
-                                .with(testAuthHelper.asUser(user))
-                                .contentType(MediaType.APPLICATION_JSON)
-                                .content(objectMapper.writeValueAsString(new CreateSeriesRequest(
-                                        TransactionType.DEBIT,
-                                        new BigDecimal("300.00"),
-                                        "Rent",
-                                        null,
-                                        RecurrenceMode.RECURRING,
-                                        start,
-                                        null,
-                                        null,
-                                        RecurrenceInterval.MONTHLY,
-                                        start.plusMonths(2),
-                                        SplitMode.EQUAL,
-                                        null))))
-                        .andReturn()
-                        .getResponse()
-                        .getContentAsString());
+        JsonNode series = series(plan, user, start, 3, null);
         JsonNode occurrences = series.path("occurrences");
         assertThat(occurrences).hasSize(3);
         long second = occurrences.get(1).path("id").asLong();
@@ -196,7 +220,7 @@ class McpUpdateToolIT extends AbstractMcpIntegrationTest {
         for (int index : List.of(0, 2)) {
             JsonNode untouched =
                     stored(plan, user, occurrences.get(index).path("id").asLong());
-            assertThat(untouched.path("amount").decimalValue()).isEqualByComparingTo("300.00");
+            assertThat(untouched.path("amount").decimalValue()).isEqualByComparingTo("100.00");
             assertThat(untouched.path("description").asString()).isEqualTo("Rent");
             assertThat(untouched.path("startDate").asString())
                     .isEqualTo(occurrences.get(index).path("startDate").asString());
@@ -205,7 +229,201 @@ class McpUpdateToolIT extends AbstractMcpIntegrationTest {
                         "SELECT amount FROM recurrence_definitions WHERE series_id = ?",
                         BigDecimal.class,
                         series.path("seriesId").asString()))
-                .isEqualByComparingTo("300.00");
+                .isEqualByComparingTo("100.00");
+    }
+
+    @Test
+    void occurrenceWithoutScopeChangesItAlone() throws Exception {
+        User user = userIn("UTC");
+        Plan plan = plan(user, "Home", true);
+        JsonNode series = series(plan, user, today().plusMonths(1).withDayOfMonth(5), 3, null);
+        long second = series.path("occurrences").get(1).path("id").asLong();
+
+        clientOf(user).callJson("update_transaction", Map.of("id", second, "amount", 110));
+
+        assertAmounts(plan, user, series, "100.00", "110.00", "100.00");
+        assertThat(jdbc.queryForObject(
+                        "SELECT amount FROM recurrence_definitions WHERE series_id = ?",
+                        BigDecimal.class,
+                        series.path("seriesId").asString()))
+                .isEqualByComparingTo("100.00");
+    }
+
+    @Test
+    void thisAndFollowingChangesLaterOccurrences() throws Exception {
+        User user = userIn("UTC");
+        Plan plan = plan(user, "Home", true);
+        JsonNode series = series(plan, user, today().plusMonths(1).withDayOfMonth(5), 4, null);
+        long second = series.path("occurrences").get(1).path("id").asLong();
+
+        JsonNode result = clientOf(user)
+                .callJson("update_transaction", Map.of("id", second, "amount", 110, "scope", "THIS_AND_FOLLOWING"));
+
+        assertThat(result.path("transaction").path("id").asLong()).isEqualTo(second);
+        assertThat(result.path("transaction").path("amount").decimalValue()).isEqualByComparingTo("110.00");
+        assertAmounts(plan, user, series, "100.00", "110.00", "110.00", "110.00");
+        assertThat(jdbc.queryForObject(
+                        "SELECT amount FROM recurrence_definitions WHERE series_id = ?",
+                        BigDecimal.class,
+                        series.path("seriesId").asString()))
+                .isEqualByComparingTo("110.00");
+    }
+
+    @Test
+    void allChangesEveryOccurrence() throws Exception {
+        User user = userIn("UTC");
+        Plan plan = plan(user, "Home", true);
+        Category food = fixtures.aCategory(plan, TransactionType.DEBIT, "Food");
+        JsonNode series = series(plan, user, today().plusMonths(1).withDayOfMonth(5), 3, null);
+        long second = series.path("occurrences").get(1).path("id").asLong();
+
+        clientOf(user)
+                .callJson(
+                        "update_transaction",
+                        Map.of(
+                                "id",
+                                second,
+                                "amount",
+                                120,
+                                "description",
+                                "Flat",
+                                "category",
+                                "Food",
+                                "items",
+                                List.of(Map.of("description", "Base", "amount", 90)),
+                                "scope",
+                                "ALL"));
+
+        for (JsonNode occurrence : series.path("occurrences")) {
+            JsonNode after = stored(plan, user, occurrence.path("id").asLong());
+            assertThat(after.path("amount").decimalValue()).isEqualByComparingTo("120.00");
+            assertThat(after.path("description").asString()).isEqualTo("Flat");
+            assertThat(after.path("category").path("id").asLong()).isEqualTo(food.getId());
+            assertThat(after.path("items")).hasSize(1);
+            assertThat(after.path("items").get(0).path("description").asString())
+                    .isEqualTo("Base");
+        }
+    }
+
+    @Test
+    void scopedRuleBreakChangesNothing() throws Exception {
+        User user = userIn("UTC");
+        Plan plan = plan(user, "Home", true);
+        LocalDate start = today().plusMonths(1).withDayOfMonth(5);
+        JsonNode series = series(plan, user, start, 3, null);
+        long second = series.path("occurrences").get(1).path("id").asLong();
+
+        String error = errorText(clientOf(user)
+                .callTool(
+                        "update_transaction",
+                        Map.of(
+                                "id",
+                                second,
+                                "amount",
+                                150,
+                                "date",
+                                start.plusMonths(1).plusDays(2).toString(),
+                                "scope",
+                                "ALL")));
+
+        assertThat(error).containsIgnoringCase("date");
+        assertAmounts(plan, user, series, "100.00", "100.00", "100.00");
+        assertThat(stored(plan, user, second).path("startDate").asString())
+                .isEqualTo(start.plusMonths(1).toString());
+    }
+
+    @Test
+    void itemsReplaceTheList() throws Exception {
+        User user = userIn("UTC");
+        Plan plan = plan(user, "Home", true);
+        Category food = fixtures.aCategory(plan, TransactionType.DEBIT, "Food");
+        Transaction original = split(
+                plan,
+                user,
+                "100.00",
+                SplitMode.EQUAL,
+                List.of(new Share(user, null)),
+                List.of(
+                        new ItemDraft("Bread", new BigDecimal("30.00"), 2, food),
+                        new ItemDraft("Milk", new BigDecimal("20.00"), null, null)));
+
+        clientOf(user)
+                .callJson(
+                        "update_transaction",
+                        Map.of(
+                                "id",
+                                original.getId(),
+                                "items",
+                                List.of(Map.of("description", "Cheese", "amount", 40, "category", "food"))));
+
+        JsonNode after = stored(plan, user, original.getId());
+        assertThat(after.path("items")).hasSize(1);
+        assertThat(after.path("items").get(0).path("description").asString()).isEqualTo("Cheese");
+        assertThat(after.path("items").get(0).path("amount").decimalValue()).isEqualByComparingTo("40.00");
+        assertThat(after.path("items").get(0).path("category").path("id").asLong())
+                .isEqualTo(food.getId());
+        assertThat(after.path("amount").decimalValue()).isEqualByComparingTo("100.00");
+    }
+
+    @Test
+    void removeItemsClearsThem() throws Exception {
+        User user = userIn("UTC");
+        Plan plan = plan(user, "Home", true);
+        Transaction original = split(
+                plan,
+                user,
+                "100.00",
+                SplitMode.EQUAL,
+                List.of(new Share(user, null)),
+                List.of(new ItemDraft("Bread", new BigDecimal("30.00"), null, null)));
+
+        clientOf(user).callJson("update_transaction", Map.of("id", original.getId(), "removeItems", true));
+
+        assertThat(stored(plan, user, original.getId()).path("items")).isEmpty();
+        String both = errorText(clientOf(user)
+                .callTool(
+                        "update_transaction",
+                        Map.of(
+                                "id",
+                                original.getId(),
+                                "removeItems",
+                                true,
+                                "items",
+                                List.of(Map.of("description", "Cheese", "amount", 10)))));
+        assertThat(both).contains("items", "removeItems");
+    }
+
+    @Test
+    void omittedItemsAreKept() throws Exception {
+        User user = userIn("UTC");
+        Plan plan = plan(user, "Home", true);
+        Transaction original = split(
+                plan,
+                user,
+                "100.00",
+                SplitMode.EQUAL,
+                List.of(new Share(user, null)),
+                List.of(new ItemDraft("Bread", new BigDecimal("30.00"), null, null)));
+
+        clientOf(user).callJson("update_transaction", Map.of("id", original.getId(), "description", "Market"));
+
+        JsonNode after = stored(plan, user, original.getId());
+        assertThat(after.path("description").asString()).isEqualTo("Market");
+        assertThat(after.path("items")).hasSize(1);
+        assertThat(after.path("items").get(0).path("description").asString()).isEqualTo("Bread");
+    }
+
+    @Test
+    void descriptionAsksForScope() throws Exception {
+        JsonNode update = null;
+        for (JsonNode tool : clientOf(fixtures.aUser()).listTools()) {
+            if (tool.path("name").asString().equals("update_transaction")) {
+                update = tool;
+            }
+        }
+
+        assertThat(update).isNotNull();
+        assertThat(update.path("description").asString()).contains("ask the user which scope applies");
     }
 
     @Test
