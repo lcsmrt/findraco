@@ -165,7 +165,7 @@ T8 → T9
 
 **Done when**:
 
-- [ ] C17, C18, C19, C20, C21, C22, C23 pass
+- [x] C17, C18, C19, C20, C21, C22, C23 pass
 
 **Tests**: integration
 **Gate**: quick
