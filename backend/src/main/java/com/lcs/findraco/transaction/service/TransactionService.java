@@ -540,7 +540,8 @@ public class TransactionService {
                         dto.endDate(),
                         split.mode(),
                         split.shares(),
-                        dto.requiresConfirmation() == null || dto.requiresConfirmation())));
+                        dto.requiresConfirmation() == null || dto.requiresConfirmation(),
+                        items(dto.items(), ctx))));
 
         List<Transaction> occurrences = recurringTransactionGenerator.generate(dto, definition, split.shares());
         if (dto.mode() == RecurrenceMode.RECURRING && !occurrences.isEmpty()) {

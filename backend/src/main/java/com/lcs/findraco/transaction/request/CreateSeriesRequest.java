@@ -24,6 +24,8 @@ import org.jspecify.annotations.Nullable;
  *     the first occurrence.
  * @param currentParcel the first parcel to generate (1-based, default 1); generation produces parcels
  *     currentParcel..parcelsNumber.
+ * @param items the breakdown every occurrence copies, per parcel for installments; omitted, the series has none. A
+ *     series edit replaces the items with these.
  * @param requiresConfirmation whether each occurrence stays forecast until a member confirms it; omitted, a new
  *     series requires confirmation and an edit leaves the series as it is. A one-occurrence edit ignores it.
  */
@@ -61,9 +63,12 @@ public record CreateSeriesRequest(
         @Valid @Size(max = 50, message = "A transaction takes at most 50 participants.")
         List<TransactionParticipantRequest> participants,
 
+        @Valid @Size(max = 100, message = "A transaction takes at most 100 items.")
+        List<TransactionItemRequest> items,
+
         @Nullable Boolean requiresConfirmation) {
 
-    /** A request that leaves the confirmation to its default. */
+    /** A request without items that leaves the confirmation to its default. */
     public CreateSeriesRequest(
             TransactionType type,
             BigDecimal amount,
@@ -90,6 +95,7 @@ public record CreateSeriesRequest(
                 endDate,
                 splitMode,
                 participants,
+                null,
                 null);
     }
 }

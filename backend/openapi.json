@@ -486,6 +486,14 @@
           "interval" : {
             "$ref" : "#/components/schemas/RecurrenceInterval"
           },
+          "items" : {
+            "items" : {
+              "$ref" : "#/components/schemas/TransactionItemRequest"
+            },
+            "maxItems" : 100,
+            "minItems" : 0,
+            "type" : "array"
+          },
           "mode" : {
             "$ref" : "#/components/schemas/RecurrenceMode"
           },
