@@ -20,7 +20,8 @@ import java.util.regex.Pattern;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Builds the edit of a transaction that changes only the amount, the date, the description, the category, the kind or the items. The API's edit replaces
+ * Builds the edit of a transaction that changes only the amount, the date, the description, the category, the kind, the items
+ * or who it is for. The API's edit replaces
  * every field, items and participants included, so each stored field is copied into the request, and a field left out
  * here would be wiped from the transaction.
  */
@@ -74,10 +75,13 @@ public final class McpUpdateCopy {
             @Nullable Long categoryId,
             boolean changeKind,
             @Nullable TransactionKind kind) {
-        return of(stored, amount, date, description, changeCategory, categoryId, changeKind, kind, null);
+        return of(stored, amount, date, description, changeCategory, categoryId, changeKind, kind, null, null);
     }
 
-    /** As above; with {@code items} the transaction's items are replaced by them, the stored ones stay when null. */
+    /**
+     * As above; with {@code items} the transaction's items are replaced by them, the stored ones stay when null. With
+     * {@code participants} the amount is split equally between them instead of the stored split.
+     */
     public static UpdateTransactionRequest of(
             TransactionResponse stored,
             @Nullable BigDecimal amount,
@@ -87,7 +91,8 @@ public final class McpUpdateCopy {
             @Nullable Long categoryId,
             boolean changeKind,
             @Nullable TransactionKind kind,
-            @Nullable List<TransactionItemRequest> items) {
+            @Nullable List<TransactionItemRequest> items,
+            @Nullable List<TransactionParticipantRequest> participants) {
         Long keptCategoryId =
                 stored.category() == null ? null : stored.category().id();
         TransactionKind resultingKind = changeKind ? kind : stored.kind();
@@ -102,11 +107,13 @@ public final class McpUpdateCopy {
                 stored.parcelsNumber(),
                 date != null ? date : stored.startDate(),
                 stored.endDate(),
-                stored.splitMode(),
-                stored.participants().stream()
-                        .map(participant -> new TransactionParticipantRequest(
-                                participant.id(), participant.contactId(), participant.shareAmount()))
-                        .toList(),
+                participants != null ? SplitMode.EQUAL : stored.splitMode(),
+                participants != null
+                        ? participants
+                        : stored.participants().stream()
+                                .map(participant -> new TransactionParticipantRequest(
+                                        participant.id(), participant.contactId(), participant.shareAmount()))
+                                .toList(),
                 items != null ? items : storedItems(stored),
                 resultingKind,
                 staysRepayment ? stored.repayment().contactId() : null,
@@ -142,7 +149,8 @@ public final class McpUpdateCopy {
      * The edit of the series {@code stored} belongs to, under {@code scope}: the series as stored with the changed
      * fields on top, as the app's series form sends it. The occurrence's own date moves through {@code pivotDate};
      * its items stay unless {@code items} replaces them (an empty list removes them). A description loses a
-     * trailing "(k/N)", which the series adds to each parcel itself.
+     * trailing "(k/N)", which the series adds to each parcel itself. With {@code participants} the series splits
+     * equally between them instead of its stored split.
      */
     public static UpdateSeriesRequest ofSeries(
             TransactionResponse stored,
@@ -153,7 +161,8 @@ public final class McpUpdateCopy {
             @Nullable String description,
             boolean changeCategory,
             @Nullable Long categoryId,
-            @Nullable List<TransactionItemRequest> items) {
+            @Nullable List<TransactionItemRequest> items,
+            @Nullable List<TransactionParticipantRequest> participants) {
         boolean installments = series.mode() == RecurrenceMode.INSTALLMENT;
         return new UpdateSeriesRequest(
                 scope,
@@ -169,13 +178,17 @@ public final class McpUpdateCopy {
                         null,
                         series.interval(),
                         installments ? null : series.endDate(),
-                        series.splitMode(),
-                        series.participants().stream()
-                                .map(participant -> new TransactionParticipantRequest(
-                                        participant.memberId(),
-                                        participant.contactId(),
-                                        series.splitMode() == SplitMode.EXACT ? participant.shareAmount() : null))
-                                .toList(),
+                        participants != null ? SplitMode.EQUAL : series.splitMode(),
+                        participants != null
+                                ? participants
+                                : series.participants().stream()
+                                        .map(participant -> new TransactionParticipantRequest(
+                                                participant.memberId(),
+                                                participant.contactId(),
+                                                series.splitMode() == SplitMode.EXACT
+                                                        ? participant.shareAmount()
+                                                        : null))
+                                        .toList(),
                         items != null ? items : storedItems(stored),
                         null),
                 null,

@@ -482,6 +482,77 @@ class McpUpdateToolIT extends AbstractMcpIntegrationTest {
                 .isEqualByComparingTo("40.00");
     }
 
+    private void rename(User user, String name) {
+        jdbc.update("UPDATE users SET name = ? WHERE id = ?", name, user.getId());
+    }
+
+    @Test
+    void attributedToReplacesWhoItIsFor() throws Exception {
+        User user = userIn("UTC");
+        User teammate = fixtures.aUser();
+        Plan plan = plan(user, "Home", true);
+        fixtures.addMember(plan, teammate, PlanRole.EDITOR);
+        rename(user, "Ana Lima");
+        rename(teammate, "Bruno Costa");
+        Transaction mine = split(plan, user, "100.00", SplitMode.EQUAL, List.of(new Share(user, null)), List.of());
+        Transaction exact = split(
+                plan,
+                user,
+                "100.00",
+                SplitMode.EXACT,
+                List.of(new Share(user, new BigDecimal("60.00")), new Share(teammate, new BigDecimal("40.00"))),
+                List.of());
+        McpClient client = clientOf(user);
+
+        client.callJson("update_transaction", Map.of("id", mine.getId(), "attributedTo", List.of("Bruno")));
+        JsonNode moved = stored(plan, user, mine.getId());
+        assertThat(moved.path("participants")).hasSize(1);
+        assertThat(moved.path("participants").get(0).path("id").asLong()).isEqualTo(teammate.getId());
+        assertThat(moved.path("participants").get(0).path("shareAmount").decimalValue())
+                .isEqualByComparingTo("100.00");
+        assertThat(moved.path("amount").decimalValue()).isEqualByComparingTo("100.00");
+
+        client.callJson(
+                "update_transaction",
+                Map.of("id", exact.getId(), "amount", 90, "attributedTo", List.of("Ana", "Bruno")));
+        JsonNode equal = stored(plan, user, exact.getId());
+        assertThat(equal.path("splitMode").asString()).isEqualTo("EQUAL");
+        assertThat(equal.path("participants").get(0).path("shareAmount").decimalValue())
+                .isEqualByComparingTo("45.00");
+        assertThat(equal.path("participants").get(1).path("shareAmount").decimalValue())
+                .isEqualByComparingTo("45.00");
+    }
+
+    @Test
+    void attributedToFollowsTheSeriesScope() throws Exception {
+        User user = userIn("UTC");
+        User teammate = fixtures.aUser();
+        Plan plan = plan(user, "Home", true);
+        fixtures.addMember(plan, teammate, PlanRole.EDITOR);
+        rename(user, "Ana Lima");
+        rename(teammate, "Bruno Costa");
+        JsonNode series = series(plan, user, today().plusMonths(1).withDayOfMonth(5), 3, null);
+        long second = series.path("occurrences").get(1).path("id").asLong();
+
+        clientOf(user)
+                .callJson(
+                        "update_transaction",
+                        Map.of("id", second, "attributedTo", List.of("Bruno"), "scope", "THIS_AND_FOLLOWING"));
+
+        JsonNode occurrences = series.path("occurrences");
+        assertThat(stored(plan, user, occurrences.get(0).path("id").asLong())
+                        .path("participants")
+                        .get(0)
+                        .path("id")
+                        .asLong())
+                .isEqualTo(user.getId());
+        for (int i = 1; i < occurrences.size(); i++) {
+            JsonNode after = stored(plan, user, occurrences.get(i).path("id").asLong());
+            assertThat(after.path("participants")).hasSize(1);
+            assertThat(after.path("participants").get(0).path("id").asLong()).isEqualTo(teammate.getId());
+        }
+    }
+
     @Test
     void amountBelowItemsIsToolError() throws Exception {
         User user = userIn("UTC");
