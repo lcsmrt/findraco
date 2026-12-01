@@ -1,12 +1,14 @@
 package com.lcs.findraco.mcp.tool;
 
 import com.lcs.findraco.mcp.exception.McpToolException;
+import com.lcs.findraco.mcp.request.McpItemRequest;
 import com.lcs.findraco.mcp.response.McpRepaymentResponse;
 import com.lcs.findraco.mcp.response.McpSavedTransactionResponse;
 import com.lcs.findraco.mcp.response.McpSettledResponse;
 import com.lcs.findraco.mcp.response.McpTransactionPageResponse;
 import com.lcs.findraco.mcp.response.McpTransactionResponse;
 import com.lcs.findraco.mcp.service.McpCategoryResolver;
+import com.lcs.findraco.mcp.service.McpItemResolver;
 import com.lcs.findraco.mcp.service.McpMemberResolver;
 import com.lcs.findraco.mcp.service.McpPlanResolver;
 import com.lcs.findraco.mcp.service.McpToolRunner;
@@ -50,6 +52,7 @@ public class McpTransactionTools {
     private final McpToolRunner runner;
     private final McpCategoryResolver categories;
     private final McpMemberResolver members;
+    private final McpItemResolver itemResolver;
     private final McpValidation validation;
     private final TransactionService transactionService;
     private final ContactStatementService statementService;
@@ -59,6 +62,7 @@ public class McpTransactionTools {
             McpToolRunner runner,
             McpCategoryResolver categories,
             McpMemberResolver members,
+            McpItemResolver itemResolver,
             McpValidation validation,
             TransactionService transactionService,
             ContactStatementService statementService,
@@ -66,6 +70,7 @@ public class McpTransactionTools {
         this.runner = runner;
         this.categories = categories;
         this.members = members;
+        this.itemResolver = itemResolver;
         this.validation = validation;
         this.transactionService = transactionService;
         this.statementService = statementService;
@@ -76,7 +81,7 @@ public class McpTransactionTools {
             name = "list_transactions",
             title = "List transactions",
             description = "Lists the transactions of a plan, newest first, at most 50 per call, each with id, "
-                    + "description, amount, date, type, category and status (ACTUAL happened, FORECAST is expected "
+                    + "description, amount, date, type, category, items (description, amount, category) and status (ACTUAL happened, FORECAST is expected "
                     + "and not confirmed yet, PENDING is due but waits for its confirmation) and kind (none for a "
                     + "normal income or expense; TRANSFER, CARD_BILL_PAYMENT, SAVINGS and REPAYMENT count in no "
                     + "total, REFUND lowers the spending of its category; a REPAYMENT is a contact paying back and "
@@ -153,8 +158,10 @@ public class McpTransactionTools {
                     + "two or more split it equally. A contact is someone without an account (see list_contacts); "
                     + "a contact's share is money to receive and counts in none of the plan's totals, so use it "
                     + "when the user paid for someone else. The date is today unless given; the category is by name (see "
-                    + "list_categories) and the transaction is uncategorized without one. Installments, "
-                    + "recurrences and splits by fixed amounts are not created from here. A kind marks what is not "
+                    + "list_categories) and the transaction is uncategorized without one. items breaks the "
+                    + "amount into lines (description, amount, optional category name and quantity; their sum at "
+                    + "most the amount, the rest stays on the transaction's own category). Installments and "
+                    + "recurrences are created with create_series; splits by fixed amounts are not created from here. A kind marks what is not "
                     + "plain income or expense: TRANSFER (between members), CARD_BILL_PAYMENT (paying the card bill) "
                     + "and SAVINGS (money set aside) count in no total and take no category or items, and one member; "
                     + "REFUND is a CREDIT that gives back spending and needs the expense category it pays back. "
@@ -185,8 +192,17 @@ public class McpTransactionTools {
                             required = false,
                             description = "Name of the contact who paid back; with kind REPAYMENT only, and "
                                     + "required with it")
-                    String contact) {
+                    String contact,
+            @McpToolParam(
+                            required = false,
+                            description = "The lines the amount is made of, at most 100; not with a TRANSFER, "
+                                    + "CARD_BILL_PAYMENT, SAVINGS or REPAYMENT")
+                    List<McpItemRequest> items) {
         return runner.inPlan("create_transaction", plan, resolved -> {
+            boolean withItems = items != null && !items.isEmpty();
+            if (withItems && kind != null && kind.isNeutral()) {
+                throw new McpToolException("items cannot be passed with kind " + kind + ": it takes no items.");
+            }
             boolean repayment = kind == TransactionKind.REPAYMENT;
             boolean withContact = contact != null && !contact.isBlank();
             if (withContact && !repayment) {
@@ -216,7 +232,7 @@ public class McpTransactionTools {
                     null,
                     SplitMode.EQUAL,
                     participants,
-                    null,
+                    withItems ? itemResolver.resolve(items, resolved.name(), resolved.ctx()) : null,
                     kind,
                     contactId,
                     null));

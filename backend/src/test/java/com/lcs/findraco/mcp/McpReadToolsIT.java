@@ -9,6 +9,11 @@ import com.lcs.findraco.dashboard.controller.DashboardRoutes;
 import com.lcs.findraco.plan.model.Plan;
 import com.lcs.findraco.support.AbstractMcpIntegrationTest;
 import com.lcs.findraco.support.McpClient;
+import com.lcs.findraco.transaction.model.ItemDraft;
+import com.lcs.findraco.transaction.model.Share;
+import com.lcs.findraco.transaction.model.SplitMode;
+import com.lcs.findraco.transaction.model.TransactionDetails;
+import com.lcs.findraco.transaction.model.TransactionDraft;
 import com.lcs.findraco.transaction.model.TransactionType;
 import com.lcs.findraco.user.model.User;
 import java.math.BigDecimal;
@@ -100,6 +105,37 @@ class McpReadToolsIT extends AbstractMcpIntegrationTest {
                                 "to",
                                 today.minusDays(1).toString()))))
                 .containsExactly("Mercado semanal", "Salario", "Posto");
+    }
+
+    @Test
+    void rowsListItems() throws Exception {
+        User user = userIn("UTC");
+        Plan plan = plan(user, "Home", true);
+        Category food = fixtures.aCategory(plan, TransactionType.DEBIT, "Food");
+        fixtures.aTransaction(new TransactionDraft(
+                plan,
+                user,
+                new TransactionDetails(
+                        null, TransactionType.DEBIT, new BigDecimal("100.00"), "Market", today(), null, null),
+                SplitMode.EQUAL,
+                List.of(new Share(user, null)),
+                List.of(
+                        new ItemDraft("Bread", new BigDecimal("30.00"), 2, food),
+                        new ItemDraft("Soap", new BigDecimal("20.00"), null, null)),
+                null,
+                null));
+        transaction(plan, user, "Fuel", "50.00", TransactionType.DEBIT, today().minusDays(1), null);
+
+        JsonNode rows = clientOf(user).callJson("list_transactions", Map.of()).path("transactions");
+
+        JsonNode items = rows.get(0).path("items");
+        assertThat(items).hasSize(2);
+        assertThat(items.get(0).path("description").asString()).isEqualTo("Bread");
+        assertThat(items.get(0).path("amount").decimalValue()).isEqualByComparingTo("30.00");
+        assertThat(items.get(0).path("category").asString()).isEqualTo("Food");
+        assertThat(items.get(1).path("description").asString()).isEqualTo("Soap");
+        assertThat(items.get(1).path("category").isNull()).isTrue();
+        assertThat(rows.get(1).path("items")).isEmpty();
     }
 
     @Test

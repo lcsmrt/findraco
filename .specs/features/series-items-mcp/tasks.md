@@ -147,7 +147,7 @@ T8 → T9
 
 **Done when**:
 
-- [ ] C24, C25, C33 pass
+- [x] C24, C25, C33 pass
 
 **Tests**: integration
 **Gate**: quick

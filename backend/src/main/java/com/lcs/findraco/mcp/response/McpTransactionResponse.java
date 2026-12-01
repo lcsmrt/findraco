@@ -27,7 +27,8 @@ public record McpTransactionResponse(
         TransactionStatus status,
         List<String> attributedTo,
         @Nullable String series,
-        @Nullable String contact) {
+        @Nullable String contact,
+        List<McpItemResponse> items) {
 
     private static final Pattern INSTALLMENT = Pattern.compile("\\((\\d+)/(\\d+)\\)$");
 
@@ -46,7 +47,8 @@ public record McpTransactionResponse(
                         .sorted()
                         .toList(),
                 series(transaction),
-                transaction.repayment() == null ? null : transaction.repayment().contactName());
+                transaction.repayment() == null ? null : transaction.repayment().contactName(),
+                transaction.items().stream().map(McpItemResponse::from).toList());
     }
 
     /** "k/N" for an installment, "monthly" for a recurring series, null for a single row. */
