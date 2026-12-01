@@ -109,7 +109,9 @@ A series (installment or recurring) carries no line items. Its definition stores
 5. IF `create_series` names an unknown category, member or contact THEN the tool SHALL return the same error message the existing tools give for that name, and create nothing.
 6. IF `create_series` breaks a series rule (N outside 2..120, k above N, end date before start, items above the amount) THEN the tool SHALL return an error that names the rule, and create nothing.
 
-**Independent Test**: Ask Claude to record "fone 10x R$ 30, já paguei 3"; the plan gets parcels 3/10..10/10 of R$ 30.
+**Independent Test**: Ask Claude to record "fone 10x R$ 30, já paguei 3"; the plan gets parcels 4/10..10/10 of R$ 30.
+
+> Corrected at verification (finding 4): the first wording said 3/10..10/10, which contradicts "already paid 3". Per AD-003 the current parcel k is the one due in the start month, so three paid parcels mean k = 4; the `create_series` description maps it that way.
 
 ---
 
