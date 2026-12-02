@@ -16,7 +16,7 @@ import { Text } from "@/components/typography/base/Text";
 import { cn } from "@/lib/mergeClasses";
 import { PlusIcon, XIcon } from "lucide-react";
 import { useMemo } from "react";
-import type { CategoryOption } from "../utils/categoryOptions";
+import type { CategoryOption } from "./utils/categoryOptions";
 import { useTranslation } from "react-i18next";
 
 type CategoryComboboxViewProps = {

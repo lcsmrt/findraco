@@ -253,7 +253,8 @@ T14 → T15 → T16
 
 **Done when**:
 
-- [ ] Existing transaction tests and stories pass unchanged
+- [x] Existing transaction tests and stories pass unchanged
+- SPEC_DEVIATION: only the category picker and the kind rules (`movementKind`) are lifted; `AttributionFields` and `MovementKindField` are bound to `TransactionFormValues` (splits, repayment), so lifting them would drag `transactionForm.ts` (a critical module) up; T13 builds the row sheet's people and kind fields on the lifted rules instead.
 
 **Tests**: story per state
 **Gate**: quick

@@ -8,8 +8,8 @@ import {
 } from "@/api/services/useCategoryService";
 import { usePlanPermissions } from "@/hooks/usePlanPermissions";
 import { useMemo, useState } from "react";
-import { groupCategoryOptions } from "../utils/categoryOptions";
-import { categoryQuickCreate } from "../utils/categoryQuickCreate";
+import { groupCategoryOptions } from "./utils/categoryOptions";
+import { categoryQuickCreate } from "./utils/categoryQuickCreate";
 import { CategoryComboboxView } from "./CategoryComboboxView";
 
 type CategoryComboboxProps = {

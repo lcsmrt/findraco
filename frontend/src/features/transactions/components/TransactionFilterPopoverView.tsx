@@ -16,7 +16,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/popover/ba
 import { SlidersHorizontalIcon } from "lucide-react";
 import { useId, useMemo, useState } from "react";
 import { countActiveFilters } from "../utils/activeFilterCount";
-import { groupCategoryOptions } from "../utils/categoryOptions";
+import { groupCategoryOptions } from "@/components/transactions/utils/categoryOptions";
 import {
   fromDraft,
   toDraft,

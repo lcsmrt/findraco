@@ -31,7 +31,7 @@ import {
 } from "react-hook-form";
 import { AttributionFields } from "./AttributionFields";
 import { RequiresConfirmationField, StatusField } from "./ConfirmationFields";
-import { CategoryCombobox } from "./CategoryCombobox";
+import { CategoryCombobox } from "@/components/transactions/CategoryCombobox";
 import { EndDateField } from "./EndDateField";
 import { InstallmentsField } from "./InstallmentsField";
 import { ItemsField } from "./ItemsField";
@@ -57,7 +57,7 @@ import {
   isNeutralKind,
   isRepayment,
   kindForType,
-} from "../utils/movementKind";
+} from "@/components/transactions/utils/movementKind";
 
 type TransactionFormControl = Control<TransactionFormValues, unknown, TransactionFormOutput>;
 type TransactionFormSetValue = UseFormSetValue<TransactionFormValues>;
