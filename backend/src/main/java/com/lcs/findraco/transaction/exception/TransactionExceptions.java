@@ -330,4 +330,17 @@ public class TransactionExceptions {
                     "The file is larger than " + maxBytes + " bytes.");
         }
     }
+
+    /** A change the review's row cannot take: an already imported row, or a link with no valid target. */
+    public static class ImportRowInvalidException extends DomainException {
+        public ImportRowInvalidException(String detail) {
+            super(ProblemType.IMPORT_ROW_INVALID, HttpStatus.UNPROCESSABLE_CONTENT, detail);
+        }
+    }
+
+    public static class ImportBatchAlreadyUndoneException extends DomainException {
+        public ImportBatchAlreadyUndoneException() {
+            super(ProblemType.IMPORT_BATCH_ALREADY_UNDONE, HttpStatus.CONFLICT, "This import was already undone.");
+        }
+    }
 }

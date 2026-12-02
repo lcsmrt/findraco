@@ -81,7 +81,7 @@ T14 → T15 → T16
 
 **Done when**:
 
-- [ ] C40, C41, C42, C43 pass
+- [x] C40, C41, C42, C43 pass
 
 **Tests**: unit
 **Gate**: quick
