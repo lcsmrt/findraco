@@ -340,7 +340,7 @@ T14 → T15 → T16
 
 **Done when**:
 
-- [ ] Phase build gate green
+- [x] Phase build gate green
 
 **Tests**: none
 **Gate**: build
