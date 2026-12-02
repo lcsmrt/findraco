@@ -75,7 +75,6 @@ const meta = {
     chips: [],
     onClearFilters: fn(),
     onImport: fn(),
-    isImporting: false,
     reviewTotal: 0,
     transactions,
     isLoading: false,
@@ -298,15 +297,6 @@ export const MenuItemsPhone: Story = {
       const item = menu.getByRole("menuitem", { name });
       await waitFor(() => expect(item.getBoundingClientRect().height).toBeGreaterThanOrEqual(44));
     }
-  },
-};
-
-export const ImportingDisabled: Story = {
-  args: { isImporting: true, onReview: fn() },
-  play: async ({ canvas, userEvent }) => {
-    const menu = within(await openMenu(canvas, userEvent));
-    await expect(menu.getByRole("menuitem", { name: "Importing…" })).toHaveAttribute("aria-disabled", "true");
-    await expect(menu.queryByRole("menuitem", { name: "Import CSV" })).toBeNull();
   },
 };
 

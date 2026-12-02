@@ -1,13 +1,5 @@
 {
   "api": {
-    "importResult": {
-      "empty": "The file has no transactions.",
-      "imported": "Imported {{transactions}}.",
-      "importedWithSkips": "Imported {{transactions}}; {{skipped}} already in the plan were skipped.",
-      "nothingNew": "Nothing new to import: {{transactions}} already in the plan.",
-      "transactions_one": "{{count}} transaction",
-      "transactions_other": "{{count}} transactions"
-    },
     "toast": {
       "accountCreated": "Account created.",
       "categoryCreated": "Category created.",
@@ -1043,7 +1035,6 @@
     "transactionsPageView": {
       "clearAll": "Clear all",
       "importCsv": "Import CSV",
-      "importing": "Importing…",
       "moreActions": "More actions",
       "removeFilter": "Remove {{name}}",
       "review": "Review",

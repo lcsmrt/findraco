@@ -1,13 +1,5 @@
 {
   "api": {
-    "importResult": {
-      "empty": "O arquivo não tem transações.",
-      "imported": "Importação concluída: {{transactions}}.",
-      "importedWithSkips": "Importação concluída: {{transactions}}; {{skipped}} que já estavam no plano foram ignoradas.",
-      "nothingNew": "Nada novo para importar: {{transactions}} já no plano.",
-      "transactions_one": "{{count}} transação",
-      "transactions_other": "{{count}} transações"
-    },
     "toast": {
       "accountCreated": "Conta criada.",
       "categoryCreated": "Categoria criada.",
@@ -1043,7 +1035,6 @@
     "transactionsPageView": {
       "clearAll": "Limpar tudo",
       "importCsv": "Importar CSV",
-      "importing": "Importando…",
       "moreActions": "Mais ações",
       "removeFilter": "Remover {{name}}",
       "review": "Revisar",

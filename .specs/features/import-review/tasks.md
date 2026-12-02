@@ -323,7 +323,7 @@ T14 → T15 → T16
 
 **Done when**:
 
-- [ ] C52 passes
+- [x] C52 passes
 
 **Tests**: flow (MSW)
 **Gate**: quick
