@@ -511,7 +511,7 @@ class TransactionTrashIT extends AbstractIntegrationTest {
     }
 
     @Test
-    void reimportSkipsATrashedRow() throws Exception {
+    void reimportCreatesATrashedRow() throws Exception {
         User owner = fixtures.aUser();
         Plan plan = fixtures.aPlan(owner);
         String csv = """
@@ -525,9 +525,9 @@ class TransactionTrashIT extends AbstractIntegrationTest {
 
         JsonNode again = importCsv(plan, owner, csv);
 
-        assertThat(again.get("created").asInt()).isZero();
-        assertThat(again.get("ignored").asInt()).isEqualTo(2);
-        assertThat(listedIds(plan, owner)).hasSize(1);
+        assertThat(again.get("created").asInt()).isEqualTo(1);
+        assertThat(again.get("ignored").asInt()).isEqualTo(1);
+        assertThat(listedIds(plan, owner)).hasSize(2);
     }
 
     @Test

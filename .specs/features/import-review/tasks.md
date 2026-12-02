@@ -504,6 +504,12 @@ Proof: run unit | ✓ TransactionsPage > import opens the import page
 **C53** - Choosing, by PATCH, a link target another row of the same review already links answers 422 `import-row-invalid`, and that row no longer lists it as a candidate (IMPR-12, P2 AC 3)
 Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -Dit.test='ImportDraftEditIT#linkTargetOfAnotherRowIsRefused' -Dsurefire.skip=true
 
+**C54** - After an undo, uploading the same file again proposes its rows as importable (not already imported) and the commit creates them; a trashed transaction does not hold its bank reference (IMPR-37, P4 AC 8)
+Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -Dit.test='ImportUndoIT#undoneRowsCanBeImportedAgain+TransactionTrashIT#reimportCreatesATrashedRow' -Dsurefire.skip=true
+
+**C55** - Restoring a trash entry whose bank rows were imported again answers 409 `restore-source-ref-taken` and restores nothing (IMPR-38, P4 AC 9)
+Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -Dit.test='ImportUndoIT#restoreIsRefusedWhenItsBankRowWasImportedAgain' -Dsurefire.skip=true
+
 ---
 
 ## Handoff

@@ -66,7 +66,7 @@ public interface TransactionRepository extends JpaRepository<Transaction, Long>,
     List<Transaction> fetchItems(@Param("transactions") Collection<Transaction> transactions);
 
     // The finders below see active transactions only: a trashed one is gone to every screen, total and
-    // regeneration (AD-028). findAllByPlan and findExistingSourceRefs see them all, on purpose.
+    // regeneration (AD-028). findAllByPlan sees them all, on purpose.
     @Query("SELECT t FROM Transaction t WHERE t.id = :id AND t.plan = :plan AND t.deletion IS NULL")
     Optional<Transaction> findByIdAndPlan(@Param("id") Long id, @Param("plan") Plan plan);
 
@@ -157,6 +157,8 @@ public interface TransactionRepository extends JpaRepository<Transaction, Long>,
     @Query("SELECT t FROM Transaction t WHERE t.id IN :ids AND t.plan = :plan AND t.deletion IS NULL ORDER BY t.id")
     List<Transaction> findActiveByIdInForUpdate(@Param("ids") Collection<Long> ids, @Param("plan") Plan plan);
 
-    @Query("SELECT ft.sourceRef FROM Transaction ft WHERE ft.plan = :plan AND ft.sourceRef IN :sourceRefs")
+    /** The bank references among {@code sourceRefs} that an active transaction of the plan holds; a trashed one holds none. */
+    @Query("SELECT ft.sourceRef FROM Transaction ft WHERE ft.plan = :plan AND ft.sourceRef IN :sourceRefs "
+            + "AND ft.deletion IS NULL")
     Set<String> findExistingSourceRefs(@Param("plan") Plan plan, @Param("sourceRefs") Collection<String> sourceRefs);
 }

@@ -236,8 +236,8 @@ Importing a bank statement writes every row at once, with no preview. Rows come 
 | IMPR-34 | P4-5 | - | Pending |
 | IMPR-35 | P4-6 | - | Pending |
 | IMPR-36 | P4-7 | - | Pending |
-| IMPR-37 | P4-8 | - | Pending |
-| IMPR-38 | P4-9 | - | Pending |
+| IMPR-37 | P4-8 | C54 | Pending |
+| IMPR-38 | P4-9 | C55 | Pending |
 | IMPR-40 | P5-1 | - | Pending |
 | IMPR-41 | P5-2 | - | Pending |
 | IMPR-42 | P5-3 | - | Pending |

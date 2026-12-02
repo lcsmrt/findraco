@@ -241,6 +241,59 @@ class ImportUndoIT extends AbstractIntegrationTest {
     }
 
     @Test
+    void undoneRowsCanBeImportedAgain() throws Exception {
+        User owner = fixtures.aUser();
+        Plan plan = fixtures.aPlan(owner);
+        long batchId = importFile(plan, owner, "nubank.csv", STATEMENT);
+        undo(plan, owner, batchId).andExpect(status().isOk());
+
+        JsonNode draft = objectMapper.readTree(mockMvc.perform(multipart(ImportRoutes.DRAFT, plan.getId())
+                        .file(new MockMultipartFile(
+                                "file", "nubank.csv", "text/csv", STATEMENT.getBytes(StandardCharsets.UTF_8)))
+                        .with(testAuthHelper.asUser(owner)))
+                .andExpect(status().isCreated())
+                .andReturn()
+                .getResponse()
+                .getContentAsString());
+        draft.get("rows")
+                .forEach(row -> assertThat(row.get("action").asString()).isNotEqualTo("ALREADY_IMPORTED"));
+        mockMvc.perform(post(ImportRoutes.DRAFT + "/commit", plan.getId()).with(testAuthHelper.asUser(owner)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.created").value(3));
+
+        assertThat(jdbc.queryForObject(
+                        "SELECT count(*) FROM transactions WHERE plan_id = ? AND deletion_id IS NULL",
+                        Long.class,
+                        plan.getId()))
+                .isEqualTo(3);
+    }
+
+    @Test
+    void restoreIsRefusedWhenItsBankRowWasImportedAgain() throws Exception {
+        User owner = fixtures.aUser();
+        Plan plan = fixtures.aPlan(owner);
+        long batchId = importFile(plan, owner, "nubank.csv", STATEMENT);
+        undo(plan, owner, batchId).andExpect(status().isOk());
+        long deletionId = jdbc.queryForObject("SELECT max(id) FROM transaction_deletions", Long.class);
+        importFile(plan, owner, "nubank.csv", STATEMENT);
+
+        mockMvc.perform(post(TransactionRoutes.TRANSACTION + "/trash/{id}/restore", plan.getId(), deletionId)
+                        .with(testAuthHelper.asUser(owner)))
+                .andExpect(problem(HttpStatus.CONFLICT, "restore-source-ref-taken"));
+
+        assertThat(jdbc.queryForObject(
+                        "SELECT count(*) FROM transactions WHERE deletion_id = ?", Long.class, deletionId))
+                .isEqualTo(3);
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM transaction_deletions", Long.class))
+                .isEqualTo(1);
+        assertThat(jdbc.queryForObject(
+                        "SELECT count(*) FROM transactions WHERE plan_id = ? AND deletion_id IS NULL",
+                        Long.class,
+                        plan.getId()))
+                .isEqualTo(3);
+    }
+
+    @Test
     void viewerIsRefused() throws Exception {
         User owner = fixtures.aUser();
         Plan plan = fixtures.aPlan(owner);

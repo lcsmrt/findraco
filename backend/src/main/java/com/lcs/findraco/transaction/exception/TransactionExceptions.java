@@ -357,6 +357,15 @@ public class TransactionExceptions {
         }
     }
 
+    public static class RestoreSourceRefTakenException extends DomainException {
+        public RestoreSourceRefTakenException() {
+            super(
+                    ProblemType.RESTORE_SOURCE_REF_TAKEN,
+                    HttpStatus.CONFLICT,
+                    "A bank row of this deletion was imported again, so it cannot be restored.");
+        }
+    }
+
     public static class ImportBatchNotFoundException extends DomainException {
         public ImportBatchNotFoundException(Long id) {
             super(ProblemType.NOT_FOUND, HttpStatus.NOT_FOUND, "Import " + id + " not found.");
