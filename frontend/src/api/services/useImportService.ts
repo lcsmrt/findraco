@@ -155,6 +155,13 @@ export function useUndoImport(options?: MutationOptions<ImportBatch, UndoImportR
     mutationFn: (payload: UndoImportRequest) => undoImport(activePlanId!, payload),
     ...buildMutationOptions({ successMessage: "api.toast.importUndone" }, {
       ...options,
+      onError: (error) => {
+        // Someone undid it first: the list on screen is stale, so it shows the batch as undone.
+        if (problemType(error) === "import-batch-already-undone") {
+          queryClient.invalidateQueries({ queryKey: ["imports"] });
+        }
+        options?.onError?.(error);
+      },
       onSuccess: (data, variables) => {
         invalidateTransactionData(queryClient);
         queryClient.invalidateQueries({ queryKey: ["imports"] });

@@ -12,7 +12,7 @@ Implement these tasks with the `tlc-spec-driven` skill: **activate it by name an
 **Status**: Approved
 **Approved**: 2026-12-01 - user: "Sim"
 **Build**: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -DskipITs -Dsurefire.skip=true; cd frontend && pnpm lint; cd frontend && pnpm build
-**Run unit**: cd frontend && pnpm exec vitest run --project=unit --reporter=verbose src/features/imports src/api/services/useImportService.test.ts src/features/transactions/TransactionsPage.test.tsx
+**Run unit**: cd frontend && pnpm exec vitest run --project=unit --reporter=verbose src/features/imports src/api/services/useImportService.test.ts src/features/transactions/TransactionsPage.test.tsx src/i18n/i18n.test.ts
 
 ---
 
@@ -512,6 +512,12 @@ Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -Dit
 
 **C56** - A row given a kind (card bill, transfer...) is sent with members only, so the server never receives a contact on it; the sheet no longer offers contacts to such a row (IMPR-04, P1 AC 4)
 Proof: run unit | ✓ importRowForm > sends no contact for a row with a kind, so the server never gets a contact on a card bill
+
+**C57** - An undo refused as already undone refreshes the past imports list, so the batch shows as undone (IMPR-34, P4 AC 5)
+Proof: run unit | ✓ useUndoImport > refreshes the list when the batch was already undone
+
+**C58** - The result and the history counts read "1 vinculada" / "2 criadas" in Portuguese, with the plural of each count (IMPR-07, P1 AC 7)
+Proof: run unit | ✓ counts in texts > counts the rows of an import result one by one
 
 ---
 

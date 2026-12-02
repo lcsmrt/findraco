@@ -52,6 +52,11 @@ export const importHandlers = {
   list(page: PagedResponse<ImportBatch>): HttpHandler {
     return http.get<PlanParams, never, PagedResponse<ImportBatch>>(base, () => HttpResponse.json(page));
   },
+  undoRejected(status: number, type: ProblemType): HttpHandler {
+    return http.post<BatchParams, never, Problem>(`${base}/:batchId/undo`, () =>
+      HttpResponse.json({ type: `urn:findraco:problem:${type}`, status }, { status }),
+    );
+  },
   undo(batch: ImportBatch): HttpHandler {
     return http.post<BatchParams, never, ImportBatch>(`${base}/:batchId/undo`, () =>
       HttpResponse.json(batch),

@@ -200,6 +200,17 @@ describe("useGetImports", () => {
 });
 
 describe("useUndoImport", () => {
+  it("refreshes the list when the batch was already undone", async () => {
+    server.use(handlers.undoRejected(409, "import-batch-already-undone"));
+    const { result, queryClient } = renderHookWithProviders(() => useUndoImport(), { plan: plan5 });
+    seed(queryClient);
+
+    result.current.mutate({ params: { batchId: 3 } });
+
+    await waitFor(() => expect(result.current.isError).toBe(true));
+    expect(invalidated(queryClient)).toMatchObject({ imports: true });
+  });
+
   it("posts the undo of the batch and refreshes transactions and the list", async () => {
     server.use(handlers.undo({ ...batch, undoneAt: "2026-10-05T10:00:00Z" }));
     const requests = recordRequests();
