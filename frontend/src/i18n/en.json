@@ -700,7 +700,7 @@
     "contact-in-use": "This contact has shares or payments, so it cannot be deleted. Archive it instead.",
     "contact-name-taken": "A contact with that name already exists",
     "contact-not-found": "This contact was not found.",
-    "contact-share-not-allowed": "Only an expense can be shared with a contact.",
+    "contact-share-not-allowed": "Only a regular expense can be shared with a contact, not an income or a row marked as transfer, card bill, savings, refund or contact payment.",
     "csv-encoding-invalid": "The file is not UTF-8 text. Export it again as UTF-8 and try again.",
     "csv-format-not-supported": "This looks like a card bill, which cannot be imported yet. Import the account statement.",
     "csv-too-large": "The file is too large. Split it and import the parts.",

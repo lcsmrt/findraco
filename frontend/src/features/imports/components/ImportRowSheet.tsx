@@ -44,6 +44,7 @@ import {
   personOptions,
   toImportRowBody,
   toImportRowFormValues,
+  withoutContacts,
   type ImportRowFormOutput,
   type ImportRowFormValues,
 } from "./importRowForm";
@@ -99,7 +100,7 @@ function ImportRowFormSheet({
     [NORMAL]: t("transactions.kinds.normal"),
     ...Object.fromEntries(kinds.map((option) => [option, t(KIND_LABEL_KEYS[option])])),
   };
-  const options = personOptions(row, members, contacts);
+  const options = personOptions(row, members, contacts, kind);
 
   function handleAction(next: string | null) {
     const chosen = EDITABLE_ACTIONS.find((option) => option === next);
@@ -118,6 +119,8 @@ function ImportRowFormSheet({
     if (isNeutralKind(chosen) || categoryTypeFor(row.type, chosen) !== categoryTypeFor(row.type, current)) {
       setValue("category", null);
     }
+    // A contact shares a plain expense only, so a kind leaves the people to the members.
+    if (chosen) setValue("people", withoutContacts(people, options), { shouldValidate: true });
   }
 
   function handlePerson(key: string, isChecked: boolean) {

@@ -124,6 +124,32 @@ export const NeutralKindHidesCategory: Story = {
   },
 };
 
+export const NeutralKindDropsContacts: Story = {
+  args: {
+    row: {
+      ...importRow,
+      people: [
+        { memberId: 1, contactId: null, name: "Ana" },
+        { memberId: null, contactId: 3, name: "Rui" },
+      ],
+    },
+    contacts: [{ id: 3, name: "Rui", archived: false, owed: 0, credit: 0, version: 0 }],
+  },
+  play: async ({ args, userEvent }) => {
+    await expect(await screen.findByRole("checkbox", { name: "Rui" })).toBeVisible();
+
+    await userEvent.click(screen.getByRole("combobox", { name: "Movement kind" }));
+    await userEvent.click(await within(document.body).findByRole("option", { name: "Card bill" }));
+
+    await expect(screen.queryByRole("checkbox", { name: "Rui" })).toBeNull();
+    await userEvent.click(screen.getByRole("button", { name: "Save" }));
+    await expect(args.onSave).toHaveBeenCalledWith(
+      args.row,
+      expect.objectContaining({ kind: "CARD_BILL_PAYMENT", people: [{ memberId: 1 }] }),
+    );
+  },
+};
+
 export const AlreadyImported: Story = {
   args: { row: { ...importRow, action: "ALREADY_IMPORTED" } },
   play: async ({ args, userEvent }) => {

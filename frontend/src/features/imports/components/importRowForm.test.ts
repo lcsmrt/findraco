@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 import type { ImportDraftRow } from "@/api/dtos";
-import { importRowFormSchema, personOptions, toImportRowBody, toImportRowFormValues } from "./importRowForm";
+import {
+  importRowFormSchema,
+  personOptions,
+  toImportRowBody,
+  toImportRowFormValues,
+  withoutContacts,
+} from "./importRowForm";
 
 const row: ImportDraftRow = {
   id: 1,
@@ -68,13 +74,36 @@ describe("importRowForm", () => {
     const contact = { id: 3, name: "Rui", archived: false, owed: 0, credit: 0, version: 0 };
     const former = { memberId: 9, contactId: null, name: "Bia (former)" };
 
-    expect(personOptions({ ...row, people: [former] }, members, [contact])).toEqual([
+    expect(personOptions({ ...row, people: [former] }, members, [contact], null)).toEqual([
       { key: "member:7", label: "Ana" },
       { key: "contact:3", label: "Rui" },
       { key: "member:9", label: "Bia (former)" },
     ]);
-    expect(personOptions({ ...row, type: "CREDIT", people: [] }, members, [contact])).toEqual([
+    expect(personOptions({ ...row, type: "CREDIT", people: [] }, members, [contact], null)).toEqual([
       { key: "member:7", label: "Ana" },
     ]);
+  });
+
+  it("sends no contact for a row with a kind, so the server never gets a contact on a card bill", () => {
+    const values = importRowFormSchema.parse({ ...toImportRowFormValues(row), kind: "CARD_BILL_PAYMENT" });
+
+    expect(toImportRowBody(values).people).toEqual([{ memberId: 7 }]);
+  });
+
+  it("offers no contact to a row with a kind, not even one the row already names", () => {
+    const members = [{ userId: 7, name: "Ana", email: "a@x", role: "OWNER" as const }];
+    const contact = { id: 3, name: "Rui", archived: false, owed: 0, credit: 0, version: 0 };
+
+    expect(personOptions(row, members, [contact], "TRANSFER")).toEqual([{ key: "member:7", label: "Ana" }]);
+  });
+
+  it("keeps the chosen members when contacts are dropped, or falls back to the first member", () => {
+    const options = [
+      { key: "member:7", label: "Ana" },
+      { key: "contact:3", label: "Rui" },
+    ];
+
+    expect(withoutContacts(["member:7", "contact:3"], options)).toEqual(["member:7"]);
+    expect(withoutContacts(["contact:3"], options)).toEqual(["member:7"]);
   });
 });

@@ -55,27 +55,49 @@ export function toImportRowFormValues(row: ImportDraftRow): ImportRowFormValues 
  * Who the row can be attributed to: the plan's members, the active contacts on an expense, and whoever
  * the row already names, so a former member the review proposed stays visible and can be unticked.
  */
-export function personOptions(row: ImportDraftRow, members: PlanMember[], contacts: Contact[]): PersonOption[] {
+export function personOptions(
+  row: ImportDraftRow,
+  members: PlanMember[],
+  contacts: Contact[],
+  kind: TransactionKind | null,
+): PersonOption[] {
   const options = new Map<string, string>();
   for (const member of members) options.set(`member:${member.userId}`, member.name);
-  if (row.type === "DEBIT") {
+  // A contact takes a share of a plain expense only: a row with a kind (card bill, transfer...) has none to give.
+  const takesContacts = row.type === "DEBIT" && kind === null;
+  if (takesContacts) {
     for (const contact of contacts) options.set(`contact:${contact.id}`, contact.name);
   }
-  for (const person of row.people) options.set(personKey(person), person.name);
+  for (const person of row.people) {
+    if (takesContacts || person.contactId === null) options.set(personKey(person), person.name);
+  }
   return [...options].map(([key, label]) => ({ key, label }));
 }
 
-/** The whole editable state of the row: a neutral kind takes no category, and only a LINK carries a target. */
+/** The people left once contacts are dropped; when only contacts were chosen, the first member takes the row. */
+export function withoutContacts(people: string[], options: PersonOption[]): string[] {
+  const members = people.filter((key) => key.startsWith("member:"));
+  if (members.length > 0) return members;
+  const first = options.find((option) => option.key.startsWith("member:"));
+  return first ? [first.key] : [];
+}
+
+/**
+ * The whole editable state of the row: a neutral kind takes no category, a row with a kind takes no contact, and
+ * only a LINK carries a target.
+ */
 export function toImportRowBody(values: ImportRowFormOutput): ChangeImportRowRequest["body"] {
   return {
     action: values.action,
     description: values.description,
     categoryId: isNeutralKind(values.kind) ? null : (values.category?.id ?? null),
     kind: values.kind,
-    people: values.people.map((key) => {
-      const [kind, id] = key.split(":");
-      return kind === "contact" ? { contactId: Number(id) } : { memberId: Number(id) };
-    }),
+    people: values.people
+      .filter((key) => values.kind === null || key.startsWith("member:"))
+      .map((key) => {
+        const [kind, id] = key.split(":");
+        return kind === "contact" ? { contactId: Number(id) } : { memberId: Number(id) };
+      }),
     linkTransactionId: values.action === "LINK" ? values.linkTransactionId : null,
   };
 }

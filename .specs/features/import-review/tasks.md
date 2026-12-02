@@ -510,6 +510,9 @@ Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -Dit
 **C55** - Restoring a trash entry whose bank rows were imported again answers 409 `restore-source-ref-taken` and restores nothing (IMPR-38, P4 AC 9)
 Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -Dit.test='ImportUndoIT#restoreIsRefusedWhenItsBankRowWasImportedAgain' -Dsurefire.skip=true
 
+**C56** - A row given a kind (card bill, transfer...) is sent with members only, so the server never receives a contact on it; the sheet no longer offers contacts to such a row (IMPR-04, P1 AC 4)
+Proof: run unit | ✓ importRowForm > sends no contact for a row with a kind, so the server never gets a contact on a card bill
+
 ---
 
 ## Handoff
