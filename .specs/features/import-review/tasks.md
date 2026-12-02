@@ -429,10 +429,10 @@ Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -Dit
 **C26** - A row change answers only after it is stored: a GET right after returns it (IMPR-40, P5 AC 1)
 Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -Dit.test='ImportDraftEditIT#rowChangesAreStored' -Dsurefire.skip=true
 
-**C28** - Discarding deletes the draft: the next GET answers 404 `import-draft-not-found` (IMPR-42, P5 AC 5)
+**C28** - Discarding deletes the draft: the next GET answers 404 `import-draft-not-found` (IMPR-44, P5 AC 5)
 Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -Dit.test='ImportDraftEditIT#discardDeletesDraft' -Dsurefire.skip=true
 
-**C29** - Uploading while the member has a draft answers 409 `import-draft-exists` and keeps the draft (IMPR-44, P5 AC 4)
+**C29** - Uploading while the member has a draft answers 409 `import-draft-exists` and keeps the draft (IMPR-43, P5 AC 4)
 Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -Dit.test='ImportDraftIT#secondUploadIsRefusedWhileDraftExists' -Dsurefire.skip=true
 
 **C30** - After a commit the draft is gone (IMPR-44, P5 AC 5)
@@ -489,10 +489,10 @@ Proof: run unit | ✓ ImportPage > shows the result after the commit
 **C48** - With a draft the page offers "Continuar revisão" with the file name and the changed count (IMPR-41, P5 AC 2)
 Proof: run unit | ✓ ImportPage > offers to continue an existing draft
 
-**C49** - Continuing shows the choices made before (IMPR-43, P5 AC 3)
+**C49** - Continuing shows the choices made before (IMPR-42, P5 AC 3)
 Proof: run unit | ✓ ImportPage > continues with earlier choices
 
-**C50** - Uploading with a draft asks to continue or discard and keeps the draft until answered (IMPR-42, P5 AC 4)
+**C50** - Uploading with a draft asks to continue or discard and keeps the draft until answered (IMPR-43, P5 AC 4)
 Proof: run unit | ✓ ImportPage > asks before replacing a draft
 
 **C51** - "Desfazer importação" asks for confirmation, then shows the batch as undone (IMPR-31, P4 AC 2)
@@ -506,5 +506,5 @@ Proof: run unit | ✓ TransactionsPage > import opens the import page
 ## Handoff
 
 **Settled mid-build:** 2026-12-02, after the walk found an undone import cannot be re-imported - user: "Liberar para reimportar (Recomendado)" → spec P4-8/P4-9 (IMPR-37, IMPR-38): trashed rows do not count as already imported; restoring one whose bank reference is live again is refused
-**Dispatched:** batch 1 (Phases 1–2, T1–T8) from d75edfae, Sonnet; batch 1 returned; batch 2 (Phases 3–4, T9–T16) from 372eb020, Sonnet, returned; walk worker (Sonnet) at e710c462, returned; Verifier (Opus) at 2992376f
+**Dispatched:** batch 1 (Phases 1–2, T1–T8) from d75edfae, Sonnet; batch 1 returned; batch 2 (Phases 3–4, T9–T16) from 372eb020, Sonnet, returned; walk worker (Sonnet) at e710c462, returned; Verifier (Opus) at b402f766, returned (FAIL, 4 findings); fix worker (Sonnet) at ce512da1
 **Walked:** local stack at e710c462 (Postgres container `findraco-walk-pg` on 5434, db `walk`; backend `spring-boot:run` profile local on 3000 with a throwaway OAUTH_SIGNING_KEY; `pnpm dev` 5173), Playwright pt-BR 390x844 and 1280x800. User walker@example.com, plan 10 "Casa Walk"; Transactions → "…" → "Importar CSV" → /import. P1 PASS (5 rows, "Importar 4 · ignorar 1", ignore → 3·2, result "2 criadas · 1 vinculadas · 2 ignoradas", bad file toast, only-imported file disabled). P2 PASS (Vincular → Academia (previsto), confirmed with bank date). P3 PASS (memory category + Lívia "Sugerido", mark cleared on change, Fatura clears category). P4 PASS (one trash entry, forecast reverted, "Desfeita", second undo 409 toast, restore OK). P5 PASS (reload → "Continuar revisão" with 3 changes, upload with draft → continue/discard dialog, discard). Defects: re-import after undo blocked (→ settled mid-build), neutral kind on a contact row 422 with misleading copy and toast covering the sheet, history not refreshed after 409, "1 vinculadas" plural, 404 on opening /import logged
