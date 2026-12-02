@@ -115,7 +115,7 @@ T14 → T15 → T16
 
 **Done when**:
 
-- [ ] C9, C10, C11 pass
+- [x] C9, C10, C11 pass
 
 **Tests**: integration
 **Gate**: quick

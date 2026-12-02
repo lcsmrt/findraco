@@ -4,6 +4,8 @@ import com.lcs.findraco.category.model.Category;
 import com.lcs.findraco.plan.model.Plan;
 import com.lcs.findraco.transaction.model.Transaction;
 import com.lcs.findraco.transaction.model.TransactionDeletion;
+import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
@@ -111,6 +113,19 @@ public interface TransactionRepository extends JpaRepository<Transaction, Long>,
     @Modifying(flushAutomatically = true)
     @Query("UPDATE TransactionItem it SET it.category = NULL WHERE it.category = :source")
     int clearItemCategory(@Param("source") Category source);
+
+    /**
+     * The active transactions with no bank reference yet, of one of {@code amounts} and dated within the range, that a
+     * bank row may be linked to; the type and the exact day distance are decided by {@code ImportLinkMatcher}.
+     */
+    @EntityGraph(attributePaths = {"category.owner", "category.parent.owner"})
+    @Query("SELECT t FROM Transaction t WHERE t.plan = :plan AND t.deletion IS NULL AND t.sourceRef IS NULL "
+            + "AND t.startDate BETWEEN :from AND :to AND t.amount IN :amounts ORDER BY t.id")
+    List<Transaction> findLinkCandidates(
+            @Param("plan") Plan plan,
+            @Param("from") LocalDate from,
+            @Param("to") LocalDate to,
+            @Param("amounts") Collection<BigDecimal> amounts);
 
     @Query("SELECT ft.sourceRef FROM Transaction ft WHERE ft.plan = :plan AND ft.sourceRef IN :sourceRefs")
     Set<String> findExistingSourceRefs(@Param("plan") Plan plan, @Param("sourceRefs") Collection<String> sourceRefs);

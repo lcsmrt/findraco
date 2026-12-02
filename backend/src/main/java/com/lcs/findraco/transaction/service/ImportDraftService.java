@@ -13,6 +13,7 @@ import com.lcs.findraco.transaction.importer.ImportedRow;
 import com.lcs.findraco.transaction.importer.ParseResult;
 import com.lcs.findraco.transaction.importer.StatementParserRegistry;
 import com.lcs.findraco.transaction.model.ImportDraft;
+import com.lcs.findraco.transaction.model.Transaction;
 import com.lcs.findraco.transaction.repository.ImportDraftRepository;
 import com.lcs.findraco.transaction.repository.TransactionRepository;
 import com.lcs.findraco.transaction.response.ImportDraftResponse;
@@ -48,6 +49,7 @@ public class ImportDraftService {
     private final RateLimiter rateLimiter;
     private final EntityManager entityManager;
     private final ImportProperties properties;
+    private final ImportLinkMatcher linkMatcher;
     private final Clock clock;
 
     public ImportDraftService(
@@ -58,6 +60,7 @@ public class ImportDraftService {
             RateLimiter rateLimiter,
             EntityManager entityManager,
             ImportProperties properties,
+            ImportLinkMatcher linkMatcher,
             Clock clock) {
         this.draftRepository = draftRepository;
         this.transactionRepository = transactionRepository;
@@ -66,6 +69,7 @@ public class ImportDraftService {
         this.rateLimiter = rateLimiter;
         this.entityManager = entityManager;
         this.properties = properties;
+        this.linkMatcher = linkMatcher;
         this.clock = clock;
     }
 
@@ -108,7 +112,9 @@ public class ImportDraftService {
         }
         save(draft);
 
-        return ImportDraftResponse.from(draft, Map.of());
+        Map<Long, List<Transaction>> candidates = linkMatcher.candidates(plan, draft.getRows());
+        linkMatcher.propose(draft.getRows(), candidates);
+        return ImportDraftResponse.from(draft, candidates);
     }
 
     /** The caller's draft, with the link candidates each row has now. */
@@ -116,7 +122,7 @@ public class ImportDraftService {
     public ImportDraftResponse get(PlanContext ctx) {
         planAuthorization.requireCanCreateTransaction(ctx.role());
         ImportDraft draft = find(ctx);
-        return ImportDraftResponse.from(draft, Map.of());
+        return ImportDraftResponse.from(draft, linkMatcher.candidates(draft.getPlan(), draft.getRows()));
     }
 
     private ImportDraft find(PlanContext ctx) {
