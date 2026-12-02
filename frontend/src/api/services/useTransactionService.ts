@@ -36,7 +36,7 @@ import { toast } from "sonner";
  * counts, the spending tree and the dashboard totals and trend. One list here keeps the mutations
  * from drifting apart. Not awaited: active queries refetch on their own, inactive ones turn stale.
  */
-function invalidateTransactionData(queryClient: QueryClient) {
+export function invalidateTransactionData(queryClient: QueryClient) {
   queryClient.invalidateQueries({ queryKey: ["transactions"] });
   queryClient.invalidateQueries({ queryKey: ["categoryUsage"] });
   queryClient.invalidateQueries({ queryKey: ["categorySpending"] });

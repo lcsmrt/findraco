@@ -219,7 +219,7 @@ T14 → T15 → T16
 
 **Done when**:
 
-- [ ] C44 passes
+- [x] C44 passes
 
 **Tests**: unit
 **Gate**: quick
@@ -505,5 +505,5 @@ Proof: run unit | ✓ TransactionsPage > import opens the import page
 ## Handoff
 
 **Settled mid-build:** none
-**Dispatched:** batch 1 (Phases 1–2, T1–T8) from d75edfae, Sonnet
+**Dispatched:** batch 1 (Phases 1–2, T1–T8) from d75edfae, Sonnet; batch 1 returned; batch 2 (Phases 3–4, T9–T16) from 372eb020, Sonnet
 **Walked:** none
