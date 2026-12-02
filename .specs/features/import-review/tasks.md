@@ -501,6 +501,9 @@ Proof: run unit | ✓ ImportPage > undoes a past import after confirmation
 **C52** - The Transactions import action opens the import page (IMPR-01, P1 AC 1)
 Proof: run unit | ✓ TransactionsPage > import opens the import page
 
+**C53** - Choosing, by PATCH, a link target another row of the same review already links answers 422 `import-row-invalid`, and that row no longer lists it as a candidate (IMPR-12, P2 AC 3)
+Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -Dit.test='ImportDraftEditIT#linkTargetOfAnotherRowIsRefused' -Dsurefire.skip=true
+
 ---
 
 ## Handoff

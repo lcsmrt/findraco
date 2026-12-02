@@ -162,6 +162,39 @@ class ImportDraftEditIT extends AbstractIntegrationTest {
     }
 
     @Test
+    void linkTargetOfAnotherRowIsRefused() throws Exception {
+        User owner = fixtures.aUser();
+        Plan plan = fixtures.aPlan(owner);
+        TransactionDetails details = new TransactionDetails(
+                null,
+                TransactionType.DEBIT,
+                new BigDecimal("50.00"),
+                "Electricity",
+                LocalDate.of(2026, 7, 16),
+                null,
+                null);
+        Transaction forecast = fixtures.aTransaction(new TransactionDraft(
+                plan, owner, details, SplitMode.EQUAL, List.of(new Share(owner, null)), List.of(), null, null));
+        JsonNode opened = open(plan, owner, """
+                date,amount,id,description
+                15/07/2026,-50.00,nu-1,Pix ENEL
+                15/07/2026,-50.00,nu-2,Pix ENEL
+                """);
+        assertThat(opened.get("rows").get(0).get("linkTransactionId").asLong()).isEqualTo(forecast.getId());
+        long second = rowId(opened, 1);
+        Map<String, Object> sameTarget = change("LINK", "Pix ENEL", null, owner);
+        sameTarget.put("linkTransactionId", forecast.getId());
+
+        sendChange(plan, owner, second, sameTarget)
+                .andExpect(problem(HttpStatus.UNPROCESSABLE_CONTENT, "import-row-invalid"));
+
+        JsonNode rows = fetch(plan, owner).get("rows");
+        assertThat(rows.get(0).get("action").asString()).isEqualTo("LINK");
+        assertThat(rows.get(1).get("action").asString()).isEqualTo("IMPORT");
+        assertThat(rows.get(1).get("candidates")).isEmpty();
+    }
+
+    @Test
     void discardDeletesDraft() throws Exception {
         User owner = fixtures.aUser();
         Plan plan = fixtures.aPlan(owner);

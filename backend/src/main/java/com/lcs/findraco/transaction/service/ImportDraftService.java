@@ -35,6 +35,7 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.time.Clock;
 import java.time.Instant;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -155,7 +156,8 @@ public class ImportDraftService {
     public ImportDraftResponse get(PlanContext ctx) {
         planAuthorization.requireCanCreateTransaction(ctx.role());
         ImportDraft draft = find(ctx);
-        return ImportDraftResponse.from(draft, linkMatcher.candidates(draft.getPlan(), draft.getRows()));
+        return ImportDraftResponse.from(
+                draft, offered(draft, linkMatcher.candidates(draft.getPlan(), draft.getRows())));
     }
 
     /**
@@ -175,7 +177,7 @@ public class ImportDraftService {
 
         List<Transaction> candidates =
                 linkMatcher.candidates(plan, List.of(row)).getOrDefault(rowId, List.of());
-        Transaction target = request.action() == ImportAction.LINK ? linkTarget(request, candidates) : null;
+        Transaction target = request.action() == ImportAction.LINK ? linkTarget(request, candidates, draft, row) : null;
         Category category = request.categoryId() == null ? null : categoryService.findById(request.categoryId(), ctx);
         List<Share> people = transactionService
                 .requestedSplit(participants(request), SplitMode.EQUAL, TransactionService.KeptParties.NONE, ctx)
@@ -189,7 +191,8 @@ public class ImportDraftService {
                     row, plan, entityManager.getReference(User.class, ctx.userId()), people));
         }
         draft.touch(clock.instant());
-        return ImportDraftRowResponse.from(row, candidates);
+        return ImportDraftRowResponse.from(
+                row, offered(draft, Map.of(rowId, candidates)).get(rowId));
     }
 
     /** Deletes the caller's draft and its rows. */
@@ -199,12 +202,44 @@ public class ImportDraftService {
         draftRepository.delete(find(ctx));
     }
 
-    private static Transaction linkTarget(ChangeImportRowRequest request, List<Transaction> candidates) {
-        return candidates.stream()
+    private static Transaction linkTarget(
+            ChangeImportRowRequest request, List<Transaction> candidates, ImportDraft draft, ImportDraftRow row) {
+        Transaction target = candidates.stream()
                 .filter(candidate -> candidate.getId().equals(request.linkTransactionId()))
                 .findFirst()
                 .orElseThrow(() -> new TransactionExceptions.ImportRowInvalidException(
                         "A link needs one of the row's candidate transactions."));
+        if (linkedByOtherRows(draft, row).contains(target.getId())) {
+            throw new TransactionExceptions.ImportRowInvalidException(
+                    "Another row of this import already links that transaction.");
+        }
+        return target;
+    }
+
+    /** The candidates each row may still be linked to: one a different row already links is not offered. */
+    private static Map<Long, List<Transaction>> offered(ImportDraft draft, Map<Long, List<Transaction>> candidates) {
+        Map<Long, List<Transaction>> offered = new HashMap<>();
+        for (ImportDraftRow row : draft.getRows()) {
+            Set<Long> taken = linkedByOtherRows(draft, row);
+            offered.put(
+                    row.getId(),
+                    candidates.getOrDefault(row.getId(), List.of()).stream()
+                            .filter(candidate -> !taken.contains(candidate.getId()))
+                            .toList());
+        }
+        return offered;
+    }
+
+    private static Set<Long> linkedByOtherRows(ImportDraft draft, ImportDraftRow row) {
+        Set<Long> taken = new HashSet<>();
+        for (ImportDraftRow other : draft.getRows()) {
+            if (!other.getId().equals(row.getId())
+                    && other.getAction() == ImportAction.LINK
+                    && other.getLinkTransaction() != null) {
+                taken.add(other.getLinkTransaction().getId());
+            }
+        }
+        return taken;
     }
 
     private static List<TransactionParticipantRequest> participants(ChangeImportRowRequest request) {
