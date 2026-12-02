@@ -263,6 +263,34 @@ class ImportCommitIT extends AbstractIntegrationTest {
     }
 
     @Test
+    void targetLinkedByAnotherCommitImportsAsNew() throws Exception {
+        User owner = fixtures.aUser();
+        Plan plan = fixtures.aPlan(owner);
+        User editor = fixtures.aUser();
+        fixtures.addMember(plan, editor, PlanRole.EDITOR);
+        Transaction forecast = existing(plan, owner, "Electricity", "50.00", BANK_DAY.plusDays(2));
+        JsonNode ownerDraft = open(plan, owner, "date,amount,id,description\n15/07/2026,-50.00,nu-1,Pix ENEL\n");
+        JsonNode editorDraft = open(plan, editor, "date,amount,id,description\n15/07/2026,-50.00,nu-2,Pix ENEL\n");
+        assertThat(ownerDraft.get("rows").get(0).get("linkTransactionId").asLong())
+                .isEqualTo(forecast.getId());
+        assertThat(editorDraft.get("rows").get(0).get("linkTransactionId").asLong())
+                .isEqualTo(forecast.getId());
+
+        commit(plan, owner).andExpect(jsonPath("$.linked").value(1));
+        commit(plan, editor)
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.created").value(1))
+                .andExpect(jsonPath("$.linked").value(0));
+
+        assertThat(transactionRepository.findAllByPlan(plan)).hasSize(2);
+        assertThat(transactionRepository
+                        .findById(forecast.getId())
+                        .orElseThrow()
+                        .getSourceRef())
+                .isEqualTo("nu-1");
+    }
+
+    @Test
     void commitDeletesDraft() throws Exception {
         User owner = fixtures.aUser();
         Plan plan = fixtures.aPlan(owner);

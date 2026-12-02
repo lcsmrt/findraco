@@ -393,8 +393,8 @@ Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -Dit
 **C14** - A LINK row switched to IMPORT creates a new transaction and leaves the matched one unchanged (IMPR-15, P2 AC 6)
 Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -Dit.test='ImportCommitIT#switchedLinkImportsAsNew' -Dsurefire.skip=true
 
-**C15** - A link target trashed before the commit makes the row import as new (IMPR-16, P2 AC 7)
-Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -Dit.test='ImportCommitIT#goneTargetImportsAsNew' -Dsurefire.skip=true
+**C15** - A link target trashed, or linked by another import, before the commit makes the row import as new (IMPR-16, P2 AC 7)
+Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -Dit.test='ImportCommitIT#goneTargetImportsAsNew+targetLinkedByAnotherCommitImportsAsNew' -Dsurefire.skip=true
 
 **C16** - A row whose text equals "  pix  ENEL" after normalisation gets the category and people of the most recent such transaction, both marked suggested (IMPR-20, P3 AC 1)
 Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -Dit.test='ImportSuggestionsIT#knownTextSuggestsCategoryAndPeople' -Dsurefire.skip=true
