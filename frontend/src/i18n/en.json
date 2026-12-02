@@ -397,9 +397,17 @@
     }
   },
   "imports": {
+    "counts": {
+      "created_one": "{{count}} created",
+      "created_other": "{{count}} created",
+      "linked_one": "{{count}} linked",
+      "linked_other": "{{count}} linked",
+      "ignored_one": "{{count}} ignored",
+      "ignored_other": "{{count}} ignored"
+    },
     "importHistoryView": {
       "confirmUndo": "The transactions {{fileName}} created go to the trash and the ones it linked go back as they were. Undo this import?",
-      "counts": "{{created}} created · {{linked}} linked · {{ignored}} ignored",
+      "counts": "$t(imports.counts.created, {\"count\": {{created}} }) · $t(imports.counts.linked, {\"count\": {{linked}} }) · $t(imports.counts.ignored, {\"count\": {{ignored}} })",
       "empty": "No imports yet.",
       "undo": "Undo import",
       "undone": "Undone"
@@ -415,7 +423,7 @@
       "file": "Statement file",
       "history": "Past imports",
       "importAnother": "Import another file",
-      "result": "{{created}} created · {{linked}} linked · {{ignored}} ignored",
+      "result": "$t(imports.counts.created, {\"count\": {{created}} }) · $t(imports.counts.linked, {\"count\": {{linked}} }) · $t(imports.counts.ignored, {\"count\": {{ignored}} })",
       "title": "Import",
       "touched_one": "{{count}} row changed",
       "touched_other": "{{count}} rows changed",

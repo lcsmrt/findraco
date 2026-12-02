@@ -29,4 +29,14 @@ describe("counts in texts", () => {
     expect(i18n.t("imports.importPageView.touched", { count: 1 })).toBe("1 linha alterada");
     expect(i18n.t("imports.importPageView.touched", { count: 3 })).toBe("3 linhas alteradas");
   });
+
+  it("counts the rows of an import result one by one", async () => {
+    const counts = { created: 2, linked: 1, ignored: 0 };
+
+    expect(i18n.t("imports.importPageView.result", counts)).toBe("2 created · 1 linked · 0 ignored");
+
+    await i18n.changeLanguage("pt-BR");
+
+    expect(i18n.t("imports.importPageView.result", counts)).toBe("2 criadas · 1 vinculada · 0 ignorada");
+  });
 });

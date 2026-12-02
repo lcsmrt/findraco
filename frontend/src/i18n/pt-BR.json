@@ -397,9 +397,17 @@
     }
   },
   "imports": {
+    "counts": {
+      "created_one": "{{count}} criada",
+      "created_other": "{{count}} criadas",
+      "linked_one": "{{count}} vinculada",
+      "linked_other": "{{count}} vinculadas",
+      "ignored_one": "{{count}} ignorada",
+      "ignored_other": "{{count}} ignoradas"
+    },
     "importHistoryView": {
       "confirmUndo": "As transações que {{fileName}} criou vão para a lixeira e as que ele vinculou voltam como estavam. Desfazer esta importação?",
-      "counts": "{{created}} criadas · {{linked}} vinculadas · {{ignored}} ignoradas",
+      "counts": "$t(imports.counts.created, {\"count\": {{created}} }) · $t(imports.counts.linked, {\"count\": {{linked}} }) · $t(imports.counts.ignored, {\"count\": {{ignored}} })",
       "empty": "Nenhuma importação ainda.",
       "undo": "Desfazer importação",
       "undone": "Desfeita"
@@ -415,7 +423,7 @@
       "file": "Arquivo do extrato",
       "history": "Importações anteriores",
       "importAnother": "Importar outro arquivo",
-      "result": "{{created}} criadas · {{linked}} vinculadas · {{ignored}} ignoradas",
+      "result": "$t(imports.counts.created, {\"count\": {{created}} }) · $t(imports.counts.linked, {\"count\": {{linked}} }) · $t(imports.counts.ignored, {\"count\": {{ignored}} })",
       "title": "Importar",
       "touched_one": "{{count}} linha alterada",
       "touched_other": "{{count}} linhas alteradas",
