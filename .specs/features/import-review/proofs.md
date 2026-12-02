@@ -1,6 +1,6 @@
 # import-review proofs
 
-**HEAD**: 02dd0417
+**HEAD**: 4b3c6d33
 **Tree**: clean
 **Shell**: /bin/sh
 **Result**: 60 pass, 0 fail
@@ -75,17 +75,17 @@
 ```
 Creating Table Instance...
 
- ✓ |unit| src/features/transactions/TransactionsPage.test.tsx > TransactionsPage period navigator (PNAV-01, PNAV-02) > replaces a custom range with the This month preset (PNAV-03 AC 1) 255ms
+ ✓ |unit| src/features/transactions/TransactionsPage.test.tsx > TransactionsPage period navigator (PNAV-01, PNAV-02) > replaces a custom range with the This month preset (PNAV-03 AC 1) 266ms
 stdout | src/features/transactions/TransactionsPage.test.tsx > TransactionsPage period navigator (PNAV-01, PNAV-02) > ignores the pre-feature from and to params and opens on the current month (PNAV-05)
 Creating Table Instance...
 
- ✓ |unit| src/features/transactions/TransactionsPage.test.tsx > TransactionsPage period navigator (PNAV-01, PNAV-02) > keeps the period when all filters are cleared (PNAV-02 AC 4) 116ms
+ ✓ |unit| src/features/transactions/TransactionsPage.test.tsx > TransactionsPage period navigator (PNAV-01, PNAV-02) > keeps the period when all filters are cleared (PNAV-02 AC 4) 120ms
  ✓ |unit| src/features/transactions/TransactionsPage.test.tsx > TransactionsPage period navigator (PNAV-01, PNAV-02) > ignores the pre-feature from and to params and opens on the current month (PNAV-05) 30ms
 
  Test Files  6 passed (6)
       Tests  79 passed (79)
-   Start at  08:14:41
-   Duration  13.77s (transform 766ms, setup 634ms, collect 5.95s, tests 11.29s, environment 2.88s, prepare 307ms)
+   Start at  08:39:10
+   Duration  13.75s (transform 753ms, setup 617ms, collect 5.88s, tests 11.31s, environment 3.01s, prepare 313ms)
 
 No story files found for the specified pattern: src/**/*.mdx
 ```
@@ -93,35 +93,35 @@ No story files found for the specified pattern: src/**/*.mdx
 `cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -Dit.test='ImportDraftIT#uploadOpensDraft` - exit 0
 
 ```
-2026-12-02T08:15:15.937-03:00  INFO 496109 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable resources capabilities, notification: true
-2026-12-02T08:15:15.939-03:00  INFO 496109 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable resources templates capabilities, notification: true
-2026-12-02T08:15:15.940-03:00  INFO 496109 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable prompts capabilities, notification: true
-2026-12-02T08:15:15.942-03:00  INFO 496109 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable completions capabilities
-2026-12-02T08:15:16.079-03:00  INFO 496109 --- [           main] [] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
-2026-12-02T08:15:16.080-03:00  INFO 496109 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
-2026-12-02T08:15:16.081-03:00  INFO 496109 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
-2026-12-02T08:15:16.119-03:00  INFO 496109 --- [           main] [] c.l.findraco.transaction.ImportDraftIT   : Started ImportDraftIT in 10.148 seconds (process running for 11.517)
-2026-12-02T08:15:16.990-03:00  INFO 496109 --- [           main] [82599b75-0904-4673-9569-75a3c3046ae1] c.l.f.shared.web.RequestLogFilter        : POST /api/findraco/plan/{planId}/imports/draft 201 400ms userId=1 planId=1
+2026-12-02T08:39:45.055-03:00  INFO 520654 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable resources capabilities, notification: true
+2026-12-02T08:39:45.057-03:00  INFO 520654 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable resources templates capabilities, notification: true
+2026-12-02T08:39:45.058-03:00  INFO 520654 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable prompts capabilities, notification: true
+2026-12-02T08:39:45.059-03:00  INFO 520654 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable completions capabilities
+2026-12-02T08:39:45.219-03:00  INFO 520654 --- [           main] [] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-12-02T08:39:45.220-03:00  INFO 520654 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-02T08:39:45.221-03:00  INFO 520654 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
+2026-12-02T08:39:45.261-03:00  INFO 520654 --- [           main] [] c.l.findraco.transaction.ImportDraftIT   : Started ImportDraftIT in 10.094 seconds (process running for 11.523)
+2026-12-02T08:39:46.133-03:00  INFO 520654 --- [           main] [3a0639d1-8cb3-4799-95b8-82d29cc31c03] c.l.f.shared.web.RequestLogFilter        : POST /api/findraco/plan/{planId}/imports/draft 201 377ms userId=1 planId=1
 Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
 WARNING: A Java agent has been loaded dynamically (/home/lcs/.m2/repository/net/bytebuddy/byte-buddy-agent/1.18.17/byte-buddy-agent-1.18.17.jar)
 WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
 WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
 WARNING: Dynamic loading of agents will be disallowed by default in a future release
-OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
 ```
 
 `cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -Dit.test='ImportDraftIT#newRowIsProposed` - exit 0
 
 ```
-2026-12-02T08:15:43.503-03:00  INFO 496604 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable resources capabilities, notification: true
-2026-12-02T08:15:43.505-03:00  INFO 496604 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable resources templates capabilities, notification: true
-2026-12-02T08:15:43.506-03:00  INFO 496604 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable prompts capabilities, notification: true
-2026-12-02T08:15:43.507-03:00  INFO 496604 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable completions capabilities
-2026-12-02T08:15:43.633-03:00  INFO 496604 --- [           main] [] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
-2026-12-02T08:15:43.634-03:00  INFO 496604 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
-2026-12-02T08:15:43.635-03:00  INFO 496604 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
-2026-12-02T08:15:43.669-03:00  INFO 496604 --- [           main] [] c.l.findraco.transaction.ImportDraftIT   : Started ImportDraftIT in 10.101 seconds (process running for 11.52)
-2026-12-02T08:15:44.557-03:00  INFO 496604 --- [           main] [e1f5db04-9366-494d-a7a9-92e1171fc25e] c.l.f.shared.web.RequestLogFilter        : POST /api/findraco/plan/{planId}/imports/draft 201 398ms userId=1 planId=1
+2026-12-02T08:40:12.998-03:00  INFO 521152 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable resources capabilities, notification: true
+2026-12-02T08:40:13.000-03:00  INFO 521152 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable resources templates capabilities, notification: true
+2026-12-02T08:40:13.001-03:00  INFO 521152 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable prompts capabilities, notification: true
+2026-12-02T08:40:13.003-03:00  INFO 521152 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable completions capabilities
+2026-12-02T08:40:13.131-03:00  INFO 521152 --- [           main] [] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-12-02T08:40:13.131-03:00  INFO 521152 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-02T08:40:13.132-03:00  INFO 521152 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
+2026-12-02T08:40:13.168-03:00  INFO 521152 --- [           main] [] c.l.findraco.transaction.ImportDraftIT   : Started ImportDraftIT in 10.071 seconds (process running for 11.435)
+2026-12-02T08:40:14.040-03:00  INFO 521152 --- [           main] [a2f1f53b-6aa8-42dc-bdfb-adb52dfb252a] c.l.f.shared.web.RequestLogFilter        : POST /api/findraco/plan/{planId}/imports/draft 201 374ms userId=1 planId=1
 Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
 OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
 WARNING: A Java agent has been loaded dynamically (/home/lcs/.m2/repository/net/bytebuddy/byte-buddy-agent/1.18.17/byte-buddy-agent-1.18.17.jar)
@@ -133,15 +133,15 @@ WARNING: Dynamic loading of agents will be disallowed by default in a future rel
 `cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -Dit.test='ImportDraftIT#storedOrRepeated` - exit 0
 
 ```
-2026-12-02T08:16:10.681-03:00  INFO 497099 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable resources capabilities, notification: true
-2026-12-02T08:16:10.683-03:00  INFO 497099 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable resources templates capabilities, notification: true
-2026-12-02T08:16:10.684-03:00  INFO 497099 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable prompts capabilities, notification: true
-2026-12-02T08:16:10.686-03:00  INFO 497099 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable completions capabilities
-2026-12-02T08:16:10.811-03:00  INFO 497099 --- [           main] [] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
-2026-12-02T08:16:10.811-03:00  INFO 497099 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
-2026-12-02T08:16:10.813-03:00  INFO 497099 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
-2026-12-02T08:16:10.847-03:00  INFO 497099 --- [           main] [] c.l.findraco.transaction.ImportDraftIT   : Started ImportDraftIT in 10.085 seconds (process running for 11.435)
-2026-12-02T08:16:11.693-03:00  INFO 497099 --- [           main] [6a1ecf38-94d2-467c-b1f7-7ae97d43007c] c.l.f.shared.web.RequestLogFilter        : POST /api/findraco/plan/{planId}/imports/draft 201 349ms userId=1 planId=1
+2026-12-02T08:40:40.275-03:00  INFO 521630 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable resources capabilities, notification: true
+2026-12-02T08:40:40.277-03:00  INFO 521630 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable resources templates capabilities, notification: true
+2026-12-02T08:40:40.278-03:00  INFO 521630 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable prompts capabilities, notification: true
+2026-12-02T08:40:40.280-03:00  INFO 521630 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable completions capabilities
+2026-12-02T08:40:40.405-03:00  INFO 521630 --- [           main] [] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-12-02T08:40:40.405-03:00  INFO 521630 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-02T08:40:40.406-03:00  INFO 521630 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
+2026-12-02T08:40:40.441-03:00  INFO 521630 --- [           main] [] c.l.findraco.transaction.ImportDraftIT   : Started ImportDraftIT in 9.964 seconds (process running for 11.324)
+2026-12-02T08:40:41.295-03:00  INFO 521630 --- [           main] [8de82736-0de3-43af-9133-5fb7e85b3eb0] c.l.f.shared.web.RequestLogFilter        : POST /api/findraco/plan/{planId}/imports/draft 201 347ms userId=1 planId=1
 Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
 OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
 WARNING: A Java agent has been loaded dynamically (/home/lcs/.m2/repository/net/bytebuddy/byte-buddy-agent/1.18.17/byte-buddy-agent-1.18.17.jar)
@@ -153,15 +153,15 @@ WARNING: Dynamic loading of agents will be disallowed by default in a future rel
 `cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -Dit.test='ImportDraftEditIT#rowChangesAr` - exit 0
 
 ```
-2026-12-02T08:16:39.343-03:00  INFO 497590 --- [           main] [16929732-97f8-4755-99a0-6ba355f834e5] c.l.f.shared.web.RequestLogFilter        : POST /api/findraco/plan/{planId}/imports/draft 201 380ms userId=1 planId=1
-2026-12-02T08:16:39.401-03:00  INFO 497590 --- [           main] [34d2ee2e-7332-4490-ac24-c2b123f61c78] c.l.f.shared.web.RequestLogFilter        : GET /api/findraco/plan/{planId}/imports/draft 200 42ms userId=1 planId=1
-2026-12-02T08:16:39.426-03:00  WARN 497590 --- [           main] [96367317-f4f9-4a16-89e2-249552873af1] o.h.v.i.m.a.CascadingMetaDataBuilder     : HV000271: Using `@Valid` on a container (java.util.List) is deprecated. You should apply the annotation on the type argument(s). Affected element: ChangeImportRowRequest#com.lcs.findraco.transaction.request.ChangeImportRowRequest(ImportAction, String, Long, TransactionKind, List, Long)
-2026-12-02T08:16:39.430-03:00  WARN 497590 --- [           main] [96367317-f4f9-4a16-89e2-249552873af1] o.h.v.i.m.a.CascadingMetaDataBuilder     : HV000271: Using `@Valid` on a container (java.util.List) is deprecated. You should apply the annotation on the type argument(s). Affected element: people
-2026-12-02T08:16:39.431-03:00  WARN 497590 --- [           main] [96367317-f4f9-4a16-89e2-249552873af1] o.h.v.i.m.a.CascadingMetaDataBuilder     : HV000271: Using `@Valid` on a container (java.util.List) is deprecated. You should apply the annotation on the type argument(s). Affected element: ChangeImportRowRequest#people()
-2026-12-02T08:16:39.511-03:00  INFO 497590 --- [           main] [96367317-f4f9-4a16-89e2-249552873af1] c.l.f.shared.web.RequestLogFilter        : PATCH /api/findraco/plan/{planId}/imports/draft/rows/{rowId} 200 105ms userId=1 planId=1
-2026-12-02T08:16:39.546-03:00  INFO 497590 --- [           main] [0f6ef2ed-7ebd-43e2-9b75-fa134e2a308d] c.l.f.shared.web.RequestLogFilter        : PATCH /api/findraco/plan/{planId}/imports/draft/rows/{rowId} 200 33ms userId=1 planId=1
-2026-12-02T08:16:39.631-03:00  INFO 497590 --- [           main] [c6a28a3e-c25f-44d1-a5b6-90edb676fdfb] c.l.f.shared.web.RequestLogFilter        : GET /api/findraco/plan/{planId}/imports/draft 200 29ms userId=1 planId=1
-2026-12-02T08:16:39.671-03:00  INFO 497590 --- [           main] [27b405bb-408c-40c7-9c7b-280b1e42fe9a] c.l.f.shared.web.RequestLogFilter        : GET /api/findraco/plan/{planId}/imports/draft 200 28ms userId=1 planId=1
+2026-12-02T08:41:09.279-03:00  INFO 522120 --- [           main] [14f05be7-c6db-4010-b6bc-6fa3a6fab1b7] c.l.f.shared.web.RequestLogFilter        : POST /api/findraco/plan/{planId}/imports/draft 201 392ms userId=1 planId=1
+2026-12-02T08:41:09.347-03:00  INFO 522120 --- [           main] [265d00d9-21fb-44d3-acda-5fc4b7715354] c.l.f.shared.web.RequestLogFilter        : GET /api/findraco/plan/{planId}/imports/draft 200 53ms userId=1 planId=1
+2026-12-02T08:41:09.372-03:00  WARN 522120 --- [           main] [cf8f36f1-df97-4f80-9376-18a2b7fc46cd] o.h.v.i.m.a.CascadingMetaDataBuilder     : HV000271: Using `@Valid` on a container (java.util.List) is deprecated. You should apply the annotation on the type argument(s). Affected element: ChangeImportRowRequest#people()
+2026-12-02T08:41:09.377-03:00  WARN 522120 --- [           main] [cf8f36f1-df97-4f80-9376-18a2b7fc46cd] o.h.v.i.m.a.CascadingMetaDataBuilder     : HV000271: Using `@Valid` on a container (java.util.List) is deprecated. You should apply the annotation on the type argument(s). Affected element: ChangeImportRowRequest#com.lcs.findraco.transaction.request.ChangeImportRowRequest(ImportAction, String, Long, TransactionKind, List, Long)
+2026-12-02T08:41:09.377-03:00  WARN 522120 --- [           main] [cf8f36f1-df97-4f80-9376-18a2b7fc46cd] o.h.v.i.m.a.CascadingMetaDataBuilder     : HV000271: Using `@Valid` on a container (java.util.List) is deprecated. You should apply the annotation on the type argument(s). Affected element: people
+2026-12-02T08:41:09.465-03:00  INFO 522120 --- [           main] [cf8f36f1-df97-4f80-9376-18a2b7fc46cd] c.l.f.shared.web.RequestLogFilter        : PATCH /api/findraco/plan/{planId}/imports/draft/rows/{rowId} 200 114ms userId=1 planId=1
+2026-12-02T08:41:09.499-03:00  INFO 522120 --- [           main] [db830a36-80d0-4a74-88b4-b79d54fa4da8] c.l.f.shared.web.RequestLogFilter        : PATCH /api/findraco/plan/{planId}/imports/draft/rows/{rowId} 200 32ms userId=1 planId=1
+2026-12-02T08:41:09.568-03:00  INFO 522120 --- [           main] [be8ac180-b7df-4168-94cb-e5adb2aa298b] c.l.f.shared.web.RequestLogFilter        : GET /api/findraco/plan/{planId}/imports/draft 200 22ms userId=1 planId=1
+2026-12-02T08:41:09.599-03:00  INFO 522120 --- [           main] [83313b2a-2733-4b7b-b1d2-526e056c5cdd] c.l.f.shared.web.RequestLogFilter        : GET /api/findraco/plan/{planId}/imports/draft 200 22ms userId=1 planId=1
 Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
 OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
 WARNING: A Java agent has been loaded dynamically (/home/lcs/.m2/repository/net/bytebuddy/byte-buddy-agent/1.18.17/byte-buddy-agent-1.18.17.jar)
@@ -173,15 +173,15 @@ WARNING: Dynamic loading of agents will be disallowed by default in a future rel
 `cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -Dit.test='ImportCommitIT#commitCreatesCh` - exit 0
 
 ```
-2026-12-02T08:17:06.860-03:00  INFO 498090 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
-2026-12-02T08:17:06.894-03:00  INFO 498090 --- [           main] [] c.l.findraco.transaction.ImportCommitIT  : Started ImportCommitIT in 9.921 seconds (process running for 11.414)
-2026-12-02T08:17:07.777-03:00  INFO 498090 --- [           main] [22f23a39-bfa7-40b8-acdd-9beba91e9577] c.l.f.shared.web.RequestLogFilter        : POST /api/findraco/plan/{planId}/imports/draft 201 379ms userId=1 planId=1
-2026-12-02T08:17:07.813-03:00  WARN 498090 --- [           main] [b3cdb678-3f10-48c9-a70b-a29defb76087] o.h.v.i.m.a.CascadingMetaDataBuilder     : HV000271: Using `@Valid` on a container (java.util.List) is deprecated. You should apply the annotation on the type argument(s). Affected element: ChangeImportRowRequest#people()
-2026-12-02T08:17:07.817-03:00  WARN 498090 --- [           main] [b3cdb678-3f10-48c9-a70b-a29defb76087] o.h.v.i.m.a.CascadingMetaDataBuilder     : HV000271: Using `@Valid` on a container (java.util.List) is deprecated. You should apply the annotation on the type argument(s). Affected element: people
-2026-12-02T08:17:07.817-03:00  WARN 498090 --- [           main] [b3cdb678-3f10-48c9-a70b-a29defb76087] o.h.v.i.m.a.CascadingMetaDataBuilder     : HV000271: Using `@Valid` on a container (java.util.List) is deprecated. You should apply the annotation on the type argument(s). Affected element: ChangeImportRowRequest#com.lcs.findraco.transaction.request.ChangeImportRowRequest(ImportAction, String, Long, TransactionKind, List, Long)
-2026-12-02T08:17:07.925-03:00  INFO 498090 --- [           main] [b3cdb678-3f10-48c9-a70b-a29defb76087] c.l.f.shared.web.RequestLogFilter        : PATCH /api/findraco/plan/{planId}/imports/draft/rows/{rowId} 200 133ms userId=1 planId=1
-2026-12-02T08:17:07.964-03:00  INFO 498090 --- [           main] [b7252549-11a8-42af-898a-9824d16b5109] c.l.f.shared.web.RequestLogFilter        : PATCH /api/findraco/plan/{planId}/imports/draft/rows/{rowId} 200 36ms userId=1 planId=1
-2026-12-02T08:17:08.030-03:00  INFO 498090 --- [           main] [2c9ed047-c051-4d5d-bb2f-f797ca3becae] c.l.f.shared.web.RequestLogFilter        : POST /api/findraco/plan/{planId}/imports/draft/commit 200 64ms userId=1 planId=1
+2026-12-02T08:41:36.873-03:00  INFO 522603 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
+2026-12-02T08:41:36.908-03:00  INFO 522603 --- [           main] [] c.l.findraco.transaction.ImportCommitIT  : Started ImportCommitIT in 10.058 seconds (process running for 11.523)
+2026-12-02T08:41:37.765-03:00  INFO 522603 --- [           main] [a8a4a894-b4e1-44ff-b7db-0aedad7d1e73] c.l.f.shared.web.RequestLogFilter        : POST /api/findraco/plan/{planId}/imports/draft 201 347ms userId=1 planId=1
+2026-12-02T08:41:37.802-03:00  WARN 522603 --- [           main] [3606822f-a640-4fad-9218-d5608fbc0703] o.h.v.i.m.a.CascadingMetaDataBuilder     : HV000271: Using `@Valid` on a container (java.util.List) is deprecated. You should apply the annotation on the type argument(s). Affected element: ChangeImportRowRequest#people()
+2026-12-02T08:41:37.806-03:00  WARN 522603 --- [           main] [3606822f-a640-4fad-9218-d5608fbc0703] o.h.v.i.m.a.CascadingMetaDataBuilder     : HV000271: Using `@Valid` on a container (java.util.List) is deprecated. You should apply the annotation on the type argument(s). Affected element: ChangeImportRowRequest#com.lcs.findraco.transaction.request.ChangeImportRowRequest(ImportAction, String, Long, TransactionKind, List, Long)
+2026-12-02T08:41:37.806-03:00  WARN 522603 --- [           main] [3606822f-a640-4fad-9218-d5608fbc0703] o.h.v.i.m.a.CascadingMetaDataBuilder     : HV000271: Using `@Valid` on a container (java.util.List) is deprecated. You should apply the annotation on the type argument(s). Affected element: people
+2026-12-02T08:41:37.898-03:00  INFO 522603 --- [           main] [3606822f-a640-4fad-9218-d5608fbc0703] c.l.f.shared.web.RequestLogFilter        : PATCH /api/findraco/plan/{planId}/imports/draft/rows/{rowId} 200 116ms userId=1 planId=1
+2026-12-02T08:41:37.932-03:00  INFO 522603 --- [           main] [932749bf-1b43-4cef-8812-64f8969ca841] c.l.f.shared.web.RequestLogFilter        : PATCH /api/findraco/plan/{planId}/imports/draft/rows/{rowId} 200 32ms userId=1 planId=1
+2026-12-02T08:41:37.991-03:00  INFO 522603 --- [           main] [940f53e7-7345-4b9f-b9d7-9af0b1ed0340] c.l.f.shared.web.RequestLogFilter        : POST /api/findraco/plan/{planId}/imports/draft/commit 200 57ms userId=1 planId=1
 Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
 OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
 WARNING: A Java agent has been loaded dynamically (/home/lcs/.m2/repository/net/bytebuddy/byte-buddy-agent/1.18.17/byte-buddy-agent-1.18.17.jar)
@@ -193,15 +193,15 @@ WARNING: Dynamic loading of agents will be disallowed by default in a future rel
 `cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -Dit.test='ImportCommitIT#commitAnswersCo` - exit 0
 
 ```
-2026-12-02T08:17:35.098-03:00  INFO 498582 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
-2026-12-02T08:17:35.142-03:00  INFO 498582 --- [           main] [] c.l.findraco.transaction.ImportCommitIT  : Started ImportCommitIT in 10.005 seconds (process running for 11.325)
-2026-12-02T08:17:35.969-03:00  INFO 498582 --- [           main] [7842ec2e-d754-4b1d-8cf3-cd0691da630c] c.l.f.shared.web.RequestLogFilter        : POST /api/findraco/plan/{planId}/imports/draft 201 341ms userId=1 planId=1
-2026-12-02T08:17:36.005-03:00  WARN 498582 --- [           main] [2db16000-8cc9-41bf-8fe0-30a1cc2f1649] o.h.v.i.m.a.CascadingMetaDataBuilder     : HV000271: Using `@Valid` on a container (java.util.List) is deprecated. You should apply the annotation on the type argument(s). Affected element: ChangeImportRowRequest#com.lcs.findraco.transaction.request.ChangeImportRowRequest(ImportAction, String, Long, TransactionKind, List, Long)
-2026-12-02T08:17:36.008-03:00  WARN 498582 --- [           main] [2db16000-8cc9-41bf-8fe0-30a1cc2f1649] o.h.v.i.m.a.CascadingMetaDataBuilder     : HV000271: Using `@Valid` on a container (java.util.List) is deprecated. You should apply the annotation on the type argument(s). Affected element: ChangeImportRowRequest#people()
-2026-12-02T08:17:36.009-03:00  WARN 498582 --- [           main] [2db16000-8cc9-41bf-8fe0-30a1cc2f1649] o.h.v.i.m.a.CascadingMetaDataBuilder     : HV000271: Using `@Valid` on a container (java.util.List) is deprecated. You should apply the annotation on the type argument(s). Affected element: people
-2026-12-02T08:17:36.086-03:00  INFO 498582 --- [           main] [2db16000-8cc9-41bf-8fe0-30a1cc2f1649] c.l.f.shared.web.RequestLogFilter        : PATCH /api/findraco/plan/{planId}/imports/draft/rows/{rowId} 200 102ms userId=1 planId=1
-2026-12-02T08:17:36.157-03:00  INFO 498582 --- [           main] [98b9856d-884f-44a5-8c41-ea4d55bf279c] c.l.f.shared.web.RequestLogFilter        : POST /api/findraco/plan/{planId}/imports/draft/commit 200 68ms userId=1 planId=1
-2026-12-02T08:17:36.299-03:00  INFO 498582 --- [           main] [252dc5f2-854b-4adf-92e9-865e5b1210e8] c.l.f.shared.web.RequestLogFilter        : GET /api/findraco/plan/{planId}/transaction 200 98ms userId=1 planId=1
+2026-12-02T08:42:05.712-03:00  INFO 523079 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
+2026-12-02T08:42:05.757-03:00  INFO 523079 --- [           main] [] c.l.findraco.transaction.ImportCommitIT  : Started ImportCommitIT in 10.595 seconds (process running for 11.97)
+2026-12-02T08:42:06.660-03:00  INFO 523079 --- [           main] [69483286-5461-438a-8a3f-8ef1fa56a96b] c.l.f.shared.web.RequestLogFilter        : POST /api/findraco/plan/{planId}/imports/draft 201 361ms userId=1 planId=1
+2026-12-02T08:42:06.693-03:00  WARN 523079 --- [           main] [2cf586e0-ed19-4543-a946-6f9b94072888] o.h.v.i.m.a.CascadingMetaDataBuilder     : HV000271: Using `@Valid` on a container (java.util.List) is deprecated. You should apply the annotation on the type argument(s). Affected element: ChangeImportRowRequest#people()
+2026-12-02T08:42:06.697-03:00  WARN 523079 --- [           main] [2cf586e0-ed19-4543-a946-6f9b94072888] o.h.v.i.m.a.CascadingMetaDataBuilder     : HV000271: Using `@Valid` on a container (java.util.List) is deprecated. You should apply the annotation on the type argument(s). Affected element: people
+2026-12-02T08:42:06.698-03:00  WARN 523079 --- [           main] [2cf586e0-ed19-4543-a946-6f9b94072888] o.h.v.i.m.a.CascadingMetaDataBuilder     : HV000271: Using `@Valid` on a container (java.util.List) is deprecated. You should apply the annotation on the type argument(s). Affected element: ChangeImportRowRequest#com.lcs.findraco.transaction.request.ChangeImportRowRequest(ImportAction, String, Long, TransactionKind, List, Long)
+2026-12-02T08:42:06.765-03:00  INFO 523079 --- [           main] [2cf586e0-ed19-4543-a946-6f9b94072888] c.l.f.shared.web.RequestLogFilter        : PATCH /api/findraco/plan/{planId}/imports/draft/rows/{rowId} 200 92ms userId=1 planId=1
+2026-12-02T08:42:06.840-03:00  INFO 523079 --- [           main] [60c26db1-2fa3-49f7-8423-49acd0c57760] c.l.f.shared.web.RequestLogFilter        : POST /api/findraco/plan/{planId}/imports/draft/commit 200 72ms userId=1 planId=1
+2026-12-02T08:42:06.956-03:00  INFO 523079 --- [           main] [2c944395-4d23-4411-b4a5-bfc225ec50b9] c.l.f.shared.web.RequestLogFilter        : GET /api/findraco/plan/{planId}/transaction 200 85ms userId=1 planId=1
 Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
 OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
 WARNING: A Java agent has been loaded dynamically (/home/lcs/.m2/repository/net/bytebuddy/byte-buddy-agent/1.18.17/byte-buddy-agent-1.18.17.jar)
@@ -213,35 +213,35 @@ WARNING: Dynamic loading of agents will be disallowed by default in a future rel
 `cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -Dit.test='ImportDraftIT#invalidFileOpens` - exit 0
 
 ```
-2026-12-02T08:18:02.969-03:00  INFO 499074 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable resources templates capabilities, notification: true
-2026-12-02T08:18:02.970-03:00  INFO 499074 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable prompts capabilities, notification: true
-2026-12-02T08:18:02.972-03:00  INFO 499074 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable completions capabilities
-2026-12-02T08:18:03.105-03:00  INFO 499074 --- [           main] [] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
-2026-12-02T08:18:03.105-03:00  INFO 499074 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
-2026-12-02T08:18:03.107-03:00  INFO 499074 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
-2026-12-02T08:18:03.151-03:00  INFO 499074 --- [           main] [] c.l.findraco.transaction.ImportDraftIT   : Started ImportDraftIT in 10.086 seconds (process running for 11.459)
-2026-12-02T08:18:03.917-03:00  INFO 499074 --- [           main] [f5bb83da-29ec-42ef-b468-8578ba8e5c99] c.l.f.shared.web.RequestLogFilter        : POST /api/findraco/plan/{planId}/imports/draft 422 234ms userId=1 planId=1
-2026-12-02T08:18:04.055-03:00  INFO 499074 --- [           main] [528416ba-7087-49ac-b002-51cacf220451] c.l.f.shared.web.RequestLogFilter        : GET /api/findraco/plan/{planId}/imports/draft 404 41ms userId=1 planId=1
+2026-12-02T08:42:34.348-03:00  INFO 523561 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable resources templates capabilities, notification: true
+2026-12-02T08:42:34.349-03:00  INFO 523561 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable prompts capabilities, notification: true
+2026-12-02T08:42:34.351-03:00  INFO 523561 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable completions capabilities
+2026-12-02T08:42:34.488-03:00  INFO 523561 --- [           main] [] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-12-02T08:42:34.488-03:00  INFO 523561 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-02T08:42:34.489-03:00  INFO 523561 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
+2026-12-02T08:42:34.524-03:00  INFO 523561 --- [           main] [] c.l.findraco.transaction.ImportDraftIT   : Started ImportDraftIT in 10.294 seconds (process running for 11.799)
+2026-12-02T08:42:35.272-03:00  INFO 523561 --- [           main] [05c1c1b5-b80c-4d2a-8bfc-6c8499dbe1d8] c.l.f.shared.web.RequestLogFilter        : POST /api/findraco/plan/{planId}/imports/draft 422 240ms userId=1 planId=1
+2026-12-02T08:42:35.441-03:00  INFO 523561 --- [           main] [c95231a9-d403-4c1a-817e-c5b8ddfbee3f] c.l.f.shared.web.RequestLogFilter        : GET /api/findraco/plan/{planId}/imports/draft 404 54ms userId=1 planId=1
 Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
-OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
 WARNING: A Java agent has been loaded dynamically (/home/lcs/.m2/repository/net/bytebuddy/byte-buddy-agent/1.18.17/byte-buddy-agent-1.18.17.jar)
 WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
 WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
 WARNING: Dynamic loading of agents will be disallowed by default in a future release
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
 ```
 
 `cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -Dit.test='ImportLinkIT#matchingTransacti` - exit 0
 
 ```
-2026-12-02T08:18:30.715-03:00  INFO 499557 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable resources templates capabilities, notification: true
-2026-12-02T08:18:30.716-03:00  INFO 499557 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable prompts capabilities, notification: true
-2026-12-02T08:18:30.718-03:00  INFO 499557 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable completions capabilities
-2026-12-02T08:18:30.862-03:00  INFO 499557 --- [           main] [] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
-2026-12-02T08:18:30.862-03:00  INFO 499557 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
-2026-12-02T08:18:30.864-03:00  INFO 499557 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
-2026-12-02T08:18:30.900-03:00  INFO 499557 --- [           main] [] c.lcs.findraco.transaction.ImportLinkIT  : Started ImportLinkIT in 10.248 seconds (process running for 11.716)
-2026-12-02T08:18:31.752-03:00  INFO 499557 --- [           main] [90ac0235-50c6-40ef-ba65-185d2cb6d11c] c.l.f.shared.web.RequestLogFilter        : POST /api/findraco/plan/{planId}/imports/draft 201 328ms userId=1 planId=1
-2026-12-02T08:18:31.880-03:00  INFO 499557 --- [           main] [2119970c-bed1-42b9-93f4-a35c72afa957] c.l.f.shared.web.RequestLogFilter        : GET /api/findraco/plan/{planId}/imports/draft 200 38ms userId=1 planId=1
+2026-12-02T08:43:02.098-03:00  INFO 524048 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable resources templates capabilities, notification: true
+2026-12-02T08:43:02.099-03:00  INFO 524048 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable prompts capabilities, notification: true
+2026-12-02T08:43:02.101-03:00  INFO 524048 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable completions capabilities
+2026-12-02T08:43:02.258-03:00  INFO 524048 --- [           main] [] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-12-02T08:43:02.259-03:00  INFO 524048 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-02T08:43:02.260-03:00  INFO 524048 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
+2026-12-02T08:43:02.297-03:00  INFO 524048 --- [           main] [] c.lcs.findraco.transaction.ImportLinkIT  : Started ImportLinkIT in 10.081 seconds (process running for 11.42)
+2026-12-02T08:43:03.105-03:00  INFO 524048 --- [           main] [5ef8c012-3ea8-444a-a6d6-606b778ca155] c.l.f.shared.web.RequestLogFilter        : POST /api/findraco/plan/{planId}/imports/draft 201 308ms userId=1 planId=1
+2026-12-02T08:43:03.197-03:00  INFO 524048 --- [           main] [e599b6be-47a5-454c-9ab3-a1f2823e8490] c.l.f.shared.web.RequestLogFilter        : GET /api/findraco/plan/{planId}/imports/draft 200 33ms userId=1 planId=1
 Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
 OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
 WARNING: A Java agent has been loaded dynamically (/home/lcs/.m2/repository/net/bytebuddy/byte-buddy-agent/1.18.17/byte-buddy-agent-1.18.17.jar)
@@ -253,15 +253,15 @@ WARNING: Dynamic loading of agents will be disallowed by default in a future rel
 `cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -Dit.test='ImportLinkIT#closestCandidateI` - exit 0
 
 ```
-2026-12-02T08:18:58.963-03:00  INFO 500039 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable resources templates capabilities, notification: true
-2026-12-02T08:18:58.964-03:00  INFO 500039 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable prompts capabilities, notification: true
-2026-12-02T08:18:58.965-03:00  INFO 500039 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable completions capabilities
-2026-12-02T08:18:59.101-03:00  INFO 500039 --- [           main] [] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
-2026-12-02T08:18:59.101-03:00  INFO 500039 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
-2026-12-02T08:18:59.103-03:00  INFO 500039 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 2 ms
-2026-12-02T08:18:59.142-03:00  INFO 500039 --- [           main] [] c.lcs.findraco.transaction.ImportLinkIT  : Started ImportLinkIT in 10.016 seconds (process running for 11.483)
-2026-12-02T08:18:59.871-03:00  INFO 500039 --- [           main] [d7edfe17-17a6-4487-8d6f-68bc41c89b30] c.l.f.shared.web.RequestLogFilter        : DELETE /api/findraco/plan/{planId}/transaction/{id} 200 212ms userId=1 planId=1
-2026-12-02T08:18:59.994-03:00  INFO 500039 --- [           main] [50846b4d-5b6e-45cd-bc98-93fd4e8babeb] c.l.f.shared.web.RequestLogFilter        : POST /api/findraco/plan/{planId}/imports/draft 201 115ms userId=1 planId=1
+2026-12-02T08:43:29.394-03:00  INFO 524520 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable resources templates capabilities, notification: true
+2026-12-02T08:43:29.395-03:00  INFO 524520 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable prompts capabilities, notification: true
+2026-12-02T08:43:29.397-03:00  INFO 524520 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable completions capabilities
+2026-12-02T08:43:29.533-03:00  INFO 524520 --- [           main] [] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-12-02T08:43:29.534-03:00  INFO 524520 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-02T08:43:29.535-03:00  INFO 524520 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
+2026-12-02T08:43:29.573-03:00  INFO 524520 --- [           main] [] c.lcs.findraco.transaction.ImportLinkIT  : Started ImportLinkIT in 10.108 seconds (process running for 11.479)
+2026-12-02T08:43:30.385-03:00  INFO 524520 --- [           main] [1587f1a1-6528-4e28-a10a-f603b511ac3e] c.l.f.shared.web.RequestLogFilter        : DELETE /api/findraco/plan/{planId}/transaction/{id} 200 244ms userId=1 planId=1
+2026-12-02T08:43:30.533-03:00  INFO 524520 --- [           main] [819796f5-c626-4ca9-a193-4c5b363e1a67] c.l.f.shared.web.RequestLogFilter        : POST /api/findraco/plan/{planId}/imports/draft 201 140ms userId=1 planId=1
 Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
 OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
 WARNING: A Java agent has been loaded dynamically (/home/lcs/.m2/repository/net/bytebuddy/byte-buddy-agent/1.18.17/byte-buddy-agent-1.18.17.jar)
@@ -273,15 +273,15 @@ WARNING: Dynamic loading of agents will be disallowed by default in a future rel
 `cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -Dit.test='ImportLinkIT#oneTargetPerRevie` - exit 0
 
 ```
-2026-12-02T08:19:27.089-03:00  INFO 500519 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable resources capabilities, notification: true
-2026-12-02T08:19:27.091-03:00  INFO 500519 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable resources templates capabilities, notification: true
-2026-12-02T08:19:27.092-03:00  INFO 500519 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable prompts capabilities, notification: true
-2026-12-02T08:19:27.094-03:00  INFO 500519 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable completions capabilities
-2026-12-02T08:19:27.218-03:00  INFO 500519 --- [           main] [] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
-2026-12-02T08:19:27.218-03:00  INFO 500519 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
-2026-12-02T08:19:27.220-03:00  INFO 500519 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
-2026-12-02T08:19:27.253-03:00  INFO 500519 --- [           main] [] c.lcs.findraco.transaction.ImportLinkIT  : Started ImportLinkIT in 10.284 seconds (process running for 11.729)
-2026-12-02T08:19:28.120-03:00  INFO 500519 --- [           main] [9a8b7cd1-6657-4c3a-a87a-1b65f41eb724] c.l.f.shared.web.RequestLogFilter        : POST /api/findraco/plan/{planId}/imports/draft 201 365ms userId=1 planId=1
+2026-12-02T08:43:57.550-03:00  INFO 525015 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable resources capabilities, notification: true
+2026-12-02T08:43:57.552-03:00  INFO 525015 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable resources templates capabilities, notification: true
+2026-12-02T08:43:57.553-03:00  INFO 525015 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable prompts capabilities, notification: true
+2026-12-02T08:43:57.554-03:00  INFO 525015 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable completions capabilities
+2026-12-02T08:43:57.679-03:00  INFO 525015 --- [           main] [] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-12-02T08:43:57.680-03:00  INFO 525015 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-02T08:43:57.681-03:00  INFO 525015 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
+2026-12-02T08:43:57.716-03:00  INFO 525015 --- [           main] [] c.lcs.findraco.transaction.ImportLinkIT  : Started ImportLinkIT in 9.925 seconds (process running for 11.344)
+2026-12-02T08:43:58.565-03:00  INFO 525015 --- [           main] [fac51e54-0cf6-49d0-b431-c9c309c139de] c.l.f.shared.web.RequestLogFilter        : POST /api/findraco/plan/{planId}/imports/draft 201 335ms userId=1 planId=1
 Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
 OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
 WARNING: A Java agent has been loaded dynamically (/home/lcs/.m2/repository/net/bytebuddy/byte-buddy-agent/1.18.17/byte-buddy-agent-1.18.17.jar)
@@ -293,15 +293,15 @@ WARNING: Dynamic loading of agents will be disallowed by default in a future rel
 `cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -Dit.test='ImportCommitIT#linkKeepsTransa` - exit 0
 
 ```
-2026-12-02T08:19:54.614-03:00  INFO 500997 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable prompts capabilities, notification: true
-2026-12-02T08:19:54.616-03:00  INFO 500997 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable completions capabilities
-2026-12-02T08:19:54.774-03:00  INFO 500997 --- [           main] [] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
-2026-12-02T08:19:54.774-03:00  INFO 500997 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
-2026-12-02T08:19:54.776-03:00  INFO 500997 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
-2026-12-02T08:19:54.812-03:00  INFO 500997 --- [           main] [] c.l.findraco.transaction.ImportCommitIT  : Started ImportCommitIT in 10.17 seconds (process running for 11.609)
-2026-12-02T08:19:55.653-03:00  INFO 500997 --- [           main] [e993d4ce-de49-4c19-a840-feeccbcca537] c.l.f.shared.web.RequestLogFilter        : POST /api/findraco/plan/{planId}/imports/draft 201 312ms userId=1 planId=1
-2026-12-02T08:19:55.764-03:00  INFO 500997 --- [           main] [ae42649a-7cac-4e3b-8ad4-a35eb83006cd] c.l.f.shared.web.RequestLogFilter        : POST /api/findraco/plan/{planId}/imports/draft/commit 200 99ms userId=1 planId=1
-2026-12-02T08:19:55.821-03:00  INFO 500997 --- [           main] [8a25035d-7159-4fa3-96f5-87bd96806aa3] c.l.f.shared.web.RequestLogFilter        : GET /api/findraco/plan/{planId}/transaction/{id} 200 32ms userId=1 planId=1
+2026-12-02T08:44:25.836-03:00  INFO 525475 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable prompts capabilities, notification: true
+2026-12-02T08:44:25.838-03:00  INFO 525475 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable completions capabilities
+2026-12-02T08:44:25.967-03:00  INFO 525475 --- [           main] [] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-12-02T08:44:25.967-03:00  INFO 525475 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-02T08:44:25.969-03:00  INFO 525475 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
+2026-12-02T08:44:26.004-03:00  INFO 525475 --- [           main] [] c.l.findraco.transaction.ImportCommitIT  : Started ImportCommitIT in 10.28 seconds (process running for 11.651)
+2026-12-02T08:44:26.847-03:00  INFO 525475 --- [           main] [94ff6995-1f64-4800-a3c4-884bfde3e58b] c.l.f.shared.web.RequestLogFilter        : POST /api/findraco/plan/{planId}/imports/draft 201 316ms userId=1 planId=1
+2026-12-02T08:44:26.943-03:00  INFO 525475 --- [           main] [4e564f98-a238-4cb2-bc60-0efa300c605e] c.l.f.shared.web.RequestLogFilter        : POST /api/findraco/plan/{planId}/imports/draft/commit 200 85ms userId=1 planId=1
+2026-12-02T08:44:26.999-03:00  INFO 525475 --- [           main] [42211759-6d28-4ce0-b31b-92021305d723] c.l.f.shared.web.RequestLogFilter        : GET /api/findraco/plan/{planId}/transaction/{id} 200 31ms userId=1 planId=1
 Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
 OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
 WARNING: A Java agent has been loaded dynamically (/home/lcs/.m2/repository/net/bytebuddy/byte-buddy-agent/1.18.17/byte-buddy-agent-1.18.17.jar)
@@ -313,15 +313,15 @@ WARNING: Dynamic loading of agents will be disallowed by default in a future rel
 `cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -Dit.test='ImportCommitIT#linkConfirmsFor` - exit 0
 
 ```
-2026-12-02T08:20:23.629-03:00  WARN 501484 --- [           main] [d1036812-e0ba-4f6b-900c-ea996366103a] o.h.v.i.m.a.CascadingMetaDataBuilder     : HV000271: Using `@Valid` on a container (java.util.List) is deprecated. You should apply the annotation on the type argument(s). Affected element: CreateSeriesRequest#participants()
-2026-12-02T08:20:23.630-03:00  WARN 501484 --- [           main] [d1036812-e0ba-4f6b-900c-ea996366103a] o.h.v.i.m.a.CascadingMetaDataBuilder     : HV000271: Using `@Valid` on a container (java.util.List) is deprecated. You should apply the annotation on the type argument(s). Affected element: CreateSeriesRequest#items()
-2026-12-02T08:20:23.630-03:00  WARN 501484 --- [           main] [d1036812-e0ba-4f6b-900c-ea996366103a] o.h.v.i.m.a.CascadingMetaDataBuilder     : HV000271: Using `@Valid` on a container (java.util.List) is deprecated. You should apply the annotation on the type argument(s). Affected element: participants
-2026-12-02T08:20:23.631-03:00  WARN 501484 --- [           main] [d1036812-e0ba-4f6b-900c-ea996366103a] o.h.v.i.m.a.CascadingMetaDataBuilder     : HV000271: Using `@Valid` on a container (java.util.List) is deprecated. You should apply the annotation on the type argument(s). Affected element: CreateSeriesRequest#com.lcs.findraco.transaction.request.CreateSeriesRequest(TransactionType, BigDecimal, String, Long, RecurrenceMode, LocalDate, Integer, Integer, RecurrenceInterval, LocalDate, SplitMode, List, List, Boolean)
-2026-12-02T08:20:23.631-03:00  WARN 501484 --- [           main] [d1036812-e0ba-4f6b-900c-ea996366103a] o.h.v.i.m.a.CascadingMetaDataBuilder     : HV000271: Using `@Valid` on a container (java.util.List) is deprecated. You should apply the annotation on the type argument(s). Affected element: CreateSeriesRequest#com.lcs.findraco.transaction.request.CreateSeriesRequest(TransactionType, BigDecimal, String, Long, RecurrenceMode, LocalDate, Integer, Integer, RecurrenceInterval, LocalDate, SplitMode, List, List, Boolean)
-2026-12-02T08:20:23.799-03:00  INFO 501484 --- [           main] [d1036812-e0ba-4f6b-900c-ea996366103a] c.l.f.shared.web.RequestLogFilter        : POST /api/findraco/plan/{planId}/transaction/series 201 300ms userId=1 planId=1
-2026-12-02T08:20:23.981-03:00  INFO 501484 --- [           main] [378133e1-cdce-4730-9c6a-bebe36463e15] c.l.f.shared.web.RequestLogFilter        : POST /api/findraco/plan/{planId}/imports/draft 201 112ms userId=1 planId=1
-2026-12-02T08:20:24.076-03:00  INFO 501484 --- [           main] [8ddca196-b093-4e73-8e47-a772084a81bd] c.l.f.shared.web.RequestLogFilter        : POST /api/findraco/plan/{planId}/imports/draft/commit 200 93ms userId=1 planId=1
-2026-12-02T08:20:24.120-03:00  INFO 501484 --- [           main] [1bcb287d-8e1d-4d8a-ad1c-8ae7fbd40795] c.l.f.shared.web.RequestLogFilter        : GET /api/findraco/plan/{planId}/transaction/{id} 200 18ms userId=1 planId=1
+2026-12-02T08:44:55.546-03:00  WARN 525943 --- [           main] [73bf74f3-22bd-42b0-b4d6-4b9c2294f375] o.h.v.i.m.a.CascadingMetaDataBuilder     : HV000271: Using `@Valid` on a container (java.util.List) is deprecated. You should apply the annotation on the type argument(s). Affected element: items
+2026-12-02T08:44:55.547-03:00  WARN 525943 --- [           main] [73bf74f3-22bd-42b0-b4d6-4b9c2294f375] o.h.v.i.m.a.CascadingMetaDataBuilder     : HV000271: Using `@Valid` on a container (java.util.List) is deprecated. You should apply the annotation on the type argument(s). Affected element: CreateSeriesRequest#com.lcs.findraco.transaction.request.CreateSeriesRequest(TransactionType, BigDecimal, String, Long, RecurrenceMode, LocalDate, Integer, Integer, RecurrenceInterval, LocalDate, SplitMode, List, List, Boolean)
+2026-12-02T08:44:55.547-03:00  WARN 525943 --- [           main] [73bf74f3-22bd-42b0-b4d6-4b9c2294f375] o.h.v.i.m.a.CascadingMetaDataBuilder     : HV000271: Using `@Valid` on a container (java.util.List) is deprecated. You should apply the annotation on the type argument(s). Affected element: CreateSeriesRequest#com.lcs.findraco.transaction.request.CreateSeriesRequest(TransactionType, BigDecimal, String, Long, RecurrenceMode, LocalDate, Integer, Integer, RecurrenceInterval, LocalDate, SplitMode, List, List, Boolean)
+2026-12-02T08:44:55.548-03:00  WARN 525943 --- [           main] [73bf74f3-22bd-42b0-b4d6-4b9c2294f375] o.h.v.i.m.a.CascadingMetaDataBuilder     : HV000271: Using `@Valid` on a container (java.util.List) is deprecated. You should apply the annotation on the type argument(s). Affected element: CreateSeriesRequest#participants()
+2026-12-02T08:44:55.548-03:00  WARN 525943 --- [           main] [73bf74f3-22bd-42b0-b4d6-4b9c2294f375] o.h.v.i.m.a.CascadingMetaDataBuilder     : HV000271: Using `@Valid` on a container (java.util.List) is deprecated. You should apply the annotation on the type argument(s). Affected element: participants
+2026-12-02T08:44:55.717-03:00  INFO 525943 --- [           main] [73bf74f3-22bd-42b0-b4d6-4b9c2294f375] c.l.f.shared.web.RequestLogFilter        : POST /api/findraco/plan/{planId}/transaction/series 201 303ms userId=1 planId=1
+2026-12-02T08:44:55.919-03:00  INFO 525943 --- [           main] [725aaa0e-f412-4e7f-84c7-14c4fe43e333] c.l.f.shared.web.RequestLogFilter        : POST /api/findraco/plan/{planId}/imports/draft 201 117ms userId=1 planId=1
+2026-12-02T08:44:56.013-03:00  INFO 525943 --- [           main] [2d237e2b-0377-4157-817c-4b655faeaf72] c.l.f.shared.web.RequestLogFilter        : POST /api/findraco/plan/{planId}/imports/draft/commit 200 91ms userId=1 planId=1
+2026-12-02T08:44:56.058-03:00  INFO 525943 --- [           main] [cb7e2915-e460-4fd9-b44c-cf000a7458d0] c.l.f.shared.web.RequestLogFilter        : GET /api/findraco/plan/{planId}/transaction/{id} 200 18ms userId=1 planId=1
 Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
 OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
 WARNING: A Java agent has been loaded dynamically (/home/lcs/.m2/repository/net/bytebuddy/byte-buddy-agent/1.18.17/byte-buddy-agent-1.18.17.jar)
@@ -333,15 +333,15 @@ WARNING: Dynamic loading of agents will be disallowed by default in a future rel
 `cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -Dit.test='ImportCommitIT#switchedLinkImp` - exit 0
 
 ```
-2026-12-02T08:20:51.385-03:00  INFO 501959 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
-2026-12-02T08:20:51.386-03:00  INFO 501959 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
-2026-12-02T08:20:51.422-03:00  INFO 501959 --- [           main] [] c.l.findraco.transaction.ImportCommitIT  : Started ImportCommitIT in 10.228 seconds (process running for 11.585)
-2026-12-02T08:20:52.264-03:00  INFO 501959 --- [           main] [52760e52-e28f-4e5d-b3df-1f3df1a86b90] c.l.f.shared.web.RequestLogFilter        : POST /api/findraco/plan/{planId}/imports/draft 201 325ms userId=1 planId=1
-2026-12-02T08:20:52.351-03:00  WARN 501959 --- [           main] [588a05a6-3a97-45a8-9d3d-e10c31edb6df] o.h.v.i.m.a.CascadingMetaDataBuilder     : HV000271: Using `@Valid` on a container (java.util.List) is deprecated. You should apply the annotation on the type argument(s). Affected element: ChangeImportRowRequest#com.lcs.findraco.transaction.request.ChangeImportRowRequest(ImportAction, String, Long, TransactionKind, List, Long)
-2026-12-02T08:20:52.355-03:00  WARN 501959 --- [           main] [588a05a6-3a97-45a8-9d3d-e10c31edb6df] o.h.v.i.m.a.CascadingMetaDataBuilder     : HV000271: Using `@Valid` on a container (java.util.List) is deprecated. You should apply the annotation on the type argument(s). Affected element: ChangeImportRowRequest#people()
-2026-12-02T08:20:52.355-03:00  WARN 501959 --- [           main] [588a05a6-3a97-45a8-9d3d-e10c31edb6df] o.h.v.i.m.a.CascadingMetaDataBuilder     : HV000271: Using `@Valid` on a container (java.util.List) is deprecated. You should apply the annotation on the type argument(s). Affected element: people
-2026-12-02T08:20:52.431-03:00  INFO 501959 --- [           main] [588a05a6-3a97-45a8-9d3d-e10c31edb6df] c.l.f.shared.web.RequestLogFilter        : PATCH /api/findraco/plan/{planId}/imports/draft/rows/{rowId} 200 99ms userId=1 planId=1
-2026-12-02T08:20:52.506-03:00  INFO 501959 --- [           main] [8f37dd58-dc78-4805-994b-02215654bc93] c.l.f.shared.web.RequestLogFilter        : POST /api/findraco/plan/{planId}/imports/draft/commit 200 72ms userId=1 planId=1
+2026-12-02T08:45:22.968-03:00  INFO 526413 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-02T08:45:22.969-03:00  INFO 526413 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
+2026-12-02T08:45:23.007-03:00  INFO 526413 --- [           main] [] c.l.findraco.transaction.ImportCommitIT  : Started ImportCommitIT in 9.985 seconds (process running for 11.291)
+2026-12-02T08:45:23.821-03:00  INFO 526413 --- [           main] [e1a5f4e5-54cd-413c-946b-e80869013b6f] c.l.f.shared.web.RequestLogFilter        : POST /api/findraco/plan/{planId}/imports/draft 201 309ms userId=1 planId=1
+2026-12-02T08:45:23.923-03:00  WARN 526413 --- [           main] [0a308197-8654-4010-8bd2-e36df3bd042b] o.h.v.i.m.a.CascadingMetaDataBuilder     : HV000271: Using `@Valid` on a container (java.util.List) is deprecated. You should apply the annotation on the type argument(s). Affected element: people
+2026-12-02T08:45:23.926-03:00  WARN 526413 --- [           main] [0a308197-8654-4010-8bd2-e36df3bd042b] o.h.v.i.m.a.CascadingMetaDataBuilder     : HV000271: Using `@Valid` on a container (java.util.List) is deprecated. You should apply the annotation on the type argument(s). Affected element: ChangeImportRowRequest#com.lcs.findraco.transaction.request.ChangeImportRowRequest(ImportAction, String, Long, TransactionKind, List, Long)
+2026-12-02T08:45:23.927-03:00  WARN 526413 --- [           main] [0a308197-8654-4010-8bd2-e36df3bd042b] o.h.v.i.m.a.CascadingMetaDataBuilder     : HV000271: Using `@Valid` on a container (java.util.List) is deprecated. You should apply the annotation on the type argument(s). Affected element: ChangeImportRowRequest#people()
+2026-12-02T08:45:23.994-03:00  INFO 526413 --- [           main] [0a308197-8654-4010-8bd2-e36df3bd042b] c.l.f.shared.web.RequestLogFilter        : PATCH /api/findraco/plan/{planId}/imports/draft/rows/{rowId} 200 92ms userId=1 planId=1
+2026-12-02T08:45:24.067-03:00  INFO 526413 --- [           main] [a533bec4-7ebb-47f3-8731-10454b5dcfde] c.l.f.shared.web.RequestLogFilter        : POST /api/findraco/plan/{planId}/imports/draft/commit 200 71ms userId=1 planId=1
 Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
 OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
 WARNING: A Java agent has been loaded dynamically (/home/lcs/.m2/repository/net/bytebuddy/byte-buddy-agent/1.18.17/byte-buddy-agent-1.18.17.jar)
@@ -353,15 +353,15 @@ WARNING: Dynamic loading of agents will be disallowed by default in a future rel
 `cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -Dit.test='ImportCommitIT#goneTargetImpor` - exit 0
 
 ```
-2026-12-02T08:21:20.460-03:00  INFO 502445 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
-2026-12-02T08:21:20.503-03:00  INFO 502445 --- [           main] [] c.l.findraco.transaction.ImportCommitIT  : Started ImportCommitIT in 10.184 seconds (process running for 11.66)
-2026-12-02T08:21:21.417-03:00  INFO 502445 --- [           main] [d623d876-03e6-4177-b622-7c88acf902dc] c.l.f.shared.web.RequestLogFilter        : POST /api/findraco/plan/{planId}/imports/draft 201 360ms userId=1 planId=1
-2026-12-02T08:21:21.470-03:00  INFO 502445 --- [           main] [f979765a-c43e-4366-9921-2da53550729d] c.l.f.shared.web.RequestLogFilter        : POST /api/findraco/plan/{planId}/imports/draft 201 38ms userId=2 planId=1
-2026-12-02T08:21:21.630-03:00  INFO 502445 --- [           main] [e734857e-93d0-47bf-bd30-6c90e426045a] c.l.f.shared.web.RequestLogFilter        : POST /api/findraco/plan/{planId}/imports/draft/commit 200 94ms userId=1 planId=1
-2026-12-02T08:21:21.714-03:00  INFO 502445 --- [           main] [56ecd29c-7f56-474a-a717-e0e217312508] c.l.f.shared.web.RequestLogFilter        : POST /api/findraco/plan/{planId}/imports/draft/commit 200 55ms userId=2 planId=1
-2026-12-02T08:21:21.854-03:00  INFO 502445 --- [           main] [799915f2-ad80-4ccc-8897-ac4c708e90fd] c.l.f.shared.web.RequestLogFilter        : POST /api/findraco/plan/{planId}/imports/draft 201 35ms userId=1 planId=1
-2026-12-02T08:21:21.873-03:00  INFO 502445 --- [           main] [b31f73a9-6d50-4542-8067-dd122118167f] c.l.f.shared.web.RequestLogFilter        : DELETE /api/findraco/plan/{planId}/transaction/{id} 200 17ms userId=1 planId=1
-2026-12-02T08:21:21.907-03:00  INFO 502445 --- [           main] [928d9644-b051-4e0e-819e-c7c81ad828a1] c.l.f.shared.web.RequestLogFilter        : POST /api/findraco/plan/{planId}/imports/draft/commit 200 31ms userId=1 planId=1
+2026-12-02T08:45:51.013-03:00  INFO 526885 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
+2026-12-02T08:45:51.052-03:00  INFO 526885 --- [           main] [] c.l.findraco.transaction.ImportCommitIT  : Started ImportCommitIT in 10.267 seconds (process running for 11.66)
+2026-12-02T08:45:51.855-03:00  INFO 526885 --- [           main] [b2b80930-352b-4274-a378-fe98dfc7aebd] c.l.f.shared.web.RequestLogFilter        : POST /api/findraco/plan/{planId}/imports/draft 201 290ms userId=1 planId=1
+2026-12-02T08:45:51.900-03:00  INFO 526885 --- [           main] [9129e247-6556-40ae-a591-01b8e6d64df3] c.l.f.shared.web.RequestLogFilter        : POST /api/findraco/plan/{planId}/imports/draft 201 31ms userId=2 planId=1
+2026-12-02T08:45:52.044-03:00  INFO 526885 --- [           main] [27a42de8-a800-40a8-97a1-a7fd80ba95f7] c.l.f.shared.web.RequestLogFilter        : POST /api/findraco/plan/{planId}/imports/draft/commit 200 91ms userId=1 planId=1
+2026-12-02T08:45:52.116-03:00  INFO 526885 --- [           main] [554c74be-ed8e-4243-82de-a76d2ca5e0c5] c.l.f.shared.web.RequestLogFilter        : POST /api/findraco/plan/{planId}/imports/draft/commit 200 45ms userId=2 planId=1
+2026-12-02T08:45:52.242-03:00  INFO 526885 --- [           main] [cc557bd9-ea22-4508-be34-8ff9e4d92bb2] c.l.f.shared.web.RequestLogFilter        : POST /api/findraco/plan/{planId}/imports/draft 201 36ms userId=1 planId=1
+2026-12-02T08:45:52.267-03:00  INFO 526885 --- [           main] [b88315c1-fce9-4477-8770-1e03b70ab799] c.l.f.shared.web.RequestLogFilter        : DELETE /api/findraco/plan/{planId}/transaction/{id} 200 22ms userId=1 planId=1
+2026-12-02T08:45:52.310-03:00  INFO 526885 --- [           main] [19dc8375-9f0f-4c5c-9eb2-0d6292788855] c.l.f.shared.web.RequestLogFilter        : POST /api/findraco/plan/{planId}/imports/draft/commit 200 41ms userId=1 planId=1
 Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
 OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
 WARNING: A Java agent has been loaded dynamically (/home/lcs/.m2/repository/net/bytebuddy/byte-buddy-agent/1.18.17/byte-buddy-agent-1.18.17.jar)
@@ -373,15 +373,15 @@ WARNING: Dynamic loading of agents will be disallowed by default in a future rel
 `cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -Dit.test='ImportSuggestionsIT#knownTextS` - exit 0
 
 ```
-2026-12-02T08:21:49.363-03:00  INFO 502925 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable resources templates capabilities, notification: true
-2026-12-02T08:21:49.364-03:00  INFO 502925 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable prompts capabilities, notification: true
-2026-12-02T08:21:49.366-03:00  INFO 502925 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable completions capabilities
-2026-12-02T08:21:49.522-03:00  INFO 502925 --- [           main] [] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
-2026-12-02T08:21:49.522-03:00  INFO 502925 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
-2026-12-02T08:21:49.524-03:00  INFO 502925 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 2 ms
-2026-12-02T08:21:49.562-03:00  INFO 502925 --- [           main] [] c.l.f.transaction.ImportSuggestionsIT    : Started ImportSuggestionsIT in 10.717 seconds (process running for 12.203)
-2026-12-02T08:21:50.380-03:00  INFO 502925 --- [           main] [309b2c76-0732-433e-a0d4-cae41fb5d1da] c.l.f.shared.web.RequestLogFilter        : DELETE /api/findraco/plan/{planId}/transaction/{id} 200 252ms userId=1 planId=1
-2026-12-02T08:21:50.557-03:00  INFO 502925 --- [           main] [2699680d-a2f2-4421-bffc-6dc458109bc0] c.l.f.shared.web.RequestLogFilter        : POST /api/findraco/plan/{planId}/imports/draft 201 169ms userId=1 planId=1
+2026-12-02T08:46:18.715-03:00  INFO 527361 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable resources templates capabilities, notification: true
+2026-12-02T08:46:18.716-03:00  INFO 527361 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable prompts capabilities, notification: true
+2026-12-02T08:46:18.718-03:00  INFO 527361 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable completions capabilities
+2026-12-02T08:46:18.843-03:00  INFO 527361 --- [           main] [] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-12-02T08:46:18.844-03:00  INFO 527361 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-02T08:46:18.845-03:00  INFO 527361 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
+2026-12-02T08:46:18.880-03:00  INFO 527361 --- [           main] [] c.l.f.transaction.ImportSuggestionsIT    : Started ImportSuggestionsIT in 9.863 seconds (process running for 11.307)
+2026-12-02T08:46:19.587-03:00  INFO 527361 --- [           main] [a8119140-8cbf-4183-b6fc-78237284e926] c.l.f.shared.web.RequestLogFilter        : DELETE /api/findraco/plan/{planId}/transaction/{id} 200 195ms userId=1 planId=1
+2026-12-02T08:46:19.793-03:00  INFO 527361 --- [           main] [e6c2d89e-5459-44d1-a445-8d9b3d4e0f04] c.l.f.shared.web.RequestLogFilter        : POST /api/findraco/plan/{planId}/imports/draft 201 198ms userId=1 planId=1
 Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
 OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
 WARNING: A Java agent has been loaded dynamically (/home/lcs/.m2/repository/net/bytebuddy/byte-buddy-agent/1.18.17/byte-buddy-agent-1.18.17.jar)
@@ -393,35 +393,35 @@ WARNING: Dynamic loading of agents will be disallowed by default in a future rel
 `cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -Dit.test='ImportSuggestionsIT#unknownTex` - exit 0
 
 ```
-2026-12-02T08:22:17.423-03:00  INFO 503407 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable resources capabilities, notification: true
-2026-12-02T08:22:17.425-03:00  INFO 503407 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable resources templates capabilities, notification: true
-2026-12-02T08:22:17.426-03:00  INFO 503407 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable prompts capabilities, notification: true
-2026-12-02T08:22:17.428-03:00  INFO 503407 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable completions capabilities
-2026-12-02T08:22:17.569-03:00  INFO 503407 --- [           main] [] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
-2026-12-02T08:22:17.569-03:00  INFO 503407 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
-2026-12-02T08:22:17.570-03:00  INFO 503407 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
-2026-12-02T08:22:17.607-03:00  INFO 503407 --- [           main] [] c.l.f.transaction.ImportSuggestionsIT    : Started ImportSuggestionsIT in 10.203 seconds (process running for 11.565)
-2026-12-02T08:22:18.497-03:00  INFO 503407 --- [           main] [3af3e9fd-d1cd-4a93-b7cd-29c452c39d74] c.l.f.shared.web.RequestLogFilter        : POST /api/findraco/plan/{planId}/imports/draft 201 356ms userId=1 planId=1
+2026-12-02T08:46:46.470-03:00  INFO 527831 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable resources capabilities, notification: true
+2026-12-02T08:46:46.472-03:00  INFO 527831 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable resources templates capabilities, notification: true
+2026-12-02T08:46:46.473-03:00  INFO 527831 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable prompts capabilities, notification: true
+2026-12-02T08:46:46.475-03:00  INFO 527831 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable completions capabilities
+2026-12-02T08:46:46.627-03:00  INFO 527831 --- [           main] [] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-12-02T08:46:46.628-03:00  INFO 527831 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-02T08:46:46.629-03:00  INFO 527831 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
+2026-12-02T08:46:46.671-03:00  INFO 527831 --- [           main] [] c.l.f.transaction.ImportSuggestionsIT    : Started ImportSuggestionsIT in 10.217 seconds (process running for 11.489)
+2026-12-02T08:46:47.564-03:00  INFO 527831 --- [           main] [a5bf40a8-b41a-44bc-9361-d3d5171157c0] c.l.f.shared.web.RequestLogFilter        : POST /api/findraco/plan/{planId}/imports/draft 201 344ms userId=1 planId=1
 Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
 WARNING: A Java agent has been loaded dynamically (/home/lcs/.m2/repository/net/bytebuddy/byte-buddy-agent/1.18.17/byte-buddy-agent-1.18.17.jar)
 WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
 WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
 WARNING: Dynamic loading of agents will be disallowed by default in a future release
-OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
 ```
 
 `cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -Dit.test='ImportSuggestionsIT#goneCatego` - exit 0
 
 ```
-2026-12-02T08:22:46.300-03:00  INFO 503885 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable resources capabilities, notification: true
-2026-12-02T08:22:46.302-03:00  INFO 503885 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable resources templates capabilities, notification: true
-2026-12-02T08:22:46.303-03:00  INFO 503885 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable prompts capabilities, notification: true
-2026-12-02T08:22:46.305-03:00  INFO 503885 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable completions capabilities
-2026-12-02T08:22:46.446-03:00  INFO 503885 --- [           main] [] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
-2026-12-02T08:22:46.446-03:00  INFO 503885 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
-2026-12-02T08:22:46.448-03:00  INFO 503885 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 2 ms
-2026-12-02T08:22:46.484-03:00  INFO 503885 --- [           main] [] c.l.f.transaction.ImportSuggestionsIT    : Started ImportSuggestionsIT in 10.745 seconds (process running for 12.275)
-2026-12-02T08:22:47.470-03:00  INFO 503885 --- [           main] [80e89208-c9a9-4820-b946-9213cf43ab05] c.l.f.shared.web.RequestLogFilter        : POST /api/findraco/plan/{planId}/imports/draft 201 382ms userId=1 planId=1
+2026-12-02T08:47:14.806-03:00  INFO 528299 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable resources capabilities, notification: true
+2026-12-02T08:47:14.808-03:00  INFO 528299 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable resources templates capabilities, notification: true
+2026-12-02T08:47:14.809-03:00  INFO 528299 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable prompts capabilities, notification: true
+2026-12-02T08:47:14.811-03:00  INFO 528299 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable completions capabilities
+2026-12-02T08:47:14.945-03:00  INFO 528299 --- [           main] [] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-12-02T08:47:14.946-03:00  INFO 528299 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-02T08:47:14.947-03:00  INFO 528299 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
+2026-12-02T08:47:14.984-03:00  INFO 528299 --- [           main] [] c.l.f.transaction.ImportSuggestionsIT    : Started ImportSuggestionsIT in 10.384 seconds (process running for 11.734)
+2026-12-02T08:47:15.964-03:00  INFO 528299 --- [           main] [76241f0e-528f-404f-9d58-b97923df75d4] c.l.f.shared.web.RequestLogFilter        : POST /api/findraco/plan/{planId}/imports/draft 201 364ms userId=1 planId=1
 Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
 OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
 WARNING: A Java agent has been loaded dynamically (/home/lcs/.m2/repository/net/bytebuddy/byte-buddy-agent/1.18.17/byte-buddy-agent-1.18.17.jar)
@@ -433,35 +433,35 @@ WARNING: Dynamic loading of agents will be disallowed by default in a future rel
 `cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -Dit.test='ImportSuggestionsIT#neutralRow` - exit 0
 
 ```
-2026-12-02T08:23:14.183-03:00  INFO 504353 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable resources capabilities, notification: true
-2026-12-02T08:23:14.185-03:00  INFO 504353 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable resources templates capabilities, notification: true
-2026-12-02T08:23:14.186-03:00  INFO 504353 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable prompts capabilities, notification: true
-2026-12-02T08:23:14.188-03:00  INFO 504353 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable completions capabilities
-2026-12-02T08:23:14.331-03:00  INFO 504353 --- [           main] [] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
-2026-12-02T08:23:14.331-03:00  INFO 504353 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
-2026-12-02T08:23:14.333-03:00  INFO 504353 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
-2026-12-02T08:23:14.380-03:00  INFO 504353 --- [           main] [] c.l.f.transaction.ImportSuggestionsIT    : Started ImportSuggestionsIT in 10.281 seconds (process running for 11.684)
-2026-12-02T08:23:15.321-03:00  INFO 504353 --- [           main] [f9da6dcd-26bf-4006-8106-c1bbfce0e3f9] c.l.f.shared.web.RequestLogFilter        : POST /api/findraco/plan/{planId}/imports/draft 201 359ms userId=1 planId=1
+2026-12-02T08:47:42.615-03:00  INFO 528769 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable resources capabilities, notification: true
+2026-12-02T08:47:42.617-03:00  INFO 528769 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable resources templates capabilities, notification: true
+2026-12-02T08:47:42.618-03:00  INFO 528769 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable prompts capabilities, notification: true
+2026-12-02T08:47:42.620-03:00  INFO 528769 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable completions capabilities
+2026-12-02T08:47:42.756-03:00  INFO 528769 --- [           main] [] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-12-02T08:47:42.757-03:00  INFO 528769 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-02T08:47:42.758-03:00  INFO 528769 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
+2026-12-02T08:47:42.798-03:00  INFO 528769 --- [           main] [] c.l.f.transaction.ImportSuggestionsIT    : Started ImportSuggestionsIT in 10.177 seconds (process running for 11.541)
+2026-12-02T08:47:43.725-03:00  INFO 528769 --- [           main] [554440bd-6965-402e-b576-d3de815cb8bc] c.l.f.shared.web.RequestLogFilter        : POST /api/findraco/plan/{planId}/imports/draft 201 325ms userId=1 planId=1
 Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
 WARNING: A Java agent has been loaded dynamically (/home/lcs/.m2/repository/net/bytebuddy/byte-buddy-agent/1.18.17/byte-buddy-agent-1.18.17.jar)
 WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
 WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
 WARNING: Dynamic loading of agents will be disallowed by default in a future release
-OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
 ```
 
 `cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -Dit.test='ImportDraftEditIT#changedSugge` - exit 0
 
 ```
-2026-12-02T08:23:42.491-03:00  INFO 504837 --- [           main] [] c.l.f.transaction.ImportDraftEditIT      : Started ImportDraftEditIT in 9.986 seconds (process running for 11.454)
-2026-12-02T08:23:43.403-03:00  INFO 504837 --- [           main] [0a92611c-78f5-4bee-bfd3-02e1baf6fdb1] c.l.f.shared.web.RequestLogFilter        : POST /api/findraco/plan/{planId}/imports/draft 201 395ms userId=1 planId=1
-2026-12-02T08:23:43.495-03:00  WARN 504837 --- [           main] [854dab79-7024-4a63-9032-77dc3076783f] o.h.v.i.m.a.CascadingMetaDataBuilder     : HV000271: Using `@Valid` on a container (java.util.List) is deprecated. You should apply the annotation on the type argument(s). Affected element: people
-2026-12-02T08:23:43.499-03:00  WARN 504837 --- [           main] [854dab79-7024-4a63-9032-77dc3076783f] o.h.v.i.m.a.CascadingMetaDataBuilder     : HV000271: Using `@Valid` on a container (java.util.List) is deprecated. You should apply the annotation on the type argument(s). Affected element: ChangeImportRowRequest#com.lcs.findraco.transaction.request.ChangeImportRowRequest(ImportAction, String, Long, TransactionKind, List, Long)
-2026-12-02T08:23:43.499-03:00  WARN 504837 --- [           main] [854dab79-7024-4a63-9032-77dc3076783f] o.h.v.i.m.a.CascadingMetaDataBuilder     : HV000271: Using `@Valid` on a container (java.util.List) is deprecated. You should apply the annotation on the type argument(s). Affected element: ChangeImportRowRequest#people()
-2026-12-02T08:23:43.567-03:00  INFO 504837 --- [           main] [854dab79-7024-4a63-9032-77dc3076783f] c.l.f.shared.web.RequestLogFilter        : PATCH /api/findraco/plan/{planId}/imports/draft/rows/{rowId} 200 94ms userId=1 planId=1
-2026-12-02T08:23:43.603-03:00  INFO 504837 --- [           main] [545d6727-4195-4fa8-b0da-0c655ddb1ae2] c.l.f.shared.web.RequestLogFilter        : PATCH /api/findraco/plan/{planId}/imports/draft/rows/{rowId} 200 34ms userId=1 planId=1
-2026-12-02T08:23:43.642-03:00  INFO 504837 --- [           main] [628aa8db-8e02-41ee-b278-049ab5f5f00f] c.l.f.shared.web.RequestLogFilter        : PATCH /api/findraco/plan/{planId}/imports/draft/rows/{rowId} 200 37ms userId=1 planId=1
-2026-12-02T08:23:43.674-03:00  INFO 504837 --- [           main] [1ba352d4-bfeb-447e-8dbf-872c3e4f39f4] c.l.f.shared.web.RequestLogFilter        : GET /api/findraco/plan/{planId}/imports/draft 200 30ms userId=1 planId=1
+2026-12-02T08:48:11.260-03:00  INFO 529232 --- [           main] [] c.l.f.transaction.ImportDraftEditIT      : Started ImportDraftEditIT in 10.309 seconds (process running for 11.611)
+2026-12-02T08:48:12.217-03:00  INFO 529232 --- [           main] [1a7dea28-c7e8-4745-959f-12956002c3b3] c.l.f.shared.web.RequestLogFilter        : POST /api/findraco/plan/{planId}/imports/draft 201 397ms userId=1 planId=1
+2026-12-02T08:48:12.294-03:00  WARN 529232 --- [           main] [857b60a0-de83-414f-aff1-3316f8f90f90] o.h.v.i.m.a.CascadingMetaDataBuilder     : HV000271: Using `@Valid` on a container (java.util.List) is deprecated. You should apply the annotation on the type argument(s). Affected element: ChangeImportRowRequest#com.lcs.findraco.transaction.request.ChangeImportRowRequest(ImportAction, String, Long, TransactionKind, List, Long)
+2026-12-02T08:48:12.297-03:00  WARN 529232 --- [           main] [857b60a0-de83-414f-aff1-3316f8f90f90] o.h.v.i.m.a.CascadingMetaDataBuilder     : HV000271: Using `@Valid` on a container (java.util.List) is deprecated. You should apply the annotation on the type argument(s). Affected element: ChangeImportRowRequest#people()
+2026-12-02T08:48:12.298-03:00  WARN 529232 --- [           main] [857b60a0-de83-414f-aff1-3316f8f90f90] o.h.v.i.m.a.CascadingMetaDataBuilder     : HV000271: Using `@Valid` on a container (java.util.List) is deprecated. You should apply the annotation on the type argument(s). Affected element: people
+2026-12-02T08:48:12.365-03:00  INFO 529232 --- [           main] [857b60a0-de83-414f-aff1-3316f8f90f90] c.l.f.shared.web.RequestLogFilter        : PATCH /api/findraco/plan/{planId}/imports/draft/rows/{rowId} 200 89ms userId=1 planId=1
+2026-12-02T08:48:12.401-03:00  INFO 529232 --- [           main] [b4db1412-aac3-47ec-ab15-e76db1df34e1] c.l.f.shared.web.RequestLogFilter        : PATCH /api/findraco/plan/{planId}/imports/draft/rows/{rowId} 200 34ms userId=1 planId=1
+2026-12-02T08:48:12.436-03:00  INFO 529232 --- [           main] [009f35c8-2670-4780-a3b2-b7d816d7afe2] c.l.f.shared.web.RequestLogFilter        : PATCH /api/findraco/plan/{planId}/imports/draft/rows/{rowId} 200 33ms userId=1 planId=1
+2026-12-02T08:48:12.463-03:00  INFO 529232 --- [           main] [d5ead08a-5af7-47c6-a2f1-83cbcfafa172] c.l.f.shared.web.RequestLogFilter        : GET /api/findraco/plan/{planId}/imports/draft 200 24ms userId=1 planId=1
 Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
 OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
 WARNING: A Java agent has been loaded dynamically (/home/lcs/.m2/repository/net/bytebuddy/byte-buddy-agent/1.18.17/byte-buddy-agent-1.18.17.jar)
@@ -473,15 +473,15 @@ WARNING: Dynamic loading of agents will be disallowed by default in a future rel
 `cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -Dit.test='ImportUndoIT#pastImportsAreLis` - exit 0
 
 ```
-2026-12-02T08:24:10.428-03:00  INFO 505298 --- [           main] [] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
-2026-12-02T08:24:10.429-03:00  INFO 505298 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
-2026-12-02T08:24:10.430-03:00  INFO 505298 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
-2026-12-02T08:24:10.465-03:00  INFO 505298 --- [           main] [] c.lcs.findraco.transaction.ImportUndoIT  : Started ImportUndoIT in 10.135 seconds (process running for 11.615)
-2026-12-02T08:24:11.305-03:00  INFO 505298 --- [           main] [dcd9dec4-01ab-4bd9-aaf4-2b5ffb704de0] c.l.f.shared.web.RequestLogFilter        : POST /api/findraco/plan/{planId}/imports/draft 201 360ms userId=1 planId=1
-2026-12-02T08:24:11.385-03:00  INFO 505298 --- [           main] [5712de99-b9e7-4125-b11a-c14bd622abb9] c.l.f.shared.web.RequestLogFilter        : POST /api/findraco/plan/{planId}/imports/draft/commit 200 74ms userId=1 planId=1
-2026-12-02T08:24:11.464-03:00  INFO 505298 --- [           main] [bca1b1c6-30d3-4a70-ac9c-52859c5c13c6] c.l.f.shared.web.RequestLogFilter        : POST /api/findraco/plan/{planId}/imports/draft 201 73ms userId=2 planId=1
-2026-12-02T08:24:11.545-03:00  INFO 505298 --- [           main] [6aa8b5d9-c988-41d0-a5f4-bb32d7174854] c.l.f.shared.web.RequestLogFilter        : POST /api/findraco/plan/{planId}/imports/draft/commit 200 78ms userId=2 planId=1
-2026-12-02T08:24:11.590-03:00  INFO 505298 --- [           main] [669ab3d9-f247-4fab-a06d-fcfe1561b026] c.l.f.shared.web.RequestLogFilter        : GET /api/findraco/plan/{planId}/imports 200 41ms userId=1 planId=1
+2026-12-02T08:48:39.670-03:00  INFO 529703 --- [           main] [] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-12-02T08:48:39.670-03:00  INFO 529703 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-02T08:48:39.671-03:00  INFO 529703 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
+2026-12-02T08:48:39.710-03:00  INFO 529703 --- [           main] [] c.lcs.findraco.transaction.ImportUndoIT  : Started ImportUndoIT in 10.207 seconds (process running for 11.554)
+2026-12-02T08:48:40.599-03:00  INFO 529703 --- [           main] [38c3aeb4-7e69-4659-aa44-b2c2f6f937ae] c.l.f.shared.web.RequestLogFilter        : POST /api/findraco/plan/{planId}/imports/draft 201 390ms userId=1 planId=1
+2026-12-02T08:48:40.680-03:00  INFO 529703 --- [           main] [fa8b0bbd-b7be-4ee5-8b57-6ad37f75b209] c.l.f.shared.web.RequestLogFilter        : POST /api/findraco/plan/{planId}/imports/draft/commit 200 73ms userId=1 planId=1
+2026-12-02T08:48:40.756-03:00  INFO 529703 --- [           main] [b41a5371-3cf3-4f4d-8533-e1be17a3e7b2] c.l.f.shared.web.RequestLogFilter        : POST /api/findraco/plan/{planId}/imports/draft 201 70ms userId=2 planId=1
+2026-12-02T08:48:40.806-03:00  INFO 529703 --- [           main] [5c393fa7-0406-4be7-b792-d05044bedb69] c.l.f.shared.web.RequestLogFilter        : POST /api/findraco/plan/{planId}/imports/draft/commit 200 47ms userId=2 planId=1
+2026-12-02T08:48:40.844-03:00  INFO 529703 --- [           main] [c492e688-af4e-4a03-942a-c0183a8e2784] c.l.f.shared.web.RequestLogFilter        : GET /api/findraco/plan/{planId}/imports 200 36ms userId=1 planId=1
 Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
 OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
 WARNING: A Java agent has been loaded dynamically (/home/lcs/.m2/repository/net/bytebuddy/byte-buddy-agent/1.18.17/byte-buddy-agent-1.18.17.jar)
@@ -493,15 +493,15 @@ WARNING: Dynamic loading of agents will be disallowed by default in a future rel
 `cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -Dit.test='ImportUndoIT#undoTrashesCreate` - exit 0
 
 ```
-2026-12-02T08:24:38.629-03:00  INFO 505776 --- [           main] [] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
-2026-12-02T08:24:38.630-03:00  INFO 505776 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
-2026-12-02T08:24:38.631-03:00  INFO 505776 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
-2026-12-02T08:24:38.668-03:00  INFO 505776 --- [           main] [] c.lcs.findraco.transaction.ImportUndoIT  : Started ImportUndoIT in 10.209 seconds (process running for 11.664)
-2026-12-02T08:24:39.544-03:00  INFO 505776 --- [           main] [4992c2c0-e50e-4582-ba76-109d9a301b30] c.l.f.shared.web.RequestLogFilter        : POST /api/findraco/plan/{planId}/imports/draft 201 352ms userId=1 planId=1
-2026-12-02T08:24:39.648-03:00  INFO 505776 --- [           main] [6225a0c3-bcd6-4db4-b602-0983362daf70] c.l.f.shared.web.RequestLogFilter        : POST /api/findraco/plan/{planId}/imports/draft/commit 200 97ms userId=1 planId=1
-2026-12-02T08:24:39.786-03:00  INFO 505776 --- [           main] [7f785faf-08e8-468d-bfb0-728799244b3c] c.l.f.shared.web.RequestLogFilter        : POST /api/findraco/plan/{planId}/imports/{batchId}/undo 200 49ms userId=1 planId=1
-2026-12-02T08:24:39.901-03:00  INFO 505776 --- [           main] [0ca6f5db-ddf2-431f-a8cb-177d56f9c653] c.l.f.shared.web.RequestLogFilter        : GET /api/findraco/plan/{planId}/transaction 200 79ms userId=1 planId=1
-2026-12-02T08:24:39.936-03:00  INFO 505776 --- [           main] [7fe96e08-20b3-4c3d-b3d9-72a2e1e83302] c.l.f.shared.web.RequestLogFilter        : GET /api/findraco/plan/{planId}/transaction/trash 200 33ms userId=1 planId=1
+2026-12-02T08:49:08.474-03:00  INFO 530164 --- [           main] [] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-12-02T08:49:08.474-03:00  INFO 530164 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-02T08:49:08.476-03:00  INFO 530164 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
+2026-12-02T08:49:08.512-03:00  INFO 530164 --- [           main] [] c.lcs.findraco.transaction.ImportUndoIT  : Started ImportUndoIT in 10.168 seconds (process running for 11.538)
+2026-12-02T08:49:09.400-03:00  INFO 530164 --- [           main] [699e3de9-0832-4365-9571-dd0056939c5c] c.l.f.shared.web.RequestLogFilter        : POST /api/findraco/plan/{planId}/imports/draft 201 394ms userId=1 planId=1
+2026-12-02T08:49:09.500-03:00  INFO 530164 --- [           main] [0fda2dc9-cec2-418b-a2cc-4b876301b5af] c.l.f.shared.web.RequestLogFilter        : POST /api/findraco/plan/{planId}/imports/draft/commit 200 94ms userId=1 planId=1
+2026-12-02T08:49:09.632-03:00  INFO 530164 --- [           main] [7ca72049-8e19-407b-9d52-2e7c5b62af2e] c.l.f.shared.web.RequestLogFilter        : POST /api/findraco/plan/{planId}/imports/{batchId}/undo 200 45ms userId=1 planId=1
+2026-12-02T08:49:09.761-03:00  INFO 530164 --- [           main] [de133b06-67a1-4bd2-85dd-65edec949d56] c.l.f.shared.web.RequestLogFilter        : GET /api/findraco/plan/{planId}/transaction 200 91ms userId=1 planId=1
+2026-12-02T08:49:09.790-03:00  INFO 530164 --- [           main] [631609d2-c3ed-4982-9bd7-9cfda3fbda46] c.l.f.shared.web.RequestLogFilter        : GET /api/findraco/plan/{planId}/transaction/trash 200 27ms userId=1 planId=1
 Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
 OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
 WARNING: A Java agent has been loaded dynamically (/home/lcs/.m2/repository/net/bytebuddy/byte-buddy-agent/1.18.17/byte-buddy-agent-1.18.17.jar)
@@ -513,15 +513,15 @@ WARNING: Dynamic loading of agents will be disallowed by default in a future rel
 `cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -Dit.test='ImportUndoIT#undoRevertsLinks'` - exit 0
 
 ```
-2026-12-02T08:25:07.662-03:00  WARN 506282 --- [           main] [a8115f53-7469-4f79-b6d9-80b2ad8053be] o.h.v.i.m.a.CascadingMetaDataBuilder     : HV000271: Using `@Valid` on a container (java.util.List) is deprecated. You should apply the annotation on the type argument(s). Affected element: items
-2026-12-02T08:25:07.662-03:00  WARN 506282 --- [           main] [a8115f53-7469-4f79-b6d9-80b2ad8053be] o.h.v.i.m.a.CascadingMetaDataBuilder     : HV000271: Using `@Valid` on a container (java.util.List) is deprecated. You should apply the annotation on the type argument(s). Affected element: participants
-2026-12-02T08:25:07.662-03:00  WARN 506282 --- [           main] [a8115f53-7469-4f79-b6d9-80b2ad8053be] o.h.v.i.m.a.CascadingMetaDataBuilder     : HV000271: Using `@Valid` on a container (java.util.List) is deprecated. You should apply the annotation on the type argument(s). Affected element: CreateSeriesRequest#items()
-2026-12-02T08:25:07.836-03:00  INFO 506282 --- [           main] [a8115f53-7469-4f79-b6d9-80b2ad8053be] c.l.f.shared.web.RequestLogFilter        : POST /api/findraco/plan/{planId}/transaction/series 201 300ms userId=1 planId=1
-2026-12-02T08:25:07.967-03:00  INFO 506282 --- [           main] [11d26571-6d97-4cf8-9d4d-1a6f592170c5] c.l.f.shared.web.RequestLogFilter        : POST /api/findraco/plan/{planId}/imports/draft 201 115ms userId=1 planId=1
-2026-12-02T08:25:08.074-03:00  INFO 506282 --- [           main] [d448242b-863b-41a5-bd56-2e5437feb6ed] c.l.f.shared.web.RequestLogFilter        : POST /api/findraco/plan/{planId}/imports/draft/commit 200 106ms userId=1 planId=1
-2026-12-02T08:25:08.104-03:00  INFO 506282 --- [           main] [822ff44d-dd25-46ee-a0e1-168109461132] c.l.f.shared.web.RequestLogFilter        : GET /api/findraco/plan/{planId}/transaction/{id} 200 22ms userId=1 planId=1
-2026-12-02T08:25:08.167-03:00  INFO 506282 --- [           main] [a79c3dbe-deef-4c62-bc89-8def646243ec] c.l.f.shared.web.RequestLogFilter        : POST /api/findraco/plan/{planId}/imports/{batchId}/undo 200 36ms userId=1 planId=1
-2026-12-02T08:25:08.185-03:00  INFO 506282 --- [           main] [e8571921-9567-4001-9725-fb5329974fb8] c.l.f.shared.web.RequestLogFilter        : GET /api/findraco/plan/{planId}/transaction/{id} 200 16ms userId=1 planId=1
+2026-12-02T08:49:41.031-03:00  WARN 530626 --- [           main] [818d8b59-9bcc-4826-93f7-47848071cfc1] o.h.v.i.m.a.CascadingMetaDataBuilder     : HV000271: Using `@Valid` on a container (java.util.List) is deprecated. You should apply the annotation on the type argument(s). Affected element: CreateSeriesRequest#com.lcs.findraco.transaction.request.CreateSeriesRequest(TransactionType, BigDecimal, String, Long, RecurrenceMode, LocalDate, Integer, Integer, RecurrenceInterval, LocalDate, SplitMode, List, List, Boolean)
+2026-12-02T08:49:41.031-03:00  WARN 530626 --- [           main] [818d8b59-9bcc-4826-93f7-47848071cfc1] o.h.v.i.m.a.CascadingMetaDataBuilder     : HV000271: Using `@Valid` on a container (java.util.List) is deprecated. You should apply the annotation on the type argument(s). Affected element: participants
+2026-12-02T08:49:41.031-03:00  WARN 530626 --- [           main] [818d8b59-9bcc-4826-93f7-47848071cfc1] o.h.v.i.m.a.CascadingMetaDataBuilder     : HV000271: Using `@Valid` on a container (java.util.List) is deprecated. You should apply the annotation on the type argument(s). Affected element: CreateSeriesRequest#participants()
+2026-12-02T08:49:41.183-03:00  INFO 530626 --- [           main] [818d8b59-9bcc-4826-93f7-47848071cfc1] c.l.f.shared.web.RequestLogFilter        : POST /api/findraco/plan/{planId}/transaction/series 201 283ms userId=1 planId=1
+2026-12-02T08:49:41.312-03:00  INFO 530626 --- [           main] [9b264313-e58c-402e-9eef-fa5372a272b1] c.l.f.shared.web.RequestLogFilter        : POST /api/findraco/plan/{planId}/imports/draft 201 113ms userId=1 planId=1
+2026-12-02T08:49:41.409-03:00  INFO 530626 --- [           main] [9c3d680b-611d-4ef0-8141-9018cec20b0b] c.l.f.shared.web.RequestLogFilter        : POST /api/findraco/plan/{planId}/imports/draft/commit 200 95ms userId=1 planId=1
+2026-12-02T08:49:41.437-03:00  INFO 530626 --- [           main] [eb618b1c-bcd9-4c97-b9bd-d89db6ebb999] c.l.f.shared.web.RequestLogFilter        : GET /api/findraco/plan/{planId}/transaction/{id} 200 20ms userId=1 planId=1
+2026-12-02T08:49:41.520-03:00  INFO 530626 --- [           main] [b1093228-4bb7-44e1-8c97-a354109a5a1e] c.l.f.shared.web.RequestLogFilter        : POST /api/findraco/plan/{planId}/imports/{batchId}/undo 200 42ms userId=1 planId=1
+2026-12-02T08:49:41.536-03:00  INFO 530626 --- [           main] [6e59d03f-cffe-44eb-859a-e5da2ffb3617] c.l.f.shared.web.RequestLogFilter        : GET /api/findraco/plan/{planId}/transaction/{id} 200 14ms userId=1 planId=1
 Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
 OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
 WARNING: A Java agent has been loaded dynamically (/home/lcs/.m2/repository/net/bytebuddy/byte-buddy-agent/1.18.17/byte-buddy-agent-1.18.17.jar)
@@ -533,15 +533,15 @@ WARNING: Dynamic loading of agents will be disallowed by default in a future rel
 `cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -Dit.test='ImportUndoIT#undoKeepsLaterEdi` - exit 0
 
 ```
-2026-12-02T08:25:36.266-03:00  WARN 506759 --- [           main] [ca7def19-121a-4b85-81b2-dad74a62eaca] o.h.v.i.m.a.CascadingMetaDataBuilder     : HV000271: Using `@Valid` on a container (java.util.List) is deprecated. You should apply the annotation on the type argument(s). Affected element: UpdateTransactionRequest#com.lcs.findraco.transaction.request.UpdateTransactionRequest(Long, TransactionType, BigDecimal, String, Integer, LocalDate, LocalDate, SplitMode, List, List, TransactionKind, Long, List, Long)
-2026-12-02T08:25:36.266-03:00  WARN 506759 --- [           main] [ca7def19-121a-4b85-81b2-dad74a62eaca] o.h.v.i.m.a.CascadingMetaDataBuilder     : HV000271: Using `@Valid` on a container (java.util.List) is deprecated. You should apply the annotation on the type argument(s). Affected element: UpdateTransactionRequest#com.lcs.findraco.transaction.request.UpdateTransactionRequest(Long, TransactionType, BigDecimal, String, Integer, LocalDate, LocalDate, SplitMode, List, List, TransactionKind, Long, List, Long)
-2026-12-02T08:25:36.267-03:00  WARN 506759 --- [           main] [ca7def19-121a-4b85-81b2-dad74a62eaca] o.h.v.i.m.a.CascadingMetaDataBuilder     : HV000271: Using `@Valid` on a container (java.util.List) is deprecated. You should apply the annotation on the type argument(s). Affected element: participants
-2026-12-02T08:25:36.267-03:00  WARN 506759 --- [           main] [ca7def19-121a-4b85-81b2-dad74a62eaca] o.h.v.i.m.a.CascadingMetaDataBuilder     : HV000271: Using `@Valid` on a container (java.util.List) is deprecated. You should apply the annotation on the type argument(s). Affected element: UpdateTransactionRequest#participants()
-2026-12-02T08:25:36.267-03:00  WARN 506759 --- [           main] [ca7def19-121a-4b85-81b2-dad74a62eaca] o.h.v.i.m.a.CascadingMetaDataBuilder     : HV000271: Using `@Valid` on a container (java.util.List) is deprecated. You should apply the annotation on the type argument(s). Affected element: items
-2026-12-02T08:25:36.268-03:00  WARN 506759 --- [           main] [ca7def19-121a-4b85-81b2-dad74a62eaca] o.h.v.i.m.a.CascadingMetaDataBuilder     : HV000271: Using `@Valid` on a container (java.util.List) is deprecated. You should apply the annotation on the type argument(s). Affected element: UpdateTransactionRequest#allocations()
-2026-12-02T08:25:36.268-03:00  WARN 506759 --- [           main] [ca7def19-121a-4b85-81b2-dad74a62eaca] o.h.v.i.m.a.CascadingMetaDataBuilder     : HV000271: Using `@Valid` on a container (java.util.List) is deprecated. You should apply the annotation on the type argument(s). Affected element: UpdateTransactionRequest#items()
-2026-12-02T08:25:36.317-03:00  INFO 506759 --- [           main] [ca7def19-121a-4b85-81b2-dad74a62eaca] c.l.f.shared.web.RequestLogFilter        : PUT /api/findraco/plan/{planId}/transaction/{id} 200 83ms userId=1 planId=1
-2026-12-02T08:25:36.349-03:00  INFO 506759 --- [           main] [277961d0-9f66-4f62-9946-7e5e6ad9bc49] c.l.f.shared.web.RequestLogFilter        : POST /api/findraco/plan/{planId}/imports/{batchId}/undo 200 29ms userId=1 planId=1
+2026-12-02T08:50:09.219-03:00  WARN 531090 --- [           main] [d83d5e4f-50e6-49f0-888a-a00c5e39ee42] o.h.v.i.m.a.CascadingMetaDataBuilder     : HV000271: Using `@Valid` on a container (java.util.List) is deprecated. You should apply the annotation on the type argument(s). Affected element: UpdateTransactionRequest#participants()
+2026-12-02T08:50:09.219-03:00  WARN 531090 --- [           main] [d83d5e4f-50e6-49f0-888a-a00c5e39ee42] o.h.v.i.m.a.CascadingMetaDataBuilder     : HV000271: Using `@Valid` on a container (java.util.List) is deprecated. You should apply the annotation on the type argument(s). Affected element: allocations
+2026-12-02T08:50:09.220-03:00  WARN 531090 --- [           main] [d83d5e4f-50e6-49f0-888a-a00c5e39ee42] o.h.v.i.m.a.CascadingMetaDataBuilder     : HV000271: Using `@Valid` on a container (java.util.List) is deprecated. You should apply the annotation on the type argument(s). Affected element: UpdateTransactionRequest#com.lcs.findraco.transaction.request.UpdateTransactionRequest(Long, TransactionType, BigDecimal, String, Integer, LocalDate, LocalDate, SplitMode, List, List, TransactionKind, Long, List, Long)
+2026-12-02T08:50:09.220-03:00  WARN 531090 --- [           main] [d83d5e4f-50e6-49f0-888a-a00c5e39ee42] o.h.v.i.m.a.CascadingMetaDataBuilder     : HV000271: Using `@Valid` on a container (java.util.List) is deprecated. You should apply the annotation on the type argument(s). Affected element: UpdateTransactionRequest#com.lcs.findraco.transaction.request.UpdateTransactionRequest(Long, TransactionType, BigDecimal, String, Integer, LocalDate, LocalDate, SplitMode, List, List, TransactionKind, Long, List, Long)
+2026-12-02T08:50:09.220-03:00  WARN 531090 --- [           main] [d83d5e4f-50e6-49f0-888a-a00c5e39ee42] o.h.v.i.m.a.CascadingMetaDataBuilder     : HV000271: Using `@Valid` on a container (java.util.List) is deprecated. You should apply the annotation on the type argument(s). Affected element: UpdateTransactionRequest#com.lcs.findraco.transaction.request.UpdateTransactionRequest(Long, TransactionType, BigDecimal, String, Integer, LocalDate, LocalDate, SplitMode, List, List, TransactionKind, Long, List, Long)
+2026-12-02T08:50:09.221-03:00  WARN 531090 --- [           main] [d83d5e4f-50e6-49f0-888a-a00c5e39ee42] o.h.v.i.m.a.CascadingMetaDataBuilder     : HV000271: Using `@Valid` on a container (java.util.List) is deprecated. You should apply the annotation on the type argument(s). Affected element: participants
+2026-12-02T08:50:09.221-03:00  WARN 531090 --- [           main] [d83d5e4f-50e6-49f0-888a-a00c5e39ee42] o.h.v.i.m.a.CascadingMetaDataBuilder     : HV000271: Using `@Valid` on a container (java.util.List) is deprecated. You should apply the annotation on the type argument(s). Affected element: UpdateTransactionRequest#items()
+2026-12-02T08:50:09.273-03:00  INFO 531090 --- [           main] [d83d5e4f-50e6-49f0-888a-a00c5e39ee42] c.l.f.shared.web.RequestLogFilter        : PUT /api/findraco/plan/{planId}/transaction/{id} 200 85ms userId=1 planId=1
+2026-12-02T08:50:09.303-03:00  INFO 531090 --- [           main] [3fc843a9-9a37-473a-9e0a-ccd9c07f806f] c.l.f.shared.web.RequestLogFilter        : POST /api/findraco/plan/{planId}/imports/{batchId}/undo 200 28ms userId=1 planId=1
 Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
 OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
 WARNING: A Java agent has been loaded dynamically (/home/lcs/.m2/repository/net/bytebuddy/byte-buddy-agent/1.18.17/byte-buddy-agent-1.18.17.jar)
@@ -553,15 +553,15 @@ WARNING: Dynamic loading of agents will be disallowed by default in a future rel
 `cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -Dit.test='ImportUndoIT#secondUndoIsRefus` - exit 0
 
 ```
-2026-12-02T08:26:03.027-03:00  INFO 507233 --- [           main] [] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
-2026-12-02T08:26:03.027-03:00  INFO 507233 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
-2026-12-02T08:26:03.028-03:00  INFO 507233 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
-2026-12-02T08:26:03.066-03:00  INFO 507233 --- [           main] [] c.lcs.findraco.transaction.ImportUndoIT  : Started ImportUndoIT in 10.33 seconds (process running for 11.731)
-2026-12-02T08:26:03.927-03:00  INFO 507233 --- [           main] [3d4849f8-6147-4ed1-a57a-07b272461598] c.l.f.shared.web.RequestLogFilter        : POST /api/findraco/plan/{planId}/imports/draft 201 376ms userId=1 planId=1
-2026-12-02T08:26:04.023-03:00  INFO 507233 --- [           main] [b7b423ef-a640-4f6d-a0dc-a9e5a4991cf3] c.l.f.shared.web.RequestLogFilter        : POST /api/findraco/plan/{planId}/imports/draft/commit 200 90ms userId=1 planId=1
-2026-12-02T08:26:04.071-03:00  INFO 507233 --- [           main] [a558dbfa-1253-40ed-919b-234de0b3ff96] c.l.f.shared.web.RequestLogFilter        : POST /api/findraco/plan/{planId}/imports/{batchId}/undo 200 40ms userId=1 planId=1
-2026-12-02T08:26:04.095-03:00  INFO 507233 --- [           main] [6da7ccc5-d253-48bf-a412-eda204d3da00] c.l.f.shared.web.RequestLogFilter        : POST /api/findraco/plan/{planId}/imports/{batchId}/undo 409 21ms userId=1 planId=1
-2026-12-02T08:26:04.246-03:00  INFO 507233 --- [           main] [0d11d3d0-0254-479f-92c0-8ed11c79478f] c.l.f.shared.web.RequestLogFilter        : GET /api/findraco/plan/{planId}/imports 200 55ms userId=1 planId=1
+2026-12-02T08:50:36.466-03:00  INFO 531553 --- [           main] [] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-12-02T08:50:36.466-03:00  INFO 531553 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-02T08:50:36.467-03:00  INFO 531553 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
+2026-12-02T08:50:36.512-03:00  INFO 531553 --- [           main] [] c.lcs.findraco.transaction.ImportUndoIT  : Started ImportUndoIT in 10.219 seconds (process running for 11.575)
+2026-12-02T08:50:37.406-03:00  INFO 531553 --- [           main] [c35326be-0b60-4b10-aaca-fb2ad06a3bfd] c.l.f.shared.web.RequestLogFilter        : POST /api/findraco/plan/{planId}/imports/draft 201 407ms userId=1 planId=1
+2026-12-02T08:50:37.506-03:00  INFO 531553 --- [           main] [e7162f2d-97de-4bde-8340-cf2cb1906dd0] c.l.f.shared.web.RequestLogFilter        : POST /api/findraco/plan/{planId}/imports/draft/commit 200 93ms userId=1 planId=1
+2026-12-02T08:50:37.557-03:00  INFO 531553 --- [           main] [040ef514-9706-433e-aa31-e2f922b924a6] c.l.f.shared.web.RequestLogFilter        : POST /api/findraco/plan/{planId}/imports/{batchId}/undo 200 43ms userId=1 planId=1
+2026-12-02T08:50:37.578-03:00  INFO 531553 --- [           main] [a09bc9d1-593b-46c9-a011-e2f20c9475c0] c.l.f.shared.web.RequestLogFilter        : POST /api/findraco/plan/{planId}/imports/{batchId}/undo 409 20ms userId=1 planId=1
+2026-12-02T08:50:37.723-03:00  INFO 531553 --- [           main] [602658b1-bccc-47e7-800f-c8561694cbc1] c.l.f.shared.web.RequestLogFilter        : GET /api/findraco/plan/{planId}/imports 200 46ms userId=1 planId=1
 Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
 OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
 WARNING: A Java agent has been loaded dynamically (/home/lcs/.m2/repository/net/bytebuddy/byte-buddy-agent/1.18.17/byte-buddy-agent-1.18.17.jar)
@@ -573,15 +573,15 @@ WARNING: Dynamic loading of agents will be disallowed by default in a future rel
 `cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -Dit.test='ImportDraftEditIT#discardDelet` - exit 0
 
 ```
-2026-12-02T08:26:30.162-03:00  INFO 507708 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable completions capabilities
-2026-12-02T08:26:30.288-03:00  INFO 507708 --- [           main] [] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
-2026-12-02T08:26:30.288-03:00  INFO 507708 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
-2026-12-02T08:26:30.289-03:00  INFO 507708 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
-2026-12-02T08:26:30.330-03:00  INFO 507708 --- [           main] [] c.l.f.transaction.ImportDraftEditIT      : Started ImportDraftEditIT in 9.781 seconds (process running for 11.065)
-2026-12-02T08:26:31.172-03:00  INFO 507708 --- [           main] [d0fa8696-ce5a-4813-a6fb-8c7135e96d18] c.l.f.shared.web.RequestLogFilter        : POST /api/findraco/plan/{planId}/imports/draft 201 369ms userId=1 planId=1
-2026-12-02T08:26:31.239-03:00  INFO 507708 --- [           main] [b50c2aec-8d75-4a37-ac58-bf80c05c1d7d] c.l.f.shared.web.RequestLogFilter        : DELETE /api/findraco/plan/{planId}/imports/draft 204 53ms userId=1 planId=1
-2026-12-02T08:26:31.265-03:00  INFO 507708 --- [           main] [1f650c27-64e1-4521-be3f-8b5a9a1f318c] c.l.f.shared.web.RequestLogFilter        : GET /api/findraco/plan/{planId}/imports/draft 404 23ms userId=1 planId=1
-2026-12-02T08:26:31.397-03:00  INFO 507708 --- [           main] [21609b3f-1059-4be3-8bf7-9b0076d6d34b] c.l.f.shared.web.RequestLogFilter        : POST /api/findraco/plan/{planId}/imports/draft 201 41ms userId=1 planId=1
+2026-12-02T08:51:04.176-03:00  INFO 532032 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable completions capabilities
+2026-12-02T08:51:04.323-03:00  INFO 532032 --- [           main] [] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-12-02T08:51:04.324-03:00  INFO 532032 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-02T08:51:04.325-03:00  INFO 532032 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
+2026-12-02T08:51:04.363-03:00  INFO 532032 --- [           main] [] c.l.f.transaction.ImportDraftEditIT      : Started ImportDraftEditIT in 10.114 seconds (process running for 11.454)
+2026-12-02T08:51:05.239-03:00  INFO 532032 --- [           main] [a0757baa-9c9b-4f0c-a675-b2761660eee4] c.l.f.shared.web.RequestLogFilter        : POST /api/findraco/plan/{planId}/imports/draft 201 367ms userId=1 planId=1
+2026-12-02T08:51:05.298-03:00  INFO 532032 --- [           main] [0a8d77da-3a18-4636-b48a-ea3ebd4a6eb0] c.l.f.shared.web.RequestLogFilter        : DELETE /api/findraco/plan/{planId}/imports/draft 204 47ms userId=1 planId=1
+2026-12-02T08:51:05.327-03:00  INFO 532032 --- [           main] [6ab3e96f-5c29-4635-be54-a0b7cfc04f3c] c.l.f.shared.web.RequestLogFilter        : GET /api/findraco/plan/{planId}/imports/draft 404 26ms userId=1 planId=1
+2026-12-02T08:51:05.444-03:00  INFO 532032 --- [           main] [6958a126-e890-4b96-a514-01bcbe96e9a0] c.l.f.shared.web.RequestLogFilter        : POST /api/findraco/plan/{planId}/imports/draft 201 41ms userId=1 planId=1
 Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
 OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
 WARNING: A Java agent has been loaded dynamically (/home/lcs/.m2/repository/net/bytebuddy/byte-buddy-agent/1.18.17/byte-buddy-agent-1.18.17.jar)
@@ -593,35 +593,35 @@ WARNING: Dynamic loading of agents will be disallowed by default in a future rel
 `cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -Dit.test='ImportDraftIT#secondUploadIsRe` - exit 0
 
 ```
-2026-12-02T08:26:57.406-03:00  INFO 508174 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable prompts capabilities, notification: true
-2026-12-02T08:26:57.408-03:00  INFO 508174 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable completions capabilities
-2026-12-02T08:26:57.536-03:00  INFO 508174 --- [           main] [] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
-2026-12-02T08:26:57.537-03:00  INFO 508174 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
-2026-12-02T08:26:57.538-03:00  INFO 508174 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
-2026-12-02T08:26:57.579-03:00  INFO 508174 --- [           main] [] c.l.findraco.transaction.ImportDraftIT   : Started ImportDraftIT in 9.973 seconds (process running for 11.332)
-2026-12-02T08:26:58.466-03:00  INFO 508174 --- [           main] [cbf40525-08c6-4984-9fc5-a02116a90db9] c.l.f.shared.web.RequestLogFilter        : POST /api/findraco/plan/{planId}/imports/draft 201 397ms userId=1 planId=1
-2026-12-02T08:26:58.497-03:00  INFO 508174 --- [           main] [49e00676-9b63-4c3d-b785-8bae41f6ab79] c.l.f.shared.web.RequestLogFilter        : POST /api/findraco/plan/{planId}/imports/draft 409 23ms userId=1 planId=1
-2026-12-02T08:26:58.574-03:00  INFO 508174 --- [           main] [02885603-475d-4480-8a63-2359ce0b725e] c.l.f.shared.web.RequestLogFilter        : GET /api/findraco/plan/{planId}/imports/draft 200 45ms userId=1 planId=1
+2026-12-02T08:51:32.663-03:00  INFO 532486 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable prompts capabilities, notification: true
+2026-12-02T08:51:32.665-03:00  INFO 532486 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable completions capabilities
+2026-12-02T08:51:32.832-03:00  INFO 532486 --- [           main] [] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-12-02T08:51:32.832-03:00  INFO 532486 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-02T08:51:32.833-03:00  INFO 532486 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
+2026-12-02T08:51:32.870-03:00  INFO 532486 --- [           main] [] c.l.findraco.transaction.ImportDraftIT   : Started ImportDraftIT in 10.182 seconds (process running for 11.536)
+2026-12-02T08:51:33.776-03:00  INFO 532486 --- [           main] [0afa4115-258e-4985-8067-bfa89a06b757] c.l.f.shared.web.RequestLogFilter        : POST /api/findraco/plan/{planId}/imports/draft 201 390ms userId=1 planId=1
+2026-12-02T08:51:33.807-03:00  INFO 532486 --- [           main] [f26f71f7-c1fa-4d23-bf82-c9b1513e5132] c.l.f.shared.web.RequestLogFilter        : POST /api/findraco/plan/{planId}/imports/draft 409 24ms userId=1 planId=1
+2026-12-02T08:51:33.879-03:00  INFO 532486 --- [           main] [0d38b3e5-357d-430a-826b-958453612de0] c.l.f.shared.web.RequestLogFilter        : GET /api/findraco/plan/{planId}/imports/draft 200 42ms userId=1 planId=1
 Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
-OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
 WARNING: A Java agent has been loaded dynamically (/home/lcs/.m2/repository/net/bytebuddy/byte-buddy-agent/1.18.17/byte-buddy-agent-1.18.17.jar)
 WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
 WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
 WARNING: Dynamic loading of agents will be disallowed by default in a future release
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
 ```
 
 `cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -Dit.test='ImportCommitIT#commitDeletesDr` - exit 0
 
 ```
-2026-12-02T08:27:25.385-03:00  INFO 508646 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable prompts capabilities, notification: true
-2026-12-02T08:27:25.387-03:00  INFO 508646 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable completions capabilities
-2026-12-02T08:27:25.547-03:00  INFO 508646 --- [           main] [] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
-2026-12-02T08:27:25.547-03:00  INFO 508646 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
-2026-12-02T08:27:25.549-03:00  INFO 508646 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
-2026-12-02T08:27:25.588-03:00  INFO 508646 --- [           main] [] c.l.findraco.transaction.ImportCommitIT  : Started ImportCommitIT in 10.483 seconds (process running for 11.865)
-2026-12-02T08:27:26.478-03:00  INFO 508646 --- [           main] [2b6bcbfc-4629-469a-a807-31965d7010b0] c.l.f.shared.web.RequestLogFilter        : POST /api/findraco/plan/{planId}/imports/draft 201 381ms userId=1 planId=1
-2026-12-02T08:27:26.578-03:00  INFO 508646 --- [           main] [3c7d29d7-df35-4a82-bf85-7b73784f4474] c.l.f.shared.web.RequestLogFilter        : POST /api/findraco/plan/{planId}/imports/draft/commit 200 88ms userId=1 planId=1
-2026-12-02T08:27:26.605-03:00  INFO 508646 --- [           main] [02695813-da4b-4acc-bb74-633e0901611a] c.l.f.shared.web.RequestLogFilter        : GET /api/findraco/plan/{planId}/imports/draft 404 24ms userId=1 planId=1
+2026-12-02T08:52:00.780-03:00  INFO 532951 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable prompts capabilities, notification: true
+2026-12-02T08:52:00.781-03:00  INFO 532951 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable completions capabilities
+2026-12-02T08:52:00.930-03:00  INFO 532951 --- [           main] [] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-12-02T08:52:00.930-03:00  INFO 532951 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-02T08:52:00.932-03:00  INFO 532951 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 2 ms
+2026-12-02T08:52:00.971-03:00  INFO 532951 --- [           main] [] c.l.findraco.transaction.ImportCommitIT  : Started ImportCommitIT in 10.202 seconds (process running for 11.543)
+2026-12-02T08:52:01.854-03:00  INFO 532951 --- [           main] [d56541c8-96cc-4918-b754-e4b01206767c] c.l.f.shared.web.RequestLogFilter        : POST /api/findraco/plan/{planId}/imports/draft 201 374ms userId=1 planId=1
+2026-12-02T08:52:01.954-03:00  INFO 532951 --- [           main] [1e97f19b-dd93-4b2d-8346-2c8279846e61] c.l.f.shared.web.RequestLogFilter        : POST /api/findraco/plan/{planId}/imports/draft/commit 200 87ms userId=1 planId=1
+2026-12-02T08:52:01.983-03:00  INFO 532951 --- [           main] [da08ec6b-1846-4cc8-bcb3-61ae6bf92d51] c.l.f.shared.web.RequestLogFilter        : GET /api/findraco/plan/{planId}/imports/draft 404 26ms userId=1 planId=1
 Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
 OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
 WARNING: A Java agent has been loaded dynamically (/home/lcs/.m2/repository/net/bytebuddy/byte-buddy-agent/1.18.17/byte-buddy-agent-1.18.17.jar)
@@ -633,15 +633,15 @@ WARNING: Dynamic loading of agents will be disallowed by default in a future rel
 `cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -Dit.test='ImportDraftExpiryIT#oldDraftsE` - exit 0
 
 ```
-2026-12-02T08:27:53.799-03:00  INFO 509129 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable completions capabilities
-2026-12-02T08:27:53.933-03:00  INFO 509129 --- [           main] [] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
-2026-12-02T08:27:53.934-03:00  INFO 509129 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
-2026-12-02T08:27:53.935-03:00  INFO 509129 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
-2026-12-02T08:27:53.973-03:00  INFO 509129 --- [           main] [] c.l.f.transaction.ImportDraftExpiryIT    : Started ImportDraftExpiryIT in 10.887 seconds (process running for 12.238)
-2026-12-02T08:27:54.882-03:00  INFO 509129 --- [           main] [5e3b1261-ddd2-4258-87c3-166b5a454882] c.l.f.shared.web.RequestLogFilter        : POST /api/findraco/plan/{planId}/imports/draft 201 358ms userId=1 planId=1
-2026-12-02T08:27:54.926-03:00  INFO 509129 --- [           main] [9ffe3b5f-66d2-4770-8863-7a13622f8d9a] c.l.f.shared.web.RequestLogFilter        : POST /api/findraco/plan/{planId}/imports/draft 201 37ms userId=2 planId=1
-2026-12-02T08:27:54.961-03:00  INFO 509129 --- [           main] [3a1e10b1-7c3b-4b14-a433-0bcb17cae735] c.l.f.shared.web.RequestLogFilter        : POST /api/findraco/plan/{planId}/imports/draft 201 33ms userId=3 planId=1
-2026-12-02T08:27:54.977-03:00  INFO 509129 --- [           main] [] c.l.f.t.service.ImportDraftExpiryJob     : Deleted 2 import drafts untouched for 30 days
+2026-12-02T08:52:29.143-03:00  INFO 533409 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable completions capabilities
+2026-12-02T08:52:29.279-03:00  INFO 533409 --- [           main] [] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-12-02T08:52:29.280-03:00  INFO 533409 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-02T08:52:29.281-03:00  INFO 533409 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
+2026-12-02T08:52:29.318-03:00  INFO 533409 --- [           main] [] c.l.f.transaction.ImportDraftExpiryIT    : Started ImportDraftExpiryIT in 10.425 seconds (process running for 11.765)
+2026-12-02T08:52:30.188-03:00  INFO 533409 --- [           main] [c42ba25c-2154-4236-a329-ffd202bb00fc] c.l.f.shared.web.RequestLogFilter        : POST /api/findraco/plan/{planId}/imports/draft 201 374ms userId=1 planId=1
+2026-12-02T08:52:30.227-03:00  INFO 533409 --- [           main] [d054e55f-aa7c-490d-bad9-f5841a1b6ef9] c.l.f.shared.web.RequestLogFilter        : POST /api/findraco/plan/{planId}/imports/draft 201 32ms userId=2 planId=1
+2026-12-02T08:52:30.260-03:00  INFO 533409 --- [           main] [8b4d8b57-78f9-4a94-8ceb-982efcc9ceeb] c.l.f.shared.web.RequestLogFilter        : POST /api/findraco/plan/{planId}/imports/draft 201 31ms userId=3 planId=1
+2026-12-02T08:52:30.278-03:00  INFO 533409 --- [           main] [] c.l.f.t.service.ImportDraftExpiryJob     : Deleted 2 import drafts untouched for 30 days
 Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
 OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
 WARNING: A Java agent has been loaded dynamically (/home/lcs/.m2/repository/net/bytebuddy/byte-buddy-agent/1.18.17/byte-buddy-agent-1.18.17.jar)
@@ -653,15 +653,15 @@ WARNING: Dynamic loading of agents will be disallowed by default in a future rel
 `cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -Dit.test='ImportDraftEditIT#draftIsOwner` - exit 0
 
 ```
-2026-12-02T08:28:22.269-03:00  INFO 509598 --- [           main] [6e5dec40-33d7-4b51-98ff-04f573a68230] c.l.f.shared.web.RequestLogFilter        : GET /api/findraco/plan/{planId}/imports/draft 404 50ms userId=2 planId=1
-2026-12-02T08:28:22.322-03:00  WARN 509598 --- [           main] [ebc8ce03-356a-414d-8017-92a5169f3817] o.h.v.i.m.a.CascadingMetaDataBuilder     : HV000271: Using `@Valid` on a container (java.util.List) is deprecated. You should apply the annotation on the type argument(s). Affected element: people
-2026-12-02T08:28:22.325-03:00  WARN 509598 --- [           main] [ebc8ce03-356a-414d-8017-92a5169f3817] o.h.v.i.m.a.CascadingMetaDataBuilder     : HV000271: Using `@Valid` on a container (java.util.List) is deprecated. You should apply the annotation on the type argument(s). Affected element: ChangeImportRowRequest#people()
-2026-12-02T08:28:22.326-03:00  WARN 509598 --- [           main] [ebc8ce03-356a-414d-8017-92a5169f3817] o.h.v.i.m.a.CascadingMetaDataBuilder     : HV000271: Using `@Valid` on a container (java.util.List) is deprecated. You should apply the annotation on the type argument(s). Affected element: ChangeImportRowRequest#com.lcs.findraco.transaction.request.ChangeImportRowRequest(ImportAction, String, Long, TransactionKind, List, Long)
-2026-12-02T08:28:22.354-03:00  INFO 509598 --- [           main] [ebc8ce03-356a-414d-8017-92a5169f3817] c.l.f.shared.web.RequestLogFilter        : PATCH /api/findraco/plan/{planId}/imports/draft/rows/{rowId} 404 52ms userId=2 planId=1
-2026-12-02T08:28:22.388-03:00  INFO 509598 --- [           main] [05d83dd9-0bd8-45d5-8ee6-08d68e7ccd6f] c.l.f.shared.web.RequestLogFilter        : POST /api/findraco/plan/{planId}/imports/draft 201 31ms userId=2 planId=1
-2026-12-02T08:28:22.411-03:00  INFO 509598 --- [           main] [86174c57-c59c-4e9c-a31d-548a17c57fed] c.l.f.shared.web.RequestLogFilter        : PATCH /api/findraco/plan/{planId}/imports/draft/rows/{rowId} 404 21ms userId=2 planId=1
-2026-12-02T08:28:22.439-03:00  INFO 509598 --- [           main] [36a028ec-a3f7-42e0-a974-dd37f991eda3] c.l.f.shared.web.RequestLogFilter        : DELETE /api/findraco/plan/{planId}/imports/draft 204 25ms userId=2 planId=1
-2026-12-02T08:28:22.464-03:00  INFO 509598 --- [           main] [ed983cbe-871a-4779-b030-d0a33da8374e] c.l.f.shared.web.RequestLogFilter        : GET /api/findraco/plan/{planId}/imports/draft 200 23ms userId=1 planId=1
+2026-12-02T08:52:58.226-03:00  INFO 533886 --- [           main] [9e40c808-5483-4abe-b681-ed81b28dd965] c.l.f.shared.web.RequestLogFilter        : GET /api/findraco/plan/{planId}/imports/draft 404 35ms userId=2 planId=1
+2026-12-02T08:52:58.277-03:00  WARN 533886 --- [           main] [434fcbbd-c51d-43aa-8c98-158922e1e3bc] o.h.v.i.m.a.CascadingMetaDataBuilder     : HV000271: Using `@Valid` on a container (java.util.List) is deprecated. You should apply the annotation on the type argument(s). Affected element: people
+2026-12-02T08:52:58.281-03:00  WARN 533886 --- [           main] [434fcbbd-c51d-43aa-8c98-158922e1e3bc] o.h.v.i.m.a.CascadingMetaDataBuilder     : HV000271: Using `@Valid` on a container (java.util.List) is deprecated. You should apply the annotation on the type argument(s). Affected element: ChangeImportRowRequest#people()
+2026-12-02T08:52:58.281-03:00  WARN 533886 --- [           main] [434fcbbd-c51d-43aa-8c98-158922e1e3bc] o.h.v.i.m.a.CascadingMetaDataBuilder     : HV000271: Using `@Valid` on a container (java.util.List) is deprecated. You should apply the annotation on the type argument(s). Affected element: ChangeImportRowRequest#com.lcs.findraco.transaction.request.ChangeImportRowRequest(ImportAction, String, Long, TransactionKind, List, Long)
+2026-12-02T08:52:58.307-03:00  INFO 533886 --- [           main] [434fcbbd-c51d-43aa-8c98-158922e1e3bc] c.l.f.shared.web.RequestLogFilter        : PATCH /api/findraco/plan/{planId}/imports/draft/rows/{rowId} 404 48ms userId=2 planId=1
+2026-12-02T08:52:58.345-03:00  INFO 533886 --- [           main] [b65d92e7-344b-4a19-bdab-19408672d132] c.l.f.shared.web.RequestLogFilter        : POST /api/findraco/plan/{planId}/imports/draft 201 36ms userId=2 planId=1
+2026-12-02T08:52:58.377-03:00  INFO 533886 --- [           main] [4e2046dd-3abb-4a23-978f-f9b07b70dd01] c.l.f.shared.web.RequestLogFilter        : PATCH /api/findraco/plan/{planId}/imports/draft/rows/{rowId} 404 29ms userId=2 planId=1
+2026-12-02T08:52:58.407-03:00  INFO 533886 --- [           main] [342533e0-0e37-4207-a315-2782895563a1] c.l.f.shared.web.RequestLogFilter        : DELETE /api/findraco/plan/{planId}/imports/draft 204 27ms userId=2 planId=1
+2026-12-02T08:52:58.433-03:00  INFO 533886 --- [           main] [de767215-ccf0-414e-82f5-fc7ab75acd0d] c.l.f.shared.web.RequestLogFilter        : GET /api/findraco/plan/{planId}/imports/draft 200 24ms userId=1 planId=1
 Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
 OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
 WARNING: A Java agent has been loaded dynamically (/home/lcs/.m2/repository/net/bytebuddy/byte-buddy-agent/1.18.17/byte-buddy-agent-1.18.17.jar)
@@ -673,15 +673,15 @@ WARNING: Dynamic loading of agents will be disallowed by default in a future rel
 `cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -Dit.test='ImportCommitIT#failedCommitKee` - exit 0
 
 ```
-2026-12-02T08:28:49.496-03:00  INFO 510072 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
-2026-12-02T08:28:49.544-03:00  INFO 510072 --- [           main] [] c.l.findraco.transaction.ImportCommitIT  : Started ImportCommitIT in 10.308 seconds (process running for 11.657)
-2026-12-02T08:28:50.415-03:00  INFO 510072 --- [           main] [f2f61da9-4f1e-40c2-b368-7b1a7159f51a] c.l.f.shared.web.RequestLogFilter        : POST /api/findraco/plan/{planId}/imports/draft 201 358ms userId=1 planId=1
-2026-12-02T08:28:50.503-03:00  WARN 510072 --- [           main] [734db681-ddc0-428b-b427-1c7e46a1538f] o.h.v.i.m.a.CascadingMetaDataBuilder     : HV000271: Using `@Valid` on a container (java.util.List) is deprecated. You should apply the annotation on the type argument(s). Affected element: people
-2026-12-02T08:28:50.506-03:00  WARN 510072 --- [           main] [734db681-ddc0-428b-b427-1c7e46a1538f] o.h.v.i.m.a.CascadingMetaDataBuilder     : HV000271: Using `@Valid` on a container (java.util.List) is deprecated. You should apply the annotation on the type argument(s). Affected element: ChangeImportRowRequest#people()
-2026-12-02T08:28:50.507-03:00  WARN 510072 --- [           main] [734db681-ddc0-428b-b427-1c7e46a1538f] o.h.v.i.m.a.CascadingMetaDataBuilder     : HV000271: Using `@Valid` on a container (java.util.List) is deprecated. You should apply the annotation on the type argument(s). Affected element: ChangeImportRowRequest#com.lcs.findraco.transaction.request.ChangeImportRowRequest(ImportAction, String, Long, TransactionKind, List, Long)
-2026-12-02T08:28:50.587-03:00  INFO 510072 --- [           main] [734db681-ddc0-428b-b427-1c7e46a1538f] c.l.f.shared.web.RequestLogFilter        : PATCH /api/findraco/plan/{planId}/imports/draft/rows/{rowId} 200 103ms userId=1 planId=1
-2026-12-02T08:28:50.646-03:00  INFO 510072 --- [           main] [11bb4c3e-10c3-4849-922b-f5c073d26164] c.l.f.shared.web.RequestLogFilter        : POST /api/findraco/plan/{planId}/imports/draft/commit 422 54ms userId=1 planId=1
-2026-12-02T08:28:50.726-03:00  INFO 510072 --- [           main] [b2742a25-8a24-4773-8bbb-673402df62d9] c.l.f.shared.web.RequestLogFilter        : GET /api/findraco/plan/{planId}/imports/draft 200 24ms userId=1 planId=1
+2026-12-02T08:53:24.832-03:00  INFO 534338 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 2 ms
+2026-12-02T08:53:24.868-03:00  INFO 534338 --- [           main] [] c.l.findraco.transaction.ImportCommitIT  : Started ImportCommitIT in 9.937 seconds (process running for 11.222)
+2026-12-02T08:53:25.748-03:00  INFO 534338 --- [           main] [9af29d40-c8e1-4f96-b42e-d11ea1f4a198] c.l.f.shared.web.RequestLogFilter        : POST /api/findraco/plan/{planId}/imports/draft 201 364ms userId=1 planId=1
+2026-12-02T08:53:25.837-03:00  WARN 534338 --- [           main] [205647c7-d4a7-459b-b96c-0a3f6efa5cb8] o.h.v.i.m.a.CascadingMetaDataBuilder     : HV000271: Using `@Valid` on a container (java.util.List) is deprecated. You should apply the annotation on the type argument(s). Affected element: ChangeImportRowRequest#people()
+2026-12-02T08:53:25.840-03:00  WARN 534338 --- [           main] [205647c7-d4a7-459b-b96c-0a3f6efa5cb8] o.h.v.i.m.a.CascadingMetaDataBuilder     : HV000271: Using `@Valid` on a container (java.util.List) is deprecated. You should apply the annotation on the type argument(s). Affected element: people
+2026-12-02T08:53:25.841-03:00  WARN 534338 --- [           main] [205647c7-d4a7-459b-b96c-0a3f6efa5cb8] o.h.v.i.m.a.CascadingMetaDataBuilder     : HV000271: Using `@Valid` on a container (java.util.List) is deprecated. You should apply the annotation on the type argument(s). Affected element: ChangeImportRowRequest#com.lcs.findraco.transaction.request.ChangeImportRowRequest(ImportAction, String, Long, TransactionKind, List, Long)
+2026-12-02T08:53:25.920-03:00  INFO 534338 --- [           main] [205647c7-d4a7-459b-b96c-0a3f6efa5cb8] c.l.f.shared.web.RequestLogFilter        : PATCH /api/findraco/plan/{planId}/imports/draft/rows/{rowId} 200 104ms userId=1 planId=1
+2026-12-02T08:53:25.987-03:00  INFO 534338 --- [           main] [ae0aa2b1-4f54-47c7-b26a-6d69cb7b5656] c.l.f.shared.web.RequestLogFilter        : POST /api/findraco/plan/{planId}/imports/draft/commit 422 62ms userId=1 planId=1
+2026-12-02T08:53:26.053-03:00  INFO 534338 --- [           main] [68da02ba-005c-4868-9fac-bafebbbadc90] c.l.f.shared.web.RequestLogFilter        : GET /api/findraco/plan/{planId}/imports/draft 200 24ms userId=1 planId=1
 Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
 OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
 WARNING: A Java agent has been loaded dynamically (/home/lcs/.m2/repository/net/bytebuddy/byte-buddy-agent/1.18.17/byte-buddy-agent-1.18.17.jar)
@@ -693,15 +693,15 @@ WARNING: Dynamic loading of agents will be disallowed by default in a future rel
 `cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -Dit.test='ImportCommitIT#concurrentCommi` - exit 0
 
 ```
-2026-12-02T08:29:17.706-03:00  INFO 510538 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable completions capabilities
-2026-12-02T08:29:17.850-03:00  INFO 510538 --- [           main] [] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
-2026-12-02T08:29:17.850-03:00  INFO 510538 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
-2026-12-02T08:29:17.851-03:00  INFO 510538 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
-2026-12-02T08:29:17.890-03:00  INFO 510538 --- [           main] [] c.l.findraco.transaction.ImportCommitIT  : Started ImportCommitIT in 10.749 seconds (process running for 12.096)
-2026-12-02T08:29:18.838-03:00  INFO 510538 --- [           main] [3e2e1a6b-a5ac-42ef-bff9-8bdef27f8715] c.l.f.shared.web.RequestLogFilter        : POST /api/findraco/plan/{planId}/imports/draft 201 457ms userId=1 planId=1
-2026-12-02T08:29:18.946-03:00  INFO 510538 --- [           main] [edb15001-2195-4ef9-a2e9-2a99ce383984] c.l.f.shared.web.RequestLogFilter        : POST /api/findraco/plan/{planId}/imports/draft 201 93ms userId=2 planId=1
-2026-12-02T08:29:19.215-03:00  INFO 510538 --- [pool-3-thread-2] [10217c37-dcb6-416c-9d04-cb04f32bea7b] c.l.f.shared.web.RequestLogFilter        : POST /api/findraco/plan/{planId}/imports/draft/commit 200 264ms userId=2 planId=1
-2026-12-02T08:29:19.289-03:00  INFO 510538 --- [pool-3-thread-1] [dab02765-b5b5-4d97-8b5f-3488e9731c2b] c.l.f.shared.web.RequestLogFilter        : POST /api/findraco/plan/{planId}/imports/draft/commit 200 338ms userId=1 planId=1
+2026-12-02T08:53:53.177-03:00  INFO 534800 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable completions capabilities
+2026-12-02T08:53:53.319-03:00  INFO 534800 --- [           main] [] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-12-02T08:53:53.319-03:00  INFO 534800 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-02T08:53:53.321-03:00  INFO 534800 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
+2026-12-02T08:53:53.358-03:00  INFO 534800 --- [           main] [] c.l.findraco.transaction.ImportCommitIT  : Started ImportCommitIT in 10.124 seconds (process running for 11.499)
+2026-12-02T08:53:54.328-03:00  INFO 534800 --- [           main] [b8cae73e-54eb-425e-987e-6706d8b814a0] c.l.f.shared.web.RequestLogFilter        : POST /api/findraco/plan/{planId}/imports/draft 201 471ms userId=1 planId=1
+2026-12-02T08:53:54.448-03:00  INFO 534800 --- [           main] [b8ab574e-81fa-42fd-b1f4-8f9fe49641e3] c.l.f.shared.web.RequestLogFilter        : POST /api/findraco/plan/{planId}/imports/draft 201 106ms userId=2 planId=1
+2026-12-02T08:53:54.705-03:00  INFO 534800 --- [pool-3-thread-2] [1a59198d-0c4c-4556-83cd-c194eaedc45a] c.l.f.shared.web.RequestLogFilter        : POST /api/findraco/plan/{planId}/imports/draft/commit 200 251ms userId=2 planId=1
+2026-12-02T08:53:54.762-03:00  INFO 534800 --- [pool-3-thread-1] [799eab4b-ba1e-4ca8-a0a7-d6873f004200] c.l.f.shared.web.RequestLogFilter        : POST /api/findraco/plan/{planId}/imports/draft/commit 200 309ms userId=1 planId=1
 Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
 OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
 WARNING: A Java agent has been loaded dynamically (/home/lcs/.m2/repository/net/bytebuddy/byte-buddy-agent/1.18.17/byte-buddy-agent-1.18.17.jar)
@@ -713,35 +713,35 @@ WARNING: Dynamic loading of agents will be disallowed by default in a future rel
 `cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -Dit.test='ImportCommitIT#formerMemberCan` - exit 0
 
 ```
-2026-12-02T08:29:45.800-03:00  INFO 511016 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable resources templates capabilities, notification: true
-2026-12-02T08:29:45.801-03:00  INFO 511016 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable prompts capabilities, notification: true
-2026-12-02T08:29:45.803-03:00  INFO 511016 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable completions capabilities
-2026-12-02T08:29:45.942-03:00  INFO 511016 --- [           main] [] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
-2026-12-02T08:29:45.943-03:00  INFO 511016 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
-2026-12-02T08:29:45.944-03:00  INFO 511016 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
-2026-12-02T08:29:45.979-03:00  INFO 511016 --- [           main] [] c.l.findraco.transaction.ImportCommitIT  : Started ImportCommitIT in 10.29 seconds (process running for 11.649)
-2026-12-02T08:29:46.908-03:00  INFO 511016 --- [           main] [52308bf1-04a4-4bb4-b7e0-38f6be833a7d] c.l.f.shared.web.RequestLogFilter        : POST /api/findraco/plan/{planId}/imports/draft 201 389ms userId=2 planId=1
-2026-12-02T08:29:46.940-03:00  INFO 511016 --- [           main] [3174c14d-4039-4f18-97a9-693882385889] c.l.f.shared.web.RequestLogFilter        : POST /api/findraco/plan/{planId}/imports/draft/commit 404 16ms userId=2 planId=1
+2026-12-02T08:54:21.937-03:00  INFO 535265 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable resources templates capabilities, notification: true
+2026-12-02T08:54:21.939-03:00  INFO 535265 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable prompts capabilities, notification: true
+2026-12-02T08:54:21.940-03:00  INFO 535265 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable completions capabilities
+2026-12-02T08:54:22.074-03:00  INFO 535265 --- [           main] [] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-12-02T08:54:22.075-03:00  INFO 535265 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-02T08:54:22.076-03:00  INFO 535265 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
+2026-12-02T08:54:22.113-03:00  INFO 535265 --- [           main] [] c.l.findraco.transaction.ImportCommitIT  : Started ImportCommitIT in 10.305 seconds (process running for 11.596)
+2026-12-02T08:54:23.027-03:00  INFO 535265 --- [           main] [1ae0b6ea-343d-44d0-a49a-dbc7c68bebd6] c.l.f.shared.web.RequestLogFilter        : POST /api/findraco/plan/{planId}/imports/draft 201 378ms userId=2 planId=1
+2026-12-02T08:54:23.064-03:00  INFO 535265 --- [           main] [af04b9e6-d87a-465d-ae9d-8c6b534c15d9] c.l.f.shared.web.RequestLogFilter        : POST /api/findraco/plan/{planId}/imports/draft/commit 404 19ms userId=2 planId=1
 Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
-OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
 WARNING: A Java agent has been loaded dynamically (/home/lcs/.m2/repository/net/bytebuddy/byte-buddy-agent/1.18.17/byte-buddy-agent-1.18.17.jar)
 WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
 WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
 WARNING: Dynamic loading of agents will be disallowed by default in a future release
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
 ```
 
 `cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -Dit.test='ImportUndoIT#restoredRowsAreNo` - exit 0
 
 ```
-2026-12-02T08:30:15.600-03:00  WARN 511480 --- [           main] [cca5c659-5057-41eb-9486-0645df6698cb] o.h.v.i.m.a.CascadingMetaDataBuilder     : HV000271: Using `@Valid` on a container (java.util.List) is deprecated. You should apply the annotation on the type argument(s). Affected element: UpdateTransactionRequest#com.lcs.findraco.transaction.request.UpdateTransactionRequest(Long, TransactionType, BigDecimal, String, Integer, LocalDate, LocalDate, SplitMode, List, List, TransactionKind, Long, List, Long)
-2026-12-02T08:30:15.600-03:00  WARN 511480 --- [           main] [cca5c659-5057-41eb-9486-0645df6698cb] o.h.v.i.m.a.CascadingMetaDataBuilder     : HV000271: Using `@Valid` on a container (java.util.List) is deprecated. You should apply the annotation on the type argument(s). Affected element: UpdateTransactionRequest#items()
-2026-12-02T08:30:15.600-03:00  WARN 511480 --- [           main] [cca5c659-5057-41eb-9486-0645df6698cb] o.h.v.i.m.a.CascadingMetaDataBuilder     : HV000271: Using `@Valid` on a container (java.util.List) is deprecated. You should apply the annotation on the type argument(s). Affected element: items
-2026-12-02T08:30:15.601-03:00  WARN 511480 --- [           main] [cca5c659-5057-41eb-9486-0645df6698cb] o.h.v.i.m.a.CascadingMetaDataBuilder     : HV000271: Using `@Valid` on a container (java.util.List) is deprecated. You should apply the annotation on the type argument(s). Affected element: UpdateTransactionRequest#allocations()
-2026-12-02T08:30:15.601-03:00  WARN 511480 --- [           main] [cca5c659-5057-41eb-9486-0645df6698cb] o.h.v.i.m.a.CascadingMetaDataBuilder     : HV000271: Using `@Valid` on a container (java.util.List) is deprecated. You should apply the annotation on the type argument(s). Affected element: UpdateTransactionRequest#participants()
-2026-12-02T08:30:15.601-03:00  WARN 511480 --- [           main] [cca5c659-5057-41eb-9486-0645df6698cb] o.h.v.i.m.a.CascadingMetaDataBuilder     : HV000271: Using `@Valid` on a container (java.util.List) is deprecated. You should apply the annotation on the type argument(s). Affected element: participants
-2026-12-02T08:30:15.602-03:00  WARN 511480 --- [           main] [cca5c659-5057-41eb-9486-0645df6698cb] o.h.v.i.m.a.CascadingMetaDataBuilder     : HV000271: Using `@Valid` on a container (java.util.List) is deprecated. You should apply the annotation on the type argument(s). Affected element: allocations
-2026-12-02T08:30:15.642-03:00  INFO 511480 --- [           main] [cca5c659-5057-41eb-9486-0645df6698cb] c.l.f.shared.web.RequestLogFilter        : PUT /api/findraco/plan/{planId}/transaction/{id} 200 72ms userId=1 planId=1
-2026-12-02T08:30:15.665-03:00  INFO 511480 --- [           main] [fb79b463-f4dc-4c21-82e1-94670f8c1fec] c.l.f.shared.web.RequestLogFilter        : POST /api/findraco/plan/{planId}/imports/{batchId}/undo 409 20ms userId=1 planId=1
+2026-12-02T08:54:51.798-03:00  WARN 535728 --- [           main] [35313bed-c793-493f-95a2-c37eb0e4c0ad] o.h.v.i.m.a.CascadingMetaDataBuilder     : HV000271: Using `@Valid` on a container (java.util.List) is deprecated. You should apply the annotation on the type argument(s). Affected element: UpdateTransactionRequest#com.lcs.findraco.transaction.request.UpdateTransactionRequest(Long, TransactionType, BigDecimal, String, Integer, LocalDate, LocalDate, SplitMode, List, List, TransactionKind, Long, List, Long)
+2026-12-02T08:54:51.798-03:00  WARN 535728 --- [           main] [35313bed-c793-493f-95a2-c37eb0e4c0ad] o.h.v.i.m.a.CascadingMetaDataBuilder     : HV000271: Using `@Valid` on a container (java.util.List) is deprecated. You should apply the annotation on the type argument(s). Affected element: UpdateTransactionRequest#com.lcs.findraco.transaction.request.UpdateTransactionRequest(Long, TransactionType, BigDecimal, String, Integer, LocalDate, LocalDate, SplitMode, List, List, TransactionKind, Long, List, Long)
+2026-12-02T08:54:51.798-03:00  WARN 535728 --- [           main] [35313bed-c793-493f-95a2-c37eb0e4c0ad] o.h.v.i.m.a.CascadingMetaDataBuilder     : HV000271: Using `@Valid` on a container (java.util.List) is deprecated. You should apply the annotation on the type argument(s). Affected element: UpdateTransactionRequest#items()
+2026-12-02T08:54:51.799-03:00  WARN 535728 --- [           main] [35313bed-c793-493f-95a2-c37eb0e4c0ad] o.h.v.i.m.a.CascadingMetaDataBuilder     : HV000271: Using `@Valid` on a container (java.util.List) is deprecated. You should apply the annotation on the type argument(s). Affected element: UpdateTransactionRequest#allocations()
+2026-12-02T08:54:51.799-03:00  WARN 535728 --- [           main] [35313bed-c793-493f-95a2-c37eb0e4c0ad] o.h.v.i.m.a.CascadingMetaDataBuilder     : HV000271: Using `@Valid` on a container (java.util.List) is deprecated. You should apply the annotation on the type argument(s). Affected element: items
+2026-12-02T08:54:51.799-03:00  WARN 535728 --- [           main] [35313bed-c793-493f-95a2-c37eb0e4c0ad] o.h.v.i.m.a.CascadingMetaDataBuilder     : HV000271: Using `@Valid` on a container (java.util.List) is deprecated. You should apply the annotation on the type argument(s). Affected element: allocations
+2026-12-02T08:54:51.800-03:00  WARN 535728 --- [           main] [35313bed-c793-493f-95a2-c37eb0e4c0ad] o.h.v.i.m.a.CascadingMetaDataBuilder     : HV000271: Using `@Valid` on a container (java.util.List) is deprecated. You should apply the annotation on the type argument(s). Affected element: participants
+2026-12-02T08:54:51.843-03:00  INFO 535728 --- [           main] [35313bed-c793-493f-95a2-c37eb0e4c0ad] c.l.f.shared.web.RequestLogFilter        : PUT /api/findraco/plan/{planId}/transaction/{id} 200 83ms userId=1 planId=1
+2026-12-02T08:54:51.863-03:00  INFO 535728 --- [           main] [71e591e2-9c17-43cb-969f-1b517ef2e54b] c.l.f.shared.web.RequestLogFilter        : POST /api/findraco/plan/{planId}/imports/{batchId}/undo 409 18ms userId=1 planId=1
 Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
 OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
 WARNING: A Java agent has been loaded dynamically (/home/lcs/.m2/repository/net/bytebuddy/byte-buddy-agent/1.18.17/byte-buddy-agent-1.18.17.jar)
@@ -753,15 +753,15 @@ WARNING: Dynamic loading of agents will be disallowed by default in a future rel
 `cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -Dit.test='ImportUndoIT#viewerIsRefused' ` - exit 0
 
 ```
-2026-12-02T08:30:41.900-03:00  INFO 511950 --- [           main] [] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
-2026-12-02T08:30:41.900-03:00  INFO 511950 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
-2026-12-02T08:30:41.902-03:00  INFO 511950 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
-2026-12-02T08:30:41.936-03:00  INFO 511950 --- [           main] [] c.lcs.findraco.transaction.ImportUndoIT  : Started ImportUndoIT in 9.949 seconds (process running for 11.292)
-2026-12-02T08:30:42.789-03:00  INFO 511950 --- [           main] [cb97d05a-9f7c-4ae1-b969-27c374ff037e] c.l.f.shared.web.RequestLogFilter        : POST /api/findraco/plan/{planId}/imports/draft 201 366ms userId=1 planId=1
-2026-12-02T08:30:42.893-03:00  INFO 511950 --- [           main] [8c84c89c-8969-4594-8c9e-23244d44b40c] c.l.f.shared.web.RequestLogFilter        : POST /api/findraco/plan/{planId}/imports/draft/commit 200 97ms userId=1 planId=1
-2026-12-02T08:30:42.921-03:00  INFO 511950 --- [           main] [1ab3ead4-0c2a-44dc-9117-1114dec3072e] c.l.f.shared.web.RequestLogFilter        : POST /api/findraco/plan/{planId}/imports/{batchId}/undo 403 19ms userId=2 planId=1
-2026-12-02T08:30:42.962-03:00  INFO 511950 --- [           main] [2d49c67e-8c2f-4d5a-a667-09df8eebccae] c.l.f.shared.web.RequestLogFilter        : POST /api/findraco/plan/{planId}/imports/draft 403 10ms userId=2 planId=1
-2026-12-02T08:30:42.972-03:00  INFO 511950 --- [           main] [69484a85-f0d7-4084-a39c-5be29169f7ca] c.l.f.shared.web.RequestLogFilter        : POST /api/findraco/plan/{planId}/imports/draft/commit 403 8ms userId=2 planId=1
+2026-12-02T08:55:19.065-03:00  INFO 536190 --- [           main] [] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-12-02T08:55:19.065-03:00  INFO 536190 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-02T08:55:19.066-03:00  INFO 536190 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
+2026-12-02T08:55:19.113-03:00  INFO 536190 --- [           main] [] c.lcs.findraco.transaction.ImportUndoIT  : Started ImportUndoIT in 10.222 seconds (process running for 11.538)
+2026-12-02T08:55:19.985-03:00  INFO 536190 --- [           main] [f9f4e02f-86bf-4bbb-93d7-32129fa5fcab] c.l.f.shared.web.RequestLogFilter        : POST /api/findraco/plan/{planId}/imports/draft 201 362ms userId=1 planId=1
+2026-12-02T08:55:20.076-03:00  INFO 536190 --- [           main] [e6fc1a45-b318-4459-a179-24b57dc05714] c.l.f.shared.web.RequestLogFilter        : POST /api/findraco/plan/{planId}/imports/draft/commit 200 85ms userId=1 planId=1
+2026-12-02T08:55:20.098-03:00  INFO 536190 --- [           main] [aa71115b-84cd-4669-9f7b-6ba5bd21f8ed] c.l.f.shared.web.RequestLogFilter        : POST /api/findraco/plan/{planId}/imports/{batchId}/undo 403 16ms userId=2 planId=1
+2026-12-02T08:55:20.135-03:00  INFO 536190 --- [           main] [4bf5322d-11f0-47c5-a6a8-0c84a6a4b2c6] c.l.f.shared.web.RequestLogFilter        : POST /api/findraco/plan/{planId}/imports/draft 403 9ms userId=2 planId=1
+2026-12-02T08:55:20.144-03:00  INFO 536190 --- [           main] [08e05a24-bf0d-4331-a0f3-9a0757f03f94] c.l.f.shared.web.RequestLogFilter        : POST /api/findraco/plan/{planId}/imports/draft/commit 403 7ms userId=2 planId=1
 Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
 OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
 WARNING: A Java agent has been loaded dynamically (/home/lcs/.m2/repository/net/bytebuddy/byte-buddy-agent/1.18.17/byte-buddy-agent-1.18.17.jar)
@@ -797,15 +797,15 @@ WARNING: Dynamic loading of agents will be disallowed by default in a future rel
 `cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -Dit.test='ImportDraftEditIT#linkTargetOf` - exit 0
 
 ```
-2026-12-02T08:31:25.669-03:00  INFO 513373 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
-2026-12-02T08:31:25.670-03:00  INFO 513373 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
-2026-12-02T08:31:25.712-03:00  INFO 513373 --- [           main] [] c.l.f.transaction.ImportDraftEditIT      : Started ImportDraftEditIT in 10.293 seconds (process running for 11.627)
-2026-12-02T08:31:26.667-03:00  INFO 513373 --- [           main] [b1b0e9f5-577c-4fa0-9ef3-ccd7a09d45c3] c.l.f.shared.web.RequestLogFilter        : POST /api/findraco/plan/{planId}/imports/draft 201 381ms userId=1 planId=1
-2026-12-02T08:31:26.761-03:00  WARN 513373 --- [           main] [0b2a929b-aba3-4f19-8cae-c61c3df438fe] o.h.v.i.m.a.CascadingMetaDataBuilder     : HV000271: Using `@Valid` on a container (java.util.List) is deprecated. You should apply the annotation on the type argument(s). Affected element: ChangeImportRowRequest#com.lcs.findraco.transaction.request.ChangeImportRowRequest(ImportAction, String, Long, TransactionKind, List, Long)
-2026-12-02T08:31:26.764-03:00  WARN 513373 --- [           main] [0b2a929b-aba3-4f19-8cae-c61c3df438fe] o.h.v.i.m.a.CascadingMetaDataBuilder     : HV000271: Using `@Valid` on a container (java.util.List) is deprecated. You should apply the annotation on the type argument(s). Affected element: people
-2026-12-02T08:31:26.765-03:00  WARN 513373 --- [           main] [0b2a929b-aba3-4f19-8cae-c61c3df438fe] o.h.v.i.m.a.CascadingMetaDataBuilder     : HV000271: Using `@Valid` on a container (java.util.List) is deprecated. You should apply the annotation on the type argument(s). Affected element: ChangeImportRowRequest#people()
-2026-12-02T08:31:26.827-03:00  INFO 513373 --- [           main] [0b2a929b-aba3-4f19-8cae-c61c3df438fe] c.l.f.shared.web.RequestLogFilter        : PATCH /api/findraco/plan/{planId}/imports/draft/rows/{rowId} 422 86ms userId=1 planId=1
-2026-12-02T08:31:26.889-03:00  INFO 513373 --- [           main] [60888211-0b03-4c60-83ff-c9f17011620c] c.l.f.shared.web.RequestLogFilter        : GET /api/findraco/plan/{planId}/imports/draft 200 27ms userId=1 planId=1
+2026-12-02T08:56:02.322-03:00  INFO 537571 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-02T08:56:02.324-03:00  INFO 537571 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 2 ms
+2026-12-02T08:56:02.361-03:00  INFO 537571 --- [           main] [] c.l.f.transaction.ImportDraftEditIT      : Started ImportDraftEditIT in 10.227 seconds (process running for 11.631)
+2026-12-02T08:56:03.273-03:00  INFO 537571 --- [           main] [6a104e39-71a4-4eca-8002-a77fc5ad7b47] c.l.f.shared.web.RequestLogFilter        : POST /api/findraco/plan/{planId}/imports/draft 201 353ms userId=1 planId=1
+2026-12-02T08:56:03.383-03:00  WARN 537571 --- [           main] [6c91b8ac-8203-4b96-9efd-88e8ececb9f5] o.h.v.i.m.a.CascadingMetaDataBuilder     : HV000271: Using `@Valid` on a container (java.util.List) is deprecated. You should apply the annotation on the type argument(s). Affected element: ChangeImportRowRequest#com.lcs.findraco.transaction.request.ChangeImportRowRequest(ImportAction, String, Long, TransactionKind, List, Long)
+2026-12-02T08:56:03.387-03:00  WARN 537571 --- [           main] [6c91b8ac-8203-4b96-9efd-88e8ececb9f5] o.h.v.i.m.a.CascadingMetaDataBuilder     : HV000271: Using `@Valid` on a container (java.util.List) is deprecated. You should apply the annotation on the type argument(s). Affected element: ChangeImportRowRequest#people()
+2026-12-02T08:56:03.388-03:00  WARN 537571 --- [           main] [6c91b8ac-8203-4b96-9efd-88e8ececb9f5] o.h.v.i.m.a.CascadingMetaDataBuilder     : HV000271: Using `@Valid` on a container (java.util.List) is deprecated. You should apply the annotation on the type argument(s). Affected element: people
+2026-12-02T08:56:03.450-03:00  INFO 537571 --- [           main] [6c91b8ac-8203-4b96-9efd-88e8ececb9f5] c.l.f.shared.web.RequestLogFilter        : PATCH /api/findraco/plan/{planId}/imports/draft/rows/{rowId} 422 88ms userId=1 planId=1
+2026-12-02T08:56:03.511-03:00  INFO 537571 --- [           main] [05ee7628-fb8d-458c-9887-524ad6ac41cf] c.l.f.shared.web.RequestLogFilter        : GET /api/findraco/plan/{planId}/imports/draft 200 31ms userId=1 planId=1
 Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
 OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
 WARNING: A Java agent has been loaded dynamically (/home/lcs/.m2/repository/net/bytebuddy/byte-buddy-agent/1.18.17/byte-buddy-agent-1.18.17.jar)
@@ -817,15 +817,15 @@ WARNING: Dynamic loading of agents will be disallowed by default in a future rel
 `cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -Dit.test='ImportUndoIT#undoneRowsCanBeIm` - exit 0
 
 ```
-2026-12-02T08:31:53.275-03:00  INFO 513848 --- [           main] [] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
-2026-12-02T08:31:53.276-03:00  INFO 513848 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
-2026-12-02T08:31:53.278-03:00  INFO 513848 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 2 ms
-2026-12-02T08:31:53.334-03:00  INFO 513848 --- [           main] [] c.lcs.findraco.transaction.ImportUndoIT  : Started ImportUndoIT in 10.272 seconds (process running for 11.65)
-2026-12-02T08:31:54.341-03:00  INFO 513848 --- [           main] [c897fab6-6905-44cb-b2ff-2f00bdfd1e51] c.l.f.shared.web.RequestLogFilter        : POST /api/findraco/plan/{planId}/imports/draft 201 399ms userId=1 planId=1
-2026-12-02T08:31:54.445-03:00  INFO 513848 --- [           main] [37cb2092-729e-4050-be0a-0ca90e04f0fe] c.l.f.shared.web.RequestLogFilter        : POST /api/findraco/plan/{planId}/imports/draft/commit 200 97ms userId=1 planId=1
-2026-12-02T08:31:54.499-03:00  INFO 513848 --- [           main] [e15fb55d-1477-44ad-859a-1f580d7f52f6] c.l.f.shared.web.RequestLogFilter        : POST /api/findraco/plan/{planId}/imports/{batchId}/undo 200 48ms userId=1 planId=1
-2026-12-02T08:31:54.546-03:00  INFO 513848 --- [           main] [e9f2ba8e-3924-4193-a202-009ca65c38db] c.l.f.shared.web.RequestLogFilter        : POST /api/findraco/plan/{planId}/imports/draft 201 44ms userId=1 planId=1
-2026-12-02T08:31:54.663-03:00  INFO 513848 --- [           main] [07bb6cf9-7c43-4642-bd2e-e6f54d1eecd8] c.l.f.shared.web.RequestLogFilter        : POST /api/findraco/plan/{planId}/imports/draft/commit 200 45ms userId=1 planId=1
+2026-12-02T08:56:30.250-03:00  INFO 538038 --- [           main] [] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-12-02T08:56:30.251-03:00  INFO 538038 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-02T08:56:30.252-03:00  INFO 538038 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
+2026-12-02T08:56:30.288-03:00  INFO 538038 --- [           main] [] c.lcs.findraco.transaction.ImportUndoIT  : Started ImportUndoIT in 10.1 seconds (process running for 11.478)
+2026-12-02T08:56:31.187-03:00  INFO 538038 --- [           main] [83cee86f-64aa-4dfb-b648-6dd07d62d154] c.l.f.shared.web.RequestLogFilter        : POST /api/findraco/plan/{planId}/imports/draft 201 399ms userId=1 planId=1
+2026-12-02T08:56:31.291-03:00  INFO 538038 --- [           main] [96f70d4f-3d3b-4013-a042-c7c72193aaad] c.l.f.shared.web.RequestLogFilter        : POST /api/findraco/plan/{planId}/imports/draft/commit 200 96ms userId=1 planId=1
+2026-12-02T08:56:31.342-03:00  INFO 538038 --- [           main] [aeef7272-57bb-4a30-b266-6e790154f420] c.l.f.shared.web.RequestLogFilter        : POST /api/findraco/plan/{planId}/imports/{batchId}/undo 200 45ms userId=1 planId=1
+2026-12-02T08:56:31.390-03:00  INFO 538038 --- [           main] [dd76fa1d-032b-482e-989a-6cf26fa730ee] c.l.f.shared.web.RequestLogFilter        : POST /api/findraco/plan/{planId}/imports/draft 201 46ms userId=1 planId=1
+2026-12-02T08:56:31.518-03:00  INFO 538038 --- [           main] [d6027afa-8291-46c5-8b7c-50449ef8d4b8] c.l.f.shared.web.RequestLogFilter        : POST /api/findraco/plan/{planId}/imports/draft/commit 200 58ms userId=1 planId=1
 Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
 OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
 WARNING: A Java agent has been loaded dynamically (/home/lcs/.m2/repository/net/bytebuddy/byte-buddy-agent/1.18.17/byte-buddy-agent-1.18.17.jar)
@@ -837,15 +837,15 @@ WARNING: Dynamic loading of agents will be disallowed by default in a future rel
 `cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -Dit.test='ImportUndoIT#restoreIsRefusedW` - exit 0
 
 ```
-2026-12-02T08:32:21.729-03:00  INFO 514319 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
-2026-12-02T08:32:21.730-03:00  INFO 514319 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
-2026-12-02T08:32:21.766-03:00  INFO 514319 --- [           main] [] c.lcs.findraco.transaction.ImportUndoIT  : Started ImportUndoIT in 10.586 seconds (process running for 12.042)
-2026-12-02T08:32:22.629-03:00  INFO 514319 --- [           main] [694318f6-1306-4c4f-a2a9-5a71979d9bc9] c.l.f.shared.web.RequestLogFilter        : POST /api/findraco/plan/{planId}/imports/draft 201 372ms userId=1 planId=1
-2026-12-02T08:32:22.722-03:00  INFO 514319 --- [           main] [50ac8809-fffd-4341-8c9d-6c64a6cb063b] c.l.f.shared.web.RequestLogFilter        : POST /api/findraco/plan/{planId}/imports/draft/commit 200 87ms userId=1 planId=1
-2026-12-02T08:32:22.769-03:00  INFO 514319 --- [           main] [e0b8b8e4-bce3-4b2f-bb13-5563d7e75ec2] c.l.f.shared.web.RequestLogFilter        : POST /api/findraco/plan/{planId}/imports/{batchId}/undo 200 40ms userId=1 planId=1
-2026-12-02T08:32:22.814-03:00  INFO 514319 --- [           main] [d77fa6a5-06ef-497a-9e2a-71fb3f256af8] c.l.f.shared.web.RequestLogFilter        : POST /api/findraco/plan/{planId}/imports/draft 201 41ms userId=1 planId=1
-2026-12-02T08:32:22.859-03:00  INFO 514319 --- [           main] [e0532be4-183f-482c-8fce-c308ac512701] c.l.f.shared.web.RequestLogFilter        : POST /api/findraco/plan/{planId}/imports/draft/commit 200 43ms userId=1 planId=1
-2026-12-02T08:32:22.892-03:00  INFO 514319 --- [           main] [83cc7559-7db7-4a78-9dd1-4b7df6f5d42a] c.l.f.shared.web.RequestLogFilter        : POST /api/findraco/plan/{planId}/transaction/trash/{deletionId}/restore 409 30ms userId=1 planId=1
+2026-12-02T08:56:59.303-03:00  INFO 538498 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-02T08:56:59.304-03:00  INFO 538498 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
+2026-12-02T08:56:59.340-03:00  INFO 538498 --- [           main] [] c.lcs.findraco.transaction.ImportUndoIT  : Started ImportUndoIT in 10.108 seconds (process running for 11.763)
+2026-12-02T08:57:00.192-03:00  INFO 538498 --- [           main] [b8d3c1d8-e1de-4bb6-82a8-8385247573ad] c.l.f.shared.web.RequestLogFilter        : POST /api/findraco/plan/{planId}/imports/draft 201 367ms userId=1 planId=1
+2026-12-02T08:57:00.297-03:00  INFO 538498 --- [           main] [7defce80-ac14-4bf8-843c-0fd44cc111fc] c.l.f.shared.web.RequestLogFilter        : POST /api/findraco/plan/{planId}/imports/draft/commit 200 98ms userId=1 planId=1
+2026-12-02T08:57:00.340-03:00  INFO 538498 --- [           main] [bb3a8851-ad3a-4428-828c-6e5ebcdfb190] c.l.f.shared.web.RequestLogFilter        : POST /api/findraco/plan/{planId}/imports/{batchId}/undo 200 38ms userId=1 planId=1
+2026-12-02T08:57:00.392-03:00  INFO 538498 --- [           main] [c943ceaf-83f5-45e0-8eb2-7303ac8dc3f5] c.l.f.shared.web.RequestLogFilter        : POST /api/findraco/plan/{planId}/imports/draft 201 48ms userId=1 planId=1
+2026-12-02T08:57:00.444-03:00  INFO 538498 --- [           main] [9d7b8b05-0225-432f-99c9-2914fe7a3976] c.l.f.shared.web.RequestLogFilter        : POST /api/findraco/plan/{planId}/imports/draft/commit 200 51ms userId=1 planId=1
+2026-12-02T08:57:00.479-03:00  INFO 538498 --- [           main] [78dcdf99-342a-45b6-873a-a7993ed03fae] c.l.f.shared.web.RequestLogFilter        : POST /api/findraco/plan/{planId}/transaction/trash/{deletionId}/restore 409 31ms userId=1 planId=1
 Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
 OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
 WARNING: A Java agent has been loaded dynamically (/home/lcs/.m2/repository/net/bytebuddy/byte-buddy-agent/1.18.17/byte-buddy-agent-1.18.17.jar)
