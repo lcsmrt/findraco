@@ -236,7 +236,7 @@ T14 → T15 → T16
 
 **Done when**:
 
-- [ ] C5, C34 pass
+- [x] C5, C34 pass
 
 **Tests**: unit
 **Gate**: quick
