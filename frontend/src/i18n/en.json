@@ -412,6 +412,24 @@
       "undo": "Undo import",
       "undone": "Undone"
     },
+    "importPageView": {
+      "chooseFile": "Choose a file",
+      "conflictDescription": "Finish or discard it before sending another file.",
+      "conflictTitle": "You already have an import in review",
+      "continueReview": "Continue review",
+      "discard": "Discard",
+      "discardAndUpload": "Discard and use the new file",
+      "done": "Import finished",
+      "file": "Statement file",
+      "history": "Past imports",
+      "importAnother": "Import another file",
+      "result": "{{created}} created · {{linked}} linked · {{ignored}} ignored",
+      "title": "Import",
+      "touched_one": "{{count}} row changed",
+      "touched_other": "{{count}} rows changed",
+      "uploadHint": "Send a bank statement (CSV). Nothing is saved until you confirm the review.",
+      "viewTransactions": "View transactions"
+    },
     "importReviewView": {
       "actionAlreadyImported": "Already imported",
       "actionIgnore": "Ignore",

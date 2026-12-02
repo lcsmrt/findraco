@@ -13,6 +13,7 @@ import { ResetPassword } from "@/features/auth/ResetPasswordPage";
 import { OAuthConsentPage } from "@/features/oauth/OAuthConsentPage";
 import { OAuthLoginPage } from "@/features/oauth/OAuthLoginPage";
 import { CategoriesPage } from "@/features/categories/CategoriesPage";
+import { ImportPage } from "@/features/imports/ImportPage";
 import { ContactStatementPage } from "@/features/contacts/ContactStatementPage";
 import { OverviewPage } from "@/features/overview/OverviewPage";
 import { OVERVIEW_PARAM_KEYS } from "@/features/overview/filters/overviewParams";
@@ -67,6 +68,7 @@ export function AppRouter() {
             }
           />
           <Route path={PATHS.plans} element={<PlansPage />} />
+          <Route path={PATHS.import} element={<ImportPage />} />
           <Route path={PATHS.contactStatement} element={<ContactStatementPage />} />
           <Route
             path={PATHS.acceptInvitation}

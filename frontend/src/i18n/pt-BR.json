@@ -412,6 +412,24 @@
       "undo": "Desfazer importação",
       "undone": "Desfeita"
     },
+    "importPageView": {
+      "chooseFile": "Escolher arquivo",
+      "conflictDescription": "Termine ou descarte antes de enviar outro arquivo.",
+      "conflictTitle": "Você já tem uma importação em revisão",
+      "continueReview": "Continuar revisão",
+      "discard": "Descartar",
+      "discardAndUpload": "Descartar e usar o novo arquivo",
+      "done": "Importação concluída",
+      "file": "Arquivo do extrato",
+      "history": "Importações anteriores",
+      "importAnother": "Importar outro arquivo",
+      "result": "{{created}} criadas · {{linked}} vinculadas · {{ignored}} ignoradas",
+      "title": "Importar",
+      "touched_one": "{{count}} linha alterada",
+      "touched_other": "{{count}} linhas alteradas",
+      "uploadHint": "Envie um extrato do banco (CSV). Nada é salvo até você confirmar a revisão.",
+      "viewTransactions": "Ver transações"
+    },
     "importReviewView": {
       "actionAlreadyImported": "Já importada",
       "actionIgnore": "Ignorar",

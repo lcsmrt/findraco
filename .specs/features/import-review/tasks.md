@@ -306,7 +306,7 @@ T14 → T15 → T16
 
 **Done when**:
 
-- [ ] C45, C46, C47, C48, C49, C50, C51 pass
+- [x] C45, C46, C47, C48, C49, C50, C51 pass
 
 **Tests**: flow (MSW)
 **Gate**: quick
