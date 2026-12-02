@@ -1,6 +1,6 @@
 import type { ImportDraftRow, PlanMember } from "@/api/dtos";
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, fn, screen, within } from "storybook/test";
+import { expect, fn, screen, waitFor, within } from "storybook/test";
 import { ImportRowSheet } from "./ImportRowSheet";
 
 const members: PlanMember[] = [
@@ -119,6 +119,7 @@ export const NeutralKindHidesCategory: Story = {
 
     await userEvent.click(screen.getByRole("combobox", { name: "Movement kind" }));
     await userEvent.click(await within(document.body).findByRole("option", { name: "Card bill" }));
+    await waitFor(() => expect(screen.queryByRole("listbox")).toBeNull());
 
     await expect(screen.queryByText("Energy")).toBeNull();
   },
