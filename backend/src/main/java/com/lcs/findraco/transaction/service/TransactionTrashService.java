@@ -139,6 +139,18 @@ public class TransactionTrashService {
             planAuthorization.requireCanModifyTransaction(ctx.role(), creatorId, ctx.userId());
         }
 
+        // A bank row imported again since the deletion owns its reference now: restoring would store it twice.
+        List<String> sourceRefs = rows.stream()
+                .map(Transaction::getSourceRef)
+                .filter(Objects::nonNull)
+                .toList();
+        if (!sourceRefs.isEmpty()
+                && !transactionRepository
+                        .findExistingSourceRefs(plan(ctx), sourceRefs)
+                        .isEmpty()) {
+            throw new TransactionExceptions.RestoreSourceRefTakenException();
+        }
+
         if (deletion.getRecurrenceDefinitionId() != null) {
             undoSeriesChange(deletion, ctx);
         }

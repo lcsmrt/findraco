@@ -2,7 +2,6 @@ import { QueryClient, useMutation, useQuery, useQueryClient } from "@tanstack/re
 import { findracoApi } from "../clients/findracoApi";
 import {
   CreateTransactionRequest,
-  ImportResultResponse,
   CreateTransactionSeriesRequest,
   Transaction,
   TransactionSeriesResponse,
@@ -25,7 +24,6 @@ import { MutationOptions } from "../types/mutationOptions";
 import { QueryOptions } from "../types/queryOptions";
 import { buildMutationOptions } from "../utils/buildMutationOptions";
 import { buildPagedQuery } from "../utils/buildPagedQuery";
-import { importResultMessage } from "../utils/importResultMessage";
 import { usePlanContext } from "@/app/providers/usePlanContext";
 import { problemToast } from "../utils/problems";
 import { i18n } from "@/i18n/i18n";
@@ -36,7 +34,7 @@ import { toast } from "sonner";
  * counts, the spending tree and the dashboard totals and trend. One list here keeps the mutations
  * from drifting apart. Not awaited: active queries refetch on their own, inactive ones turn stale.
  */
-function invalidateTransactionData(queryClient: QueryClient) {
+export function invalidateTransactionData(queryClient: QueryClient) {
   queryClient.invalidateQueries({ queryKey: ["transactions"] });
   queryClient.invalidateQueries({ queryKey: ["categoryUsage"] });
   queryClient.invalidateQueries({ queryKey: ["categorySpending"] });
@@ -298,39 +296,6 @@ export function useConfirmTransaction(
     mutationFn: (payload: ConfirmTransactionRequest) =>
       confirmTransaction(activePlanId!, payload),
     ...buildMutationOptions({ successMessage: "api.toast.transactionConfirmed" }, {
-      ...options,
-      onSuccess: (data, variables) => {
-        invalidateTransactionData(queryClient);
-        options?.onSuccess?.(data, variables);
-      },
-    }),
-  });
-}
-
-async function importNubankCsv(
-  planId: number,
-  file: File,
-): Promise<ImportResultResponse> {
-  const formData = new FormData();
-  formData.append("file", file);
-  const { data } = await findracoApi.post(
-    `/plan/${planId}/transaction/import`,
-    formData,
-    {
-      headers: { "Content-Type": "multipart/form-data" },
-    },
-  );
-  return data;
-}
-
-export function useImportNubankCsv(
-  options?: MutationOptions<ImportResultResponse, File>,
-) {
-  const queryClient = useQueryClient();
-  const { activePlanId } = usePlanContext();
-  return useMutation({
-    mutationFn: (file: File) => importNubankCsv(activePlanId!, file),
-    ...buildMutationOptions({ successMessage: importResultMessage }, {
       ...options,
       onSuccess: (data, variables) => {
         invalidateTransactionData(queryClient);

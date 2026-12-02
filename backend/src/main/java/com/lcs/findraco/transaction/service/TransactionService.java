@@ -402,10 +402,10 @@ public class TransactionService {
     }
 
     /** The split a request asks for, with its members loaded; the aggregate computes and checks the shares. */
-    private record RequestedSplit(SplitMode mode, List<Share> shares) {}
+    record RequestedSplit(SplitMode mode, List<Share> shares) {}
 
     /** The members and contacts a row or series already carries; an edit may keep them though they could not join now. */
-    private record KeptParties(Set<Long> memberIds, Set<Long> contactIds) {
+    record KeptParties(Set<Long> memberIds, Set<Long> contactIds) {
 
         static final KeptParties NONE = new KeptParties(Set.of(), Set.of());
 
@@ -442,7 +442,7 @@ public class TransactionService {
      * left the plan, or a contact archived since, keeps their share until an edit removes it, but no row takes them
      * on again.
      */
-    private RequestedSplit requestedSplit(
+    RequestedSplit requestedSplit(
             List<TransactionParticipantRequest> participantInputs,
             SplitMode requestedSplitMode,
             KeptParties kept,

@@ -4,11 +4,13 @@ import static com.lcs.findraco.support.ProblemMatchers.problem;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.lcs.findraco.plan.model.Plan;
 import com.lcs.findraco.support.AbstractIntegrationTest;
+import com.lcs.findraco.transaction.controller.ImportRoutes;
 import com.lcs.findraco.transaction.controller.TransactionRoutes;
 import com.lcs.findraco.transaction.model.Transaction;
 import com.lcs.findraco.transaction.repository.TransactionRepository;
@@ -24,9 +26,10 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
 /**
- * Proves {@code POST /transaction/import}: the file is stored whole or not at all, the bank's text and id
- * are kept, a row already stored is skipped, and a file the importer cannot read answers a typed 422. The
- * parsing rules themselves are unit-tested in {@code StatementParserRegistryTest}.
+ * Proves the statement file through the review: the file is read whole or not at all, the bank's text and id are kept
+ * when its draft is committed, a row already stored comes back as already imported, and a file the importer cannot read
+ * answers a typed 422 and opens no draft. The parsing rules themselves are unit-tested in
+ * {@code StatementParserRegistryTest}.
  */
 class CsvImportIT extends AbstractIntegrationTest {
 
@@ -49,7 +52,7 @@ class CsvImportIT extends AbstractIntegrationTest {
         Plan plan = fixtures.aPlan(owner);
 
         JsonNode firstImport = importCsv(plan, owner, CSV);
-        assertThat(firstImport.get("imported").asInt()).isEqualTo(3);
+        assertThat(firstImport.get("created").asInt()).isEqualTo(3);
 
         List<Transaction> afterFirstImport = transactionRepository.findAllByPlan(plan);
         assertThat(afterFirstImport).hasSize(3);
@@ -58,8 +61,8 @@ class CsvImportIT extends AbstractIntegrationTest {
                 .containsExactlyInAnyOrder("nu-ext-1", "nu-ext-2", "nu-ext-3");
 
         JsonNode secondImport = importCsv(plan, owner, CSV);
-        assertThat(secondImport.get("imported").asInt()).isEqualTo(0);
-        assertThat(secondImport.get("skippedDuplicates").asInt()).isEqualTo(3);
+        assertThat(secondImport.get("created").asInt()).isEqualTo(0);
+        assertThat(secondImport.get("ignored").asInt()).isEqualTo(3);
 
         List<Transaction> afterSecondImport = transactionRepository.findAllByPlan(plan);
         assertThat(afterSecondImport).hasSize(3);
@@ -85,8 +88,8 @@ class CsvImportIT extends AbstractIntegrationTest {
         String csvWithOneNewRow = CSV + "18/07/2026,-15.00,nu-ext-4,Pharmacy\n";
         JsonNode secondImport = importCsv(plan, owner, csvWithOneNewRow);
 
-        assertThat(secondImport.get("imported").asInt()).isEqualTo(1);
-        assertThat(secondImport.get("skippedDuplicates").asInt()).isEqualTo(3);
+        assertThat(secondImport.get("created").asInt()).isEqualTo(1);
+        assertThat(secondImport.get("ignored").asInt()).isEqualTo(3);
 
         List<Transaction> persisted = transactionRepository.findAllByPlan(plan);
         assertThat(persisted).hasSize(4);
@@ -181,7 +184,7 @@ class CsvImportIT extends AbstractIntegrationTest {
         byte[] bytes =
                 "date,amount,id,description\n15/07/2026,-1.00,a,caf\u00e9\n".getBytes(StandardCharsets.ISO_8859_1);
 
-        mockMvc.perform(multipart(TransactionRoutes.TRANSACTION + "/import", plan.getId())
+        mockMvc.perform(multipart(ImportRoutes.DRAFT, plan.getId())
                         .file(new MockMultipartFile("file", "nubank.csv", "text/csv", bytes))
                         .with(testAuthHelper.asUser(owner)))
                 .andExpect(problem(HttpStatus.UNPROCESSABLE_CONTENT, "csv-encoding-invalid"))
@@ -208,26 +211,19 @@ class CsvImportIT extends AbstractIntegrationTest {
 
     private org.springframework.test.web.servlet.ResultActions upload(Plan plan, User asUser, String csvContent)
             throws Exception {
-        return mockMvc.perform(multipart(TransactionRoutes.TRANSACTION + "/import", plan.getId())
+        return mockMvc.perform(multipart(ImportRoutes.DRAFT, plan.getId())
                 .file(new MockMultipartFile(
                         "file", "nubank.csv", "text/csv", csvContent.getBytes(StandardCharsets.UTF_8)))
                 .with(testAuthHelper.asUser(asUser)));
     }
 
+    /** Opens a draft of the file and commits it as proposed; answers the commit's counts. */
     private JsonNode importCsv(Plan plan, User asUser, String csvContent) throws Exception {
-        MockMultipartFile file =
-                new MockMultipartFile("file", "nubank.csv", "text/csv", csvContent.getBytes(StandardCharsets.UTF_8));
-
-        MvcResult result = mockMvc.perform(multipart(TransactionRoutes.TRANSACTION + "/import", plan.getId())
-                        .file(file)
-                        .with(testAuthHelper.asUser(asUser)))
+        upload(plan, asUser, csvContent).andExpect(status().isCreated());
+        MvcResult result = mockMvc.perform(
+                        post(ImportRoutes.DRAFT + "/commit", plan.getId()).with(testAuthHelper.asUser(asUser)))
+                .andExpect(status().isOk())
                 .andReturn();
-        JsonNode body = objectMapper.readTree(result.getResponse().getContentAsString());
-
-        // Import is 201 when it creates rows and 200 when every row was a duplicate (nothing
-        // created) — assert the status honors both cases, keyed off the reported count.
-        int expectedStatus = body.get("imported").asInt() > 0 ? 201 : 200;
-        assertThat(result.getResponse().getStatus()).isEqualTo(expectedStatus);
-        return body;
+        return objectMapper.readTree(result.getResponse().getContentAsString());
     }
 }

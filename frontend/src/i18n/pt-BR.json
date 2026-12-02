@@ -1,13 +1,5 @@
 {
   "api": {
-    "importResult": {
-      "empty": "O arquivo não tem transações.",
-      "imported": "Importação concluída: {{transactions}}.",
-      "importedWithSkips": "Importação concluída: {{transactions}}; {{skipped}} que já estavam no plano foram ignoradas.",
-      "nothingNew": "Nada novo para importar: {{transactions}} já no plano.",
-      "transactions_one": "{{count}} transação",
-      "transactions_other": "{{count}} transações"
-    },
     "toast": {
       "accountCreated": "Conta criada.",
       "categoryCreated": "Categoria criada.",
@@ -18,6 +10,8 @@
       "contactDeleted": "Contato excluído.",
       "contactRenamed": "Contato renomeado.",
       "contactUnarchived": "Contato desarquivado.",
+      "importDiscarded": "Importação descartada.",
+      "importUndone": "Importação desfeita.",
       "invitationCreated": "Convite criado.",
       "invitationRevoked": "Convite revogado.",
       "kindApplied": "Movimento marcado.",
@@ -402,6 +396,69 @@
       "unallocated": "{{amount}} não alocado"
     }
   },
+  "imports": {
+    "counts": {
+      "created_one": "{{count}} criada",
+      "created_other": "{{count}} criadas",
+      "linked_one": "{{count}} vinculada",
+      "linked_other": "{{count}} vinculadas",
+      "ignored_one": "{{count}} ignorada",
+      "ignored_other": "{{count}} ignoradas"
+    },
+    "importHistoryView": {
+      "confirmUndo": "As transações que {{fileName}} criou vão para a lixeira e as que ele vinculou voltam como estavam. Desfazer esta importação?",
+      "counts": "$t(imports.counts.created, {\"count\": {{created}} }) · $t(imports.counts.linked, {\"count\": {{linked}} }) · $t(imports.counts.ignored, {\"count\": {{ignored}} })",
+      "empty": "Nenhuma importação ainda.",
+      "undo": "Desfazer importação",
+      "undone": "Desfeita"
+    },
+    "importPageView": {
+      "chooseFile": "Escolher arquivo",
+      "conflictDescription": "Termine ou descarte antes de enviar outro arquivo.",
+      "conflictTitle": "Você já tem uma importação em revisão",
+      "continueReview": "Continuar revisão",
+      "discard": "Descartar",
+      "discardAndUpload": "Descartar e usar o novo arquivo",
+      "done": "Importação concluída",
+      "file": "Arquivo do extrato",
+      "history": "Importações anteriores",
+      "importAnother": "Importar outro arquivo",
+      "result": "$t(imports.counts.created, {\"count\": {{created}} }) · $t(imports.counts.linked, {\"count\": {{linked}} }) · $t(imports.counts.ignored, {\"count\": {{ignored}} })",
+      "title": "Importar",
+      "touched_one": "{{count}} linha alterada",
+      "touched_other": "{{count}} linhas alteradas",
+      "uploadHint": "Envie um extrato do banco (CSV). Nada é salvo até você confirmar a revisão.",
+      "viewTransactions": "Ver transações"
+    },
+    "importReviewView": {
+      "actionAlreadyImported": "Já importada",
+      "actionIgnore": "Ignorar",
+      "actionImport": "Importar",
+      "actionLink": "Vincular",
+      "commit": "Importar {{toImport}} · ignorar {{toIgnore}}",
+      "discard": "Descartar",
+      "expense": "Despesa",
+      "income": "Receita",
+      "linkedTo": "Vinculada a {{description}}",
+      "suggested": "Sugerido"
+    },
+    "importRowForm": {
+      "descriptionRequired": "Informe uma descrição.",
+      "descriptionTooLong": "A descrição é longa demais.",
+      "linkRequired": "Escolha a transação a vincular.",
+      "peopleRequired": "Escolha ao menos uma pessoa."
+    },
+    "importRowSheet": {
+      "action": "O que fazer",
+      "alreadyImported": "Esta linha já está no plano e não pode ser alterada.",
+      "category": "Categoria",
+      "description": "Descrição",
+      "kind": "Tipo de movimento",
+      "linkTarget": "Vincular a",
+      "people": "Pessoas",
+      "title": "Linha do extrato"
+    }
+  },
   "notFound": {
     "notFoundView": {
       "backToTheHoard": "Voltar ao tesouro",
@@ -651,7 +708,7 @@
     "contact-in-use": "Este contato tem divisões ou pagamentos e não pode ser excluído. Arquive-o.",
     "contact-name-taken": "Já existe um contato com esse nome",
     "contact-not-found": "Este contato não foi encontrado.",
-    "contact-share-not-allowed": "Só uma despesa pode ser dividida com um contato.",
+    "contact-share-not-allowed": "Só uma despesa comum pode ser dividida com um contato, não uma receita nem um lançamento marcado como transferência, fatura, guardar, reembolso ou pagamento de contato.",
     "csv-encoding-invalid": "O arquivo não é um texto UTF-8. Exporte-o novamente em UTF-8 e tente de novo.",
     "csv-format-not-supported": "Isto parece ser uma fatura de cartão, que ainda não pode ser importada. Importe o extrato da conta.",
     "csv-too-large": "O arquivo é grande demais. Divida-o e importe as partes.",
@@ -679,7 +736,12 @@
       "zone": "fuso horário"
     },
     "forbidden": "Você não tem permissão para fazer isto.",
+    "import-batch-already-undone": "Esta importação já foi desfeita.",
+    "restore-source-ref-taken": "Estas transações foram importadas de novo depois de excluídas, então não podem ser restauradas.",
+    "import-draft-exists": "Você já tem uma importação em revisão. Continue ou descarte antes de enviar outro arquivo.",
+    "import-draft-not-found": "Não há importação em revisão.",
     "import-line-invalid": "O arquivo tem linhas inválidas, então nada foi importado. Corrija-as e tente novamente.",
+    "import-row-invalid": "Esta linha não pode ser alterada assim.",
     "insufficient-role": "Seu papel neste plano não permite isto.",
     "internal": "Algo deu errado do nosso lado. Tente novamente mais tarde.",
     "invalid-credentials": "E-mail ou senha inválidos.",
@@ -982,7 +1044,6 @@
     "transactionsPageView": {
       "clearAll": "Limpar tudo",
       "importCsv": "Importar CSV",
-      "importing": "Importando…",
       "moreActions": "Mais ações",
       "removeFilter": "Remover {{name}}",
       "review": "Revisar",

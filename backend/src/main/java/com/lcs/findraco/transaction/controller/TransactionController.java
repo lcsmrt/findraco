@@ -11,23 +11,19 @@ import com.lcs.findraco.transaction.request.SetTransactionKindRequest;
 import com.lcs.findraco.transaction.request.TransactionFilter;
 import com.lcs.findraco.transaction.request.UpdateSeriesRequest;
 import com.lcs.findraco.transaction.request.UpdateTransactionRequest;
-import com.lcs.findraco.transaction.response.ImportResultResponse;
 import com.lcs.findraco.transaction.response.NeutralCandidateResponse;
 import com.lcs.findraco.transaction.response.RecurrenceDefinitionResponse;
 import com.lcs.findraco.transaction.response.TransactionDeletedResponse;
 import com.lcs.findraco.transaction.response.TransactionResponse;
 import com.lcs.findraco.transaction.response.TransactionSeriesResponse;
-import com.lcs.findraco.transaction.service.TransactionImportService;
 import com.lcs.findraco.transaction.service.TransactionService;
 import io.swagger.v3.oas.annotations.Operation;
-import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.web.multipart.MultipartFile;
 
 @Tag(name = "Transactions")
 @RestController
@@ -35,11 +31,9 @@ import org.springframework.web.multipart.MultipartFile;
 public class TransactionController {
 
     private final TransactionService transactionService;
-    private final TransactionImportService importService;
 
-    public TransactionController(TransactionService transactionService, TransactionImportService importService) {
+    public TransactionController(TransactionService transactionService) {
         this.transactionService = transactionService;
-        this.importService = importService;
     }
 
     @Operation(summary = "Fetches a transaction by ID")
@@ -97,16 +91,6 @@ public class TransactionController {
     public ResponseEntity<TransactionResponse> confirmTransaction(
             @PathVariable Long id, @RequestBody @Valid ConfirmTransactionRequest dto, PlanContext ctx) {
         return ResponseEntity.ok(transactionService.confirm(id, dto, ctx));
-    }
-
-    @Operation(summary = "Imports transactions from a bank CSV file, all or nothing")
-    @ApiResponse(responseCode = "201", description = "Created")
-    @ApiResponse(responseCode = "200", description = "OK")
-    @PostMapping("/import")
-    public ResponseEntity<ImportResultResponse> importCsv(@RequestParam("file") MultipartFile file, PlanContext ctx) {
-        ImportResultResponse result = importService.importFile(file, ctx);
-        HttpStatus status = result.imported() > 0 ? HttpStatus.CREATED : HttpStatus.OK;
-        return ResponseEntity.status(status).body(result);
     }
 
     @Operation(summary = "Moves a transaction to the trash, where it can be restored for 30 days")

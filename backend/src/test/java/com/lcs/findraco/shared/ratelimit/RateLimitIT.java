@@ -10,7 +10,7 @@ import com.lcs.findraco.auth.controller.AuthRoutes;
 import com.lcs.findraco.plan.model.Plan;
 import com.lcs.findraco.support.AbstractIntegrationTest;
 import com.lcs.findraco.support.CapturedLogs;
-import com.lcs.findraco.transaction.controller.TransactionRoutes;
+import com.lcs.findraco.transaction.controller.ImportRoutes;
 import com.lcs.findraco.user.controller.UserRoutes;
 import com.lcs.findraco.user.model.User;
 import java.nio.charset.StandardCharsets;
@@ -80,9 +80,8 @@ class RateLimitIT extends AbstractIntegrationTest {
     private ResultActions importCsv(Plan plan, User user) throws Exception {
         MockMultipartFile file =
                 new MockMultipartFile("file", "nubank.csv", "text/csv", "header\n".getBytes(StandardCharsets.UTF_8));
-        return mockMvc.perform(multipart(TransactionRoutes.TRANSACTION + "/import", plan.getId())
-                .file(file)
-                .with(testAuthHelper.asUser(user)));
+        return mockMvc.perform(
+                multipart(ImportRoutes.DRAFT, plan.getId()).file(file).with(testAuthHelper.asUser(user)));
     }
 
     private static org.springframework.test.web.servlet.request.RequestPostProcessor from(String ip) {

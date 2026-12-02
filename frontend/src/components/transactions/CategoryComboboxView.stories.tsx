@@ -3,8 +3,8 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
 import { expect, fn, screen } from "storybook/test";
 import { FieldLabel } from "@/components/input/base/Field";
-import { groupCategoryOptions } from "../utils/categoryOptions";
-import { categoryQuickCreate } from "../utils/categoryQuickCreate";
+import { groupCategoryOptions } from "./utils/categoryOptions";
+import { categoryQuickCreate } from "./utils/categoryQuickCreate";
 import { CategoryComboboxView } from "./CategoryComboboxView";
 
 const categories: Category[] = [

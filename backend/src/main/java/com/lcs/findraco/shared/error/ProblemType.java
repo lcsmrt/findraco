@@ -101,7 +101,14 @@ public enum ProblemType {
     CSV_FORMAT_NOT_SUPPORTED("csv-format-not-supported"),
     CSV_ENCODING_INVALID("csv-encoding-invalid"),
     CSV_TOO_MANY_ROWS("csv-too-many-rows"),
-    CSV_TOO_LARGE("csv-too-large");
+    CSV_TOO_LARGE("csv-too-large"),
+
+    // Import review
+    IMPORT_DRAFT_EXISTS("import-draft-exists"),
+    IMPORT_DRAFT_NOT_FOUND("import-draft-not-found"),
+    IMPORT_ROW_INVALID("import-row-invalid"),
+    IMPORT_BATCH_ALREADY_UNDONE("import-batch-already-undone"),
+    RESTORE_SOURCE_REF_TAKEN("restore-source-ref-taken");
 
     private static final String PREFIX = "urn:findraco:problem:";
 

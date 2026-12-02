@@ -330,4 +330,51 @@ public class TransactionExceptions {
                     "The file is larger than " + maxBytes + " bytes.");
         }
     }
+
+    public static class ImportDraftExistsException extends DomainException {
+        public ImportDraftExistsException() {
+            super(
+                    ProblemType.IMPORT_DRAFT_EXISTS,
+                    HttpStatus.CONFLICT,
+                    "You already have an import in review. Continue it or discard it first.");
+        }
+    }
+
+    public static class ImportDraftNotFoundException extends DomainException {
+        public ImportDraftNotFoundException() {
+            this("You have no import in review.");
+        }
+
+        public ImportDraftNotFoundException(String detail) {
+            super(ProblemType.IMPORT_DRAFT_NOT_FOUND, HttpStatus.NOT_FOUND, detail);
+        }
+    }
+
+    /** A change the review's row cannot take: an already imported row, or a link with no valid target. */
+    public static class ImportRowInvalidException extends DomainException {
+        public ImportRowInvalidException(String detail) {
+            super(ProblemType.IMPORT_ROW_INVALID, HttpStatus.UNPROCESSABLE_CONTENT, detail);
+        }
+    }
+
+    public static class RestoreSourceRefTakenException extends DomainException {
+        public RestoreSourceRefTakenException() {
+            super(
+                    ProblemType.RESTORE_SOURCE_REF_TAKEN,
+                    HttpStatus.CONFLICT,
+                    "A bank row of this deletion was imported again, so it cannot be restored.");
+        }
+    }
+
+    public static class ImportBatchNotFoundException extends DomainException {
+        public ImportBatchNotFoundException(Long id) {
+            super(ProblemType.NOT_FOUND, HttpStatus.NOT_FOUND, "Import " + id + " not found.");
+        }
+    }
+
+    public static class ImportBatchAlreadyUndoneException extends DomainException {
+        public ImportBatchAlreadyUndoneException() {
+            super(ProblemType.IMPORT_BATCH_ALREADY_UNDONE, HttpStatus.CONFLICT, "This import was already undone.");
+        }
+    }
 }

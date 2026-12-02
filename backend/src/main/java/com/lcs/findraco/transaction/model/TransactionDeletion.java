@@ -71,6 +71,11 @@ public class TransactionDeletion {
         return new TransactionDeletion(plan, deletedBy, deletedAt, TransactionDeletionKind.SERIES, scope);
     }
 
+    /** The undo of an import: every row the batch created, in one trash entry. */
+    public static TransactionDeletion ofImport(Plan plan, User deletedBy, Instant deletedAt) {
+        return new TransactionDeletion(plan, deletedBy, deletedAt, TransactionDeletionKind.IMPORT, null);
+    }
+
     private TransactionDeletion(
             Plan plan, User deletedBy, Instant deletedAt, TransactionDeletionKind kind, SeriesEditScope scope) {
         this.plan = plan;

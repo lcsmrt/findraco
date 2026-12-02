@@ -78,6 +78,7 @@ class ConfigurationPropertiesTest {
             Map.entry("app.import.max-bytes", "1048576"),
             Map.entry("app.import.max-rows", "5000"),
             Map.entry("app.import.max-errors", "50"),
+            Map.entry("app.import.draft-expiry-cron", "0 45 4 * * *"),
             Map.entry("app.mail.executor.core-size", "2"),
             Map.entry("app.mail.executor.max-size", "4"),
             Map.entry("app.mail.executor.queue-capacity", "100"),
@@ -220,6 +221,11 @@ class ConfigurationPropertiesTest {
     @Test
     void blankTrashPurgeCronFailsStartup() {
         assertStartupFailsOn(Map.of("app.transactions.trash-purge-cron", ""), "app.transactions", "trashPurgeCron");
+    }
+
+    @Test
+    void blankDraftExpiryCronFailsStartup() {
+        assertStartupFailsOn(Map.of("app.import.draft-expiry-cron", ""), "app.import", "draftExpiryCron");
     }
 
     @Test

@@ -19,7 +19,7 @@ import { toCents } from "@/utils/money";
 import { addMonths, differenceInCalendarMonths, isSameDay } from "date-fns";
 import { toIsoDate } from "@/utils/dates";
 import { z } from "zod";
-import { hidesItems, isNeutralKind } from "../utils/movementKind";
+import { hidesItems, isNeutralKind } from "@/components/transactions/utils/movementKind";
 import type { InlineSaveBody } from "./transactionColumns";
 
 export type TransactionFormMode = "create" | "edit" | "duplicate";

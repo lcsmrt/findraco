@@ -2,6 +2,7 @@ package com.lcs.findraco;
 
 import static com.lcs.findraco.support.ProblemMatchers.problem;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 
@@ -14,6 +15,7 @@ import com.lcs.findraco.plan.model.PlanRole;
 import com.lcs.findraco.plan.repository.PlanMembershipRepository;
 import com.lcs.findraco.shared.web.ApiRoutes;
 import com.lcs.findraco.support.AbstractIntegrationTest;
+import com.lcs.findraco.transaction.controller.ImportRoutes;
 import com.lcs.findraco.transaction.controller.TransactionRoutes;
 import com.lcs.findraco.user.model.User;
 import java.util.Collections;
@@ -49,6 +51,28 @@ class BoundedInputsIT extends AbstractIntegrationTest {
                         Map.of("type", "DEBIT", "description", "x".repeat(256)))
                 .andExpect(problem(HttpStatus.UNPROCESSABLE_CONTENT, "validation-failed"))
                 .andExpect(jsonPath("$.errors[0].field").value("description"))
+                .andExpect(jsonPath("$.errors[0].code").value("Size"));
+    }
+
+    @Test
+    void aReviewRowChangeIsBounded() throws Exception {
+        User owner = fixtures.aUser();
+        Plan plan = fixtures.aPlan(owner);
+        Map<String, Object> change = new LinkedHashMap<>(Map.of(
+                "action", "IMPORT",
+                "description", "x".repeat(256),
+                "people", List.of(Map.of("memberId", owner.getId()))));
+
+        send(patch(ImportRoutes.DRAFT + "/rows/{rowId}", plan.getId(), 1), owner, change)
+                .andExpect(problem(HttpStatus.UNPROCESSABLE_CONTENT, "validation-failed"))
+                .andExpect(jsonPath("$.errors[0].field").value("description"))
+                .andExpect(jsonPath("$.errors[0].code").value("Size"));
+
+        change.put("description", "Coffee");
+        change.put("people", Collections.nCopies(51, Map.of("memberId", owner.getId())));
+        send(patch(ImportRoutes.DRAFT + "/rows/{rowId}", plan.getId(), 1), owner, change)
+                .andExpect(problem(HttpStatus.UNPROCESSABLE_CONTENT, "validation-failed"))
+                .andExpect(jsonPath("$.errors[0].field").value("people"))
                 .andExpect(jsonPath("$.errors[0].code").value("Size"));
     }
 

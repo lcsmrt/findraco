@@ -9,7 +9,7 @@ import {
 } from "@/components/input/base/Select";
 import { useWatch, type Control, type UseFormSetValue } from "react-hook-form";
 import { useTranslation } from "react-i18next";
-import { categoryTypeFor, hidesItems, KIND_LABEL_KEYS, kindsForType } from "../utils/movementKind";
+import { categoryTypeFor, hidesItems, KIND_LABEL_KEYS, kindsForType } from "@/components/transactions/utils/movementKind";
 import type { TransactionFormOutput, TransactionFormValues } from "./transactionForm";
 
 // A Select needs a value for "no kind"; the form itself keeps `null`.

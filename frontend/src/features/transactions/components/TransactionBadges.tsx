@@ -2,7 +2,7 @@ import type { Transaction } from "@/api/dtos/transaction";
 import { Badge } from "@/components/badge/base/Badge";
 import { ClockIcon, RepeatIcon, TriangleAlertIcon, UserIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { KIND_LABEL_KEYS } from "../utils/movementKind";
+import { KIND_LABEL_KEYS } from "@/components/transactions/utils/movementKind";
 
 type TransactionStatusBadgeProps = {
   status: Transaction["status"];

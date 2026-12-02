@@ -28,7 +28,6 @@ import {
   useGetTransactions,
   useGetTransactionSeries,
   useGetTransactionTrash,
-  useImportNubankCsv,
   useRestoreDeletion,
   useSetTransactionKind,
   useUpdateTransaction,
@@ -297,31 +296,6 @@ describe("transaction mutations", () => {
       expect.anything(),
     );
     expect(onSuccess).toHaveBeenCalledWith({ deletionId: 1 }, 40);
-  });
-
-  it(`import POSTs to the import URL and returns the counts; the toast and the refresh are asserted once, in the page flow (BST-17 AC 5)`, async () => {
-    server.use(handlers.importCsv({ imported: 12, skippedDuplicates: 3 }));
-    const requests = recordRequests();
-    const onSuccess = vi.fn();
-    const file = new File(["date,amount\n"], "nubank.csv", {
-      type: "text/csv",
-    });
-
-    const { result } = renderHookWithProviders(
-      () => useImportNubankCsv({ onSuccess }),
-      { plan: plan5 },
-    );
-    result.current.mutate(file);
-
-    await waitFor(() => expect(result.current.isSuccess).toBe(true));
-    // The multipart body is not asserted: jsdom's FormData is not the one MSW's XHR interceptor
-    // reads, so the request arrives as the text "[object FormData]" here, never in a browser.
-    expect(requests.map(sent)).toEqual([["POST", `${path}/import`, {}]]);
-    expect(result.current.data).toEqual({ imported: 12, skippedDuplicates: 3 });
-    expect(onSuccess).toHaveBeenCalledWith(
-      { imported: 12, skippedDuplicates: 3 },
-      file,
-    );
   });
 });
 

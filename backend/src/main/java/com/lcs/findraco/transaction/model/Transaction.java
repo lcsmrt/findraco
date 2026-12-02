@@ -16,6 +16,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import org.jspecify.annotations.Nullable;
 
 @Entity
 @Table(name = "transactions")
@@ -54,7 +55,6 @@ public class Transaction {
     private String description;
     private String sourceRef;
 
-    @Column(updatable = false)
     private String sourceText;
 
     @Column(name = "series_id")
@@ -77,6 +77,11 @@ public class Transaction {
 
     @Enumerated(EnumType.STRING)
     private Confirmation confirmation = Confirmation.BY_DATE;
+
+    /** The import that created this transaction; null for one typed by hand or created before import batches. */
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "import_batch_id")
+    private ImportBatch importBatch;
 
     /** The deletion that moved this transaction to the trash; null while it is active. */
     @ManyToOne(fetch = FetchType.LAZY)
@@ -182,6 +187,33 @@ public class Transaction {
 
     public boolean isTrashed() {
         return deletion != null;
+    }
+
+    /** Records the import that created this transaction, so undoing the import can find it. */
+    public void joinImportBatch(ImportBatch batch) {
+        importBatch = batch;
+    }
+
+    /**
+     * Takes a bank row as its own: stores the bank's reference and text, dates it by the bank and makes it actual. The
+     * caller keeps the state it had before ({@link #getConfirmation}, {@link #getStartDate}) to give it back on undo.
+     */
+    public void linkToBank(@Nullable String bankRef, String bankText, LocalDate bankDate) {
+        if (sourceRef != null || sourceText != null) {
+            throw new IllegalStateException("A transaction that carries a bank row cannot be linked again.");
+        }
+        sourceRef = bankRef;
+        sourceText = bankText;
+        startDate = bankDate;
+        confirmation = Confirmation.CONFIRMED;
+    }
+
+    /** Undoes {@link #linkToBank}: the bank's reference and text go, the status and date return. Nothing else changes. */
+    public void unlinkFromBank(Confirmation previousConfirmation, LocalDate previousStartDate) {
+        sourceRef = null;
+        sourceText = null;
+        confirmation = previousConfirmation;
+        startDate = previousStartDate;
     }
 
     /** Takes the transaction out of the trash with every value it had. */
@@ -486,6 +518,10 @@ public class Transaction {
     /** The bank's text of an imported row; null for a row that did not come from a bank file. */
     public String getSourceText() {
         return sourceText;
+    }
+
+    public ImportBatch getImportBatch() {
+        return importBatch;
     }
 
     public String getSeriesId() {

@@ -17,7 +17,6 @@ import type { Sorting } from "@/components/table/components/TableHeader";
 import type { Pagination } from "@/components/table/TablePagination";
 import type { ColumnDef } from "@tanstack/react-table";
 import { EllipsisIcon, ListChecksIcon, SearchIcon, UploadIcon, XIcon } from "lucide-react";
-import { useRef } from "react";
 import type { FilterChip } from "./useTransactionFilterChips";
 import { TransactionMobileList } from "./components/TransactionMobileList";
 import { useTranslation } from "react-i18next";
@@ -30,8 +29,7 @@ type TransactionsPageViewProps = {
   filters: ReactNode;
   chips: FilterChip[];
   onClearFilters: () => void;
-  onImport: (file: File) => void;
-  isImporting: boolean;
+  onImport: () => void;
   /** Opens the review of rows that look like neutral movements; absent for a member who may not apply. */
   onReview?: () => void;
   /** How many movements wait for review; it drives the dot and the notice, for those who may review. */
@@ -57,7 +55,6 @@ export function TransactionsPageView({
   chips,
   onClearFilters,
   onImport,
-  isImporting,
   onReview,
   reviewTotal,
   transactions,
@@ -73,26 +70,8 @@ export function TransactionsPageView({
   canConfirm,
 }: TransactionsPageViewProps) {
   const { t } = useTranslation();
-  const importLabel = isImporting
-    ? t("transactions.transactionsPageView.importing")
-    : t("transactions.transactionsPageView.importCsv");
-
   // Only those who may apply a kind are asked to review; the total alone says nothing to a viewer.
   const showReview = onReview != null && reviewTotal > 0;
-
-  const fileInputRef = useRef<HTMLInputElement>(null);
-
-  function handleImportClick() {
-    fileInputRef.current?.click();
-  }
-
-  function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0];
-    if (file) {
-      onImport(file);
-      e.target.value = "";
-    }
-  }
 
   return (
     <>
@@ -101,7 +80,6 @@ export function TransactionsPageView({
           title={t("app.navigation.transactions")}
           context={<PeriodNavigator {...navigator} />}
           actions={
-            <>
               <DropdownMenu>
                 <DropdownMenuTrigger
                   render={
@@ -123,9 +101,9 @@ export function TransactionsPageView({
                   }
                 />
                 <DropdownMenuContent align="end" className="min-w-48">
-                  <DropdownMenuItem onClick={handleImportClick} disabled={isImporting}>
+                  <DropdownMenuItem onClick={onImport}>
                     <UploadIcon />
-                    {importLabel}
+                    {t("transactions.transactionsPageView.importCsv")}
                   </DropdownMenuItem>
                   {onReview && (
                     <DropdownMenuItem onClick={onReview}>
@@ -135,14 +113,6 @@ export function TransactionsPageView({
                   )}
                 </DropdownMenuContent>
               </DropdownMenu>
-              <input
-                ref={fileInputRef}
-                type="file"
-                accept=".csv"
-                className="hidden"
-                onChange={handleFileChange}
-              />
-            </>
           }
         />
 

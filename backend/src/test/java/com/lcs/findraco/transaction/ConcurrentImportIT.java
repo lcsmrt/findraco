@@ -10,6 +10,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import com.lcs.findraco.plan.model.Plan;
 import com.lcs.findraco.support.AbstractIntegrationTest;
+import com.lcs.findraco.transaction.controller.ImportRoutes;
 import com.lcs.findraco.transaction.controller.TransactionRoutes;
 import com.lcs.findraco.transaction.repository.RecurrenceDefinitionRepository;
 import com.lcs.findraco.transaction.repository.TransactionRepository;
@@ -36,9 +37,9 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
 /**
- * Imports and series writes that race: the same file imported twice at once stores each row once, a
- * repeated reference inside one file is one row, and a series edit or delete waits for whoever holds
- * the definition's lock (the top-up does).
+ * What an imported file stores and the series writes that race: a repeated reference inside one file is one row, a
+ * row with no reference is always new, and a series edit or delete waits for whoever holds the definition's lock (the
+ * top-up does). Two commits of the same file at once are proved in {@code ImportCommitIT}.
  */
 class ConcurrentImportIT extends AbstractIntegrationTest {
 
@@ -57,33 +58,6 @@ class ConcurrentImportIT extends AbstractIntegrationTest {
     private TransactionTemplate transactionTemplate;
 
     @Test
-    void twoImportsOfTheSameFileAtOnceStoreEachRowOnce() throws Exception {
-        User owner = fixtures.aUser();
-        Plan plan = fixtures.aPlan(owner);
-        String csv = csvOfRows(30);
-        CountDownLatch go = new CountDownLatch(1);
-
-        ExecutorService pool = Executors.newFixedThreadPool(2);
-        try {
-            Callable<Integer> importer = () -> {
-                go.await();
-                return importCsv(plan, owner, csv).get("imported").asInt();
-            };
-            Future<Integer> first = pool.submit(importer);
-            Future<Integer> second = pool.submit(importer);
-            go.countDown();
-
-            assertThat(first.get(30, TimeUnit.SECONDS) + second.get(30, TimeUnit.SECONDS))
-                    .as("rows reported imported by the two requests together")
-                    .isEqualTo(30);
-        } finally {
-            pool.shutdownNow();
-        }
-
-        assertThat(transactionRepository.findAllByPlan(plan)).hasSize(30);
-    }
-
-    @Test
     void aReferenceRepeatedInsideOneFileIsStoredOnce() throws Exception {
         User owner = fixtures.aUser();
         Plan plan = fixtures.aPlan(owner);
@@ -94,7 +68,7 @@ class ConcurrentImportIT extends AbstractIntegrationTest {
                 16/07/2026,-10.00,other,Coffee
                 """;
 
-        assertThat(importCsv(plan, owner, csv).get("imported").asInt()).isEqualTo(2);
+        assertThat(importCsv(plan, owner, csv).get("created").asInt()).isEqualTo(2);
         assertThat(transactionRepository.findAllByPlan(plan)).hasSize(2);
     }
 
@@ -108,8 +82,8 @@ class ConcurrentImportIT extends AbstractIntegrationTest {
                 15/07/2026,-50.00,,Cash
                 """;
 
-        assertThat(importCsv(plan, owner, csv).get("imported").asInt()).isEqualTo(2);
-        assertThat(importCsv(plan, owner, csv).get("imported").asInt()).isEqualTo(2);
+        assertThat(importCsv(plan, owner, csv).get("created").asInt()).isEqualTo(2);
+        assertThat(importCsv(plan, owner, csv).get("created").asInt()).isEqualTo(2);
         assertThat(transactionRepository.findAllByPlan(plan)).hasSize(4);
     }
 
@@ -118,7 +92,7 @@ class ConcurrentImportIT extends AbstractIntegrationTest {
         User owner = fixtures.aUser();
         Plan plan = fixtures.aPlan(owner);
 
-        mockMvc.perform(multipart(TransactionRoutes.TRANSACTION + "/import", plan.getId())
+        mockMvc.perform(multipart(ImportRoutes.DRAFT, plan.getId())
                         .file(file("date,amount,id,description\n15/07/2026,0.00,zero-1,Nothing\n"))
                         .with(testAuthHelper.asUser(owner)))
                 .andExpect(status().isUnprocessableContent());
@@ -221,24 +195,20 @@ class ConcurrentImportIT extends AbstractIntegrationTest {
         return body;
     }
 
-    private static String csvOfRows(int rows) {
-        StringBuilder csv = new StringBuilder("date,amount,id,description\n");
-        for (int i = 1; i <= rows; i++) {
-            csv.append("15/07/2026,-%d.00,ref-%d,Row %d\n".formatted(i, i, i));
-        }
-        return csv.toString();
-    }
-
     private static MockMultipartFile file(String content) {
         return new MockMultipartFile("file", "nubank.csv", "text/csv", content.getBytes(StandardCharsets.UTF_8));
     }
 
+    /** Opens a draft of the file and commits it as proposed; answers the commit's counts. */
     private JsonNode importCsv(Plan plan, User asUser, String csv) throws Exception {
-        MvcResult result = mockMvc.perform(multipart(TransactionRoutes.TRANSACTION + "/import", plan.getId())
+        mockMvc.perform(multipart(ImportRoutes.DRAFT, plan.getId())
                         .file(file(csv))
                         .with(testAuthHelper.asUser(asUser)))
+                .andExpect(status().isCreated());
+        MvcResult result = mockMvc.perform(
+                        post(ImportRoutes.DRAFT + "/commit", plan.getId()).with(testAuthHelper.asUser(asUser)))
+                .andExpect(status().isOk())
                 .andReturn();
-        assertThat(result.getResponse().getStatus()).isIn(200, 201);
         return objectMapper.readTree(result.getResponse().getContentAsString());
     }
 }

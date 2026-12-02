@@ -7,6 +7,7 @@ import {
 import { useGetPlanMembers } from "@/api/services/usePlanService";
 import { toPagination } from "@/api/utils/toPagination";
 import { usePlanContext } from "@/app/providers/usePlanContext";
+import { PATHS } from "@/app/routing/paths";
 import { usePlanPermissions } from "@/hooks/usePlanPermissions";
 import type { Sorting } from "@/components/table/components/TableHeader";
 import { useMemo, useState } from "react";
@@ -25,11 +26,11 @@ import { buildTransactionColumns, InlineSaveBody } from "./components/transactio
 import { toInlineSavePayload } from "./components/transactionForm";
 import { showParticipantsColumn } from "./utils/showParticipantsColumn";
 import { toSorting, toTransactionSort } from "./utils/transactionSort";
-import { useCsvImport } from "./components/useCsvImport";
 import { useTransactionActions } from "./components/useTransactionActions";
 import { useTransactionSearch } from "./components/useTransactionSearch";
 import { TransactionsPageView } from "./TransactionsPageView";
 import { useTranslation } from "react-i18next";
+import { useNavigate } from "react-router-dom";
 
 export function TransactionsPage() {
   const { t } = useTranslation();
@@ -41,7 +42,7 @@ export function TransactionsPage() {
   const [page, onPageChange] = useTransactionsPage(transactions);
   const { search, setSearch, clearSearch } = useTransactionSearch();
   const actions = useTransactionActions();
-  const { importCsv, isImporting } = useCsvImport();
+  const navigate = useNavigate();
 
   const { range, navigator } = useTransactionPeriod();
 
@@ -117,8 +118,7 @@ export function TransactionsPage() {
         }
         chips={chips}
         onClearFilters={onClearFilters}
-        onImport={importCsv}
-        isImporting={isImporting}
+        onImport={() => navigate(PATHS.import)}
         onReview={canCreateTransactions ? () => setReviewOpen(true) : undefined}
         reviewTotal={candidates?.totalElements ?? 0}
         transactions={data?.content ?? []}

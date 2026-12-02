@@ -3,8 +3,6 @@ import type {
   DeletionResponse,
   RestoreDeletionResponse,
   TransactionTrashEntry,
-  ImportResultResponse,
-  LineProblem,
   NeutralCandidate,
   SetTransactionKindRequest,
   Problem,
@@ -74,19 +72,6 @@ export const transactionHandlers = {
   trashError(status = 500): HttpHandler {
     return http.get<PlanParams, never, Problem>(`${base}/trash`, () =>
       HttpResponse.json({ type: "urn:findraco:problem:internal", status }, { status }),
-    );
-  },
-  importCsv(result: ImportResultResponse): HttpHandler {
-    return http.post<PlanParams, never, ImportResultResponse>(`${base}/import`, () =>
-      HttpResponse.json(result),
-    );
-  },
-  importCsvRejected(status: number, type: ProblemType, errors: LineProblem[] = []): HttpHandler {
-    return http.post<PlanParams, never, Problem>(`${base}/import`, () =>
-      HttpResponse.json(
-        { type: `urn:findraco:problem:${type}`, status, ...(errors.length > 0 && { errors }) },
-        { status },
-      ),
     );
   },
   series(definition: RecurrenceDefinitionResponse): HttpHandler {
