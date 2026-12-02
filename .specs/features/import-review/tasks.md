@@ -492,8 +492,8 @@ Proof: run unit | ✓ ImportPage > offers to continue an existing draft
 **C49** - Continuing shows the choices made before (IMPR-42, P5 AC 3)
 Proof: run unit | ✓ ImportPage > continues with earlier choices
 
-**C50** - Uploading with a draft asks to continue or discard and keeps the draft until answered (IMPR-43, P5 AC 4)
-Proof: run unit | ✓ ImportPage > asks before replacing a draft
+**C50** - Uploading with a draft asks to continue or discard, keeps the draft until answered, and on discard deletes it and sends the held file (IMPR-43, P5 AC 4)
+Proof: run unit | ✓ ImportPage > asks before replacing a draft ; ✓ ImportPage > replaces the draft when the member discards it
 
 **C51** - "Desfazer importação" asks for confirmation, then shows the batch as undone (IMPR-31, P4 AC 2)
 Proof: run unit | ✓ ImportPage > undoes a past import after confirmation

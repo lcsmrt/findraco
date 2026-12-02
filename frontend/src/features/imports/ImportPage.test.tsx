@@ -209,6 +209,34 @@ describe("ImportPage", () => {
     expect(requests.some((request) => request.method === "DELETE")).toBe(false);
   });
 
+  it("replaces the draft when the member discards it", async () => {
+    const user = userEvent.setup();
+    const requests = recordRequests();
+    renderPage(
+      importHandlers.draft(draftOf([row(1)], 1)),
+      importHandlers.list(pageOf([])),
+      importHandlers.openRejected(409, "import-draft-exists"),
+    );
+
+    await user.upload(await screen.findByLabelText("Statement file"), statementFile());
+    const dialog = await screen.findByRole("dialog", { name: "You already have an import in review" });
+    server.use(
+      importHandlers.discard(),
+      importHandlers.open(draftOf([row(7, { description: "Mercado" })])),
+      importHandlers.draft(draftOf([row(7, { description: "Mercado" })])),
+    );
+    await user.click(within(dialog).getByRole("button", { name: "Discard and use the new file" }));
+
+    expect(await screen.findByRole("button", { name: /Mercado/ })).toBeTruthy();
+    const sent = requests.map((request) => `${request.method} ${new URL(request.url).pathname}`);
+    const discarded = sent.indexOf("DELETE /api/findraco/plan/5/imports/draft");
+    const uploaded = sent.lastIndexOf("POST /api/findraco/plan/5/imports/draft");
+    expect(discarded).toBeGreaterThan(-1);
+    expect(uploaded).toBeGreaterThan(discarded);
+    // The refused upload and the held file sent again after the discard.
+    expect(sent.filter((entry) => entry === "POST /api/findraco/plan/5/imports/draft")).toHaveLength(2);
+  });
+
   it("undoes a past import after confirmation", async () => {
     const user = userEvent.setup();
     const requests = recordRequests();
