@@ -19,6 +19,7 @@ import com.lcs.findraco.plan.model.PlanRole;
 import com.lcs.findraco.plan.service.PlanAuthorization;
 import com.lcs.findraco.shared.web.ApiRoutes;
 import com.lcs.findraco.support.AbstractIntegrationTest;
+import com.lcs.findraco.transaction.controller.ImportRoutes;
 import com.lcs.findraco.transaction.controller.TransactionRoutes;
 import com.lcs.findraco.transaction.model.Transaction;
 import com.lcs.findraco.transaction.model.TransactionType;
@@ -325,10 +326,28 @@ class PlanAuthorizationMatrixIT extends AbstractIntegrationTest {
             long seriesVersion,
             long invitationId,
             long deletionId,
-            long contactId) {}
+            long contactId,
+            long draftRowId) {}
 
     /** A route and the status each role gets; a non-member always gets 404 (the plan does not exist for them). */
-    record Row(String key, Function<Scene, RequestBuilder> call, int owner, int editor, int contributor, int viewer) {
+    record Row(
+            String key,
+            Function<Scene, RequestBuilder> call,
+            int owner,
+            int editor,
+            int contributor,
+            int viewer,
+            boolean needsDraft) {
+
+        Row(String key, Function<Scene, RequestBuilder> call, int owner, int editor, int contributor, int viewer) {
+            this(key, call, owner, editor, contributor, viewer, false);
+        }
+
+        /** The same row, asked while the caller has a review open (a caller who cannot open one has none). */
+        static Row withDraft(
+                String key, Function<Scene, RequestBuilder> call, int owner, int editor, int contributor, int viewer) {
+            return new Row(key, call, owner, editor, contributor, viewer, true);
+        }
 
         int expected(Who who) {
             return switch (who) {
@@ -344,6 +363,7 @@ class PlanAuthorizationMatrixIT extends AbstractIntegrationTest {
     private static final LocalDate TODAY = LocalDate.of(2026, 7, 15);
     private static final String PLAN_ID = ApiRoutes.PLAN + "/{id}";
     private static final String TX = TransactionRoutes.TRANSACTION;
+    private static final String IMPORTS = ImportRoutes.IMPORTS;
     private static final String CAT = CategoryRoutes.CATEGORY;
     private static final String CONTACT = ContactRoutes.CONTACT;
 
@@ -565,6 +585,27 @@ class PlanAuthorizationMatrixIT extends AbstractIntegrationTest {
                         201,
                         201,
                         403),
+                // The review of a statement: whoever may create transactions opens and reads their own draft.
+                new Row(
+                        "POST " + IMPORTS + "/draft",
+                        s -> multipart(IMPORTS + "/draft", s.cast().plan().getId())
+                                .file(new MockMultipartFile(
+                                        "file",
+                                        "bank.csv",
+                                        "text/csv",
+                                        "date,amount,id,description\n15/07/2026,-50.00,ref-1,Coffee\n"
+                                                .getBytes(StandardCharsets.UTF_8))),
+                        201,
+                        201,
+                        201,
+                        403),
+                Row.withDraft(
+                        "GET " + IMPORTS + "/draft",
+                        s -> get(IMPORTS + "/draft", s.cast().plan().getId()),
+                        200,
+                        200,
+                        200,
+                        403),
                 new Row(
                         "DELETE " + TX + "/{id}",
                         s -> delete(
@@ -772,7 +813,7 @@ class PlanAuthorizationMatrixIT extends AbstractIntegrationTest {
     }
 
     private int statusOf(Row row, Who who) throws Exception {
-        Scene scene = scene(who);
+        Scene scene = scene(who, row.needsDraft());
         RequestBuilder call = row.call().apply(scene);
         RequestBuilder signedIn =
                 context -> testAuthHelper.asUser(scene.caller()).postProcessRequest(call.buildRequest(context));
@@ -808,7 +849,7 @@ class PlanAuthorizationMatrixIT extends AbstractIntegrationTest {
         assertThat(covered).as("a matrix row for a route that no longer exists").isSubsetOf(endpoints);
     }
 
-    private Scene scene(Who who) throws Exception {
+    private Scene scene(Who who, boolean withDraft) throws Exception {
         PlanCast cast = castPlan();
         User target = fixtures.aUser();
         fixtures.addMember(cast.plan(), target, PlanRole.EDITOR);
@@ -875,7 +916,37 @@ class PlanAuthorizationMatrixIT extends AbstractIntegrationTest {
                 fixtures.seriesVersion(seriesId),
                 invitationId,
                 deletionId,
-                fixtures.aContact(cast.plan(), "Matrix contact").getId());
+                fixtures.aContact(cast.plan(), "Matrix contact").getId(),
+                withDraft ? openDraftAs(caller, cast.plan()) : 0);
+    }
+
+    /**
+     * Opens a one-row review for {@code caller} and answers the id of its row; 0 when the caller cannot open one (a
+     * viewer, a non-member), so a route that needs a draft is then asked about one that does not exist.
+     */
+    private long openDraftAs(User caller, Plan plan) {
+        try {
+            MvcResult result = mockMvc.perform(multipart(ImportRoutes.DRAFT, plan.getId())
+                            .file(new MockMultipartFile(
+                                    "file",
+                                    "bank.csv",
+                                    "text/csv",
+                                    "date,amount,id,description\n15/07/2026,-50.00,ref-9,Coffee\n"
+                                            .getBytes(StandardCharsets.UTF_8)))
+                            .with(testAuthHelper.asUser(caller)))
+                    .andReturn();
+            if (result.getResponse().getStatus() != 201) {
+                return 0;
+            }
+            return objectMapper
+                    .readTree(result.getResponse().getContentAsString())
+                    .get("rows")
+                    .get(0)
+                    .get("id")
+                    .asLong();
+        } catch (Exception e) {
+            throw new IllegalStateException("The matrix could not open a draft for its caller.", e);
+        }
     }
 
     private static Map<String, Object> editSeriesBody(Scene scene) {

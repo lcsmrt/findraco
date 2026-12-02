@@ -1,0 +1,39 @@
+package com.lcs.findraco.transaction.controller;
+
+import com.lcs.findraco.plan.service.PlanContext;
+import com.lcs.findraco.transaction.response.ImportDraftResponse;
+import com.lcs.findraco.transaction.service.ImportDraftService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
+
+@Tag(name = "Imports")
+@RestController
+@RequestMapping(ImportRoutes.IMPORTS)
+public class ImportController {
+
+    private final ImportDraftService draftService;
+
+    public ImportController(ImportDraftService draftService) {
+        this.draftService = draftService;
+    }
+
+    @Operation(summary = "Reads a bank statement into a draft for review; no transaction is created")
+    @PostMapping("/draft")
+    public ResponseEntity<ImportDraftResponse> openDraft(@RequestParam("file") MultipartFile file, PlanContext ctx) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(draftService.open(file, ctx));
+    }
+
+    @Operation(summary = "Fetches the caller's draft with the link candidates of each row")
+    @GetMapping("/draft")
+    public ResponseEntity<ImportDraftResponse> getDraft(PlanContext ctx) {
+        return ResponseEntity.ok(draftService.get(ctx));
+    }
+}

@@ -104,6 +104,8 @@ public enum ProblemType {
     CSV_TOO_LARGE("csv-too-large"),
 
     // Import review
+    IMPORT_DRAFT_EXISTS("import-draft-exists"),
+    IMPORT_DRAFT_NOT_FOUND("import-draft-not-found"),
     IMPORT_ROW_INVALID("import-row-invalid"),
     IMPORT_BATCH_ALREADY_UNDONE("import-batch-already-undone");
 

@@ -331,6 +331,21 @@ public class TransactionExceptions {
         }
     }
 
+    public static class ImportDraftExistsException extends DomainException {
+        public ImportDraftExistsException() {
+            super(
+                    ProblemType.IMPORT_DRAFT_EXISTS,
+                    HttpStatus.CONFLICT,
+                    "You already have an import in review. Continue it or discard it first.");
+        }
+    }
+
+    public static class ImportDraftNotFoundException extends DomainException {
+        public ImportDraftNotFoundException() {
+            super(ProblemType.IMPORT_DRAFT_NOT_FOUND, HttpStatus.NOT_FOUND, "You have no import in review.");
+        }
+    }
+
     /** A change the review's row cannot take: an already imported row, or a link with no valid target. */
     public static class ImportRowInvalidException extends DomainException {
         public ImportRowInvalidException(String detail) {
