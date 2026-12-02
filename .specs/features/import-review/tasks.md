@@ -505,6 +505,6 @@ Proof: run unit | ✓ TransactionsPage > import opens the import page
 
 ## Handoff
 
-**Settled mid-build:** none
-**Dispatched:** batch 1 (Phases 1–2, T1–T8) from d75edfae, Sonnet; batch 1 returned; batch 2 (Phases 3–4, T9–T16) from 372eb020, Sonnet
-**Walked:** none
+**Settled mid-build:** 2026-12-02, after the walk found an undone import cannot be re-imported - user: "Liberar para reimportar (Recomendado)" → spec P4-8/P4-9 (IMPR-37, IMPR-38): trashed rows do not count as already imported; restoring one whose bank reference is live again is refused
+**Dispatched:** batch 1 (Phases 1–2, T1–T8) from d75edfae, Sonnet; batch 1 returned; batch 2 (Phases 3–4, T9–T16) from 372eb020, Sonnet, returned; walk worker (Sonnet) at e710c462, returned; Verifier (Opus) at 2992376f
+**Walked:** local stack at e710c462 (Postgres container `findraco-walk-pg` on 5434, db `walk`; backend `spring-boot:run` profile local on 3000 with a throwaway OAUTH_SIGNING_KEY; `pnpm dev` 5173), Playwright pt-BR 390x844 and 1280x800. User walker@example.com, plan 10 "Casa Walk"; Transactions → "…" → "Importar CSV" → /import. P1 PASS (5 rows, "Importar 4 · ignorar 1", ignore → 3·2, result "2 criadas · 1 vinculadas · 2 ignoradas", bad file toast, only-imported file disabled). P2 PASS (Vincular → Academia (previsto), confirmed with bank date). P3 PASS (memory category + Lívia "Sugerido", mark cleared on change, Fatura clears category). P4 PASS (one trash entry, forecast reverted, "Desfeita", second undo 409 toast, restore OK). P5 PASS (reload → "Continuar revisão" with 3 changes, upload with draft → continue/discard dialog, discard). Defects: re-import after undo blocked (→ settled mid-build), neutral kind on a contact row 422 with misleading copy and toast covering the sheet, history not refreshed after 409, "1 vinculadas" plural, 404 on opening /import logged

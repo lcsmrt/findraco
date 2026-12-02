@@ -74,7 +74,7 @@ Importing a bank statement writes every row at once, with no preview. Rows come 
 | Normalised bank text for D3 | Lower case, accents kept, runs of spaces collapsed, leading and trailing spaces trimmed; otherwise exact | Nubank texts carry the payee's name and document, stable per payee; fuzzy rules are out of scope | n |
 | Where the memory reads from | The plan's non-trashed transactions that carry bank text, the most recently created one with the same normalised text | No new table; linked transactions start feeding it (D2) | n |
 | Kind proposals during review | A row the importer recognises as a card bill payment, or a Pix to or from a plan member (existing AD-030 rules), comes with that kind suggested and can be changed | Reuses the neutral-movement rules; the old "Revisar movimentos" list stays for older rows | n |
-| A row already imported (same bank reference stored in the plan, or repeated in the file) | Shown as "já importada", not importable, counted in "ignorar" | Same rule as today's import | n |
+| A row already imported (same bank reference stored in a live, not trashed, transaction of the plan, or repeated in the file; user 2026-12-02: "Liberar para reimportar") | Shown as "já importada", not importable, counted in "ignorar" | Same rule as today's import | n |
 | Who owns a draft | The member who uploaded it, one open draft per member and plan; another member's draft is not shown | Two people reviewing the same rows would collide; the commit re-checks bank references anyway | n |
 | Uploading while a draft exists | Asks: continue the draft, or discard it and review the new file | One draft per member and plan | n |
 | Draft expiry | A draft untouched for 30 days is deleted | Same horizon as the trash | n |
@@ -169,6 +169,8 @@ Importing a bank statement writes every row at once, with no preview. Rows come 
 5. WHEN a batch has been undone THEN the system SHALL show it as undone and SHALL NOT offer "Desfazer importação" again.
 6. WHEN a created transaction is restored from the trash after an undo THEN the system SHALL restore it as a normal transaction.
 7. IF a viewer calls the undo THEN the system SHALL refuse it as the import is refused today.
+8. WHEN a batch has been undone THEN the system SHALL NOT count its trashed transactions as already imported, so the same file imports again.
+9. IF a trashed transaction is restored while a live transaction in the plan holds its bank reference THEN the system SHALL refuse the restore rather than store the bank row twice.
 
 **Independent Test**: Import 3 rows, one of them linking a forecast; undo; the 2 created rows are in the trash and the forecast is back to forecast with its old date and no bank reference.
 
@@ -234,6 +236,8 @@ Importing a bank statement writes every row at once, with no preview. Rows come 
 | IMPR-34 | P4-5 | - | Pending |
 | IMPR-35 | P4-6 | - | Pending |
 | IMPR-36 | P4-7 | - | Pending |
+| IMPR-37 | P4-8 | - | Pending |
+| IMPR-38 | P4-9 | - | Pending |
 | IMPR-40 | P5-1 | - | Pending |
 | IMPR-41 | P5-2 | - | Pending |
 | IMPR-42 | P5-3 | - | Pending |
