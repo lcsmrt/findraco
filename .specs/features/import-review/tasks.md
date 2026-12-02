@@ -149,8 +149,8 @@ T14 → T15 → T16
 
 **Done when**:
 
-- [ ] C4, C20, C26, C28, C32 pass
-- [ ] Phase build gate green
+- [x] C4, C20, C26, C28, C32 pass
+- [x] Phase build gate green
 
 **Tests**: integration
 **Gate**: build

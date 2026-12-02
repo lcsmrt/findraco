@@ -342,7 +342,11 @@ public class TransactionExceptions {
 
     public static class ImportDraftNotFoundException extends DomainException {
         public ImportDraftNotFoundException() {
-            super(ProblemType.IMPORT_DRAFT_NOT_FOUND, HttpStatus.NOT_FOUND, "You have no import in review.");
+            this("You have no import in review.");
+        }
+
+        public ImportDraftNotFoundException(String detail) {
+            super(ProblemType.IMPORT_DRAFT_NOT_FOUND, HttpStatus.NOT_FOUND, detail);
         }
     }
 

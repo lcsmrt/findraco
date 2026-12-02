@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -605,6 +606,31 @@ class PlanAuthorizationMatrixIT extends AbstractIntegrationTest {
                         200,
                         200,
                         200,
+                        403),
+                Row.withDraft(
+                        "PATCH " + IMPORTS + "/draft/rows/{rowId}",
+                        s -> patch(
+                                        IMPORTS + "/draft/rows/{rowId}",
+                                        s.cast().plan().getId(),
+                                        s.draftRowId())
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content(json(Map.of(
+                                        "action",
+                                        "IGNORE",
+                                        "description",
+                                        "Coffee",
+                                        "people",
+                                        List.of(Map.of("memberId", s.caller().getId()))))),
+                        200,
+                        200,
+                        200,
+                        403),
+                Row.withDraft(
+                        "DELETE " + IMPORTS + "/draft",
+                        s -> delete(IMPORTS + "/draft", s.cast().plan().getId()),
+                        204,
+                        204,
+                        204,
                         403),
                 new Row(
                         "DELETE " + TX + "/{id}",

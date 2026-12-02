@@ -1,5 +1,7 @@
 package com.lcs.findraco.transaction.service;
 
+import com.lcs.findraco.category.model.Category;
+import com.lcs.findraco.category.service.CategoryService;
 import com.lcs.findraco.plan.model.Plan;
 import com.lcs.findraco.plan.service.PlanAuthorization;
 import com.lcs.findraco.plan.service.PlanContext;
@@ -16,11 +18,17 @@ import com.lcs.findraco.transaction.importer.StatementParserRegistry;
 import com.lcs.findraco.transaction.model.ImportAction;
 import com.lcs.findraco.transaction.model.ImportDraft;
 import com.lcs.findraco.transaction.model.ImportDraftRow;
+import com.lcs.findraco.transaction.model.ImportRowChange;
+import com.lcs.findraco.transaction.model.Share;
+import com.lcs.findraco.transaction.model.SplitMode;
 import com.lcs.findraco.transaction.model.Transaction;
 import com.lcs.findraco.transaction.model.TransactionKind;
 import com.lcs.findraco.transaction.repository.ImportDraftRepository;
 import com.lcs.findraco.transaction.repository.TransactionRepository;
+import com.lcs.findraco.transaction.request.ChangeImportRowRequest;
+import com.lcs.findraco.transaction.request.TransactionParticipantRequest;
 import com.lcs.findraco.transaction.response.ImportDraftResponse;
+import com.lcs.findraco.transaction.response.ImportDraftRowResponse;
 import com.lcs.findraco.user.model.User;
 import jakarta.persistence.EntityManager;
 import java.io.IOException;
@@ -56,6 +64,8 @@ public class ImportDraftService {
     private final ImportLinkMatcher linkMatcher;
     private final ImportMemory memory;
     private final PlanService planService;
+    private final CategoryService categoryService;
+    private final TransactionService transactionService;
     private final Clock clock;
 
     public ImportDraftService(
@@ -69,6 +79,8 @@ public class ImportDraftService {
             ImportLinkMatcher linkMatcher,
             ImportMemory memory,
             PlanService planService,
+            CategoryService categoryService,
+            TransactionService transactionService,
             Clock clock) {
         this.draftRepository = draftRepository;
         this.transactionRepository = transactionRepository;
@@ -80,6 +92,8 @@ public class ImportDraftService {
         this.linkMatcher = linkMatcher;
         this.memory = memory;
         this.planService = planService;
+        this.categoryService = categoryService;
+        this.transactionService = transactionService;
         this.clock = clock;
     }
 
@@ -135,6 +149,61 @@ public class ImportDraftService {
         planAuthorization.requireCanCreateTransaction(ctx.role());
         ImportDraft draft = find(ctx);
         return ImportDraftResponse.from(draft, linkMatcher.candidates(draft.getPlan(), draft.getRows()));
+    }
+
+    /**
+     * Stores what the member chose for one row of their draft. The row answers only after the change is stored, and a
+     * row that would create an invalid transaction is refused here, not at the commit.
+     */
+    @Transactional
+    public ImportDraftRowResponse changeRow(Long rowId, ChangeImportRowRequest request, PlanContext ctx) {
+        planAuthorization.requireCanCreateTransaction(ctx.role());
+        ImportDraft draft = find(ctx);
+        ImportDraftRow row = draft.getRows().stream()
+                .filter(candidate -> candidate.getId().equals(rowId))
+                .findFirst()
+                .orElseThrow(
+                        () -> new TransactionExceptions.ImportDraftNotFoundException("The row is not in your import."));
+        Plan plan = entityManager.getReference(Plan.class, ctx.planId());
+
+        List<Transaction> candidates =
+                linkMatcher.candidates(plan, List.of(row)).getOrDefault(rowId, List.of());
+        Transaction target = request.action() == ImportAction.LINK ? linkTarget(request, candidates) : null;
+        Category category = request.categoryId() == null ? null : categoryService.findById(request.categoryId(), ctx);
+        List<Share> people = transactionService
+                .requestedSplit(participants(request), SplitMode.EQUAL, TransactionService.KeptParties.NONE, ctx)
+                .shares();
+
+        row.change(
+                new ImportRowChange(request.action(), request.description(), category, request.kind(), people, target));
+        if (row.getAction() == ImportAction.IMPORT) {
+            // The transaction the commit will create must be valid as chosen; building it states why not.
+            Transaction.create(ImportRowTransactions.draftOf(
+                    row, plan, entityManager.getReference(User.class, ctx.userId()), people));
+        }
+        draft.touch(clock.instant());
+        return ImportDraftRowResponse.from(row, candidates);
+    }
+
+    /** Deletes the caller's draft and its rows. */
+    @Transactional
+    public void discard(PlanContext ctx) {
+        planAuthorization.requireCanCreateTransaction(ctx.role());
+        draftRepository.delete(find(ctx));
+    }
+
+    private static Transaction linkTarget(ChangeImportRowRequest request, List<Transaction> candidates) {
+        return candidates.stream()
+                .filter(candidate -> candidate.getId().equals(request.linkTransactionId()))
+                .findFirst()
+                .orElseThrow(() -> new TransactionExceptions.ImportRowInvalidException(
+                        "A link needs one of the row's candidate transactions."));
+    }
+
+    private static List<TransactionParticipantRequest> participants(ChangeImportRowRequest request) {
+        return request.people().stream()
+                .map(person -> new TransactionParticipantRequest(person.memberId(), person.contactId(), null))
+                .toList();
     }
 
     /** A card bill payment, or a Pix to or from a member, comes with its kind and no category (AD-030). */
