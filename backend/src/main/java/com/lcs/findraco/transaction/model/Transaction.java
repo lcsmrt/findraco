@@ -16,6 +16,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import org.jspecify.annotations.Nullable;
 
 @Entity
 @Table(name = "transactions")
@@ -197,9 +198,9 @@ public class Transaction {
      * Takes a bank row as its own: stores the bank's reference and text, dates it by the bank and makes it actual. The
      * caller keeps the state it had before ({@link #getConfirmation}, {@link #getStartDate}) to give it back on undo.
      */
-    public void linkToBank(String bankRef, String bankText, LocalDate bankDate) {
-        if (sourceRef != null) {
-            throw new IllegalStateException("A transaction that carries a bank reference cannot be linked again.");
+    public void linkToBank(@Nullable String bankRef, String bankText, LocalDate bankDate) {
+        if (sourceRef != null || sourceText != null) {
+            throw new IllegalStateException("A transaction that carries a bank row cannot be linked again.");
         }
         sourceRef = bankRef;
         sourceText = bankText;

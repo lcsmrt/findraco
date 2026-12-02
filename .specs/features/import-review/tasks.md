@@ -167,7 +167,7 @@ T14 → T15 → T16
 
 **Done when**:
 
-- [ ] C6, C7, C12, C13, C14, C15, C30, C35, C36, C37 pass
+- [x] C6, C7, C12, C13, C14, C15, C30, C35, C36, C37 pass
 
 **Tests**: integration
 **Gate**: quick

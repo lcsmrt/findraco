@@ -4,6 +4,7 @@ import com.lcs.findraco.category.model.Category;
 import com.lcs.findraco.plan.model.Plan;
 import com.lcs.findraco.transaction.model.Transaction;
 import com.lcs.findraco.transaction.model.TransactionDeletion;
+import jakarta.persistence.LockModeType;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.Collection;
@@ -16,6 +17,7 @@ import org.springframework.data.jpa.domain.Specification;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -115,12 +117,13 @@ public interface TransactionRepository extends JpaRepository<Transaction, Long>,
     int clearItemCategory(@Param("source") Category source);
 
     /**
-     * The active transactions with no bank reference yet, of one of {@code amounts} and dated within the range, that a
+     * The active transactions that are no bank row yet (neither a bank reference nor a bank text), of one of
+     * {@code amounts} and dated within the range, that a
      * bank row may be linked to; the type and the exact day distance are decided by {@code ImportLinkMatcher}.
      */
     @EntityGraph(attributePaths = {"category.owner", "category.parent.owner"})
     @Query("SELECT t FROM Transaction t WHERE t.plan = :plan AND t.deletion IS NULL AND t.sourceRef IS NULL "
-            + "AND t.startDate BETWEEN :from AND :to AND t.amount IN :amounts ORDER BY t.id")
+            + "AND t.sourceText IS NULL AND t.startDate BETWEEN :from AND :to AND t.amount IN :amounts ORDER BY t.id")
     List<Transaction> findLinkCandidates(
             @Param("plan") Plan plan,
             @Param("from") LocalDate from,
@@ -144,6 +147,11 @@ public interface TransactionRepository extends JpaRepository<Transaction, Long>,
                     ORDER BY asked.text, t.id DESC
                     """)
     List<Object[]> findRememberedByBankText(@Param("planId") long planId, @Param("texts") String[] texts);
+
+    /** The plan's active transactions with these ids, locked until the transaction ends, in id order. */
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("SELECT t FROM Transaction t WHERE t.id IN :ids AND t.plan = :plan AND t.deletion IS NULL ORDER BY t.id")
+    List<Transaction> findActiveByIdInForUpdate(@Param("ids") Collection<Long> ids, @Param("plan") Plan plan);
 
     @Query("SELECT ft.sourceRef FROM Transaction ft WHERE ft.plan = :plan AND ft.sourceRef IN :sourceRefs")
     Set<String> findExistingSourceRefs(@Param("plan") Plan plan, @Param("sourceRefs") Collection<String> sourceRefs);

@@ -626,6 +626,13 @@ class PlanAuthorizationMatrixIT extends AbstractIntegrationTest {
                         200,
                         403),
                 Row.withDraft(
+                        "POST " + IMPORTS + "/draft/commit",
+                        s -> post(IMPORTS + "/draft/commit", s.cast().plan().getId()),
+                        200,
+                        200,
+                        200,
+                        403),
+                Row.withDraft(
                         "DELETE " + IMPORTS + "/draft",
                         s -> delete(IMPORTS + "/draft", s.cast().plan().getId()),
                         204,

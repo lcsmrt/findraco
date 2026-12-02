@@ -222,7 +222,8 @@ public class ImportDraftService {
         }
     }
 
-    private ImportDraft find(PlanContext ctx) {
+    /** The caller's draft with its rows' people, or 404; a draft is its owner's alone. */
+    ImportDraft find(PlanContext ctx) {
         Plan plan = entityManager.getReference(Plan.class, ctx.planId());
         User user = entityManager.getReference(User.class, ctx.userId());
         ImportDraft draft = draftRepository

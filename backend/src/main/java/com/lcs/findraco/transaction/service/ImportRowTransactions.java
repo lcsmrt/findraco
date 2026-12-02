@@ -6,6 +6,7 @@ import com.lcs.findraco.transaction.model.Share;
 import com.lcs.findraco.transaction.model.SplitMode;
 import com.lcs.findraco.transaction.model.TransactionDetails;
 import com.lcs.findraco.transaction.model.TransactionDraft;
+import com.lcs.findraco.transaction.request.TransactionParticipantRequest;
 import com.lcs.findraco.user.model.User;
 import java.util.List;
 
@@ -13,6 +14,16 @@ import java.util.List;
 final class ImportRowTransactions {
 
     private ImportRowTransactions() {}
+
+    /** The people of a row as the split of a form asks for them, so the form's rules decide who may be on it. */
+    static List<TransactionParticipantRequest> requestsOf(ImportDraftRow row) {
+        return row.getPeople().stream()
+                .map(person -> new TransactionParticipantRequest(
+                        person.getMember() != null ? person.getMember().getId() : null,
+                        person.getContact() != null ? person.getContact().getId() : null,
+                        null))
+                .toList();
+    }
 
     /** The row's own choices and the bank's values, split equally among {@code people}; the importer creates it. */
     static TransactionDraft draftOf(ImportDraftRow row, Plan plan, User importer, List<Share> people) {

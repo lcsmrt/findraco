@@ -2,8 +2,10 @@ package com.lcs.findraco.transaction.controller;
 
 import com.lcs.findraco.plan.service.PlanContext;
 import com.lcs.findraco.transaction.request.ChangeImportRowRequest;
+import com.lcs.findraco.transaction.response.ImportCommitResponse;
 import com.lcs.findraco.transaction.response.ImportDraftResponse;
 import com.lcs.findraco.transaction.response.ImportDraftRowResponse;
+import com.lcs.findraco.transaction.service.ImportCommitService;
 import com.lcs.findraco.transaction.service.ImportDraftService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -27,9 +29,11 @@ import org.springframework.web.multipart.MultipartFile;
 public class ImportController {
 
     private final ImportDraftService draftService;
+    private final ImportCommitService commitService;
 
-    public ImportController(ImportDraftService draftService) {
+    public ImportController(ImportDraftService draftService, ImportCommitService commitService) {
         this.draftService = draftService;
+        this.commitService = commitService;
     }
 
     @Operation(summary = "Reads a bank statement into a draft for review; no transaction is created")
@@ -43,6 +47,12 @@ public class ImportController {
     public ResponseEntity<ImportDraftRowResponse> changeRow(
             @PathVariable Long rowId, @RequestBody @Valid ChangeImportRowRequest dto, PlanContext ctx) {
         return ResponseEntity.ok(draftService.changeRow(rowId, dto, ctx));
+    }
+
+    @Operation(summary = "Creates the transactions and links the caller's draft asks for, and records the import")
+    @PostMapping("/draft/commit")
+    public ResponseEntity<ImportCommitResponse> commit(PlanContext ctx) {
+        return ResponseEntity.ok(commitService.commit(ctx));
     }
 
     @Operation(summary = "Discards the caller's draft")
