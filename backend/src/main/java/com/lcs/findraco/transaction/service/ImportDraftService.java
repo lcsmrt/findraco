@@ -142,7 +142,7 @@ public class ImportDraftService {
         linkMatcher.propose(draft.getRows(), candidates);
         proposeKinds(draft, ctx);
         memory.suggest(ctx, draft.getRows());
-        return ImportDraftResponse.from(draft, candidates);
+        return ImportDraftResponse.from(draft, offered(draft, candidates));
     }
 
     /** Deletes the drafts that nobody changed since {@code cutoff}, with their rows; answers how many went. */

@@ -181,6 +181,7 @@ class ImportDraftEditIT extends AbstractIntegrationTest {
                 15/07/2026,-50.00,nu-2,Pix ENEL
                 """);
         assertThat(opened.get("rows").get(0).get("linkTransactionId").asLong()).isEqualTo(forecast.getId());
+        assertThat(opened.get("rows").get(1).get("candidates")).isEmpty();
         long second = rowId(opened, 1);
         Map<String, Object> sameTarget = change("LINK", "Pix ENEL", null, owner);
         sameTarget.put("linkTransactionId", forecast.getId());
