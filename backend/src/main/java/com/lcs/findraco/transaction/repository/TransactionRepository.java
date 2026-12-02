@@ -2,6 +2,7 @@ package com.lcs.findraco.transaction.repository;
 
 import com.lcs.findraco.category.model.Category;
 import com.lcs.findraco.plan.model.Plan;
+import com.lcs.findraco.transaction.model.ImportBatch;
 import com.lcs.findraco.transaction.model.Transaction;
 import com.lcs.findraco.transaction.model.TransactionDeletion;
 import jakarta.persistence.LockModeType;
@@ -76,6 +77,9 @@ public interface TransactionRepository extends JpaRepository<Transaction, Long>,
     /** The rows of one deletion, with what the role check reads. */
     @EntityGraph(attributePaths = {"createdBy"})
     List<Transaction> findAllByDeletion(TransactionDeletion deletion);
+
+    /** The active rows an import created: the ones its undo moves to the trash. */
+    List<Transaction> findAllByImportBatchAndDeletionIsNull(ImportBatch batch);
 
     /** Per deletion of the page: [deletionId, rows, total amount, a description, a type]. */
     @Query("SELECT t.deletion.id, COUNT(t), COALESCE(SUM(t.amount), 0), MIN(t.description), MIN(t.type) "

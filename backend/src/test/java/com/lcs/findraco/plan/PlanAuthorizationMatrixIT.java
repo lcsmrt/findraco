@@ -328,7 +328,8 @@ class PlanAuthorizationMatrixIT extends AbstractIntegrationTest {
             long invitationId,
             long deletionId,
             long contactId,
-            long draftRowId) {}
+            long draftRowId,
+            long batchId) {}
 
     /** A route and the status each role gets; a non-member always gets 404 (the plan does not exist for them). */
     record Row(
@@ -338,16 +339,23 @@ class PlanAuthorizationMatrixIT extends AbstractIntegrationTest {
             int editor,
             int contributor,
             int viewer,
-            boolean needsDraft) {
+            boolean needsDraft,
+            boolean needsBatch) {
 
         Row(String key, Function<Scene, RequestBuilder> call, int owner, int editor, int contributor, int viewer) {
-            this(key, call, owner, editor, contributor, viewer, false);
+            this(key, call, owner, editor, contributor, viewer, false, false);
         }
 
         /** The same row, asked while the caller has a review open (a caller who cannot open one has none). */
         static Row withDraft(
                 String key, Function<Scene, RequestBuilder> call, int owner, int editor, int contributor, int viewer) {
-            return new Row(key, call, owner, editor, contributor, viewer, true);
+            return new Row(key, call, owner, editor, contributor, viewer, true, false);
+        }
+
+        /** The same row, asked of an import the plan's owner made. */
+        static Row withBatch(
+                String key, Function<Scene, RequestBuilder> call, int owner, int editor, int contributor, int viewer) {
+            return new Row(key, call, owner, editor, contributor, viewer, false, true);
         }
 
         int expected(Who who) {
@@ -632,6 +640,15 @@ class PlanAuthorizationMatrixIT extends AbstractIntegrationTest {
                         200,
                         200,
                         403),
+                new Row("GET " + IMPORTS, s -> get(IMPORTS, s.cast().plan().getId()), 200, 200, 200, 403),
+                // The import is the owner's: a contributor does not see it, so for them it does not exist.
+                Row.withBatch(
+                        "POST " + IMPORTS + "/{batchId}/undo",
+                        s -> post(IMPORTS + "/{batchId}/undo", s.cast().plan().getId(), s.batchId()),
+                        200,
+                        200,
+                        404,
+                        403),
                 Row.withDraft(
                         "DELETE " + IMPORTS + "/draft",
                         s -> delete(IMPORTS + "/draft", s.cast().plan().getId()),
@@ -846,7 +863,7 @@ class PlanAuthorizationMatrixIT extends AbstractIntegrationTest {
     }
 
     private int statusOf(Row row, Who who) throws Exception {
-        Scene scene = scene(who, row.needsDraft());
+        Scene scene = scene(who, row.needsDraft(), row.needsBatch());
         RequestBuilder call = row.call().apply(scene);
         RequestBuilder signedIn =
                 context -> testAuthHelper.asUser(scene.caller()).postProcessRequest(call.buildRequest(context));
@@ -882,7 +899,7 @@ class PlanAuthorizationMatrixIT extends AbstractIntegrationTest {
         assertThat(covered).as("a matrix row for a route that no longer exists").isSubsetOf(endpoints);
     }
 
-    private Scene scene(Who who, boolean withDraft) throws Exception {
+    private Scene scene(Who who, boolean withDraft, boolean withBatch) throws Exception {
         PlanCast cast = castPlan();
         User target = fixtures.aUser();
         fixtures.addMember(cast.plan(), target, PlanRole.EDITOR);
@@ -950,7 +967,28 @@ class PlanAuthorizationMatrixIT extends AbstractIntegrationTest {
                 invitationId,
                 deletionId,
                 fixtures.aContact(cast.plan(), "Matrix contact").getId(),
-                withDraft ? openDraftAs(caller, cast.plan()) : 0);
+                withDraft ? openDraftAs(caller, cast.plan()) : 0,
+                withBatch ? importBatchOf(cast.owner(), cast.plan()) : 0);
+    }
+
+    /** Imports a one-row file as {@code importer} and answers the id of the batch it recorded. */
+    private long importBatchOf(User importer, Plan plan) {
+        try {
+            openDraftAs(importer, plan);
+            mockMvc.perform(post(IMPORTS + "/draft/commit", plan.getId()).with(testAuthHelper.asUser(importer)))
+                    .andExpect(status().isOk());
+            return objectMapper
+                    .readTree(mockMvc.perform(get(IMPORTS, plan.getId()).with(testAuthHelper.asUser(importer)))
+                            .andReturn()
+                            .getResponse()
+                            .getContentAsString())
+                    .get("content")
+                    .get(0)
+                    .get("id")
+                    .asLong();
+        } catch (Exception e) {
+            throw new IllegalStateException("The matrix could not import a file for the owner.", e);
+        }
     }
 
     /**

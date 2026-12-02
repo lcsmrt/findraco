@@ -357,6 +357,12 @@ public class TransactionExceptions {
         }
     }
 
+    public static class ImportBatchNotFoundException extends DomainException {
+        public ImportBatchNotFoundException(Long id) {
+            super(ProblemType.NOT_FOUND, HttpStatus.NOT_FOUND, "Import " + id + " not found.");
+        }
+    }
+
     public static class ImportBatchAlreadyUndoneException extends DomainException {
         public ImportBatchAlreadyUndoneException() {
             super(ProblemType.IMPORT_BATCH_ALREADY_UNDONE, HttpStatus.CONFLICT, "This import was already undone.");
