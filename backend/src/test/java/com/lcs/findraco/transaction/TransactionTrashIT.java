@@ -16,6 +16,7 @@ import com.lcs.findraco.dashboard.controller.DashboardRoutes;
 import com.lcs.findraco.plan.model.Plan;
 import com.lcs.findraco.plan.model.PlanRole;
 import com.lcs.findraco.support.AbstractIntegrationTest;
+import com.lcs.findraco.transaction.controller.ImportRoutes;
 import com.lcs.findraco.transaction.controller.TransactionRoutes;
 import com.lcs.findraco.transaction.model.TransactionType;
 import com.lcs.findraco.transaction.service.OpenEndedSeriesTopUpService;
@@ -524,8 +525,8 @@ class TransactionTrashIT extends AbstractIntegrationTest {
 
         JsonNode again = importCsv(plan, owner, csv);
 
-        assertThat(again.get("imported").asInt()).isZero();
-        assertThat(again.get("skippedDuplicates").asInt()).isEqualTo(2);
+        assertThat(again.get("created").asInt()).isZero();
+        assertThat(again.get("ignored").asInt()).isEqualTo(2);
         assertThat(listedIds(plan, owner)).hasSize(1);
     }
 
@@ -839,11 +840,14 @@ class TransactionTrashIT extends AbstractIntegrationTest {
         return null;
     }
 
+    /** Opens a draft of the file and commits it as proposed; answers the commit's counts. */
     private JsonNode importCsv(Plan plan, User user, String csv) throws Exception {
         MockMultipartFile file =
                 new MockMultipartFile("file", "nubank.csv", "text/csv", csv.getBytes(StandardCharsets.UTF_8));
+        mockMvc.perform(multipart(ImportRoutes.DRAFT, plan.getId()).file(file).with(testAuthHelper.asUser(user)))
+                .andExpect(status().isCreated());
         MvcResult result = mockMvc.perform(
-                        multipart(TX + "/import", plan.getId()).file(file).with(testAuthHelper.asUser(user)))
+                        post(ImportRoutes.DRAFT + "/commit", plan.getId()).with(testAuthHelper.asUser(user)))
                 .andReturn();
         return objectMapper.readTree(result.getResponse().getContentAsString());
     }

@@ -581,19 +581,6 @@ class PlanAuthorizationMatrixIT extends AbstractIntegrationTest {
                         200,
                         403,
                         403),
-                new Row(
-                        "POST " + TX + "/import",
-                        s -> multipart(TX + "/import", s.cast().plan().getId())
-                                .file(new MockMultipartFile(
-                                        "file",
-                                        "bank.csv",
-                                        "text/csv",
-                                        "date,amount,id,description\n15/07/2026,-50.00,ref-1,Coffee\n"
-                                                .getBytes(StandardCharsets.UTF_8))),
-                        201,
-                        201,
-                        201,
-                        403),
                 // The review of a statement: whoever may create transactions opens and reads their own draft.
                 new Row(
                         "POST " + IMPORTS + "/draft",

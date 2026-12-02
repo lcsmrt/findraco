@@ -34,6 +34,7 @@ import jakarta.persistence.EntityManager;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.time.Clock;
+import java.time.Instant;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -141,6 +142,12 @@ public class ImportDraftService {
         proposeKinds(draft, ctx);
         memory.suggest(ctx, draft.getRows());
         return ImportDraftResponse.from(draft, candidates);
+    }
+
+    /** Deletes the drafts that nobody changed since {@code cutoff}, with their rows; answers how many went. */
+    @Transactional
+    public int deleteUntouchedSince(Instant cutoff) {
+        return draftRepository.deleteUntouchedSince(cutoff);
     }
 
     /** The caller's draft, with the link candidates each row has now. */

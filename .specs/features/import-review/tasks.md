@@ -201,8 +201,8 @@ T14 → T15 → T16
 
 **Done when**:
 
-- [ ] C31 passes
-- [ ] Phase build gate green
+- [x] C31 passes
+- [x] Phase build gate green
 
 **Tests**: integration
 **Gate**: build

@@ -9,6 +9,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import com.lcs.findraco.plan.model.Plan;
 import com.lcs.findraco.plan.model.PlanRole;
 import com.lcs.findraco.support.AbstractIntegrationTest;
+import com.lcs.findraco.transaction.controller.ImportRoutes;
 import com.lcs.findraco.transaction.controller.TransactionRoutes;
 import com.lcs.findraco.user.model.User;
 import java.nio.charset.StandardCharsets;
@@ -55,11 +56,13 @@ class TransactionEntryPathsIT extends AbstractIntegrationTest {
                 16/07/2026,1200.00,nu-ext-2,Salary payment
                 """;
 
-        mockMvc.perform(multipart(TransactionRoutes.TRANSACTION + "/import", plan.getId())
+        mockMvc.perform(multipart(ImportRoutes.DRAFT, plan.getId())
                         .file(new MockMultipartFile(
                                 "file", "nubank.csv", "text/csv", csv.getBytes(StandardCharsets.UTF_8)))
                         .with(testAuthHelper.asUser(owner)))
                 .andExpect(status().isCreated());
+        mockMvc.perform(post(ImportRoutes.DRAFT + "/commit", plan.getId()).with(testAuthHelper.asUser(owner)))
+                .andExpect(status().isOk());
 
         assertThat(count("SELECT COUNT(*) FROM transactions")).isEqualTo(2);
         assertThat(count("SELECT COUNT(*) FROM transactions t WHERE NOT EXISTS "

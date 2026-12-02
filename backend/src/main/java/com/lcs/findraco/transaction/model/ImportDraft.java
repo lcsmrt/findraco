@@ -4,6 +4,7 @@ import com.lcs.findraco.plan.model.Plan;
 import com.lcs.findraco.user.model.User;
 import jakarta.persistence.*;
 import java.math.BigDecimal;
+import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -18,6 +19,9 @@ import org.jspecify.annotations.Nullable;
 @Entity
 @Table(name = "import_drafts")
 public class ImportDraft {
+    /** How long a review waits untouched before it is deleted. */
+    public static final Duration UNTOUCHED_PERIOD = Duration.ofDays(30);
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -68,6 +72,11 @@ public class ImportDraft {
                 List.of(new Share(user, null)));
         rows.add(row);
         return row;
+    }
+
+    /** Drafts last changed at or before this instant are due for deletion when the time is {@code now}. */
+    public static Instant expiryCutoff(Instant now) {
+        return now.minus(UNTOUCHED_PERIOD);
     }
 
     /** The draft changed at {@code now}; it expires from here. */
