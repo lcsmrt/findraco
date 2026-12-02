@@ -132,7 +132,7 @@ T14 → T15 → T16
 
 **Done when**:
 
-- [ ] C16, C17, C18, C19 pass
+- [x] C16, C17, C18, C19 pass
 
 **Tests**: integration
 **Gate**: quick

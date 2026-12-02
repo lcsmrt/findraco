@@ -3,6 +3,7 @@ package com.lcs.findraco.transaction.service;
 import com.lcs.findraco.plan.model.Plan;
 import com.lcs.findraco.plan.service.PlanAuthorization;
 import com.lcs.findraco.plan.service.PlanContext;
+import com.lcs.findraco.plan.service.PlanService;
 import com.lcs.findraco.shared.ratelimit.RateLimit;
 import com.lcs.findraco.shared.ratelimit.RateLimiter;
 import com.lcs.findraco.transaction.config.ImportProperties;
@@ -12,8 +13,11 @@ import com.lcs.findraco.transaction.importer.ImportLimits;
 import com.lcs.findraco.transaction.importer.ImportedRow;
 import com.lcs.findraco.transaction.importer.ParseResult;
 import com.lcs.findraco.transaction.importer.StatementParserRegistry;
+import com.lcs.findraco.transaction.model.ImportAction;
 import com.lcs.findraco.transaction.model.ImportDraft;
+import com.lcs.findraco.transaction.model.ImportDraftRow;
 import com.lcs.findraco.transaction.model.Transaction;
+import com.lcs.findraco.transaction.model.TransactionKind;
 import com.lcs.findraco.transaction.repository.ImportDraftRepository;
 import com.lcs.findraco.transaction.repository.TransactionRepository;
 import com.lcs.findraco.transaction.response.ImportDraftResponse;
@@ -50,6 +54,8 @@ public class ImportDraftService {
     private final EntityManager entityManager;
     private final ImportProperties properties;
     private final ImportLinkMatcher linkMatcher;
+    private final ImportMemory memory;
+    private final PlanService planService;
     private final Clock clock;
 
     public ImportDraftService(
@@ -61,6 +67,8 @@ public class ImportDraftService {
             EntityManager entityManager,
             ImportProperties properties,
             ImportLinkMatcher linkMatcher,
+            ImportMemory memory,
+            PlanService planService,
             Clock clock) {
         this.draftRepository = draftRepository;
         this.transactionRepository = transactionRepository;
@@ -70,6 +78,8 @@ public class ImportDraftService {
         this.entityManager = entityManager;
         this.properties = properties;
         this.linkMatcher = linkMatcher;
+        this.memory = memory;
+        this.planService = planService;
         this.clock = clock;
     }
 
@@ -114,6 +124,8 @@ public class ImportDraftService {
 
         Map<Long, List<Transaction>> candidates = linkMatcher.candidates(plan, draft.getRows());
         linkMatcher.propose(draft.getRows(), candidates);
+        proposeKinds(draft, ctx);
+        memory.suggest(ctx, draft.getRows());
         return ImportDraftResponse.from(draft, candidates);
     }
 
@@ -123,6 +135,22 @@ public class ImportDraftService {
         planAuthorization.requireCanCreateTransaction(ctx.role());
         ImportDraft draft = find(ctx);
         return ImportDraftResponse.from(draft, linkMatcher.candidates(draft.getPlan(), draft.getRows()));
+    }
+
+    /** A card bill payment, or a Pix to or from a member, comes with its kind and no category (AD-030). */
+    private void proposeKinds(ImportDraft draft, PlanContext ctx) {
+        List<String> memberNames = planService.findMemberships(ctx.planId()).stream()
+                .map(membership -> membership.getUser().getName())
+                .toList();
+        for (ImportDraftRow row : draft.getRows()) {
+            if (row.getAction() != ImportAction.IMPORT) {
+                continue;
+            }
+            TransactionKind proposed = NeutralMovementRules.propose(row.getSourceText(), memberNames);
+            if (proposed != null) {
+                row.proposeKind(proposed);
+            }
+        }
     }
 
     private ImportDraft find(PlanContext ctx) {

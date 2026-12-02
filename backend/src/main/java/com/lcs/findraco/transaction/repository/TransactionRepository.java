@@ -127,6 +127,24 @@ public interface TransactionRepository extends JpaRepository<Transaction, Long>,
             @Param("to") LocalDate to,
             @Param("amounts") Collection<BigDecimal> amounts);
 
+    /**
+     * For each of the bank texts, the id of the plan's most recently created active transaction whose bank text is
+     * the same once normalised (trimmed, runs of spaces collapsed, lower case): [the text as asked, the id]. The
+     * expression is the one of the {@code idx_transactions_plan_normalised_source_text} index.
+     */
+    @Query(nativeQuery = true, value = """
+                    SELECT DISTINCT ON (asked.text) asked.text, t.id
+                    FROM unnest(CAST(:texts AS text[])) AS asked(text)
+                    JOIN transactions t
+                      ON t.plan_id = :planId
+                     AND t.deletion_id IS NULL
+                     AND t.source_text IS NOT NULL
+                     AND lower(regexp_replace(btrim(t.source_text), '\\s+', ' ', 'g'))
+                       = lower(regexp_replace(btrim(asked.text), '\\s+', ' ', 'g'))
+                    ORDER BY asked.text, t.id DESC
+                    """)
+    List<Object[]> findRememberedByBankText(@Param("planId") long planId, @Param("texts") String[] texts);
+
     @Query("SELECT ft.sourceRef FROM Transaction ft WHERE ft.plan = :plan AND ft.sourceRef IN :sourceRefs")
     Set<String> findExistingSourceRefs(@Param("plan") Plan plan, @Param("sourceRefs") Collection<String> sourceRefs);
 }
