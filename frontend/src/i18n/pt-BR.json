@@ -405,6 +405,13 @@
     }
   },
   "imports": {
+    "importHistoryView": {
+      "confirmUndo": "As transações que {{fileName}} criou vão para a lixeira e as que ele vinculou voltam como estavam. Desfazer esta importação?",
+      "counts": "{{created}} criadas · {{linked}} vinculadas · {{ignored}} ignoradas",
+      "empty": "Nenhuma importação ainda.",
+      "undo": "Desfazer importação",
+      "undone": "Desfeita"
+    },
     "importReviewView": {
       "actionAlreadyImported": "Já importada",
       "actionIgnore": "Ignorar",
@@ -416,6 +423,22 @@
       "income": "Receita",
       "linkedTo": "Vinculada a {{description}}",
       "suggested": "Sugerido"
+    },
+    "importRowForm": {
+      "descriptionRequired": "Informe uma descrição.",
+      "descriptionTooLong": "A descrição é longa demais.",
+      "linkRequired": "Escolha a transação a vincular.",
+      "peopleRequired": "Escolha ao menos uma pessoa."
+    },
+    "importRowSheet": {
+      "action": "O que fazer",
+      "alreadyImported": "Esta linha já está no plano e não pode ser alterada.",
+      "category": "Categoria",
+      "description": "Descrição",
+      "kind": "Tipo de movimento",
+      "linkTarget": "Vincular a",
+      "people": "Pessoas",
+      "title": "Linha do extrato"
     }
   },
   "notFound": {

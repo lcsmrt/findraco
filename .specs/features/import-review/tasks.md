@@ -288,8 +288,8 @@ T14 → T15 → T16
 
 **Done when**:
 
-- [ ] Stories cover: import row, link row with two candidates, already imported (read only), history with an undone batch; a11y clean
-- [ ] Phase build gate green
+- [x] Stories cover: import row, link row with two candidates, already imported (read only), history with an undone batch; a11y clean
+- [x] Phase build gate green
 
 **Tests**: story per state
 **Gate**: build

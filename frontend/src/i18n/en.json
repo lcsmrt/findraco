@@ -405,6 +405,13 @@
     }
   },
   "imports": {
+    "importHistoryView": {
+      "confirmUndo": "The transactions {{fileName}} created go to the trash and the ones it linked go back as they were. Undo this import?",
+      "counts": "{{created}} created · {{linked}} linked · {{ignored}} ignored",
+      "empty": "No imports yet.",
+      "undo": "Undo import",
+      "undone": "Undone"
+    },
     "importReviewView": {
       "actionAlreadyImported": "Already imported",
       "actionIgnore": "Ignore",
@@ -416,6 +423,22 @@
       "income": "Income",
       "linkedTo": "Linked to {{description}}",
       "suggested": "Suggested"
+    },
+    "importRowForm": {
+      "descriptionRequired": "Enter a description.",
+      "descriptionTooLong": "The description is too long.",
+      "linkRequired": "Choose the transaction to link.",
+      "peopleRequired": "Choose at least one person."
+    },
+    "importRowSheet": {
+      "action": "What to do",
+      "alreadyImported": "This row is already in the plan and cannot be changed.",
+      "category": "Category",
+      "description": "Description",
+      "kind": "Movement kind",
+      "linkTarget": "Link to",
+      "people": "People",
+      "title": "Statement row"
     }
   },
   "notFound": {
