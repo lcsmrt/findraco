@@ -404,6 +404,20 @@
       "unallocated": "{{amount}} unallocated"
     }
   },
+  "imports": {
+    "importReviewView": {
+      "actionAlreadyImported": "Already imported",
+      "actionIgnore": "Ignore",
+      "actionImport": "Import",
+      "actionLink": "Link",
+      "commit": "Import {{toImport}} · ignore {{toIgnore}}",
+      "discard": "Discard",
+      "expense": "Expense",
+      "income": "Income",
+      "linkedTo": "Linked to {{description}}",
+      "suggested": "Suggested"
+    }
+  },
   "notFound": {
     "notFoundView": {
       "backToTheHoard": "Back to the hoard",

@@ -271,7 +271,7 @@ T14 → T15 → T16
 
 **Done when**:
 
-- [ ] Stories cover: mixed actions, suggestions, all already imported; a11y clean
+- [x] Stories cover: mixed actions, suggestions, all already imported; a11y clean
 
 **Tests**: story per state
 **Gate**: quick
