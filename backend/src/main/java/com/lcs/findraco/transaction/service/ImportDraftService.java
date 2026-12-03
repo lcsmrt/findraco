@@ -42,6 +42,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import java.util.stream.Stream;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -177,7 +178,14 @@ public class ImportDraftService {
 
         List<Transaction> candidates =
                 linkMatcher.candidates(plan, List.of(row)).getOrDefault(rowId, List.of());
-        Transaction target = request.action() == ImportAction.LINK ? linkTarget(request, candidates, draft, row) : null;
+        List<Transaction> near = linkMatcher.nearMatches(plan, List.of(row)).getOrDefault(rowId, List.of());
+        Transaction target = request.action() == ImportAction.LINK
+                ? linkTarget(
+                        request,
+                        Stream.concat(candidates.stream(), near.stream()).toList(),
+                        draft,
+                        row)
+                : null;
         Category category = request.categoryId() == null ? null : categoryService.findById(request.categoryId(), ctx);
         List<Share> people = transactionService
                 .requestedSplit(participants(request), SplitMode.EQUAL, TransactionService.KeptParties.NONE, ctx)
@@ -191,11 +199,10 @@ public class ImportDraftService {
                     row, plan, entityManager.getReference(User.class, ctx.userId()), people));
         }
         draft.touch(clock.instant());
-        Map<Long, List<Transaction>> near = linkMatcher.nearMatches(plan, List.of(row));
         return ImportDraftRowResponse.from(
                 row,
                 offered(draft, Map.of(rowId, candidates)).get(rowId),
-                offered(draft, near).get(rowId),
+                offered(draft, Map.of(rowId, near)).get(rowId),
                 today());
     }
 
@@ -221,7 +228,7 @@ public class ImportDraftService {
                 .filter(candidate -> candidate.getId().equals(request.linkTransactionId()))
                 .findFirst()
                 .orElseThrow(() -> new TransactionExceptions.ImportRowInvalidException(
-                        "A link needs one of the row's candidate transactions."));
+                        "A link needs one of the row's candidate or near-match transactions."));
         if (linkedByOtherRows(draft, row).contains(target.getId())) {
             throw new TransactionExceptions.ImportRowInvalidException(
                     "Another row of this import already links that transaction.");

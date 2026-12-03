@@ -81,7 +81,7 @@ T4 → T5 → T6 → T7
 
 **Done when**:
 
-- [ ] C7 passes
+- [x] C7 passes
 
 **Tests**: integration
 **Gate**: quick

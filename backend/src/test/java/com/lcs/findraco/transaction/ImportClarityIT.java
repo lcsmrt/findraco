@@ -4,6 +4,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.lcs.findraco.category.model.Category;
@@ -18,15 +21,21 @@ import com.lcs.findraco.transaction.model.Transaction;
 import com.lcs.findraco.transaction.model.TransactionDetails;
 import com.lcs.findraco.transaction.model.TransactionDraft;
 import com.lcs.findraco.transaction.model.TransactionType;
+import com.lcs.findraco.transaction.repository.TransactionRepository;
 import com.lcs.findraco.user.model.User;
 import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.MediaType;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.mock.web.MockMultipartFile;
+import org.springframework.test.web.servlet.ResultActions;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
@@ -43,6 +52,12 @@ class ImportClarityIT extends AbstractIntegrationTest {
 
     @Autowired
     private ObjectMapper objectMapper;
+
+    @Autowired
+    private TransactionRepository transactionRepository;
+
+    @Autowired
+    private JdbcTemplate jdbc;
 
     @Test
     void linkedRowCarriesTheRecordedTransaction() throws Exception {
@@ -125,6 +140,65 @@ class ImportClarityIT extends AbstractIntegrationTest {
         assertThat(ids(row.get("nearMatches"))).doesNotContain(thirty.getId());
     }
 
+    @Test
+    void nearMatchLinkedElsewhereImportsAsNew() throws Exception {
+        User owner = fixtures.aUser();
+        Plan plan = fixtures.aPlan(owner);
+        Transaction near = existing(plan, owner, "Pagamento de Michael", "6.66", BANK_DAY.plusDays(15));
+        JsonNode draft = open(plan, owner, HEADER + ROW);
+        change(plan, owner, rowId(draft, 0), "LINK", near.getId()).andExpect(status().isOk());
+        jdbc.update("UPDATE transactions SET source_ref = 'nu-elsewhere' WHERE id = ?", near.getId());
+
+        postTo(plan, owner, ImportRoutes.DRAFT + "/commit")
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.created").value(1))
+                .andExpect(jsonPath("$.linked").value(0));
+    }
+
+    @Test
+    void nearMatchIsOfferedAgain() throws Exception {
+        User owner = fixtures.aUser();
+        Plan plan = fixtures.aPlan(owner);
+        Transaction near = existing(plan, owner, "Pagamento de Michael", "6.66", BANK_DAY.plusDays(15));
+        JsonNode draft = open(plan, owner, HEADER + ROW);
+        change(plan, owner, rowId(draft, 0), "LINK", near.getId()).andExpect(status().isOk());
+
+        JsonNode back = objectMapper.readTree(change(plan, owner, rowId(draft, 0), "IMPORT", null)
+                .andExpect(status().isOk())
+                .andReturn()
+                .getResponse()
+                .getContentAsString());
+
+        assertThat(back.get("action").asString()).isEqualTo("IMPORT");
+        assertThat(back.get("linked").isNull()).isTrue();
+        assertThat(ids(back.get("nearMatches"))).containsExactly(near.getId());
+    }
+
+    @Test
+    void chosenNearMatchIsLinked() throws Exception {
+        User owner = fixtures.aUser();
+        Plan plan = fixtures.aPlan(owner);
+        Transaction near = existing(plan, owner, "Pagamento de Michael", "6.66", BANK_DAY.plusDays(15));
+        existing(plan, owner, "Unrelated far one", "6.66", BANK_DAY.plusDays(40));
+        JsonNode draft = open(plan, owner, HEADER + ROW);
+
+        JsonNode chosen = objectMapper.readTree(change(plan, owner, rowId(draft, 0), "LINK", near.getId())
+                .andExpect(status().isOk())
+                .andReturn()
+                .getResponse()
+                .getContentAsString());
+        assertThat(chosen.get("action").asString()).isEqualTo("LINK");
+        assertThat(chosen.get("linked").get("id").asLong()).isEqualTo(near.getId());
+
+        postTo(plan, owner, ImportRoutes.DRAFT + "/commit")
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.created").value(0))
+                .andExpect(jsonPath("$.linked").value(1));
+        Transaction stored = transactionRepository.findById(near.getId()).orElseThrow();
+        assertThat(stored.getStartDate()).isEqualTo(BANK_DAY);
+        assertThat(stored.getSourceRef()).isEqualTo("nu-1");
+    }
+
     private Transaction existing(
             Plan plan,
             User owner,
@@ -182,6 +256,22 @@ class ImportClarityIT extends AbstractIntegrationTest {
         return names;
     }
 
+    private ResultActions change(Plan plan, User caller, long rowId, String action, Long linkId) throws Exception {
+        Map<String, Object> body = new LinkedHashMap<>();
+        body.put("action", action);
+        body.put("description", "Pix Michael");
+        body.put("people", List.of(Map.of("memberId", caller.getId())));
+        body.put("linkTransactionId", linkId);
+        return mockMvc.perform(patch(ImportRoutes.DRAFT + "/rows/{rowId}", plan.getId(), rowId)
+                .with(testAuthHelper.asUser(caller))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(body)));
+    }
+
+    private ResultActions postTo(Plan plan, User caller, String route) throws Exception {
+        return mockMvc.perform(post(route, plan.getId()).with(testAuthHelper.asUser(caller)));
+    }
+
     private JsonNode open(Plan plan, User caller, String csv) throws Exception {
         return objectMapper.readTree(mockMvc.perform(multipart(ImportRoutes.DRAFT, plan.getId())
                         .file(new MockMultipartFile(
@@ -200,5 +290,9 @@ class ImportClarityIT extends AbstractIntegrationTest {
                         .andReturn()
                         .getResponse()
                         .getContentAsString());
+    }
+
+    private static long rowId(JsonNode draft, int index) {
+        return draft.get("rows").get(index).get("id").asLong();
     }
 }
