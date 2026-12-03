@@ -17,7 +17,11 @@ import com.lcs.findraco.plan.model.Plan;
 import com.lcs.findraco.plan.model.PlanRole;
 import com.lcs.findraco.support.AbstractContactMoneyIT;
 import com.lcs.findraco.transaction.controller.TransactionRoutes;
+import com.lcs.findraco.transaction.model.Share;
+import com.lcs.findraco.transaction.model.SplitMode;
 import com.lcs.findraco.transaction.model.Transaction;
+import com.lcs.findraco.transaction.model.TransactionDetails;
+import com.lcs.findraco.transaction.model.TransactionDraft;
 import com.lcs.findraco.transaction.model.TransactionType;
 import com.lcs.findraco.user.model.User;
 import java.math.BigDecimal;
@@ -56,7 +60,23 @@ class RepaymentsIT extends AbstractContactMoneyIT {
         User owner = fixtures.aUser();
         Plan plan = fixtures.aPlan(owner);
         Contact mae = fixtures.aContact(plan, "Mãe");
-        fixtures.aTransaction(plan, owner, new BigDecimal("100.00"), TransactionType.CREDIT);
+        // The owner's own day, so the income is actual for them whatever the server's UTC date is.
+        fixtures.aTransaction(new TransactionDraft(
+                plan,
+                owner,
+                new TransactionDetails(
+                        null,
+                        TransactionType.CREDIT,
+                        new BigDecimal("100.00"),
+                        "Test transaction",
+                        fixtures.today(owner),
+                        null,
+                        null),
+                SplitMode.EQUAL,
+                List.of(new Share(owner, null)),
+                List.of(),
+                null,
+                null));
 
         JsonNode repaid = created(plan, owner, repayment("150.00", mae));
 
@@ -639,7 +659,7 @@ class RepaymentsIT extends AbstractContactMoneyIT {
     }
 
     private JsonNode month(String route, Plan plan, User caller) throws Exception {
-        LocalDate first = today().withDayOfMonth(1);
+        LocalDate first = fixtures.today(caller).withDayOfMonth(1);
         return readBody(mockMvc.perform(get(route, plan.getId())
                         .with(testAuthHelper.asUser(caller))
                         .param("startDate", first.toString())

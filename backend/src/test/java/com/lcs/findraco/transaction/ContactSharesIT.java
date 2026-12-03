@@ -106,6 +106,8 @@ class ContactSharesIT extends AbstractIntegrationTest {
                 categoryRepository.save(Category.create(plan, TransactionType.DEBIT, "Restaurante", null));
         Map<String, Object> request = expense("80.00", "EXACT", member(owner, "40.00"), contact(mae, "40.00"));
         request.put("categoryId", restaurant.getId());
+        // The owner's own day, so the expense is actual for them whatever the server's UTC date is.
+        request.put("startDate", fixtures.today(owner).toString());
         create(plan, owner, request);
 
         JsonNode summary = readBody(period(get(DashboardRoutes.DASHBOARD, plan.getId()), owner));
@@ -432,7 +434,7 @@ class ContactSharesIT extends AbstractIntegrationTest {
     }
 
     private ResultActions period(MockHttpServletRequestBuilder request, User caller) throws Exception {
-        LocalDate first = today().withDayOfMonth(1);
+        LocalDate first = fixtures.today(caller).withDayOfMonth(1);
         return mockMvc.perform(request.with(testAuthHelper.asUser(caller))
                 .param("startDate", first.toString())
                 .param("endDate", first.plusMonths(1).minusDays(1).toString()));
