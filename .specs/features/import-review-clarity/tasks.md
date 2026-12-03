@@ -166,7 +166,7 @@ T4 → T5 → T6 → T7
 
 **Done when**:
 
-- [ ] Phase build gate green
+- [x] Phase build gate green
 
 **Tests**: none
 **Gate**: build
