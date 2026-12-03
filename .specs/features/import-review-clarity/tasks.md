@@ -132,7 +132,7 @@ T4 → T5 → T6 → T7
 
 **Done when**:
 
-- [ ] C10, C11, C12, C13 pass; stories cover matched (same date, moved date, forecast), new (suggested kind, no category), near match; a11y clean
+- [x] C10, C11, C12, C13 pass; stories cover matched (same date, moved date, forecast), new (suggested kind, no category), near match; a11y clean
 
 **Tests**: flow (MSW), story per state
 **Gate**: quick

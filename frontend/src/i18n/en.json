@@ -435,15 +435,21 @@
       "actionIgnore": "Ignore",
       "actionImport": "Import",
       "actionLink": "Link",
+      "becomesConfirmed": "Forecast → confirmed",
       "commit": "Add {{toAdd}} · confirm {{toConfirm}}$t(imports.importReviewView.ignoring, {\"count\": {{toIgnore}} })",
+      "dateMoves": "Date moves to {{date}}",
       "discard": "Discard",
       "expense": "Expense",
       "ignoring_one": " · ignore {{count}}",
       "ignoring_other": " · ignore {{count}}",
       "ignoring_zero": "",
       "income": "Income",
-      "linkedTo": "Linked to {{description}}",
-      "suggested": "Suggested"
+      "isThis": "That's it",
+      "new": "New",
+      "noCategory": "No category · tap to complete",
+      "recorded": "Already recorded",
+      "similarTo": "Similar to {{description}} ({{date}})",
+      "suggestedValue": "{{value}} (suggested)"
     },
     "importRowForm": {
       "descriptionRequired": "Enter a description.",

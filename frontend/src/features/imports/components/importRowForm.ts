@@ -101,3 +101,17 @@ export function toImportRowBody(values: ImportRowFormOutput): ChangeImportRowReq
     linkTransactionId: values.action === "LINK" ? values.linkTransactionId : null,
   };
 }
+
+/** Turns a row into a match of `transactionId`, keeping what the row already says. */
+export function toLinkBody(row: ImportDraftRow, transactionId: number): ChangeImportRowRequest["body"] {
+  return {
+    action: "LINK",
+    description: row.description,
+    categoryId: row.category?.id ?? null,
+    kind: row.kind,
+    people: row.people.map((person) =>
+      person.contactId !== null ? { contactId: person.contactId } : { memberId: person.memberId ?? undefined },
+    ),
+    linkTransactionId: transactionId,
+  };
+}

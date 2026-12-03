@@ -34,6 +34,7 @@ export function ImportPage() {
               rows={draft.rows}
               isCommitting={page.commit.isPending}
               onSelectRow={page.onSelectRow}
+              onLinkNearMatch={page.onLinkNearMatch}
               onCommit={page.onCommit}
               onDiscard={page.onDiscard}
             />

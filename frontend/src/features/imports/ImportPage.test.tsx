@@ -1,4 +1,12 @@
-import type { Category, ImportBatch, ImportDraft, ImportDraftRow, Plan, PlanMember } from "@/api/dtos";
+import type {
+  Category,
+  ImportBatch,
+  ImportDraft,
+  ImportDraftRow,
+  ImportLinkCandidate,
+  Plan,
+  PlanMember,
+} from "@/api/dtos";
 import { categoryHandlers } from "@/api/services/category.handlers";
 import { contactHandlers } from "@/api/services/contact.handlers";
 import { importHandlers } from "@/api/services/import.handlers";
@@ -51,6 +59,18 @@ function row(id: number, overrides: Partial<ImportDraftRow> = {}): ImportDraftRo
     categorySuggested: false,
     peopleSuggested: false,
     touched: false,
+    ...overrides,
+  };
+}
+
+function recorded(overrides: Partial<ImportLinkCandidate> = {}): ImportLinkCandidate {
+  return {
+    id: 90,
+    description: "Táxi",
+    date: "2026-11-03",
+    category: energy,
+    status: "ACTUAL",
+    people: [{ memberId: 1, contactId: null, name: "Ana" }],
     ...overrides,
   };
 }
@@ -116,6 +136,143 @@ describe("ImportPage", () => {
       expect.stringContaining("/transaction"),
     );
     expect(requests.some((request) => request.method === "POST" && request.url.endsWith("/imports/draft"))).toBe(true);
+  });
+
+  it("shows a matched row as the recorded transaction", async () => {
+    const user = userEvent.setup();
+    const matched = row(1, {
+      action: "LINK",
+      sourceText: "Pix UBER BR",
+      description: "Pix UBER BR",
+      linkTransactionId: 90,
+      linked: recorded(),
+      candidates: [recorded()],
+    });
+    renderPage(importHandlers.draft(draftOf([matched])), importHandlers.list(pageOf([])));
+
+    await user.click(await screen.findByRole("button", { name: "Continue review" }));
+
+    const card = await screen.findByRole("button", { name: /Táxi/ });
+    expect(card.textContent).toContain("Already recorded");
+    expect(card.textContent).toContain("Energy");
+    expect(card.textContent).toContain("Ana");
+    // The bank text stays, below the member's own transaction.
+    expect(card.textContent).toContain("Pix UBER BR");
+    expect(card.textContent?.indexOf("Táxi")).toBeLessThan(card.textContent?.indexOf("Pix UBER BR") ?? -1);
+  });
+
+  it("says what a match changes", async () => {
+    const user = userEvent.setup();
+    const moved = row(1, {
+      action: "LINK",
+      date: "2026-11-13",
+      description: "Pix UBER BR",
+      linkTransactionId: 90,
+      linked: recorded({ date: "2026-11-12", status: "FORECAST" }),
+    });
+    const untouched = row(2, {
+      action: "LINK",
+      date: "2026-11-03",
+      description: "Pix MERCADO",
+      linkTransactionId: 91,
+      linked: recorded({ id: 91, description: "Mercado", date: "2026-11-03", status: "ACTUAL" }),
+    });
+    renderPage(importHandlers.draft(draftOf([moved, untouched])), importHandlers.list(pageOf([])));
+
+    await user.click(await screen.findByRole("button", { name: "Continue review" }));
+
+    const changed = await screen.findByRole("button", { name: /Táxi/ });
+    expect(changed.textContent).toContain("Date moves to 13/11/2026");
+    expect(changed.textContent).toContain("Forecast → confirmed");
+    const same = screen.getByRole("button", { name: /Mercado/ });
+    expect(same.textContent).not.toContain("Date moves");
+    expect(same.textContent).not.toContain("→ confirmed");
+  });
+
+  it("shows a new row as the transaction it creates", async () => {
+    const user = userEvent.setup();
+    const bill = row(1, {
+      description: "Pagamento de fatura",
+      kind: "CARD_BILL_PAYMENT",
+      peopleSuggested: true,
+    });
+    const unknown = row(2, { description: "Pix DESCONHECIDO" });
+    const known = row(3, { description: "Enel", category: energy, categorySuggested: true, touched: true });
+    renderPage(importHandlers.draft(draftOf([bill, unknown, known])), importHandlers.list(pageOf([])));
+
+    await user.click(await screen.findByRole("button", { name: "Continue review" }));
+
+    const billCard = await screen.findByRole("button", { name: /Pagamento de fatura/ });
+    expect(billCard.textContent).toContain("New");
+    expect(billCard.textContent).toContain("Card bill (suggested)");
+    expect(billCard.textContent).toContain("Ana (suggested)");
+    expect(billCard.textContent).not.toContain("No category");
+    const unknownCard = screen.getByRole("button", { name: /Pix DESCONHECIDO/ });
+    expect(unknownCard.textContent).toContain("New");
+    expect(unknownCard.textContent).toContain("No category · tap to complete");
+    const knownCard = screen.getByRole("button", { name: /Enel/ });
+    expect(knownCard.textContent).toContain("Energy (suggested)");
+    expect(knownCard.textContent).not.toContain("No category");
+  });
+
+  it("links a near match when the member confirms it", async () => {
+    const user = userEvent.setup();
+    const requests = recordRequests();
+    const near = recorded({ id: 77, description: "Pagamento de Michael", date: "2026-11-29" });
+    const open = row(1, { description: "Pix Michael", date: "2026-11-14", nearMatches: [near] });
+    const linked = row(1, {
+      description: "Pix Michael",
+      date: "2026-11-14",
+      action: "LINK",
+      linkTransactionId: 77,
+      linked: near,
+      nearMatches: [near],
+      touched: true,
+    });
+    renderPage(
+      importHandlers.draft(draftOf([open])),
+      importHandlers.list(pageOf([])),
+      importHandlers.changeRow(linked),
+    );
+
+    await user.click(await screen.findByRole("button", { name: "Continue review" }));
+    expect(await screen.findByText("Similar to Pagamento de Michael (29/11/2026)")).toBeTruthy();
+    // Offering is not linking: nothing was sent yet.
+    expect(requests.some((request) => request.method === "PATCH")).toBe(false);
+    server.use(importHandlers.draft(draftOf([linked], 1)));
+    await user.click(screen.getByRole("button", { name: "That's it" }));
+
+    const card = await screen.findByRole("button", { name: /Pagamento de Michael/ });
+    expect(card.textContent).toContain("Already recorded");
+    expect(screen.queryByText(/Similar to/)).toBeNull();
+    const patch = requests.find((request) => request.method === "PATCH");
+    expect(new URL(patch?.url ?? "").pathname).toBe("/api/findraco/plan/5/imports/draft/rows/1");
+    expect(await patch?.json()).toEqual({
+      action: "LINK",
+      description: "Pix Michael",
+      categoryId: null,
+      kind: null,
+      people: [{ memberId: 1 }],
+      linkTransactionId: 77,
+    });
+  });
+
+  it("stays on the upload screen when the statement has no movements", async () => {
+    const user = userEvent.setup();
+    const requests = recordRequests();
+    renderPage(
+      importHandlers.noDraft(),
+      importHandlers.list(pageOf([])),
+      importHandlers.openRejected(422, "import-file-empty"),
+    );
+
+    await user.upload(await screen.findByLabelText("Statement file"), statementFile());
+
+    await waitFor(() =>
+      expect(requests.some((request) => request.method === "POST" && request.url.endsWith("/imports/draft"))).toBe(true),
+    );
+    expect(screen.queryByRole("button", { name: /^Add / })).toBeNull();
+    expect(screen.getByLabelText("Statement file")).toBeTruthy();
   });
 
   it("saves a row change", async () => {

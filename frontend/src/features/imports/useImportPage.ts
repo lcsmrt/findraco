@@ -16,6 +16,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import type { ImportPageMode } from "./components/ImportPageView";
+import { toLinkBody } from "./components/importRowForm";
 
 /** What the import screen decides: which step it is in, and what each choice does. */
 export function useImportPage() {
@@ -78,6 +79,10 @@ export function useImportPage() {
     changeRow.mutate({ params: { rowId: row.id }, body }, { onSuccess: () => setSelectedRowId(null) });
   }
 
+  function handleLinkNearMatch(row: ImportDraftRow, transactionId: number) {
+    changeRow.mutate({ params: { rowId: row.id }, body: toLinkBody(row, transactionId) });
+  }
+
   return {
     mode,
     draft,
@@ -100,6 +105,7 @@ export function useImportPage() {
     onSelectRow: (row: ImportDraftRow) => setSelectedRowId(row.id),
     onCloseRow: () => setSelectedRowId(null),
     onSaveRow: handleSaveRow,
+    onLinkNearMatch: handleLinkNearMatch,
     onViewTransactions: () => navigate(PATHS.transactions),
     onImportAnother: () => setResult(null),
   };
