@@ -856,6 +856,19 @@
             "format" : "int64",
             "type" : [ "integer", "null" ]
           },
+          "linked" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/ImportLinkCandidateResponse"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "nearMatches" : {
+            "items" : {
+              "$ref" : "#/components/schemas/ImportLinkCandidateResponse"
+            },
+            "type" : "array"
+          },
           "people" : {
             "items" : {
               "$ref" : "#/components/schemas/ImportPersonResponse"
@@ -879,7 +892,7 @@
             "$ref" : "#/components/schemas/TransactionType"
           }
         },
-        "required" : [ "action", "amount", "candidates", "categorySuggested", "date", "description", "id", "people", "peopleSuggested", "position", "sourceText", "touched", "type" ],
+        "required" : [ "action", "amount", "candidates", "categorySuggested", "date", "description", "id", "nearMatches", "people", "peopleSuggested", "position", "sourceText", "touched", "type" ],
         "type" : "object"
       },
       "ImportLinkCandidateResponse" : {
@@ -901,9 +914,18 @@
           "id" : {
             "format" : "int64",
             "type" : "integer"
+          },
+          "people" : {
+            "items" : {
+              "$ref" : "#/components/schemas/ImportPersonResponse"
+            },
+            "type" : "array"
+          },
+          "status" : {
+            "$ref" : "#/components/schemas/TransactionStatus"
           }
         },
-        "required" : [ "date", "description", "id" ],
+        "required" : [ "date", "description", "id", "people", "status" ],
         "type" : "object"
       },
       "ImportPersonRequest" : {

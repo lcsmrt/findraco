@@ -35,6 +35,7 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.time.Clock;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -142,7 +143,7 @@ public class ImportDraftService {
         linkMatcher.propose(draft.getRows(), candidates);
         proposeKinds(draft, ctx);
         memory.suggest(ctx, draft.getRows());
-        return ImportDraftResponse.from(draft, offered(draft, candidates));
+        return draftResponse(draft, candidates);
     }
 
     /** Deletes the drafts that nobody changed since {@code cutoff}, with their rows; answers how many went. */
@@ -156,8 +157,7 @@ public class ImportDraftService {
     public ImportDraftResponse get(PlanContext ctx) {
         planAuthorization.requireCanCreateTransaction(ctx.role());
         ImportDraft draft = find(ctx);
-        return ImportDraftResponse.from(
-                draft, offered(draft, linkMatcher.candidates(draft.getPlan(), draft.getRows())));
+        return draftResponse(draft, linkMatcher.candidates(draft.getPlan(), draft.getRows()));
     }
 
     /**
@@ -191,8 +191,21 @@ public class ImportDraftService {
                     row, plan, entityManager.getReference(User.class, ctx.userId()), people));
         }
         draft.touch(clock.instant());
+        Map<Long, List<Transaction>> near = linkMatcher.nearMatches(plan, List.of(row));
         return ImportDraftRowResponse.from(
-                row, offered(draft, Map.of(rowId, candidates)).get(rowId));
+                row,
+                offered(draft, Map.of(rowId, candidates)).get(rowId),
+                offered(draft, near).get(rowId),
+                today());
+    }
+
+    private ImportDraftResponse draftResponse(ImportDraft draft, Map<Long, List<Transaction>> candidates) {
+        Map<Long, List<Transaction>> near = linkMatcher.nearMatches(draft.getPlan(), draft.getRows());
+        return ImportDraftResponse.from(draft, offered(draft, candidates), offered(draft, near), today());
+    }
+
+    private LocalDate today() {
+        return LocalDate.now(clock);
     }
 
     /** Deletes the caller's draft and its rows. */

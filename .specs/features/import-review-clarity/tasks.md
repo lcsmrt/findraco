@@ -64,7 +64,7 @@ T4 → T5 → T6 → T7
 
 **Done when**:
 
-- [ ] C1, C2, C3, C4, C5, C6 pass
+- [x] C1, C2, C3, C4, C5, C6 pass
 
 **Tests**: integration
 **Gate**: quick
