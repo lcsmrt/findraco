@@ -11,6 +11,12 @@ const componentPath = "src/components/ConfigProbe.tsx";
 
 type LintConfig = Awaited<ReturnType<ESLint["calculateConfigForFile"]>>;
 
+/** A rule's resolved entry, `[severity, ...options]`, or `[]` when the file does not get the rule. */
+function ruleEntry(config: LintConfig, rule: string): unknown[] {
+  const entry: unknown = config?.rules?.[rule];
+  return Array.isArray(entry) ? entry : [];
+}
+
 // The first call imports the whole plugin stack, which can take several seconds while the unit
 // project runs in parallel; ESLint caches the loaded config for every later call.
 beforeAll(async () => {
@@ -131,11 +137,10 @@ describe("eslint.config.js", () => {
     const api = "@/api/*";
 
     function fragmentsOf(config: LintConfig): string[] {
-      const [severity, options] = config.rules["no-restricted-imports"] ?? [];
+      const [severity, options] = ruleEntry(config, "no-restricted-imports");
       if (severity !== 2) return [];
-      return options.patterns.map(
-        (pattern: { group?: string[]; regex?: string }) => pattern.regex ?? pattern.group?.join(","),
-      );
+      const { patterns } = options as { patterns: { group?: string[]; regex?: string }[] };
+      return patterns.map((pattern) => pattern.regex ?? pattern.group?.join(",") ?? "");
     }
 
     // One path per block of the import table, tests included: a block that drops a fragment goes red.
@@ -175,9 +180,9 @@ describe("eslint.config.js", () => {
 
   describe("syntax layers", () => {
     function syntaxMessages(config: LintConfig): string[] {
-      const [severity, ...selectors] = config.rules["no-restricted-syntax"] ?? [];
+      const [severity, ...selectors] = ruleEntry(config, "no-restricted-syntax");
       if (severity !== 2) return [];
-      return selectors.map((entry: { message: string }) => entry.message);
+      return (selectors as { message: string }[]).map((entry) => entry.message);
     }
 
     // One path per block of the syntax table: a later block that forgot a fragment would silently drop

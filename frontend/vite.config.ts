@@ -8,6 +8,7 @@ import path from "path";
 import { fileURLToPath } from "node:url";
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
+import { playwright } from "@vitest/browser-playwright";
 import { storybookTest } from "@storybook/addon-vitest/vitest-plugin";
 import { VitePWA } from "vite-plugin-pwa";
 import { criticalModules } from "./scripts/testTable.ts";
@@ -196,7 +197,7 @@ export default defineConfig({
           browser: {
             enabled: true,
             headless: true,
-            provider: "playwright",
+            provider: playwright(),
             instances: [
               {
                 browser: "chromium",
