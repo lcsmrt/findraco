@@ -85,6 +85,7 @@ export type ProblemType =
   | "import-draft-exists"
   | "import-draft-not-found"
   | "import-row-invalid"
+  | "import-file-empty"
   | "import-batch-already-undone"
   | "restore-source-ref-taken"
   | "csv-unknown-format"

@@ -123,6 +123,9 @@ public class ImportDraftService {
             List<ImportError> listed = capped ? parsed.errors().subList(0, properties.maxErrors()) : parsed.errors();
             throw new TransactionExceptions.ImportRowsInvalidException(List.copyOf(listed), capped);
         }
+        if (parsed.rows().isEmpty()) {
+            throw new TransactionExceptions.ImportFileEmptyException();
+        }
 
         Set<String> stored = transactionRepository.findExistingSourceRefs(
                 plan,

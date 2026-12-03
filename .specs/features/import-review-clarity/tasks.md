@@ -98,7 +98,7 @@ T4 → T5 → T6 → T7
 
 **Done when**:
 
-- [ ] C8 passes; phase build gate green
+- [x] C8 passes; phase build gate green
 
 **Tests**: integration
 **Gate**: build

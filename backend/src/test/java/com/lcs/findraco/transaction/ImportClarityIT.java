@@ -199,6 +199,22 @@ class ImportClarityIT extends AbstractIntegrationTest {
         assertThat(stored.getSourceRef()).isEqualTo("nu-1");
     }
 
+    @Test
+    void emptyStatementIsRefused() throws Exception {
+        User owner = fixtures.aUser();
+        Plan plan = fixtures.aPlan(owner);
+
+        mockMvc.perform(multipart(ImportRoutes.DRAFT, plan.getId())
+                        .file(new MockMultipartFile(
+                                "file", "nubank.csv", "text/csv", HEADER.getBytes(StandardCharsets.UTF_8)))
+                        .with(testAuthHelper.asUser(owner)))
+                .andExpect(status().isUnprocessableContent())
+                .andExpect(jsonPath("$.type").value("urn:findraco:problem:import-file-empty"));
+
+        mockMvc.perform(get(ImportRoutes.DRAFT, plan.getId()).with(testAuthHelper.asUser(owner)))
+                .andExpect(status().isNotFound());
+    }
+
     private Transaction existing(
             Plan plan,
             User owner,

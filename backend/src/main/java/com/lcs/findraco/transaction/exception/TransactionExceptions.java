@@ -331,6 +331,16 @@ public class TransactionExceptions {
         }
     }
 
+    public static class ImportFileEmptyException extends DomainException {
+        public ImportFileEmptyException() {
+            super(
+                    ProblemType.IMPORT_FILE_EMPTY,
+                    HttpStatus.UNPROCESSABLE_CONTENT,
+                    "file",
+                    "The statement has no movements.");
+        }
+    }
+
     public static class ImportDraftExistsException extends DomainException {
         public ImportDraftExistsException() {
             super(

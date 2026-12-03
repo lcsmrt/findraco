@@ -739,6 +739,7 @@
     "import-batch-already-undone": "This import was already undone.",
     "restore-source-ref-taken": "These transactions were imported again since they were deleted, so they cannot be restored.",
     "import-draft-exists": "You already have an import in review. Continue it or discard it first.",
+    "import-file-empty": "This statement has no movements.",
     "import-draft-not-found": "There is no import in review.",
     "import-line-invalid": "The file has invalid lines, so nothing was imported. Fix them and try again.",
     "import-row-invalid": "This row cannot be changed that way.",

@@ -739,6 +739,7 @@
     "import-batch-already-undone": "Esta importação já foi desfeita.",
     "restore-source-ref-taken": "Estas transações foram importadas de novo depois de excluídas, então não podem ser restauradas.",
     "import-draft-exists": "Você já tem uma importação em revisão. Continue ou descarte antes de enviar outro arquivo.",
+    "import-file-empty": "Este extrato não tem movimentações.",
     "import-draft-not-found": "Não há importação em revisão.",
     "import-line-invalid": "O arquivo tem linhas inválidas, então nada foi importado. Corrija-as e tente novamente.",
     "import-row-invalid": "Esta linha não pode ser alterada assim.",
