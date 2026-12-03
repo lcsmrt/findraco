@@ -187,6 +187,9 @@ Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -Dit
 **C4** - With four qualifying transactions the row lists the three closest dates, closest first (IRC-23, P3 AC 4)
 Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -Dit.test='ImportClarityIT#nearMatchesAreTheThreeClosest' -Dsurefire.skip=true
 
+**C17** - A near match that another row of the import already links is not offered, and the row still lists the next three closest (IRC-20, IRC-23, P3 AC 1 + AC 4)
+Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -Dit.test='ImportClarityIT#nearMatchesSkipTheTargetOfAnotherRow' -Dsurefire.skip=true
+
 **C5** - A near match chosen and then linked by another commit makes the row import as new (IRC-50, edge)
 Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -Dit.test='ImportClarityIT#nearMatchLinkedElsewhereImportsAsNew' -Dsurefire.skip=true
 

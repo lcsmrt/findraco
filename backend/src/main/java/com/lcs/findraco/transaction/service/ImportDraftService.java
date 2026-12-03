@@ -181,7 +181,8 @@ public class ImportDraftService {
 
         List<Transaction> candidates =
                 linkMatcher.candidates(plan, List.of(row)).getOrDefault(rowId, List.of());
-        List<Transaction> near = linkMatcher.nearMatches(plan, List.of(row)).getOrDefault(rowId, List.of());
+        List<Transaction> near =
+                linkMatcher.nearMatches(plan, List.of(row), takenByRow(draft)).getOrDefault(rowId, List.of());
         Transaction target = request.action() == ImportAction.LINK
                 ? linkTarget(
                         request,
@@ -210,7 +211,8 @@ public class ImportDraftService {
     }
 
     private ImportDraftResponse draftResponse(ImportDraft draft, Map<Long, List<Transaction>> candidates) {
-        Map<Long, List<Transaction>> near = linkMatcher.nearMatches(draft.getPlan(), draft.getRows());
+        Map<Long, List<Transaction>> near =
+                linkMatcher.nearMatches(draft.getPlan(), draft.getRows(), takenByRow(draft));
         return ImportDraftResponse.from(draft, offered(draft, candidates), offered(draft, near), today());
     }
 
@@ -251,6 +253,12 @@ public class ImportDraftService {
                             .toList());
         }
         return offered;
+    }
+
+    private static Map<Long, Set<Long>> takenByRow(ImportDraft draft) {
+        Map<Long, Set<Long>> taken = new HashMap<>();
+        draft.getRows().forEach(row -> taken.put(row.getId(), linkedByOtherRows(draft, row)));
+        return taken;
     }
 
     private static Set<Long> linkedByOtherRows(ImportDraft draft, ImportDraftRow row) {

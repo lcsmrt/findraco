@@ -141,6 +141,22 @@ class ImportClarityIT extends AbstractIntegrationTest {
     }
 
     @Test
+    void nearMatchesSkipTheTargetOfAnotherRow() throws Exception {
+        User owner = fixtures.aUser();
+        Plan plan = fixtures.aPlan(owner);
+        Transaction five = existing(plan, owner, "d5", "6.66", BANK_DAY.plusDays(5));
+        Transaction ten = existing(plan, owner, "d10", "6.66", BANK_DAY.plusDays(10));
+        Transaction twenty = existing(plan, owner, "d20", "6.66", BANK_DAY.plusDays(20));
+        Transaction twentyFive = existing(plan, owner, "d25", "6.66", BANK_DAY.plusDays(25));
+
+        JsonNode draft = open(plan, owner, HEADER + ROW + "19/11/2026,-6.66,nu-2,Pix Outro\n");
+
+        JsonNode first = draft.get("rows").get(0);
+        assertThat(draft.get("rows").get(1).get("linked").get("id").asLong()).isEqualTo(five.getId());
+        assertThat(ids(first.get("nearMatches"))).containsExactly(ten.getId(), twenty.getId(), twentyFive.getId());
+    }
+
+    @Test
     void nearMatchLinkedElsewhereImportsAsNew() throws Exception {
         User owner = fixtures.aUser();
         Plan plan = fixtures.aPlan(owner);

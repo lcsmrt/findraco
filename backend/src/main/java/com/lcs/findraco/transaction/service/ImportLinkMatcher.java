@@ -76,10 +76,12 @@ public class ImportLinkMatcher {
     /**
      * The transactions a row could be offered when none is within the window: same type and amount, {@value
      * #NEAR_FROM_DAYS} to {@value #NEAR_TO_DAYS} days away, no bank data, not in the trash. Closest first, at most
-     * {@value #NEAR_LIMIT}; a row with none has no entry. Never proposed as a link: round, repeated amounts would link
+     * {@value #NEAR_LIMIT} after dropping the ones in {@code takenByRow} (the targets of other rows); a row with none
+     * has no entry. Never proposed as a link: round, repeated amounts would link
      * the wrong transaction.
      */
-    public Map<Long, List<Transaction>> nearMatches(Plan plan, List<ImportDraftRow> rows) {
+    public Map<Long, List<Transaction>> nearMatches(
+            Plan plan, List<ImportDraftRow> rows, Map<Long, Set<Long>> takenByRow) {
         // SPEC_DEVIATION: computed for LINK rows too, not only IMPORT rows.
         // Reason: the sheet of a matched row lists near matches (P5 AC2) and a LINK row may be re-pointed to one (T2).
         List<ImportDraftRow> linkable = rows.stream()
@@ -104,7 +106,9 @@ public class ImportLinkMatcher {
 
         Map<Long, List<Transaction>> near = new HashMap<>();
         for (ImportDraftRow row : linkable) {
+            Set<Long> taken = takenByRow.getOrDefault(row.getId(), Set.of());
             List<Transaction> matching = nearby.stream()
+                    .filter(transaction -> !taken.contains(transaction.getId()))
                     .filter(transaction -> transaction.getType() == row.type()
                             && transaction.getAmount().compareTo(row.getAmount().abs()) == 0
                             && distance(transaction, row) >= NEAR_FROM_DAYS
