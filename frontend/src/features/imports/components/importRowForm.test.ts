@@ -2,9 +2,11 @@ import { describe, expect, it } from "vitest";
 import type { ImportDraftRow } from "@/api/dtos";
 import {
   importRowFormSchema,
+  linkChoices,
   personOptions,
   toImportRowBody,
   toImportRowFormValues,
+  toKeptBody,
   withoutContacts,
 } from "./importRowForm";
 
@@ -24,7 +26,9 @@ const row: ImportDraftRow = {
     { memberId: null, contactId: 3, name: "Rui" },
   ],
   linkTransactionId: 90,
-  candidates: [{ id: 90, description: "Energy bill", date: "2026-11-02", category: null }],
+  linked: null,
+  nearMatches: [],
+  candidates: [{ id: 90, description: "Energy bill", date: "2026-11-02", category: null, status: "ACTUAL", people: [] }],
   categorySuggested: false,
   peopleSuggested: false,
   touched: false,
@@ -105,5 +109,28 @@ describe("importRowForm", () => {
 
     expect(withoutContacts(["member:7", "contact:3"], options)).toEqual(["member:7"]);
     expect(withoutContacts(["contact:3"], options)).toEqual(["member:7"]);
+  });
+
+  it("keeps what the row says when only its action and target change", () => {
+    expect(toKeptBody(row, "IGNORE", null)).toEqual({
+      action: "IGNORE",
+      description: "Pix ENEL",
+      categoryId: 4,
+      kind: null,
+      people: [{ memberId: 7 }, { contactId: 3 }],
+      linkTransactionId: null,
+    });
+    expect(toKeptBody(row, "LINK", 91)).toMatchObject({ action: "LINK", linkTransactionId: 91 });
+  });
+
+  it("lists each transaction a row may confirm once: its own, its candidates, then its near matches", () => {
+    const own = { id: 90, description: "A", date: "2026-11-02", category: null, status: "ACTUAL" as const, people: [] };
+    const other = { ...own, id: 91, description: "B" };
+    const near = { ...own, id: 77, description: "C" };
+
+    const choices = linkChoices({ ...row, linked: own, candidates: [own, other], nearMatches: [near, other] });
+
+    expect(choices.map((choice) => choice.id)).toEqual([90, 91, 77]);
+    expect(linkChoices({ ...row, linked: null, candidates: [], nearMatches: [] })).toEqual([]);
   });
 });

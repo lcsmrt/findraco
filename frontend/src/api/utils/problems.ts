@@ -89,6 +89,7 @@ const PROBLEM_COPY = {
   "import-draft-exists": "problems.import-draft-exists",
   "import-draft-not-found": "problems.import-draft-not-found",
   "import-row-invalid": "problems.import-row-invalid",
+  "import-file-empty": "problems.import-file-empty",
   "import-batch-already-undone": "problems.import-batch-already-undone",
   "restore-source-ref-taken": "problems.restore-source-ref-taken",
   "csv-unknown-format": "problems.csv-unknown-format",

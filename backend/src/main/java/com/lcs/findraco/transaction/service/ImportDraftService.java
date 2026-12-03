@@ -35,12 +35,14 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.time.Clock;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import java.util.stream.Stream;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -121,6 +123,9 @@ public class ImportDraftService {
             List<ImportError> listed = capped ? parsed.errors().subList(0, properties.maxErrors()) : parsed.errors();
             throw new TransactionExceptions.ImportRowsInvalidException(List.copyOf(listed), capped);
         }
+        if (parsed.rows().isEmpty()) {
+            throw new TransactionExceptions.ImportFileEmptyException();
+        }
 
         Set<String> stored = transactionRepository.findExistingSourceRefs(
                 plan,
@@ -142,7 +147,7 @@ public class ImportDraftService {
         linkMatcher.propose(draft.getRows(), candidates);
         proposeKinds(draft, ctx);
         memory.suggest(ctx, draft.getRows());
-        return ImportDraftResponse.from(draft, offered(draft, candidates));
+        return draftResponse(draft, candidates);
     }
 
     /** Deletes the drafts that nobody changed since {@code cutoff}, with their rows; answers how many went. */
@@ -156,8 +161,7 @@ public class ImportDraftService {
     public ImportDraftResponse get(PlanContext ctx) {
         planAuthorization.requireCanCreateTransaction(ctx.role());
         ImportDraft draft = find(ctx);
-        return ImportDraftResponse.from(
-                draft, offered(draft, linkMatcher.candidates(draft.getPlan(), draft.getRows())));
+        return draftResponse(draft, linkMatcher.candidates(draft.getPlan(), draft.getRows()));
     }
 
     /**
@@ -177,7 +181,15 @@ public class ImportDraftService {
 
         List<Transaction> candidates =
                 linkMatcher.candidates(plan, List.of(row)).getOrDefault(rowId, List.of());
-        Transaction target = request.action() == ImportAction.LINK ? linkTarget(request, candidates, draft, row) : null;
+        List<Transaction> near =
+                linkMatcher.nearMatches(plan, List.of(row), takenByRow(draft)).getOrDefault(rowId, List.of());
+        Transaction target = request.action() == ImportAction.LINK
+                ? linkTarget(
+                        request,
+                        Stream.concat(candidates.stream(), near.stream()).toList(),
+                        draft,
+                        row)
+                : null;
         Category category = request.categoryId() == null ? null : categoryService.findById(request.categoryId(), ctx);
         List<Share> people = transactionService
                 .requestedSplit(participants(request), SplitMode.EQUAL, TransactionService.KeptParties.NONE, ctx)
@@ -192,7 +204,20 @@ public class ImportDraftService {
         }
         draft.touch(clock.instant());
         return ImportDraftRowResponse.from(
-                row, offered(draft, Map.of(rowId, candidates)).get(rowId));
+                row,
+                offered(draft, Map.of(rowId, candidates)).get(rowId),
+                offered(draft, Map.of(rowId, near)).get(rowId),
+                today());
+    }
+
+    private ImportDraftResponse draftResponse(ImportDraft draft, Map<Long, List<Transaction>> candidates) {
+        Map<Long, List<Transaction>> near =
+                linkMatcher.nearMatches(draft.getPlan(), draft.getRows(), takenByRow(draft));
+        return ImportDraftResponse.from(draft, offered(draft, candidates), offered(draft, near), today());
+    }
+
+    private LocalDate today() {
+        return LocalDate.now(clock);
     }
 
     /** Deletes the caller's draft and its rows. */
@@ -208,7 +233,7 @@ public class ImportDraftService {
                 .filter(candidate -> candidate.getId().equals(request.linkTransactionId()))
                 .findFirst()
                 .orElseThrow(() -> new TransactionExceptions.ImportRowInvalidException(
-                        "A link needs one of the row's candidate transactions."));
+                        "A link needs one of the row's candidate or near-match transactions."));
         if (linkedByOtherRows(draft, row).contains(target.getId())) {
             throw new TransactionExceptions.ImportRowInvalidException(
                     "Another row of this import already links that transaction.");
@@ -228,6 +253,12 @@ public class ImportDraftService {
                             .toList());
         }
         return offered;
+    }
+
+    private static Map<Long, Set<Long>> takenByRow(ImportDraft draft) {
+        Map<Long, Set<Long>> taken = new HashMap<>();
+        draft.getRows().forEach(row -> taken.put(row.getId(), linkedByOtherRows(draft, row)));
+        return taken;
     }
 
     private static Set<Long> linkedByOtherRows(ImportDraft draft, ImportDraftRow row) {

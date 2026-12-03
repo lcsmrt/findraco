@@ -433,14 +433,21 @@
     "importReviewView": {
       "actionAlreadyImported": "Já importada",
       "actionIgnore": "Ignorar",
-      "actionImport": "Importar",
-      "actionLink": "Vincular",
-      "commit": "Importar {{toImport}} · ignorar {{toIgnore}}",
+      "becomesConfirmed": "previsto → confirmado",
+      "commit": "Adicionar {{toAdd}} · confirmar {{toConfirm}}$t(imports.importReviewView.ignoring, {\"count\": {{toIgnore}} })",
+      "dateMoves": "data vai para {{date}}",
       "discard": "Descartar",
       "expense": "Despesa",
+      "ignoring_one": " · ignorar {{count}}",
+      "ignoring_other": " · ignorar {{count}}",
+      "ignoring_zero": "",
       "income": "Receita",
-      "linkedTo": "Vinculada a {{description}}",
-      "suggested": "Sugerido"
+      "isThis": "É esse",
+      "new": "Novo",
+      "noCategory": "Sem categoria · toque para completar",
+      "recorded": "Já registrado",
+      "similarTo": "Parecido com {{description}} ({{date}})",
+      "suggestedValue": "{{value}} (sugerido)"
     },
     "importRowForm": {
       "descriptionRequired": "Informe uma descrição.",
@@ -450,6 +457,7 @@
     },
     "importRowSheet": {
       "action": "O que fazer",
+      "addAsNew": "Não é este, adicionar como novo",
       "alreadyImported": "Esta linha já está no plano e não pode ser alterada.",
       "category": "Categoria",
       "description": "Descrição",
@@ -739,6 +747,7 @@
     "import-batch-already-undone": "Esta importação já foi desfeita.",
     "restore-source-ref-taken": "Estas transações foram importadas de novo depois de excluídas, então não podem ser restauradas.",
     "import-draft-exists": "Você já tem uma importação em revisão. Continue ou descarte antes de enviar outro arquivo.",
+    "import-file-empty": "Este extrato não tem movimentações.",
     "import-draft-not-found": "Não há importação em revisão.",
     "import-line-invalid": "O arquivo tem linhas inválidas, então nada foi importado. Corrija-as e tente novamente.",
     "import-row-invalid": "Esta linha não pode ser alterada assim.",

@@ -433,14 +433,21 @@
     "importReviewView": {
       "actionAlreadyImported": "Already imported",
       "actionIgnore": "Ignore",
-      "actionImport": "Import",
-      "actionLink": "Link",
-      "commit": "Import {{toImport}} · ignore {{toIgnore}}",
+      "becomesConfirmed": "Forecast → confirmed",
+      "commit": "Add {{toAdd}} · confirm {{toConfirm}}$t(imports.importReviewView.ignoring, {\"count\": {{toIgnore}} })",
+      "dateMoves": "Date moves to {{date}}",
       "discard": "Discard",
       "expense": "Expense",
+      "ignoring_one": " · ignore {{count}}",
+      "ignoring_other": " · ignore {{count}}",
+      "ignoring_zero": "",
       "income": "Income",
-      "linkedTo": "Linked to {{description}}",
-      "suggested": "Suggested"
+      "isThis": "That's it",
+      "new": "New",
+      "noCategory": "No category · tap to complete",
+      "recorded": "Already recorded",
+      "similarTo": "Similar to {{description}} ({{date}})",
+      "suggestedValue": "{{value}} (suggested)"
     },
     "importRowForm": {
       "descriptionRequired": "Enter a description.",
@@ -450,6 +457,7 @@
     },
     "importRowSheet": {
       "action": "What to do",
+      "addAsNew": "Not this one, add as new",
       "alreadyImported": "This row is already in the plan and cannot be changed.",
       "category": "Category",
       "description": "Description",
@@ -739,6 +747,7 @@
     "import-batch-already-undone": "This import was already undone.",
     "restore-source-ref-taken": "These transactions were imported again since they were deleted, so they cannot be restored.",
     "import-draft-exists": "You already have an import in review. Continue it or discard it first.",
+    "import-file-empty": "This statement has no movements.",
     "import-draft-not-found": "There is no import in review.",
     "import-line-invalid": "The file has invalid lines, so nothing was imported. Fix them and try again.",
     "import-row-invalid": "This row cannot be changed that way.",

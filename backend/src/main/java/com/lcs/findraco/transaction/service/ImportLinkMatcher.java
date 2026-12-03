@@ -25,6 +25,9 @@ import org.springframework.stereotype.Component;
 public class ImportLinkMatcher {
 
     private static final int WINDOW_DAYS = 3;
+    private static final int NEAR_FROM_DAYS = 4;
+    private static final int NEAR_TO_DAYS = 30;
+    private static final int NEAR_LIMIT = 3;
 
     private final TransactionRepository transactionRepository;
 
@@ -68,6 +71,57 @@ public class ImportLinkMatcher {
             }
         }
         return candidates;
+    }
+
+    /**
+     * The transactions a row could be offered when none is within the window: same type and amount, {@value
+     * #NEAR_FROM_DAYS} to {@value #NEAR_TO_DAYS} days away, no bank data, not in the trash. Closest first, at most
+     * {@value #NEAR_LIMIT} after dropping the ones in {@code takenByRow} (the targets of other rows); a row with none
+     * has no entry. Never proposed as a link: round, repeated amounts would link
+     * the wrong transaction.
+     */
+    public Map<Long, List<Transaction>> nearMatches(
+            Plan plan, List<ImportDraftRow> rows, Map<Long, Set<Long>> takenByRow) {
+        // SPEC_DEVIATION: computed for LINK rows too, not only IMPORT rows.
+        // Reason: the sheet of a matched row lists near matches (P5 AC2) and a LINK row may be re-pointed to one (T2).
+        List<ImportDraftRow> linkable = rows.stream()
+                .filter(row -> row.getAction() != ImportAction.ALREADY_IMPORTED)
+                .toList();
+        if (linkable.isEmpty()) {
+            return Map.of();
+        }
+        LocalDate from = linkable.stream()
+                .map(ImportDraftRow::getDate)
+                .min(Comparator.naturalOrder())
+                .orElseThrow()
+                .minusDays(NEAR_TO_DAYS);
+        LocalDate to = linkable.stream()
+                .map(ImportDraftRow::getDate)
+                .max(Comparator.naturalOrder())
+                .orElseThrow()
+                .plusDays(NEAR_TO_DAYS);
+        Set<BigDecimal> amounts = new HashSet<>();
+        linkable.forEach(row -> amounts.add(row.getAmount().abs()));
+        List<Transaction> nearby = transactionRepository.findLinkCandidates(plan, from, to, amounts);
+
+        Map<Long, List<Transaction>> near = new HashMap<>();
+        for (ImportDraftRow row : linkable) {
+            Set<Long> taken = takenByRow.getOrDefault(row.getId(), Set.of());
+            List<Transaction> matching = nearby.stream()
+                    .filter(transaction -> !taken.contains(transaction.getId()))
+                    .filter(transaction -> transaction.getType() == row.type()
+                            && transaction.getAmount().compareTo(row.getAmount().abs()) == 0
+                            && distance(transaction, row) >= NEAR_FROM_DAYS
+                            && distance(transaction, row) <= NEAR_TO_DAYS)
+                    .sorted(Comparator.comparingLong((Transaction transaction) -> distance(transaction, row))
+                            .thenComparing(Transaction::getId))
+                    .limit(NEAR_LIMIT)
+                    .toList();
+            if (!matching.isEmpty()) {
+                near.put(row.getId(), matching);
+            }
+        }
+        return near;
     }
 
     /**

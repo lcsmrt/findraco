@@ -107,6 +107,7 @@ public enum ProblemType {
     IMPORT_DRAFT_EXISTS("import-draft-exists"),
     IMPORT_DRAFT_NOT_FOUND("import-draft-not-found"),
     IMPORT_ROW_INVALID("import-row-invalid"),
+    IMPORT_FILE_EMPTY("import-file-empty"),
     IMPORT_BATCH_ALREADY_UNDONE("import-batch-already-undone"),
     RESTORE_SOURCE_REF_TAKEN("restore-source-ref-taken");
 
