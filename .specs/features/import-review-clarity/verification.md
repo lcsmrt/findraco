@@ -1,7 +1,7 @@
 # Import Review Clarity verification
 
-**Verdict**: FAIL
-**Proofs**: `proofs.md` at 63e77532
+**Verdict**: PASS (re-check of the fix pass at 3f54ca9f: findings 1-4 closed, no new finding)
+**Proofs**: `proofs.md` at 3f54ca9f (first round at 63e77532)
 **Verifier**: independent sub-agent (author != verifier)
 
 ## Checks
@@ -9,21 +9,24 @@
 | Check | Test | Holds |
 | --- | --- | --- |
 | C1 | `ImportClarityIT` `linkedRowCarriesTheRecordedTransaction` | yes - id, description, date, category, status and people of `linked`, apart from `sourceText`, on open and on get |
-| C2 | `ImportClarityIT` `distantSameAmountIsANearMatch` | partly - holds 3/4/15/31 days, amount, type, bank ref and trash, but not "not the target of another row" (P3 AC 1): dropping `offered(draft, near)` keeps it green |
+| C2 | `ImportClarityIT` `distantSameAmountIsANearMatch` | partly - holds 3/4/15/31 days, amount, type, bank ref and trash, but not "not the target of another row" (P3 AC 1): dropping `offered(draft, near)` keeps it green; that rule is now held by C17 |
 | C3 | `ImportClarityIT` `nearMatchIsNeverLinkedAlone` | yes |
-| C4 | `ImportClarityIT` `nearMatchesAreTheThreeClosest` | partly - order and limit hold, but only with no other row taking one of the closest; the limit is applied before that filter (finding 1) |
+| C4 | `ImportClarityIT` `nearMatchesAreTheThreeClosest` | yes - order and limit; the case with another row taking one of the closest is now C17 |
 | C5 | `ImportClarityIT` `nearMatchLinkedElsewhereImportsAsNew` | yes |
 | C6 | `ImportClarityIT` `nearMatchIsOfferedAgain` | yes |
 | C7 | `ImportClarityIT` `chosenNearMatchIsLinked` | yes - LINK on PATCH, commit linked 1, bank date and source ref stored |
 | C8 | `ImportClarityIT` `emptyStatementIsRefused` | yes - 422 + `import-file-empty` type, GET draft 404 |
 | C9 | `importCounts.test.ts` `words the confirm control by what happens` | yes - K=0, 1, 2 in en and K=0, 1 in pt-BR; a throwaway run confirmed K=0 renders nothing and K=1/2 the right suffix in both languages |
-| C10 | `ImportPage.test.tsx` `shows a matched row as the recorded transaction` | partly - description, badge, category, people and order hold; the recorded date is not asserted and the fixture uses the bank date for it |
+| C10 | `ImportPage.test.tsx` `shows a matched row as the recorded transaction` | yes - recorded date 05/11 asserted apart from the bank date 03/11; mutation showing the bank date in its place fails it |
 | C11 | `ImportPage.test.tsx` `says what a match changes` | yes - moved date and forecast, with the negative row |
 | C12 | `ImportPage.test.tsx` `shows a new row as the transaction it creates` | yes |
 | C13 | `ImportPage.test.tsx` `links a near match when the member confirms it` | yes - no PATCH before the click, PATCH body LINK 77, card turns "Already recorded" |
 | C14 | `ImportPage.test.tsx` `shows only choices for a matched row` | yes |
 | C15 | `ImportPage.test.tsx` `picks another candidate for a matched row` | yes |
-| C16 | `ImportPage.test.tsx` `adds a matched row as new instead` | partly - "add as new" holds; "Ignorar ignores it" is only in `ignores a matched row from its sheet`, which no check names |
+| C16 | `ImportPage.test.tsx` `adds a matched row as new instead` | yes - narrowed to add as new; PATCH IMPORT with the edited description and the card turns "New" |
+| C17 | `ImportClarityIT` `nearMatchesSkipTheTargetOfAnotherRow` | yes - +5 taken by the other row, list is exactly [+10, +20, +25]; mutation dropping the filter before the limit fails it |
+| C18 | `ImportPage.test.tsx` `ignores a matched row from its sheet` | yes - PATCH IGNORE with no target, card shows "Ignore" |
+| C19 | `ImportPage.test.tsx` `stays on the upload screen when the statement has no movements` | yes - real Toaster shows "This statement has no movements."; mutation removing the problem copy fails it |
 
 Declared deviations judged: near matches on LINK rows (needed by P5 AC 2, card shows them on IMPORT rows only) - accepted; kind "sugerido" while the row is untouched (only the app sets a kind before a touch) - accepted; "Already recorded" in a new row's sheet when candidates or near matches exist (a member action, so P3 AC 3 holds) - accepted; `_zero` suffix - verified renders empty; empty-file toast not asserted - finding 3; adapted tests and replaced stories cover every state T5/T6 name - accepted.
 

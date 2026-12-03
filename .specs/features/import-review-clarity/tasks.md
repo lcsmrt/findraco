@@ -9,7 +9,7 @@ Implement these tasks with the `tlc-spec-driven` skill: **activate it by name an
 ---
 
 **Spec**: `.specs/features/import-review-clarity/spec.md` (approved 2026-12-02). Design skipped: the change sits on the import-review design (`.specs/features/import-review/design.md`); the notes per task are the design.
-**Status**: Approved
+**Status**: Done
 **Approved**: 2026-12-02 - user: "Yes"
 **Build**: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -DskipITs -Dsurefire.skip=true; cd frontend && pnpm lint; cd frontend && pnpm build
 **Run unit**: cd frontend && pnpm exec vitest run --project=unit --reporter=verbose src/features/imports
@@ -237,5 +237,5 @@ Proof: run unit | ✓ ImportPage > stays on the upload screen when the statement
 ## Handoff
 
 **Settled mid-build:** none
-**Dispatched:** batch (Phases 1–2, T1–T7), Sonnet, returned; walk worker (Sonnet) at 63e77532; Verifier (Opus) at 63e77532, returned (FAIL, 4 findings); fix worker (Sonnet) at 63e77532
+**Dispatched:** batch (Phases 1–2, T1–T7), Sonnet, returned; walk worker (Sonnet) at 63e77532; Verifier (Opus) at 63e77532, returned (FAIL, 4 findings); fix worker (Sonnet) at 63e77532, returned (3f54ca9f); Verifier round 2 (same agent) at 3f54ca9f, returned PASS
 **Walked:** local stack at 63e77532 (findraco-walk-pg 5434 db walk; backend local profile 3000 with throwaway OAUTH_SIGNING_KEY; pnpm dev 5173), Playwright pt-BR 390x844 and 1280x800, walker@example.com, plan 10 "Casa Walk", /import. P1 PASS (Táxi forecast: "Já registrado", "data vai para 14/11/2026", "previsto → confirmado"; same-date row no change line; "Adicionar 3 · confirmar 3" → "Adicionar 2 · confirmar 3 · ignorar 1", no ignorar at 0). P2 PASS ("Fatura (sugerido)", "Sem categoria · toque para completar"). P3 PASS ("Parecido com Pagamento de Michael (29/11/2026)" → "É esse" → Já registrado; offered again after "adicionar como novo"). P4 PASS (header-only CSV → toast "Este extrato não tem movimentações.", 422, no draft). P5 PASS (read-only sheet, Opção A/B, pick B → moved date, "Não é este" → new form, "Ignorar"). Commit: 2 created, 3 linked, 1 ignored; Michael confirmed on 14/11, no duplicate. No overflow, no untranslated keys
