@@ -45,7 +45,9 @@ function row(id: number, overrides: Partial<ImportDraftRow> = {}): ImportDraftRo
     kind: null,
     people: [{ memberId: 1, contactId: null, name: "Ana" }],
     linkTransactionId: null,
+    linked: null,
     candidates: [],
+    nearMatches: [],
     categorySuggested: false,
     peopleSuggested: false,
     touched: false,
@@ -108,7 +110,7 @@ describe("ImportPage", () => {
 
     expect(await screen.findByText("Mercado")).toBeTruthy();
     expect(screen.getByText("Padaria")).toBeTruthy();
-    expect(screen.getByRole<HTMLButtonElement>("button", { name: "Import 2 · ignore 0" }).disabled).toBe(false);
+    expect(screen.getByRole<HTMLButtonElement>("button", { name: "Add 2 · confirm 0" }).disabled).toBe(false);
     // The upload only reads the file into a draft: no transaction route is called.
     expect(requests.map((request) => `${request.method} ${new URL(request.url).pathname}`)).not.toContainEqual(
       expect.stringContaining("/transaction"),
@@ -159,7 +161,7 @@ describe("ImportPage", () => {
     );
 
     await user.click(await screen.findByRole("button", { name: "Continue review" }));
-    await user.click(await screen.findByRole("button", { name: "Import 1 · ignore 1" }));
+    await user.click(await screen.findByRole("button", { name: "Add 1 · confirm 0 · ignore 1" }));
 
     expect(await screen.findByText("1 created · 0 linked · 1 ignored")).toBeTruthy();
     expect(screen.getByRole("button", { name: "View transactions" })).toBeTruthy();

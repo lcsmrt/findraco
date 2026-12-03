@@ -1,5 +1,5 @@
 import type { Category } from "./category";
-import type { TransactionKind, TransactionType } from "./transaction";
+import type { TransactionKind, TransactionStatus, TransactionType } from "./transaction";
 
 /** What a review row will do at the commit. `ALREADY_IMPORTED` is fixed by the server. */
 export type ImportAction = "IMPORT" | "LINK" | "IGNORE" | "ALREADY_IMPORTED";
@@ -11,15 +11,20 @@ export type ImportPerson = {
   name: string;
 };
 
-/** A transaction a review row could be linked to. */
+/** A recorded transaction a review row is, or could be, linked to; `status` is how it stands today. */
 export type ImportLinkCandidate = {
   id: number;
   description: string;
   date: string;
   category: Category | null;
+  status: TransactionStatus;
+  people: ImportPerson[];
 };
 
-/** `amount` is signed as the bank wrote it; `candidates` are the transactions the row could link to now. */
+/**
+ * `amount` is signed as the bank wrote it; `linked` is the recorded transaction the row confirms; `candidates` are
+ * the transactions it could link to now and `nearMatches` the same-amount ones 4 to 30 days away, never chosen alone.
+ */
 export type ImportDraftRow = {
   id: number;
   position: number;
@@ -33,7 +38,9 @@ export type ImportDraftRow = {
   kind: TransactionKind | null;
   people: ImportPerson[];
   linkTransactionId: number | null;
+  linked: ImportLinkCandidate | null;
   candidates: ImportLinkCandidate[];
+  nearMatches: ImportLinkCandidate[];
   categorySuggested: boolean;
   peopleSuggested: boolean;
   touched: boolean;

@@ -23,7 +23,9 @@ const importRow: ImportDraftRow = {
   kind: null,
   people: [{ memberId: 1, contactId: null, name: "Ana" }],
   linkTransactionId: null,
+  linked: null,
   candidates: [],
+  nearMatches: [],
   categorySuggested: true,
   peopleSuggested: false,
   touched: false,
@@ -35,8 +37,8 @@ const linkRow: ImportDraftRow = {
   action: "LINK",
   linkTransactionId: 90,
   candidates: [
-    { id: 90, description: "Energy bill", date: "2026-11-02", category: energy },
-    { id: 91, description: "Energy bill (copy)", date: "2026-11-05", category: null },
+    { id: 90, description: "Energy bill", date: "2026-11-02", category: energy, status: "ACTUAL", people: [] },
+    { id: 91, description: "Energy bill (copy)", date: "2026-11-05", category: null, status: "ACTUAL", people: [] },
   ],
 };
 

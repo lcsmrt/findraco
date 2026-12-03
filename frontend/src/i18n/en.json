@@ -435,9 +435,12 @@
       "actionIgnore": "Ignore",
       "actionImport": "Import",
       "actionLink": "Link",
-      "commit": "Import {{toImport}} · ignore {{toIgnore}}",
+      "commit": "Add {{toAdd}} · confirm {{toConfirm}}$t(imports.importReviewView.ignoring, {\"count\": {{toIgnore}} })",
       "discard": "Discard",
       "expense": "Expense",
+      "ignoring_one": " · ignore {{count}}",
+      "ignoring_other": " · ignore {{count}}",
+      "ignoring_zero": "",
       "income": "Income",
       "linkedTo": "Linked to {{description}}",
       "suggested": "Suggested"

@@ -17,7 +17,9 @@ function row(id: number, overrides: Partial<ImportDraftRow>): ImportDraftRow {
     kind: null,
     people: [{ memberId: 1, contactId: null, name: "Ana" }],
     linkTransactionId: null,
+    linked: null,
     candidates: [],
+    nearMatches: [],
     categorySuggested: false,
     peopleSuggested: false,
     touched: false,
@@ -32,7 +34,7 @@ const mixed: ImportDraftRow[] = [
     amount: -55.9,
     action: "LINK",
     linkTransactionId: 90,
-    candidates: [{ id: 90, description: "Netflix subscription", date: "2026-11-02", category: null }],
+    candidates: [{ id: 90, description: "Netflix subscription", date: "2026-11-02", category: null, status: "ACTUAL", people: [] }],
   }),
   row(3, { description: "Estorno loja", amount: 30, type: "CREDIT", action: "IGNORE" }),
   row(4, { description: "Padaria", amount: -12, action: "ALREADY_IMPORTED" }),
@@ -68,8 +70,8 @@ export const MixedActions: Story = {
     await expect(rows[2]).toHaveTextContent("Income");
     await expect(rows[2]).toHaveTextContent("Ignore");
     await expect(rows[3]).toHaveTextContent("Already imported");
-    // Import and link rows make N; the ignored and the already imported rows make M.
-    const commit = canvas.getByRole("button", { name: "Import 2 · ignore 2" });
+    // New rows make N, matched rows M; the ignored and the already imported rows are counted apart.
+    const commit = canvas.getByRole("button", { name: "Add 1 · confirm 1 · ignore 2" });
     await expect(commit).toBeEnabled();
 
     await userEvent.click(rows[1].querySelector("button")!);
@@ -109,7 +111,7 @@ export const AllAlreadyImported: Story = {
     rows: [row(1, { action: "ALREADY_IMPORTED" }), row(2, { action: "ALREADY_IMPORTED", description: "Padaria" })],
   },
   play: async ({ args, canvas, userEvent }) => {
-    const commit = canvas.getByRole("button", { name: "Import 0 · ignore 2" });
+    const commit = canvas.getByRole("button", { name: "Add 0 · confirm 0 · ignore 2" });
     await expect(commit).toBeDisabled();
     await userEvent.click(canvas.getByRole("button", { name: "Discard" }));
     await expect(args.onDiscard).toHaveBeenCalled();
@@ -119,6 +121,6 @@ export const AllAlreadyImported: Story = {
 export const Committing: Story = {
   args: { isCommitting: true },
   play: async ({ canvas }) => {
-    await expect(canvas.getByRole("button", { name: /Import 2 · ignore 2/ })).toBeDisabled();
+    await expect(canvas.getByRole("button", { name: /Add 1 · confirm 1 · ignore 2/ })).toBeDisabled();
   },
 };

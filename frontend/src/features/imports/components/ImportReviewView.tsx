@@ -101,7 +101,7 @@ export function ImportReviewView({
   onDiscard,
 }: ImportReviewViewProps) {
   const { t } = useTranslation();
-  const { toImport, toIgnore, canCommit } = importCounts(rows);
+  const counts = importCounts(rows);
 
   return (
     <div className="flex flex-col gap-3">
@@ -119,8 +119,8 @@ export function ImportReviewView({
         ))}
       </ul>
       <div className="bg-background sticky bottom-0 py-3">
-        <Button type="button" className="w-full" disabled={!canCommit} isLoading={isCommitting} onClick={onCommit}>
-          {t("imports.importReviewView.commit", { toImport, toIgnore })}
+        <Button type="button" className="w-full" disabled={!counts.canCommit} isLoading={isCommitting} onClick={onCommit}>
+          {t("imports.importReviewView.commit", counts)}
         </Button>
       </div>
     </div>
