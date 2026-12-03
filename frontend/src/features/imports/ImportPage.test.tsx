@@ -159,8 +159,8 @@ describe("ImportPage", () => {
       sourceText: "Pix UBER BR",
       description: "Pix UBER BR",
       linkTransactionId: 90,
-      linked: recorded(),
-      candidates: [recorded()],
+      linked: recorded({ date: "2026-11-05" }),
+      candidates: [recorded({ date: "2026-11-05" })],
     });
     renderPage(importHandlers.draft(draftOf([matched])), importHandlers.list(pageOf([])));
 
@@ -170,6 +170,9 @@ describe("ImportPage", () => {
     expect(card.textContent).toContain("Already recorded");
     expect(card.textContent).toContain("Energy");
     expect(card.textContent).toContain("Ana");
+    // The card shows the recorded date (05/11); the bank row's date (03/11) only appears as where it moves to.
+    expect(card.textContent).toContain("05/11/2026 · Energy");
+    expect(card.textContent).toContain("Date moves to 03/11/2026");
     // The bank text stays, below the member's own transaction.
     expect(card.textContent).toContain("Pix UBER BR");
     expect(card.textContent?.indexOf("Táxi")).toBeLessThan(card.textContent?.indexOf("Pix UBER BR") ?? -1);
