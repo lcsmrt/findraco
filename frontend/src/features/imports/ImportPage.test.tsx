@@ -17,6 +17,7 @@ import { renderWithProviders } from "@/test/renderWithProviders";
 import { server } from "@/test/server";
 import { cleanup, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { Toaster } from "sonner";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ImportPage } from "./ImportPage";
 
@@ -121,7 +122,14 @@ function renderPage(...handlers: Parameters<typeof server.use>) {
     categoryHandlers.list({ content: [energy], page: 0, size: 1000, totalElements: 1, totalPages: 1, last: true }),
     ...handlers,
   );
-  renderWithProviders(<ImportPage />, { plan: planContext, route: "/import" });
+  renderWithProviders(
+    <>
+      <ImportPage />
+      {/* The real Toaster shows the outcome the member reads. */}
+      <Toaster />
+    </>,
+    { plan: planContext, route: "/import" },
+  );
 }
 
 function statementFile() {
@@ -288,6 +296,7 @@ describe("ImportPage", () => {
     await waitFor(() =>
       expect(requests.some((request) => request.method === "POST" && request.url.endsWith("/imports/draft"))).toBe(true),
     );
+    expect(await screen.findByText("This statement has no movements.")).toBeTruthy();
     expect(screen.queryByRole("button", { name: /^Add / })).toBeNull();
     expect(screen.getByLabelText("Statement file")).toBeTruthy();
   });

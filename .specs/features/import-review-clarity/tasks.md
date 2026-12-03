@@ -226,6 +226,9 @@ Proof: run unit | ✓ ImportPage > picks another candidate for a matched row
 **C16** - "Não é este, adicionar como novo" turns the row into "Novo" with its fields editable, and "Ignorar" ignores it (IRC-42, IRC-43, P5 AC 3–4)
 Proof: run unit | ✓ ImportPage > adds a matched row as new instead
 
+**C19** - The empty-statement refusal shows "Este extrato não tem movimentações." and stays on the upload screen (IRC-30, P4 AC 1)
+Proof: run unit | ✓ ImportPage > stays on the upload screen when the statement has no movements
+
 ---
 
 ## Handoff
