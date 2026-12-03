@@ -149,7 +149,7 @@ T4 → T5 → T6 → T7
 
 **Done when**:
 
-- [ ] C14, C15, C16 pass; stories cover matched with one and several candidates
+- [x] C14, C15, C16 pass; stories cover matched with one and several candidates
 
 **Tests**: flow (MSW), story per state
 **Gate**: quick

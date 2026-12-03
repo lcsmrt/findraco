@@ -75,6 +75,20 @@ function recorded(overrides: Partial<ImportLinkCandidate> = {}): ImportLinkCandi
   };
 }
 
+function matchedRow(overrides: Partial<ImportDraftRow> = {}): ImportDraftRow {
+  const taxi = recorded();
+  return row(1, {
+    action: "LINK",
+    description: "Pix UBER BR",
+    sourceText: "Pix UBER BR",
+    linkTransactionId: 90,
+    linked: taxi,
+    candidates: [taxi, recorded({ id: 91, description: "Táxi da volta", date: "2026-11-04" })],
+    nearMatches: [recorded({ id: 77, description: "Pagamento de Michael", date: "2026-11-29" })],
+    ...overrides,
+  });
+}
+
 function draftOf(rows: ImportDraftRow[], touchedCount = 0): ImportDraft {
   return {
     fileName: "nubank.csv",
@@ -273,6 +287,113 @@ describe("ImportPage", () => {
     );
     expect(screen.queryByRole("button", { name: /^Add / })).toBeNull();
     expect(screen.getByLabelText("Statement file")).toBeTruthy();
+  });
+
+  it("shows only choices for a matched row", async () => {
+    const user = userEvent.setup();
+    const matched = matchedRow();
+    renderPage(importHandlers.draft(draftOf([matched])), importHandlers.list(pageOf([])));
+
+    await user.click(await screen.findByRole("button", { name: "Continue review" }));
+    await user.click(await screen.findByRole("button", { name: /Táxi/ }));
+
+    const sheet = await screen.findByRole("dialog");
+    expect(within(sheet).queryByRole("textbox")).toBeNull();
+    expect(within(sheet).queryByText("Description")).toBeNull();
+    expect(within(sheet).queryByText("Category")).toBeNull();
+    expect(within(sheet).queryByText("People")).toBeNull();
+    expect(within(sheet).queryByRole("combobox")).toBeNull();
+    // The recorded transaction, the other candidate and the near match are the choices.
+    const recordedChoice = within(sheet).getByRole("radio", { name: /Táxi · 03\/11\/2026/ });
+    expect(recordedChoice.getAttribute("aria-checked")).toBe("true");
+    expect(within(sheet).getByRole("radio", { name: /Táxi da volta · 04\/11\/2026/ })).toBeTruthy();
+    expect(within(sheet).getByRole("radio", { name: /Pagamento de Michael · 29\/11\/2026/ })).toBeTruthy();
+    expect(within(sheet).getByRole("button", { name: "Not this one, add as new" })).toBeTruthy();
+    expect(within(sheet).getByRole("button", { name: "Ignore" })).toBeTruthy();
+  });
+
+  it("picks another candidate for a matched row", async () => {
+    const user = userEvent.setup();
+    const requests = recordRequests();
+    const matched = matchedRow();
+    const repicked = matchedRow({ linkTransactionId: 91, linked: recorded({ id: 91, description: "Táxi da volta" }) });
+    renderPage(
+      importHandlers.draft(draftOf([matched])),
+      importHandlers.list(pageOf([])),
+      importHandlers.changeRow(repicked),
+    );
+
+    await user.click(await screen.findByRole("button", { name: "Continue review" }));
+    await user.click(await screen.findByRole("button", { name: /Táxi/ }));
+    const sheet = await screen.findByRole("dialog");
+    await user.click(within(sheet).getByRole("radio", { name: /Táxi da volta/ }));
+    server.use(importHandlers.draft(draftOf([repicked], 1)));
+    await user.click(within(sheet).getByRole("button", { name: "Save" }));
+
+    expect(await screen.findByRole("button", { name: /Táxi da volta/ })).toBeTruthy();
+    const patch = requests.find((request) => request.method === "PATCH");
+    expect(await patch?.json()).toEqual({
+      action: "LINK",
+      description: "Pix UBER BR",
+      categoryId: null,
+      kind: null,
+      people: [{ memberId: 1 }],
+      linkTransactionId: 91,
+    });
+  });
+
+  it("adds a matched row as new instead", async () => {
+    const user = userEvent.setup();
+    const requests = recordRequests();
+    const matched = matchedRow();
+    const added = row(1, { description: "Uber to work", sourceText: "Pix UBER BR", category: energy, touched: true });
+    renderPage(
+      importHandlers.draft(draftOf([matched])),
+      importHandlers.list(pageOf([])),
+      importHandlers.changeRow(added),
+    );
+
+    await user.click(await screen.findByRole("button", { name: "Continue review" }));
+    await user.click(await screen.findByRole("button", { name: /Táxi/ }));
+    const sheet = await screen.findByRole("dialog");
+    await user.click(within(sheet).getByRole("button", { name: "Not this one, add as new" }));
+
+    const description = await screen.findByRole("textbox", { name: "Description" });
+    expect(screen.queryByRole("radio")).toBeNull();
+    await user.clear(description);
+    await user.type(description, "Uber to work");
+    server.use(importHandlers.draft(draftOf([added], 1)));
+    await user.click(screen.getByRole("button", { name: "Save" }));
+
+    const card = await screen.findByRole("button", { name: /Uber to work/ });
+    expect(card.textContent).toContain("New");
+    const patch = requests.find((request) => request.method === "PATCH");
+    expect(await patch?.json()).toMatchObject({
+      action: "IMPORT",
+      description: "Uber to work",
+      linkTransactionId: null,
+    });
+  });
+
+  it("ignores a matched row from its sheet", async () => {
+    const user = userEvent.setup();
+    const requests = recordRequests();
+    const ignored = row(1, { action: "IGNORE", description: "Pix UBER BR", touched: true });
+    renderPage(
+      importHandlers.draft(draftOf([matchedRow()])),
+      importHandlers.list(pageOf([])),
+      importHandlers.changeRow(ignored),
+    );
+
+    await user.click(await screen.findByRole("button", { name: "Continue review" }));
+    await user.click(await screen.findByRole("button", { name: /Táxi/ }));
+    server.use(importHandlers.draft(draftOf([ignored], 1)));
+    await user.click(within(await screen.findByRole("dialog")).getByRole("button", { name: "Ignore" }));
+
+    const card = await screen.findByRole("button", { name: /Pix UBER BR/ });
+    expect(card.textContent).toContain("Ignore");
+    const patch = requests.find((request) => request.method === "PATCH");
+    expect(await patch?.json()).toMatchObject({ action: "IGNORE", linkTransactionId: null });
   });
 
   it("saves a row change", async () => {

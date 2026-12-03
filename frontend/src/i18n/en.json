@@ -433,8 +433,6 @@
     "importReviewView": {
       "actionAlreadyImported": "Already imported",
       "actionIgnore": "Ignore",
-      "actionImport": "Import",
-      "actionLink": "Link",
       "becomesConfirmed": "Forecast → confirmed",
       "commit": "Add {{toAdd}} · confirm {{toConfirm}}$t(imports.importReviewView.ignoring, {\"count\": {{toIgnore}} })",
       "dateMoves": "Date moves to {{date}}",
@@ -459,6 +457,7 @@
     },
     "importRowSheet": {
       "action": "What to do",
+      "addAsNew": "Not this one, add as new",
       "alreadyImported": "This row is already in the plan and cannot be changed.",
       "category": "Category",
       "description": "Description",

@@ -1,4 +1,13 @@
-import type { Category, Contact, ImportAction, ImportDraftRow, PlanMember, TransactionKind, ChangeImportRowRequest } from "@/api/dtos";
+import type {
+  Category,
+  ChangeImportRowRequest,
+  Contact,
+  ImportAction,
+  ImportDraftRow,
+  ImportLinkCandidate,
+  PlanMember,
+  TransactionKind,
+} from "@/api/dtos";
 import { isNeutralKind } from "@/components/transactions/utils/movementKind";
 import { z } from "zod";
 
@@ -102,16 +111,29 @@ export function toImportRowBody(values: ImportRowFormOutput): ChangeImportRowReq
   };
 }
 
-/** Turns a row into a match of `transactionId`, keeping what the row already says. */
-export function toLinkBody(row: ImportDraftRow, transactionId: number): ChangeImportRowRequest["body"] {
+/** The row as it stands with another action, for a choice that edits nothing else (link, ignore). */
+export function toKeptBody(
+  row: ImportDraftRow,
+  action: ImportAction,
+  linkTransactionId: number | null,
+): ChangeImportRowRequest["body"] {
   return {
-    action: "LINK",
+    action,
     description: row.description,
     categoryId: row.category?.id ?? null,
     kind: row.kind,
     people: row.people.map((person) =>
       person.contactId !== null ? { contactId: person.contactId } : { memberId: person.memberId ?? undefined },
     ),
-    linkTransactionId: transactionId,
+    linkTransactionId,
   };
+}
+
+/** Every recorded transaction the row may confirm: the one it has, then its candidates and its near matches. */
+export function linkChoices(row: ImportDraftRow): ImportLinkCandidate[] {
+  const choices = new Map<number, ImportLinkCandidate>();
+  for (const choice of [row.linked, ...row.candidates, ...row.nearMatches]) {
+    if (choice && !choices.has(choice.id)) choices.set(choice.id, choice);
+  }
+  return [...choices.values()];
 }

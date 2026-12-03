@@ -1,4 +1,4 @@
-import type { ImportDraftRow, PlanMember } from "@/api/dtos";
+import type { ImportDraftRow, ImportLinkCandidate, PlanMember } from "@/api/dtos";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn, screen, waitFor, within } from "storybook/test";
 import { ImportRowSheet } from "./ImportRowSheet";
@@ -31,15 +31,23 @@ const importRow: ImportDraftRow = {
   touched: false,
 };
 
+const energyBill: ImportLinkCandidate = {
+  id: 90,
+  description: "Energy bill",
+  date: "2026-11-02",
+  category: energy,
+  status: "ACTUAL",
+  people: [{ memberId: 1, contactId: null, name: "Ana" }],
+};
+
 const linkRow: ImportDraftRow = {
   ...importRow,
   id: 12,
   action: "LINK",
   linkTransactionId: 90,
-  candidates: [
-    { id: 90, description: "Energy bill", date: "2026-11-02", category: energy, status: "ACTUAL", people: [] },
-    { id: 91, description: "Energy bill (copy)", date: "2026-11-05", category: null, status: "ACTUAL", people: [] },
-  ],
+  linked: energyBill,
+  candidates: [energyBill, { ...energyBill, id: 91, description: "Energy bill (copy)", date: "2026-11-05", category: null }],
+  nearMatches: [{ ...energyBill, id: 77, description: "Pagamento de Michael", date: "2026-11-29", category: null }],
 };
 
 const meta = {
@@ -82,12 +90,31 @@ export const ImportRow: Story = {
   },
 };
 
-export const LinkWithTwoCandidates: Story = {
+export const MatchedWithOneCandidate: Story = {
+  args: { row: { ...linkRow, candidates: [linkRow.candidates[0]], nearMatches: [] } },
+  play: async ({ args, userEvent }) => {
+    await expect(await screen.findByText("Energy bill")).toBeVisible();
+    await expect(screen.queryByRole("radio")).toBeNull();
+    await expect(screen.queryByRole("textbox")).toBeNull();
+    await expect(screen.queryByText("Category")).toBeNull();
+    await expect(screen.queryByText("People")).toBeNull();
+
+    await userEvent.click(screen.getByRole("button", { name: "Save" }));
+
+    await expect(args.onSave).toHaveBeenCalledWith(
+      args.row,
+      expect.objectContaining({ action: "LINK", linkTransactionId: 90 }),
+    );
+  },
+};
+
+export const MatchedWithSeveralCandidates: Story = {
   args: { row: linkRow },
   play: async ({ args, userEvent }) => {
     const first = await screen.findByRole("radio", { name: /Energy bill · 02\/11\/2026/ });
     await expect(first).toBeChecked();
-    await expect(screen.getAllByRole("radio")).toHaveLength(2);
+    await expect(screen.getAllByRole("radio")).toHaveLength(3);
+    await expect(screen.getByRole("radio", { name: /Pagamento de Michael · 29\/11\/2026/ })).toBeVisible();
 
     await userEvent.click(screen.getByRole("radio", { name: /Energy bill \(copy\)/ }));
     await userEvent.click(screen.getByRole("button", { name: "Save" }));
@@ -99,18 +126,32 @@ export const LinkWithTwoCandidates: Story = {
   },
 };
 
-export const SwitchToIgnore: Story = {
+export const MatchedIgnored: Story = {
   args: { row: linkRow },
   play: async ({ args, userEvent }) => {
-    await userEvent.click(await screen.findByRole("combobox", { name: "What to do" }));
-    await userEvent.click(await within(document.body).findByRole("option", { name: "Ignore" }));
-    await expect(screen.queryByRole("radio")).toBeNull();
-
-    await userEvent.click(screen.getByRole("button", { name: "Save" }));
+    await userEvent.click(await screen.findByRole("button", { name: "Ignore" }));
 
     await expect(args.onSave).toHaveBeenCalledWith(
       linkRow,
       expect.objectContaining({ action: "IGNORE", linkTransactionId: null }),
+    );
+  },
+};
+
+export const MatchedAddedAsNew: Story = {
+  args: { row: linkRow },
+  play: async ({ args, userEvent }) => {
+    await userEvent.click(await screen.findByRole("button", { name: "Not this one, add as new" }));
+
+    const description = await screen.findByRole("textbox", { name: "Description" });
+    await expect(screen.queryByRole("radio")).toBeNull();
+    await userEvent.clear(description);
+    await userEvent.type(description, "Energy bill again");
+    await userEvent.click(screen.getByRole("button", { name: "Save" }));
+
+    await expect(args.onSave).toHaveBeenCalledWith(
+      expect.objectContaining({ id: 12 }),
+      expect.objectContaining({ action: "IMPORT", description: "Energy bill again", linkTransactionId: null }),
     );
   },
 };

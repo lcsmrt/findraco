@@ -433,8 +433,6 @@
     "importReviewView": {
       "actionAlreadyImported": "Já importada",
       "actionIgnore": "Ignorar",
-      "actionImport": "Importar",
-      "actionLink": "Vincular",
       "becomesConfirmed": "previsto → confirmado",
       "commit": "Adicionar {{toAdd}} · confirmar {{toConfirm}}$t(imports.importReviewView.ignoring, {\"count\": {{toIgnore}} })",
       "dateMoves": "data vai para {{date}}",
@@ -459,6 +457,7 @@
     },
     "importRowSheet": {
       "action": "O que fazer",
+      "addAsNew": "Não é este, adicionar como novo",
       "alreadyImported": "Esta linha já está no plano e não pode ser alterada.",
       "category": "Categoria",
       "description": "Descrição",
