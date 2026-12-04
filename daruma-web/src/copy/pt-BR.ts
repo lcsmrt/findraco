@@ -70,7 +70,21 @@ export const copy = {
       unknown: "Não deu para registrar agora. Tente de novo.",
     },
   },
-  pending: {
-    soon: "Esta tela chega em breve.",
+  account: {
+    title: "Conta",
+    error: "Não deu certo agora. Verifique a conexão e tente de novo.",
+    export: {
+      title: "Meus dados",
+      description: "Baixe todas as suas noites e pausas em um arquivo JSON.",
+      button: "Exportar meus dados",
+      filename: "daruma-meus-dados.json",
+    },
+    delete: {
+      title: "Apagar meus dados",
+      description: "Isso apaga todas as suas noites e pausas do Daruma. Não dá para desfazer.",
+      confirmLabel: (word: string) => `Digite ${word} para confirmar`,
+      button: "Apagar meus dados",
+      deleting: "Apagando…",
+    },
   },
 } as const;

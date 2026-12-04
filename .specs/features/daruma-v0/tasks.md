@@ -468,9 +468,9 @@ T17 → T20
 
 **Done when**:
 
-- [ ] `useAccountService.test.ts`: one test per endpoint
-- [ ] `AccountPage.test.tsx`: C48
-- [ ] Gate: phase 6 build - `cd daruma-web && pnpm lint && pnpm build && pnpm test` green
+- [x] `useAccountService.test.ts`: one test per endpoint
+- [x] `AccountPage.test.tsx`: C48
+- [x] Gate: phase 6 build - `cd daruma-web && pnpm lint && pnpm build && pnpm test` green
 
 **Tests**: unit, flow
 **Gate**: build
