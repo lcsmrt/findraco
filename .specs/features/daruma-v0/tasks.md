@@ -217,9 +217,9 @@ T17 → T20
 
 **Done when**:
 
-- [ ] `ScoreEngineTest`: one test per rule and edge named in Checks (C21, C24-C27, C43, C44, C49, C55), plus level 2 at 50, 5 at 500, 10 at 2,250
-- [ ] `ScoreEngineGoldenTest`: a rule change without a version bump fails it (C22)
-- [ ] Gate: phase 2 build - `cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B verify` green
+- [x] `ScoreEngineTest`: one test per rule and edge named in Checks (C21, C24-C27, C43, C44, C49, C55), plus level 2 at 50, 5 at 500, 10 at 2,250
+- [x] `ScoreEngineGoldenTest`: a rule change without a version bump fails it (C22)
+- [x] Gate: phase 2 build - `cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B verify` green
 
 **Tests**: unit
 **Gate**: build
