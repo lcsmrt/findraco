@@ -510,8 +510,8 @@ T17 → T20
 
 **Done when**:
 
-- [ ] `docker compose config` valid; `docker build daruma-web` succeeds; `nginx -t` passes in the built image
-- [ ] Gate check passes
+- [ ] `docker compose config` valid; `docker build daruma-web` succeeds; `nginx -t` passes in the built image (worker: `docker compose config` valid and both images' frozen installs reproduced; no Docker daemon or nginx binary on this host, so `docker build` and `nginx -t` are left for the orchestrator)
+- [x] Gate check passes
 
 **Tests**: none (infra, build gate)
 **Gate**: quick

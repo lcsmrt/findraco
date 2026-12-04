@@ -54,6 +54,8 @@ export default defineConfig({
     },
   },
   server: {
+    // The port the API's local default for DARUMA_ORIGIN names.
+    port: 5174,
     // Same origin as in production (nginx proxies /api), so the Daruma session cookie works without CORS.
     proxy: {
       "/api": "http://localhost:3000",

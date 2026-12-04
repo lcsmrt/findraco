@@ -53,3 +53,18 @@ services:
     depends_on:
       - findraco-api
     restart: unless-stopped
+
+  daruma-web:
+    build:
+      context: .
+      dockerfile: daruma-web/Dockerfile
+    image: daruma-web
+    container_name: daruma-web
+    # Daruma's own host (daruma.lcsmrt.com) is routed to this port by the TLS terminator (see DEPLOY.md).
+    ports:
+      - "${DARUMA_WEB_PORT:-5001}:80"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    depends_on:
+      - findraco-api
+    restart: unless-stopped

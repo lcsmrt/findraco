@@ -147,3 +147,38 @@ self.addEventListener("activate", (event) => {
 - [ ] On iPhone, the bottom bar sits above the home indicator and toasts clear it.
 - [ ] The status bar matches the theme in light and in dark, including after toggling the theme.
 - [ ] iPhone: the top of the navbar is sharp (iOS 26 blurs the top edge when the status bar is `black-translucent`, which is why that meta tag is gone). iOS reads the status-bar style only when the app is added to the home screen: after a change to it, remove the app and add it again.
+
+## Daruma
+
+Daruma is a second product in the same API process: its own host (`daruma.lcsmrt.com`), its own PWA container
+(`daruma-web`, port `DARUMA_WEB_PORT`, default 5001), its own database role and schema, and its own Claude
+connector. findraco's host and login are unchanged. Do these steps in order, after the VPS migration and its
+backup.
+
+### Before the first deploy that carries Daruma
+
+- [ ] **Database role.** As a superuser on the production Postgres, run
+  `psql -v ON_ERROR_STOP=1 -v daruma_password='<new password>' -v findraco_role='<the findraco API role>' -d <database> -f backend/scripts/daruma-roles.sql`.
+  It creates role `daruma` and schema `daruma`, and keeps the default `PUBLIC` privileges on `public` from
+  letting the Daruma role read findraco's tables. Read the line it prints: if `findraco_role_is_superuser` is
+  `t`, that role can read schema `daruma` (risk R7) and Daruma's isolation is only as strong as that role.
+- [ ] **Stack variables** in Portainer (the compose file refuses to deploy without them):
+  `DARUMA_ORIGIN=https://daruma.lcsmrt.com` (no path, no trailing slash; the audience of Daruma's tokens),
+  `DARUMA_DATASOURCE_USERNAME=daruma`, `DARUMA_DATASOURCE_PASSWORD=<the password above>`. `DARUMA_WEB_PORT` is
+  optional.
+- [ ] **DNS and TLS.** Add an `A` or `CNAME` record for `daruma.lcsmrt.com`, and route that host in the TLS
+  terminator to the VPS port `DARUMA_WEB_PORT` with a certificate. Do it before the merge that deploys, or the
+  new `daruma-web` container has no host. The terminator must send `X-Forwarded-Proto: https`, as for findraco.
+
+### After the deploy
+
+- [ ] `curl -s https://daruma.lcsmrt.com/.well-known/oauth-protected-resource` returns JSON that names
+  `https://daruma.lcsmrt.com/mcp` and the issuer.
+- [ ] `https://findraco.lcsmrt.com` still signs in and loads data, and `curl -si https://findraco.lcsmrt.com/api/daruma/character`
+  answers `404` (findraco's nginx never fronts Daruma).
+- [ ] `https://daruma.lcsmrt.com` opens the Daruma sign-in with its own name and icon, and nothing of findraco's.
+- [ ] Claude connector: in claude.ai add a custom connector with the URL `https://daruma.lcsmrt.com/mcp`; the
+  consent page on findraco's issuer lists Daruma's access, not findraco's.
+- [ ] nginx (`daruma-web/nginx.conf`) proxies only `/api/daruma/`, `/api/account/`, `/mcp` and the two
+  protected-resource documents; `/oauth2/`, any other `/api/` path and any other `/.well-known/` path answer
+  `404`. The issuer stays on findraco's host.
