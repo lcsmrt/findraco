@@ -197,8 +197,8 @@ T17 → T20
 
 **Done when**:
 
-- [ ] `NightClockTest` with a fixed `Clock`: 19:59 / 20:00 / 23:30 / 23:31 / 02:00 / 03:59 / 04:00 boundaries, the week-close deadline (Monday 23:59 after the week) and the minute after, Sunday → Monday week edge
-- [ ] Gate check passes
+- [x] `NightClockTest` with a fixed `Clock`: 19:59 / 20:00 / 23:30 / 23:31 / 02:00 / 03:59 / 04:00 boundaries, the week-close deadline (Monday 23:59 after the week) and the minute after, Sunday → Monday week edge
+- [x] Gate check passes
 
 **Tests**: unit
 **Gate**: quick
