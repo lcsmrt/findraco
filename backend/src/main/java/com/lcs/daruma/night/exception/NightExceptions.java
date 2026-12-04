@@ -62,4 +62,14 @@ public class NightExceptions {
                     "A night is recorded as FIZ, FALHEI or FOLGA.");
         }
     }
+
+    /** Removing a folga is open until 23:30 of its night, and only a folga can be removed. */
+    public static class FolgaNotRemovableException extends DarumaException {
+        public FolgaNotRemovableException() {
+            super(
+                    DarumaProblemType.FOLGA_NOT_REMOVABLE,
+                    HttpStatus.UNPROCESSABLE_CONTENT,
+                    "Folga só pode ser desmarcada até 23h30 da própria noite.");
+        }
+    }
 }

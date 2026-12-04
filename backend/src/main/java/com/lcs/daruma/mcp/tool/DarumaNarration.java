@@ -1,5 +1,6 @@
 package com.lcs.daruma.mcp.tool;
 
+import com.lcs.daruma.night.model.NightResult;
 import com.lcs.daruma.score.response.CharacterResponse;
 import com.lcs.daruma.score.response.OpenNightResponse;
 import java.time.DayOfWeek;
@@ -28,6 +29,37 @@ public final class DarumaNarration {
             DayOfWeek.SUNDAY, "dom");
 
     private DarumaNarration() {}
+
+    /** A recorded night: which night, what was recorded, the XP it moved and the character afterwards. */
+    public static String recorded(LocalDate night, NightResult result, int xpGained, CharacterResponse character) {
+        return "Noite de " + dayAndMonth(night) + " registrada: " + wording(result) + ". " + xp(xpGained) + ". "
+                + character(character);
+    }
+
+    /** A withdrawn folga, and the character afterwards. */
+    public static String folgaRemoved(LocalDate night, CharacterResponse character) {
+        return "Folga de " + dayAndMonth(night) + " desmarcada. " + character(character);
+    }
+
+    private static String wording(NightResult result) {
+        return switch (result) {
+            case FIZ -> "fiz";
+            case FALHEI -> "falhei";
+            case FOLGA -> "folga";
+            case REMOVIDA -> "removida";
+        };
+    }
+
+    private static String xp(int gained) {
+        if (gained == 0) {
+            return "sem XP novo";
+        }
+        return (gained > 0 ? "+" : "") + gained + " XP";
+    }
+
+    private static String dayAndMonth(LocalDate date) {
+        return "%02d/%02d".formatted(date.getDayOfMonth(), date.getMonthValue());
+    }
 
     /** The state of the character in one line, then the nights still waiting for a record. */
     public static String character(CharacterResponse character) {

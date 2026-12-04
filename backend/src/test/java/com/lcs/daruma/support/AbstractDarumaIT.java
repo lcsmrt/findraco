@@ -1,5 +1,7 @@
 package com.lcs.daruma.support;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
 import com.lcs.findraco.support.AbstractIntegrationTest;
 import com.lcs.findraco.support.McpClient;
 import com.nimbusds.jose.jwk.source.JWKSource;
@@ -13,6 +15,7 @@ import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.http.HttpHeaders;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.test.web.servlet.request.RequestPostProcessor;
+import tools.jackson.databind.JsonNode;
 
 /**
  * What the Daruma ITs share: access tokens as the authorization server signs them (a Daruma player is only an issuer
@@ -93,6 +96,14 @@ public abstract class AbstractDarumaIT extends AbstractIntegrationTest {
                 .param("first", first)
                 .param("last", last)
                 .update();
+    }
+
+    /** The text of a tool result that is an error; fails when it is not one. */
+    protected static String errorText(JsonNode result) {
+        assertThat(result.path("isError").asBoolean())
+                .as("isError of %s", result)
+                .isTrue();
+        return result.path("content").path(0).path("text").asString();
     }
 
     protected long count(String table) {

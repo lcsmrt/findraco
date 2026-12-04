@@ -5,6 +5,7 @@ import com.lcs.daruma.night.model.NewNightFact;
 import com.lcs.daruma.night.model.NightClock;
 import com.lcs.daruma.night.model.NightFact;
 import com.lcs.daruma.night.model.NightResult;
+import com.lcs.daruma.night.model.NightSource;
 import com.lcs.daruma.night.model.Player;
 import com.lcs.daruma.night.model.PlayerZones;
 import com.lcs.daruma.night.model.RecordNightCommand;
@@ -107,6 +108,42 @@ public class NightService {
         return RecordNightResponse.from(
                 night,
                 command.result(),
+                afterSheet.score().xp() - beforeSheet.score().xp(),
+                afterSheet);
+    }
+
+    /**
+     * Withdraws a folga by recording a superseding fact {@code removida} (facts are never changed), while the folga is
+     * the night's effective fact and its 23:30, in the zone it was marked in, has not passed. Anything else is
+     * refused with the same message.
+     */
+    @DarumaTransactional
+    public RecordNightResponse removeFolga(PlayerRef ref, LocalDate night, NightSource source, Instant now) {
+        Player player = players.lock(ref).orElseThrow(NightExceptions.FolgaNotRemovableException::new);
+        StoredNightFact folga = facts.effective(player.id(), night)
+                .filter(stored -> stored.fact().result() == NightResult.FOLGA)
+                .filter(stored -> new NightClock(now, stored.zone()).folgaOpen(night))
+                .orElseThrow(NightExceptions.FolgaNotRemovableException::new);
+
+        List<PauseRange> pauseRanges = pauses.rangesOf(player.id());
+        List<NightFact> before = facts.facts(player.id());
+        CharacterSheet beforeSheet = scores.sheetOf(before, pauseRanges, folga.zone(), now, player.maxLevel());
+        long id = facts.insert(new NewNightFact(
+                player.id(),
+                night,
+                NightResult.REMOVIDA,
+                now,
+                folga.zone(),
+                SCHEMA_VERSION,
+                Rules.CURRENT.version(),
+                source,
+                null));
+        List<NightFact> after = new ArrayList<>(before);
+        after.add(new NightFact(id, night, NightResult.REMOVIDA, now));
+        CharacterSheet afterSheet = scores.sheetOf(after, pauseRanges, folga.zone(), now, player.maxLevel());
+        return RecordNightResponse.from(
+                night,
+                NightResult.REMOVIDA,
                 afterSheet.score().xp() - beforeSheet.score().xp(),
                 afterSheet);
     }

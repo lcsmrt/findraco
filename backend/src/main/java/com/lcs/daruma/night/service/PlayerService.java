@@ -30,6 +30,12 @@ public class PlayerService {
         return players.lockOrCreate(ref, zone, now);
     }
 
+    /** The existing player's row, locked until the surrounding write transaction ends. */
+    @DarumaTransactional
+    public Optional<Player> lock(PlayerRef ref) {
+        return players.lock(ref);
+    }
+
     @DarumaTransactional
     public void updateZone(long id, ZoneId zone) {
         players.updateZone(id, zone);

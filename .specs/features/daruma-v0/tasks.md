@@ -365,9 +365,9 @@ T17 → T20
 
 **Done when**:
 
-- [ ] `DarumaMcpToolsIT`: C6, C11, C56; a retried call with the same `chave` returns the same result
-- [ ] `DarumaToolScopeIT`: C12
-- [ ] Gate check passes
+- [x] `DarumaMcpToolsIT`: C6, C11, C56; a retried call with the same `chave` returns the same result
+- [x] `DarumaToolScopeIT`: C12
+- [x] Gate check passes
 
 **Tests**: integration
 **Gate**: quick

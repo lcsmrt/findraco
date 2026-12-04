@@ -53,6 +53,16 @@ public class PlayerRepository {
                 .single();
     }
 
+    /** The existing player's row, locked until the transaction ends; empty when nothing was ever written for them. */
+    public Optional<Player> lock(PlayerRef ref) {
+        return jdbc.sql("SELECT id, issuer, subject, time_zone, max_level FROM players "
+                        + "WHERE issuer = :issuer AND subject = :subject FOR UPDATE")
+                .param("issuer", ref.issuer())
+                .param("subject", ref.subject())
+                .query(PlayerRepository::player)
+                .optional();
+    }
+
     public void updateZone(long id, ZoneId zone) {
         jdbc.sql("UPDATE players SET time_zone = :zone WHERE id = :id")
                 .param("zone", zone.getId())

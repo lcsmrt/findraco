@@ -15,6 +15,7 @@ import com.lcs.findraco.auth.service.JwtService;
 import com.lcs.findraco.auth.service.OpaqueTokens;
 import com.lcs.findraco.support.AbstractIntegrationTest;
 import com.lcs.findraco.support.CapturedLogs;
+import com.lcs.findraco.support.McpClient;
 import com.lcs.findraco.user.controller.UserRoutes;
 import com.nimbusds.jose.jwk.source.JWKSource;
 import com.nimbusds.jose.proc.SecurityContext;
@@ -152,6 +153,12 @@ class LogHygieneIT extends AbstractIntegrationTest {
                             .content(
                                     objectMapper.writeValueAsString(Map.of("result", "FALHEI", "idempotencyKey", key))))
                     .andExpect(status().isOk());
+            McpClient claude = new McpClient(
+                    mockMvc,
+                    DarumaTokens.token(jwkSource, subject, DarumaTokens.MCP_AUDIENCE, DarumaTokens.READ_WRITE),
+                    "/daruma/mcp");
+            claude.callJson(
+                    "registrar_noite", Map.of("resultado", "folga", "noite", "2030-01-02", "chave", key + "-mcp"));
             lines = logs.lines();
         }
 
@@ -160,6 +167,13 @@ class LogHygieneIT extends AbstractIntegrationTest {
                 .anyMatch(line -> line.matches("POST /api/daruma/nights 200 \\d+ms userId=hygiene-player planId=-"));
         assertThat(lines)
                 .noneMatch(line -> line.contains(key))
-                .noneMatch(line -> line.toLowerCase(java.util.Locale.ROOT).contains("falhei"));
+                .noneMatch(line -> line.toLowerCase(java.util.Locale.ROOT).contains("falhei"))
+                .noneMatch(line -> line.toLowerCase(java.util.Locale.ROOT).contains("folga"))
+                .noneMatch(line -> line.contains("registrada"))
+                .noneMatch(line -> line.contains("2030-01-02"));
+        assertThat(lines)
+                .as("the tool call left its one line: tool, player, outcome, duration")
+                .anyMatch(line ->
+                        line.matches("Daruma tool=registrar_noite player=hygiene-player outcome=ok durationMs=\\d+"));
     }
 }

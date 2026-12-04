@@ -23,6 +23,7 @@ public enum DarumaProblemType {
     FOLGA_TOO_LATE("folga-too-late"),
     FOLGA_ALREADY_USED("folga-already-used"),
     RESULT_NOT_RECORDABLE("result-not-recordable"),
+    FOLGA_NOT_REMOVABLE("folga-not-removable"),
 
     // Account
     DELETE_NOT_CONFIRMED("delete-not-confirmed");
