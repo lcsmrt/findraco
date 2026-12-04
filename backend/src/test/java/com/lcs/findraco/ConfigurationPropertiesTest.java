@@ -2,6 +2,7 @@ package com.lcs.findraco;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.lcs.daruma.mcp.config.DarumaMcpProperties;
 import com.lcs.daruma.shared.config.DarumaAuthProperties;
 import com.lcs.daruma.shared.config.DarumaDataSourceProperties;
 import com.lcs.findraco.auth.config.CorsProperties;
@@ -108,6 +109,8 @@ class ConfigurationPropertiesTest {
             Map.entry("app.daruma.datasource.username", "daruma"),
             Map.entry("app.daruma.datasource.password", "secret"),
             Map.entry("app.daruma.datasource.pool-max-size", "3"),
+            Map.entry("app.daruma.mcp.rate-limit-capacity", "60"),
+            Map.entry("app.daruma.mcp.rate-limit-period", "PT1M"),
             Map.entry("app.oauth.signing-key", "/run/secrets/oauth-signing-key.pem"),
             Map.entry("app.oauth.cimd.allowed-clients", "https://claude.ai/oauth/mcp-oauth-client-metadata"),
             Map.entry("app.oauth.cimd.cache-ttl", "PT24H"),
@@ -131,7 +134,8 @@ class ConfigurationPropertiesTest {
         TransactionTrashProperties.class,
         OAuthProperties.class,
         DarumaDataSourceProperties.class,
-        DarumaAuthProperties.class
+        DarumaAuthProperties.class,
+        DarumaMcpProperties.class
     })
     static class AllProperties {}
 
@@ -303,6 +307,24 @@ class ConfigurationPropertiesTest {
             assertThat(properties.darumaApiAudience().toString()).isEqualTo("https://daruma.app/api");
             assertThat(properties.mcpResource().toString()).isEqualTo("https://daruma.app/mcp");
         });
+    }
+
+    @Test
+    void darumaToolRateLimitDefaultIsSixtyPerMinute() throws IOException {
+        Properties shipped = PropertiesLoaderUtils.loadProperties(
+                new FileSystemResource("src/main/resources/application.properties"));
+
+        DarumaMcpProperties properties = new Binder(new MapConfigurationPropertySource(shipped))
+                .bind("app.daruma.mcp", DarumaMcpProperties.class)
+                .get();
+
+        assertThat(properties.rateLimitCapacity()).isEqualTo(60);
+        assertThat(properties.rateLimitPeriod()).isEqualTo(Duration.ofMinutes(1));
+    }
+
+    @Test
+    void darumaToolRateLimitIsBounded() {
+        assertStartupFailsOn(Map.of("app.daruma.mcp.rate-limit-capacity", "0"), "app.daruma.mcp", "rateLimitCapacity");
     }
 
     @Test

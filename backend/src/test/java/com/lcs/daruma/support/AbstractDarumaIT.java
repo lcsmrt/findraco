@@ -1,6 +1,7 @@
 package com.lcs.daruma.support;
 
 import com.lcs.findraco.support.AbstractIntegrationTest;
+import com.lcs.findraco.support.McpClient;
 import com.nimbusds.jose.jwk.source.JWKSource;
 import com.nimbusds.jose.proc.SecurityContext;
 import java.time.Instant;
@@ -39,6 +40,11 @@ public abstract class AbstractDarumaIT extends AbstractIntegrationTest {
 
     protected String token(String subject, String audience, List<String> scopes) {
         return DarumaTokens.token(jwkSource, subject, audience, scopes);
+    }
+
+    /** Claude as the player {@code subject}: a client of Daruma's MCP endpoint with a token of the given scopes. */
+    protected McpClient mcpClient(String subject, List<String> scopes) {
+        return new McpClient(mockMvc, token(subject, MCP_AUDIENCE, scopes), "/daruma/mcp");
     }
 
     /** Signs a request in as the Daruma player {@code subject}, with read and write scope. */

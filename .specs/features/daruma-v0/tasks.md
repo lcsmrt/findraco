@@ -343,10 +343,10 @@ T17 → T20
 
 **Done when**:
 
-- [ ] `DarumaProtectedResourceMetadataIT` (C33); a call without a token gets the 401 challenge above
-- [ ] `ResourceAudienceIT#findracoTokensAreRefusedByDaruma` also covers `/daruma/mcp` (C32)
-- [ ] Daruma's `tools/list` holds only Daruma tools and findraco's only findraco's; every findraco MCP IT green unchanged
-- [ ] Gate check passes
+- [x] `DarumaProtectedResourceMetadataIT` (C33); a call without a token gets the 401 challenge above
+- [x] `ResourceAudienceIT#findracoTokensAreRefusedByDaruma` also covers `/daruma/mcp` (C32)
+- [x] Daruma's `tools/list` holds only Daruma tools and findraco's only findraco's; every findraco MCP IT green unchanged
+- [x] Gate check passes
 
 **Tests**: integration
 **Gate**: quick

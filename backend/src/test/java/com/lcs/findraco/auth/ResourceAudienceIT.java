@@ -14,6 +14,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.lcs.daruma.score.controller.ScoreRoutes;
+import com.lcs.daruma.support.DarumaTokens;
 import com.lcs.findraco.shared.web.ApiRoutes;
 import com.lcs.findraco.support.AbstractIntegrationTest;
 import com.lcs.findraco.support.McpClient;
@@ -163,6 +164,25 @@ class ResourceAudienceIT extends AbstractIntegrationTest {
         for (String bearer : List.of(sessionToken, mcpToken)) {
             mockMvc.perform(get(ScoreRoutes.CHARACTER).header(HttpHeaders.AUTHORIZATION, bearer))
                     .andExpect(status().isUnauthorized());
+            mockMvc.perform(post("/daruma/mcp")
+                            .header(HttpHeaders.AUTHORIZATION, bearer)
+                            .contentType("application/json")
+                            .content("{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"initialize\",\"params\":{}}"))
+                    .andExpect(status().isUnauthorized());
         }
+    }
+
+    @Test
+    void darumaMcpAndApiTokensAreNotInterchangeable() throws Exception {
+        String apiToken = DarumaTokens.token(jwkSource, "player-x", DarumaTokens.API_AUDIENCE, DarumaTokens.READ_WRITE);
+        String mcpToken = DarumaTokens.token(jwkSource, "player-x", DarumaTokens.MCP_AUDIENCE, DarumaTokens.READ_WRITE);
+
+        mockMvc.perform(post("/daruma/mcp")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + apiToken)
+                        .contentType("application/json")
+                        .content("{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"initialize\",\"params\":{}}"))
+                .andExpect(status().isUnauthorized());
+        mockMvc.perform(get(ScoreRoutes.CHARACTER).header(HttpHeaders.AUTHORIZATION, "Bearer " + mcpToken))
+                .andExpect(status().isUnauthorized());
     }
 }
