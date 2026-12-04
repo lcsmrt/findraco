@@ -25,6 +25,12 @@ public enum DarumaProblemType {
     RESULT_NOT_RECORDABLE("result-not-recordable"),
     FOLGA_NOT_REMOVABLE("folga-not-removable"),
 
+    // Pauses
+    PAUSE_STARTS_TOO_EARLY("pause-starts-too-early"),
+    PAUSE_RANGE_INVALID("pause-range-invalid"),
+    PAUSE_OVERLAPS("pause-overlaps"),
+    PAUSE_NOT_FOUND("pause-not-found"),
+
     // Account
     DELETE_NOT_CONFIRMED("delete-not-confirmed");
 

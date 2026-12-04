@@ -9,8 +9,6 @@ import com.lcs.daruma.night.model.RecordNightCommand;
 import com.lcs.daruma.night.response.RecordNightResponse;
 import com.lcs.daruma.night.service.NightService;
 import java.time.Clock;
-import java.time.LocalDate;
-import java.time.format.DateTimeParseException;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -65,7 +63,11 @@ public class DarumaNightTools implements DarumaToolSet {
                             RecordNightResponse recorded = nightService.record(
                                     player,
                                     new RecordNightCommand(
-                                            night(arguments), result(arguments), key(arguments), null, NightSource.MCP),
+                                            DarumaToolArguments.date(arguments, "noite"),
+                                            result(arguments),
+                                            key(arguments),
+                                            null,
+                                            NightSource.MCP),
                                     clock.instant());
                             return new McpRecordNightResponse(
                                     recorded.night(),
@@ -88,7 +90,10 @@ public class DarumaNightTools implements DarumaToolSet {
                         REMOVE_SCHEMA,
                         arguments -> runner.run("remover_folga", player -> {
                             RecordNightResponse removed = nightService.removeFolga(
-                                    player, requiredNight(arguments), NightSource.MCP, clock.instant());
+                                    player,
+                                    DarumaToolArguments.requiredDate(arguments, "noite"),
+                                    NightSource.MCP,
+                                    clock.instant());
                             return new McpRecordNightResponse(
                                     removed.night(),
                                     removed.result(),
@@ -114,33 +119,6 @@ public class DarumaNightTools implements DarumaToolSet {
     private static DarumaMcpExceptions.InvalidArgumentException invalidResult() {
         return new DarumaMcpExceptions.InvalidArgumentException(
                 "resultado", "Resultado inválido: use fiz, falhei ou folga.");
-    }
-
-    private static @Nullable LocalDate night(Map<String, Object> arguments) {
-        Object value = arguments.get("noite");
-        if (value == null) {
-            return null;
-        }
-        if (value instanceof String text) {
-            try {
-                return LocalDate.parse(text.strip());
-            } catch (DateTimeParseException exception) {
-                throw invalidNight();
-            }
-        }
-        throw invalidNight();
-    }
-
-    private static LocalDate requiredNight(Map<String, Object> arguments) {
-        LocalDate night = night(arguments);
-        if (night == null) {
-            throw invalidNight();
-        }
-        return night;
-    }
-
-    private static DarumaMcpExceptions.InvalidArgumentException invalidNight() {
-        return new DarumaMcpExceptions.InvalidArgumentException("noite", "Data inválida: use AAAA-MM-DD.");
     }
 
     private static @Nullable String key(Map<String, Object> arguments) {

@@ -386,8 +386,8 @@ T17 → T20
 
 **Done when**:
 
-- [ ] `PauseIT`: C41, C42, C45; an overlapping pause is refused
-- [ ] Gate: phase 5 build - `cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B verify` green
+- [x] `PauseIT`: C41, C42, C45; an overlapping pause is refused
+- [x] Gate: phase 5 build - `cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B verify` green
 
 **Tests**: integration
 **Gate**: build
