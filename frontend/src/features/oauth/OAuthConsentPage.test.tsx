@@ -55,6 +55,21 @@ describe("OAuthConsentPage", () => {
     });
   });
 
+  it("lists what a Daruma grant allows", async () => {
+    server.use(
+      oauthHandlers.clientInfo({ name: "Claude", redirectHost: "claude.ai" }),
+    );
+    renderWithProviders(<OAuthConsentPage />, {
+      route: ROUTE.replace("scope=findraco.mcp", "scope=daruma.read%20daruma.write"),
+    });
+
+    expect(await screen.findByText("Read your Daruma character and your week")).toBeTruthy();
+    expect(screen.getByText("Record nights and plan pauses")).toBeTruthy();
+    expect(screen.queryByText("Read your plans, categories and transactions")).toBeNull();
+    expect(screen.queryByText("Create, confirm and edit transactions")).toBeNull();
+    expect(screen.getByRole("heading", { level: 1, name: "Connect Claude to Daruma" })).toBeTruthy();
+  });
+
   it("asks which host the pending request redirects to", async () => {
     const requests = recordRequests();
     server.use(

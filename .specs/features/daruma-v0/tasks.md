@@ -489,9 +489,9 @@ T17 → T20
 
 **Done when**:
 
-- [ ] `OAuthConsentPage.test.tsx`: C54; the findraco case unchanged
-- [ ] Stories: findraco grant, Daruma grant; a11y clean
-- [ ] Gate check passes
+- [x] `OAuthConsentPage.test.tsx`: C54; the findraco case unchanged
+- [x] Stories: findraco grant, Daruma grant; a11y clean
+- [x] Gate check passes
 
 **Tests**: flow, story per state
 **Gate**: quick
