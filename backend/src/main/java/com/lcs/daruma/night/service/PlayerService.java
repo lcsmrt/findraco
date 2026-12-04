@@ -4,6 +4,8 @@ import com.lcs.daruma.night.model.Player;
 import com.lcs.daruma.night.repository.PlayerRepository;
 import com.lcs.daruma.shared.config.DarumaTransactional;
 import com.lcs.daruma.shared.security.PlayerRef;
+import java.time.Instant;
+import java.time.ZoneId;
 import java.util.Optional;
 import org.springframework.stereotype.Service;
 
@@ -20,5 +22,21 @@ public class PlayerService {
     @DarumaTransactional(readOnly = true)
     public Optional<Player> find(PlayerRef ref) {
         return players.find(ref);
+    }
+
+    /** The player's row, created on the first write and locked until the surrounding write transaction ends. */
+    @DarumaTransactional
+    public Player lockOrCreate(PlayerRef ref, ZoneId zone, Instant now) {
+        return players.lockOrCreate(ref, zone, now);
+    }
+
+    @DarumaTransactional
+    public void updateZone(long id, ZoneId zone) {
+        players.updateZone(id, zone);
+    }
+
+    @DarumaTransactional
+    public void raiseMaxLevel(long id, int level) {
+        players.raiseMaxLevel(id, level);
     }
 }

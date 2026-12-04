@@ -125,6 +125,43 @@
         },
         "type" : "object"
       },
+      "RecordNightRequest" : {
+        "properties" : {
+          "idempotencyKey" : {
+            "maxLength" : 64,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "night" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "result" : {
+            "$ref" : "#/components/schemas/NightResult"
+          }
+        },
+        "required" : [ "result" ],
+        "type" : "object"
+      },
+      "RecordNightResponse" : {
+        "properties" : {
+          "character" : {
+            "$ref" : "#/components/schemas/CharacterResponse"
+          },
+          "night" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "result" : {
+            "$ref" : "#/components/schemas/NightResult"
+          },
+          "xpGained" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "type" : "object"
+      },
       "WeekNightResponse" : {
         "properties" : {
           "night" : {
@@ -288,6 +325,43 @@
         },
         "summary" : "Reads the character and the current week",
         "tags" : [ "Character" ]
+      }
+    },
+    "/api/daruma/nights" : {
+      "post" : {
+        "operationId" : "recordNight",
+        "parameters" : [ {
+          "in" : "header",
+          "name" : "Time-Zone",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/RecordNightRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/RecordNightResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Records a night (or corrects it) and answers the XP earned and the character",
+        "tags" : [ "Nights" ]
       }
     }
   },

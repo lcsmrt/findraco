@@ -3,9 +3,11 @@ package com.lcs.daruma.score;
 import static com.lcs.daruma.support.DarumaProblemMatchers.problem;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import com.lcs.daruma.night.controller.NightRoutes;
 import com.lcs.daruma.night.model.NightClock;
 import com.lcs.daruma.night.model.PlayerZones;
 import com.lcs.daruma.score.controller.ScoreRoutes;
@@ -21,6 +23,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.ResultActions;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
@@ -73,6 +76,13 @@ class CharacterIT extends AbstractDarumaIT {
     @Test
     void scoreResponsesCarryRulesVersion() throws Exception {
         character(PLAYER).andExpect(jsonPath("$.rulesVersion").value(1));
+
+        mockMvc.perform(post(NightRoutes.NIGHT)
+                        .with(asPlayer(PLAYER))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"result\":\"FIZ\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.character.rulesVersion").value(1));
     }
 
     @Test

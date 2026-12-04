@@ -302,9 +302,9 @@ T17 → T20
 
 **Done when**:
 
-- [ ] `NightRecordIT`: C1, C3, C4, C5, C7, C9, C10, C23, C50, C51, C53
-- [ ] `LogHygieneIT#darumaRecordLogsNoFactContent` (C39)
-- [ ] Gate check passes
+- [x] `NightRecordIT`: C1, C3, C4, C5, C7, C9, C10, C23, C50, C51, C53
+- [x] `LogHygieneIT#darumaRecordLogsNoFactContent` (C39)
+- [x] Gate check passes
 
 **Tests**: integration
 **Gate**: quick
