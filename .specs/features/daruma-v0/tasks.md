@@ -406,8 +406,8 @@ T17 → T20
 
 **Done when**:
 
-- [ ] `cd daruma-web && pnpm lint && pnpm build` green; `pnpm test` runs with no test file failing
-- [ ] No file imports from `frontend/`
+- [x] `cd daruma-web && pnpm lint && pnpm build` green; `pnpm test` runs with no test file failing
+- [x] No file imports from `frontend/`
 
 **Tests**: none (config and shell, build gate)
 **Gate**: quick
@@ -758,7 +758,7 @@ Proof: run daruma | ✓ CharacterPage > shows the nights without a record and th
 The feature's live state, written as it happens - a compaction gives no warning.
 
 **Settled mid-build:** none
-**Dispatched:** B1 (T0) done (a154457a); B2 (T1-T6) done (7ab02824); B3 (T7-T12) - 2026-12-04 - sonnet worker
+**Dispatched:** B1 (T0) done (a154457a); B2 (T1-T6) done (7ab02824); B3 (T7-T12) done (12a8f83e); B4 (T13-T20) - 2026-12-04 - sonnet worker
 **Walked:** none
 
 ---

@@ -1,0 +1,55 @@
+@import "@fontsource-variable/fraunces/wght.css";
+@import "tailwindcss";
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-ring: var(--ring);
+
+  --radius-lg: 1rem;
+  --radius-xl: 1.5rem;
+}
+
+/* One theme: Daruma is opened at bedtime, so it is always the night one. The red is the doll's lacquer,
+   the gold its painted trim, the ink its background. */
+:root {
+  --background: #1b1412;
+  --foreground: #f6ead8;
+  --card: #261b18;
+  --card-foreground: #f6ead8;
+  --primary: #d6372b;
+  --primary-foreground: #fff7ea;
+  --accent: #e0b04a;
+  --accent-foreground: #1b1412;
+  --muted: #33261f;
+  --muted-foreground: #b9a999;
+  --destructive: #ef6a58;
+  --destructive-foreground: #1b1412;
+  --border: #4a3830;
+  --ring: #e0b04a;
+
+  /* Tailwind's `font-sans` is the app's one typeface: a soft serif, nothing like findraco's grotesque. */
+  --font-sans: "Fraunces Variable", ui-serif, Georgia, serif;
+}
+
+html {
+  color-scheme: dark;
+  background: var(--background);
+  color: var(--foreground);
+}
+
+body {
+  min-height: 100dvh;
+  margin: 0;
+}

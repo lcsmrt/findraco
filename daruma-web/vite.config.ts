@@ -1,0 +1,84 @@
+/// <reference types="vitest/config" />
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import tailwindcss from "@tailwindcss/vite";
+import react from "@vitejs/plugin-react";
+import { VitePWA } from "vite-plugin-pwa";
+import { defineConfig } from "vite";
+
+const dirname = path.dirname(fileURLToPath(import.meta.url));
+const pkg = JSON.parse(readFileSync(new URL("./package.json", import.meta.url), "utf-8"));
+
+// The ink colour of the manifest; the icon source and pwa-assets.config.ts paint the same one.
+const INK = "#1b1412";
+
+export default defineConfig({
+  define: {
+    __APP_VERSION__: JSON.stringify(pkg.version),
+  },
+  plugins: [
+    react(),
+    tailwindcss(),
+    VitePWA({
+      // One user, one screen: a new version replaces the old one at the next open, with no prompt.
+      registerType: "autoUpdate",
+      manifest: {
+        name: "Daruma",
+        short_name: "Daruma",
+        lang: "pt-BR",
+        start_url: "/",
+        scope: "/",
+        display: "standalone",
+        orientation: "portrait",
+        background_color: INK,
+        theme_color: INK,
+      },
+      pwaAssets: {
+        config: true,
+        overrideManifestIcons: true,
+        includeHtmlHeadLinks: true,
+      },
+      workbox: {
+        globPatterns: ["**/*.{js,css,html,woff2,png,ico,svg}"],
+        // The shell is all the worker serves: the API, the MCP endpoint and the discovery documents
+        // always reach the server, so a navigation to them is never answered with index.html.
+        navigateFallback: "index.html",
+        navigateFallbackDenylist: [/^\/api\//, /^\/mcp/, /^\/\.well-known\//],
+      },
+    }),
+  ],
+  resolve: {
+    alias: {
+      "@": path.resolve(dirname, "./src"),
+    },
+  },
+  server: {
+    // Same origin as in production (nginx proxies /api), so the Daruma session cookie works without CORS.
+    proxy: {
+      "/api": "http://localhost:3000",
+    },
+  },
+  test: {
+    projects: [
+      {
+        extends: true,
+        test: {
+          name: "unit",
+          environment: "jsdom",
+          include: ["src/**/*.test.{ts,tsx}"],
+          setupFiles: ["src/test/setupUnit.ts"],
+        },
+      },
+      {
+        extends: true,
+        test: {
+          // The local lint rules run in Node and never touch the DOM.
+          name: "tooling",
+          environment: "node",
+          include: ["eslint/**/*.test.ts"],
+        },
+      },
+    ],
+  },
+});
