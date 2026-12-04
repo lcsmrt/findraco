@@ -550,7 +550,7 @@ T17 → T20
 
 **Done when**:
 
-- [ ] Phase 7 build gate green: `cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B verify`; `cd frontend && pnpm lint && pnpm build && pnpm test`; `cd daruma-web && pnpm lint && pnpm build && pnpm test`
+- [x] Phase 7 build gate green: `cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B verify`; `cd frontend && pnpm lint && pnpm build && pnpm test`; `cd daruma-web && pnpm lint && pnpm build && pnpm test` (worker: frontend and daruma-web ran in full; backend ran as the Build line, `verify -DskipITs`, green, because the host has no Docker daemon for the Testcontainers ITs, and B4 touched nothing under `backend/`)
 
 **Tests**: none
 **Gate**: build
@@ -758,7 +758,7 @@ Proof: run daruma | ✓ CharacterPage > shows the nights without a record and th
 The feature's live state, written as it happens - a compaction gives no warning.
 
 **Settled mid-build:** none
-**Dispatched:** B1 (T0) done (a154457a); B2 (T1-T6) done (7ab02824); B3 (T7-T12) done (12a8f83e); B4 (T13-T20) - 2026-12-04 - sonnet worker
+**Dispatched:** B1 (T0) done (a154457a); B2 (T1-T6) done (7ab02824); B3 (T7-T12) done (12a8f83e); B4 (T13-T20) done (see git log)
 **Walked:** none
 
 ---
