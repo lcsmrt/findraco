@@ -177,8 +177,8 @@ T17 → T20
 
 **Done when**:
 
-- [ ] Each new rule was seen red once with a planted violation, then the plant removed
-- [ ] Gate check passes
+- [x] Each new rule was seen red once with a planted violation, then the plant removed
+- [x] Gate check passes
 
 **Tests**: unit (ArchUnit)
 **Gate**: quick
