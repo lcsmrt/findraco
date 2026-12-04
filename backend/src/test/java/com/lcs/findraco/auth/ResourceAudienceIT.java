@@ -13,13 +13,18 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import com.lcs.daruma.score.controller.ScoreRoutes;
 import com.lcs.findraco.shared.web.ApiRoutes;
 import com.lcs.findraco.support.AbstractIntegrationTest;
+import com.lcs.findraco.support.McpClient;
 import com.lcs.findraco.support.OAuthClientFlow;
 import com.lcs.findraco.user.model.User;
+import com.nimbusds.jose.jwk.source.JWKSource;
+import com.nimbusds.jose.proc.SecurityContext;
 import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpHeaders;
 import org.springframework.util.MultiValueMap;
 import tools.jackson.databind.JsonNode;
@@ -34,6 +39,9 @@ class ResourceAudienceIT extends AbstractIntegrationTest {
     private static final String FINDRACO_RESOURCE = OAuthClientFlow.RESOURCE;
     private static final String DARUMA_RESOURCE = "http://daruma.localhost/mcp";
     private static final String DARUMA_SCOPES = "daruma.read daruma.write";
+
+    @Autowired
+    private JWKSource<SecurityContext> jwkSource;
 
     private OAuthClientFlow findraco;
     private OAuthClientFlow daruma;
@@ -144,5 +152,17 @@ class ResourceAudienceIT extends AbstractIntegrationTest {
                 .andExpect(status().isUnauthorized());
         mockMvc.perform(get(ApiRoutes.PLAN).header(HttpHeaders.AUTHORIZATION, bearer))
                 .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void findracoTokensAreRefusedByDaruma() throws Exception {
+        User user = fixtures.aUser();
+        String sessionToken = testAuthHelper.bearerFor(user);
+        String mcpToken = "Bearer " + McpClient.token(jwkSource, user);
+
+        for (String bearer : List.of(sessionToken, mcpToken)) {
+            mockMvc.perform(get(ScoreRoutes.CHARACTER).header(HttpHeaders.AUTHORIZATION, bearer))
+                    .andExpect(status().isUnauthorized());
+        }
     }
 }

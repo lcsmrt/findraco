@@ -2,6 +2,7 @@ package com.lcs.findraco;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.lcs.daruma.shared.config.DarumaAuthProperties;
 import com.lcs.daruma.shared.config.DarumaDataSourceProperties;
 import com.lcs.findraco.auth.config.CorsProperties;
 import com.lcs.findraco.auth.config.JwtProperties;
@@ -129,7 +130,8 @@ class ConfigurationPropertiesTest {
         PlanPurgeProperties.class,
         TransactionTrashProperties.class,
         OAuthProperties.class,
-        DarumaDataSourceProperties.class
+        DarumaDataSourceProperties.class,
+        DarumaAuthProperties.class
     })
     static class AllProperties {}
 
@@ -291,6 +293,22 @@ class ConfigurationPropertiesTest {
     void darumaPoolSizeIsBounded() {
         assertStartupFailsOn(
                 Map.of("app.daruma.datasource.pool-max-size", "0"), "app.daruma.datasource", "poolMaxSize");
+    }
+
+    @Test
+    void darumaReadsItsIssuerAudienceAndMcpResourceFromTheOauthKeys() {
+        runWith(Map.of()).run(context -> {
+            DarumaAuthProperties properties = context.getBean(DarumaAuthProperties.class);
+            assertThat(properties.issuer().toString()).isEqualTo("https://findraco.app");
+            assertThat(properties.darumaApiAudience().toString()).isEqualTo("https://daruma.app/api");
+            assertThat(properties.mcpResource().toString()).isEqualTo("https://daruma.app/mcp");
+        });
+    }
+
+    @Test
+    void darumaMcpResourceMustBeConfigured() {
+        runWithout("app.oauth.resources.daruma-mcp.uri", "app.oauth.resources.daruma-mcp.scopes")
+                .run(context -> assertThat(context).hasFailed());
     }
 
     private static void assertStartupFailsOn(Map<String, String> overrides, String prefix, String field) {

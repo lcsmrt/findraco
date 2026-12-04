@@ -1,9 +1,88 @@
 {
   "components" : {
     "schemas" : {
+      "AreaResponse" : {
+        "properties" : {
+          "area" : {
+            "type" : "string"
+          },
+          "label" : {
+            "type" : "string"
+          },
+          "scored" : {
+            "type" : "boolean"
+          }
+        },
+        "type" : "object"
+      },
       "AuthenticationResponse" : {
         "properties" : {
           "token" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "CharacterResponse" : {
+        "properties" : {
+          "areas" : {
+            "items" : {
+              "$ref" : "#/components/schemas/AreaResponse"
+            },
+            "type" : "array"
+          },
+          "defaultNight" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "defaultNightResult" : {
+            "$ref" : "#/components/schemas/NightResult"
+          },
+          "focus" : {
+            "$ref" : "#/components/schemas/FocusResponse"
+          },
+          "hp" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "level" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "openNights" : {
+            "items" : {
+              "$ref" : "#/components/schemas/OpenNightResponse"
+            },
+            "type" : "array"
+          },
+          "rulesVersion" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "week" : {
+            "$ref" : "#/components/schemas/WeekResponse"
+          },
+          "xp" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "xpForNextLevel" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "xpIntoLevel" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "type" : "object"
+      },
+      "FocusResponse" : {
+        "properties" : {
+          "area" : {
+            "type" : "string"
+          },
+          "habit" : {
             "type" : "string"
           }
         },
@@ -23,6 +102,62 @@
           }
         },
         "required" : [ "email", "password" ],
+        "type" : "object"
+      },
+      "NightResult" : {
+        "enum" : [ "FIZ", "FALHEI", "FOLGA", "REMOVIDA" ],
+        "type" : "string"
+      },
+      "NightState" : {
+        "enum" : [ "FIZ", "FALHEI", "FOLGA", "PAUSA", "SEM_REGISTRO" ],
+        "type" : "string"
+      },
+      "OpenNightResponse" : {
+        "properties" : {
+          "deadline" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "night" : {
+            "format" : "date",
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "WeekNightResponse" : {
+        "properties" : {
+          "night" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "state" : {
+            "$ref" : "#/components/schemas/NightState"
+          }
+        },
+        "type" : "object"
+      },
+      "WeekResponse" : {
+        "properties" : {
+          "done" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "goal" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "nights" : {
+            "items" : {
+              "$ref" : "#/components/schemas/WeekNightResponse"
+            },
+            "type" : "array"
+          },
+          "start" : {
+            "format" : "date",
+            "type" : "string"
+          }
+        },
         "type" : "object"
       }
     },
@@ -126,6 +261,33 @@
         "security" : [ ],
         "summary" : "Renews the Daruma session from its cookie; returns a new access token and rotates the cookie",
         "tags" : [ "Account sessions" ]
+      }
+    },
+    "/api/daruma/character" : {
+      "get" : {
+        "operationId" : "getCharacter",
+        "parameters" : [ {
+          "in" : "header",
+          "name" : "Time-Zone",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CharacterResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Reads the character and the current week",
+        "tags" : [ "Character" ]
       }
     }
   },

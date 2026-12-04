@@ -280,10 +280,10 @@ T17 → T20
 
 **Done when**:
 
-- [ ] `CharacterIT`: C8, C28, C52, plus the week's seven states, `done`/`goal`, `openNights` with deadlines and Finanças `scored=false`
-- [ ] `ResourceAudienceIT#findracoTokensAreRefusedByDaruma` covers `/api/daruma/character` with a findraco HMAC token and a findraco MCP token (401)
-- [ ] `ScorePerformanceIT` (C29)
-- [ ] Gate check passes
+- [x] `CharacterIT`: C8, C28, C52, plus the week's seven states, `done`/`goal`, `openNights` with deadlines and Finanças `scored=false`
+- [x] `ResourceAudienceIT#findracoTokensAreRefusedByDaruma` covers `/api/daruma/character` with a findraco HMAC token and a findraco MCP token (401)
+- [x] `ScorePerformanceIT` (C29)
+- [x] Gate check passes
 
 **Tests**: integration
 **Gate**: quick
@@ -758,7 +758,7 @@ Proof: run daruma | ✓ CharacterPage > shows the nights without a record and th
 The feature's live state, written as it happens - a compaction gives no warning.
 
 **Settled mid-build:** none
-**Dispatched:** B1 (T0) done (a154457a); B2 (T1-T6) - 2026-12-04 - sonnet worker
+**Dispatched:** B1 (T0) done (a154457a); B2 (T1-T6) done (7ab02824); B3 (T7-T12) - 2026-12-04 - sonnet worker
 **Walked:** none
 
 ---
