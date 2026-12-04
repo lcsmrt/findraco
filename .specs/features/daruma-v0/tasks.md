@@ -426,9 +426,9 @@ T17 → T20
 
 **Done when**:
 
-- [ ] `darumaApi.test.ts`: the 401 → refresh → retry test and the `Time-Zone` header
-- [ ] `LoginPage.test.tsx`: C35, wrong password shows its copy; `RequireSession.test.tsx`: C19
-- [ ] Gate check passes
+- [x] `darumaApi.test.ts`: the 401 → refresh → retry test and the `Time-Zone` header
+- [x] `LoginPage.test.tsx`: C35, wrong password shows its copy; `RequireSession.test.tsx`: C19
+- [x] Gate check passes
 
 **Tests**: unit, flow
 **Gate**: quick

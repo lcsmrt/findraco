@@ -2,11 +2,13 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { render } from "@testing-library/react";
 import type { ReactElement, ReactNode } from "react";
 import { MemoryRouter, type InitialEntry } from "react-router-dom";
+import { AuthContext, type AuthContextValue } from "@/app/providers/useAuth";
 
 /** The context values a test relies on; a context left out is not provided at all. */
 export type ProviderValues = {
   /** The starting location. */
   route?: InitialEntry;
+  auth?: AuthContextValue;
 };
 
 function createTestQueryClient() {
@@ -18,9 +20,10 @@ function createTestQueryClient() {
 
 function createProviders(values: ProviderValues, queryClient: QueryClient) {
   return function Providers({ children }: { children: ReactNode }) {
+    const tree = values.auth ? <AuthContext.Provider value={values.auth}>{children}</AuthContext.Provider> : children;
     return (
       <QueryClientProvider client={queryClient}>
-        <MemoryRouter initialEntries={[values.route ?? "/"]}>{children}</MemoryRouter>
+        <MemoryRouter initialEntries={[values.route ?? "/"]}>{tree}</MemoryRouter>
       </QueryClientProvider>
     );
   };
