@@ -24,6 +24,7 @@ public enum DarumaProblemType {
     FOLGA_ALREADY_USED("folga-already-used"),
     RESULT_NOT_RECORDABLE("result-not-recordable"),
     FOLGA_NOT_REMOVABLE("folga-not-removable"),
+    NO_FOLGA_TO_REMOVE("no-folga-to-remove"),
 
     // Pauses
     PAUSE_STARTS_TOO_EARLY("pause-starts-too-early"),

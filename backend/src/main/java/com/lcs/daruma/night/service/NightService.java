@@ -114,16 +114,18 @@ public class NightService {
 
     /**
      * Withdraws a folga by recording a superseding fact {@code removida} (facts are never changed), while the folga is
-     * the night's effective fact and its 23:30, in the zone it was marked in, has not passed. Anything else is
-     * refused with the same message.
+     * the night's effective fact and its 23:30, in the zone it was marked in, has not passed. A night without a folga
+     * and a folga past its 23:30 are refused with their own messages.
      */
     @DarumaTransactional
     public RecordNightResponse removeFolga(PlayerRef ref, LocalDate night, NightSource source, Instant now) {
-        Player player = players.lock(ref).orElseThrow(NightExceptions.FolgaNotRemovableException::new);
+        Player player = players.lock(ref).orElseThrow(NightExceptions.NoFolgaToRemoveException::new);
         StoredNightFact folga = facts.effective(player.id(), night)
                 .filter(stored -> stored.fact().result() == NightResult.FOLGA)
-                .filter(stored -> new NightClock(now, stored.zone()).folgaOpen(night))
-                .orElseThrow(NightExceptions.FolgaNotRemovableException::new);
+                .orElseThrow(NightExceptions.NoFolgaToRemoveException::new);
+        if (!new NightClock(now, folga.zone()).folgaOpen(night)) {
+            throw new NightExceptions.FolgaNotRemovableException();
+        }
 
         List<PauseRange> pauseRanges = pauses.rangesOf(player.id());
         List<NightFact> before = facts.facts(player.id());

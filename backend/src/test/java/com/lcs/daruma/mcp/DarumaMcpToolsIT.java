@@ -31,6 +31,7 @@ class DarumaMcpToolsIT extends AbstractDarumaIT {
     private static final String PLAYER = "player-tools";
     private static final ZoneId SAO_PAULO = PlayerZones.DEFAULT;
     private static final String FOLGA_LATE = "Folga só pode ser desmarcada até 23h30 da própria noite.";
+    private static final String NO_FOLGA = "Essa noite não tem folga marcada.";
 
     @Autowired
     private Clock clock;
@@ -121,7 +122,7 @@ class DarumaMcpToolsIT extends AbstractDarumaIT {
 
         // Nothing left to remove, and the week's folga is free again.
         assertThat(errorText(claude.callTool("remover_folga", Map.of("noite", future.toString()))))
-                .isEqualTo(FOLGA_LATE);
+                .isEqualTo(NO_FOLGA);
         assertThat(claude.callJson("registrar_noite", Map.of("resultado", "folga", "noite", future.toString()))
                         .path("result")
                         .asString())

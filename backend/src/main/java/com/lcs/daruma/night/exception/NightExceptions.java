@@ -63,13 +63,23 @@ public class NightExceptions {
         }
     }
 
-    /** Removing a folga is open until 23:30 of its night, and only a folga can be removed. */
+    /** Removing a folga is open until 23:30 of its night. */
     public static class FolgaNotRemovableException extends DarumaException {
         public FolgaNotRemovableException() {
             super(
                     DarumaProblemType.FOLGA_NOT_REMOVABLE,
                     HttpStatus.UNPROCESSABLE_CONTENT,
                     "Folga só pode ser desmarcada até 23h30 da própria noite.");
+        }
+    }
+
+    /** Only a night whose effective fact is a folga has one to remove. */
+    public static class NoFolgaToRemoveException extends DarumaException {
+        public NoFolgaToRemoveException() {
+            super(
+                    DarumaProblemType.NO_FOLGA_TO_REMOVE,
+                    HttpStatus.UNPROCESSABLE_CONTENT,
+                    "Essa noite não tem folga marcada.");
         }
     }
 }

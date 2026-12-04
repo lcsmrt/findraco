@@ -386,6 +386,8 @@ All six open questions are closed; the spec and `context.md` carry them.
 - Q6 (front standards): pt-BR only, no Storybook in v0 (D15).
 - D13 (revised 2026-12-03): a night can be recorded or corrected until its week closes, 23:59 of the Monday after that week's Sunday. While nights are open and unrecorded, the screen and every Claude reply list them with the deadline (`openNights`). A week that closes with a night `sem registro` earns no weekly bonus.
 - Folga removal (D14, DARUMA-01 AC5b): MCP tool `remover_folga` records a superseding fact `removida` while the folga's 23:30 has not passed; the engine reads `removida` as no fact. Facts stay insert-only. The `night_facts` result check allows `removida`.
+- Folga removal on a night without a folga (2026-12-04): the PWA offers no way to try it (there is no remove button at all; removal is MCP only). The backend refuses with its own message, "Essa noite não tem folga marcada." (`no-folga-to-remove`), distinct from the 23:30 deadline message.
+- Pause length (2026-12-04): no maximum in v0; revisit later.
 
 ---
 
