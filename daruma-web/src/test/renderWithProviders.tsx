@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { render } from "@testing-library/react";
+import { render, renderHook } from "@testing-library/react";
 import type { ReactElement, ReactNode } from "react";
 import { MemoryRouter, type InitialEntry } from "react-router-dom";
 import { AuthContext, type AuthContextValue } from "@/app/providers/useAuth";
@@ -36,5 +36,12 @@ function createProviders(values: ProviderValues, queryClient: QueryClient) {
 export function renderWithProviders(ui: ReactElement, values: ProviderValues = {}) {
   const queryClient = createTestQueryClient();
   const result = render(ui, { wrapper: createProviders(values, queryClient) });
+  return { ...result, queryClient };
+}
+
+/** `renderWithProviders` for a hook. */
+export function renderHookWithProviders<Result>(hook: () => Result, values: ProviderValues = {}) {
+  const queryClient = createTestQueryClient();
+  const result = renderHook(hook, { wrapper: createProviders(values, queryClient) });
   return { ...result, queryClient };
 }

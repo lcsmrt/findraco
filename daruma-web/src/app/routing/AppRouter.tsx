@@ -1,4 +1,5 @@
 import { Navigate, Route, Routes } from "react-router-dom";
+import { CharacterPage } from "@/features/character/CharacterPage";
 import { LoginPage } from "@/features/auth/LoginPage";
 import { AppLayout } from "../layout/AppLayout";
 import { AuthLayout } from "../layout/AuthLayout";
@@ -14,7 +15,7 @@ export function AppRouter() {
       </Route>
       <Route element={<RequireSession />}>
         <Route element={<AppLayout />}>
-          <Route path={PATHS.character} element={<PagePlaceholder />} />
+          <Route path={PATHS.character} element={<CharacterPage />} />
           <Route path={PATHS.account} element={<PagePlaceholder />} />
         </Route>
       </Route>

@@ -447,9 +447,9 @@ T17 → T20
 
 **Done when**:
 
-- [ ] `useCharacterService.test.ts`: one test per endpoint (method, URL, body, mapping); the retry reuses the key
-- [ ] `CharacterPage.test.tsx`: C13-C18, C57
-- [ ] Gate check passes
+- [x] `useCharacterService.test.ts`: one test per endpoint (method, URL, body, mapping); the retry reuses the key
+- [x] `CharacterPage.test.tsx`: C13-C18, C57
+- [x] Gate check passes
 
 **Tests**: unit, flow
 **Gate**: quick

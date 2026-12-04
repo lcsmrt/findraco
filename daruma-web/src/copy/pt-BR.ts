@@ -35,6 +35,41 @@ export const copy = {
       unknown: "Não deu para entrar agora. Tente de novo.",
     },
   },
+  character: {
+    level: (level: number) => `Nível ${level}`,
+    xpProgress: (into: number, next: number) => `${into} / ${next} XP`,
+    hp: (hp: number) => `HP ${hp}`,
+    xpLabel: "Experiência",
+    soon: "em breve",
+    loadFailed: "Não deu para carregar o personagem.",
+    retry: "Tentar de novo",
+    week: {
+      title: "Esta semana",
+      progress: (done: number, goal: number) => `${done}/${goal}`,
+      night: (label: string, state: string) => `${label}: ${state}`,
+    },
+    states: {
+      FIZ: "fiz",
+      FALHEI: "falhei",
+      FOLGA: "folga",
+      PAUSA: "pausa",
+      SEM_REGISTRO: "sem registro",
+    },
+    openNights: {
+      title: "Noites sem registro",
+      list: (nights: string, deadline: string) => `${nights} · prazo ${deadline}`,
+    },
+    record: {
+      question: (date: string) => `Como foi a noite de ${date}?`,
+      registered: (date: string, result: string) => `Noite de ${date} registrada · ${result}`,
+      xpGained: (xp: number) => `+${xp} XP`,
+      change: "mudar",
+    },
+    errors: {
+      offline: "Sem conexão — nada foi registrado.",
+      unknown: "Não deu para registrar agora. Tente de novo.",
+    },
+  },
   pending: {
     soon: "Esta tela chega em breve.",
   },
