@@ -47,7 +47,7 @@ Portainer/VPS steps in addition to the normal `git push` → GitHub Actions rede
   stack variables (the compose file also refuses to deploy without them).
   - `OAUTH_ISSUER`: the bare public origin, e.g. `https://<domain>`, no path and no trailing slash
     (`app.oauth.issuer`). Every OAuth endpoint is this origin plus `/oauth2/...`.
-  - `MCP_RESOURCE`: the public MCP URL, `https://<domain>/mcp` (`app.oauth.mcp-resource`); it is the
+  - `MCP_RESOURCE`: the public MCP URL, `https://<domain>/mcp` (`app.oauth.resources.findraco.uri`); it is the
     audience of every access token.
   - `OAUTH_SIGNING_KEY`: the path of the signing key **inside the container**, e.g.
     `/run/secrets/mcp-signing-key.pem` (`app.oauth.signing-key`). `OAUTH_SIGNING_KEY_FILE` is where the

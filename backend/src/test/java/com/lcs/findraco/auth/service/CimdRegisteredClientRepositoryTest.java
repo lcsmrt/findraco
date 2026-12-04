@@ -17,6 +17,7 @@ import java.time.ZoneId;
 import java.time.ZoneOffset;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicInteger;
 import org.junit.jupiter.api.AfterEach;
@@ -166,7 +167,11 @@ class CimdRegisteredClientRepositoryTest {
         CimdProperties properties =
                 new CimdProperties(allowed.stream().map(URI::create).toList(), TTL);
         return new CimdRegisteredClientRepository(
-                properties, TokenSettings.builder().build(), clock, pinned);
+                properties,
+                Set.of(CimdRegisteredClientRepository.MCP_SCOPE),
+                TokenSettings.builder().build(),
+                clock,
+                pinned);
     }
 
     private void serve(String path, String body) {

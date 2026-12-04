@@ -49,7 +49,7 @@ import tools.jackson.databind.json.JsonMapper;
  */
 public class CimdRegisteredClientRepository implements RegisteredClientRepository {
 
-    /** The one scope a client gets: every MCP tool. */
+    /** The scope of findraco's MCP tools. */
     public static final String MCP_SCOPE = "findraco.mcp";
 
     static final Duration FETCH_TIMEOUT = Duration.ofSeconds(5);
@@ -60,6 +60,7 @@ public class CimdRegisteredClientRepository implements RegisteredClientRepositor
     private static final Set<String> LOOPBACK_HOSTS = Set.of("localhost", "127.0.0.1", "[::1]");
 
     private final Set<String> allowedClients;
+    private final Set<String> scopes;
     private final Duration cacheTtl;
     private final TokenSettings tokenSettings;
     private final Clock clock;
@@ -71,10 +72,17 @@ public class CimdRegisteredClientRepository implements RegisteredClientRepositor
     private record Cached(RegisteredClient client, Instant fetchedAt) {}
 
     /**
+     * @param scopes every scope of every resource: a client is registered for all of them, and the authorization
+     *     request validator holds each request to the scopes of the resource it names
      * @param pinnedDocuments the shipped copies, by client id ({@link #pinnedDocuments()} in production)
      */
     public CimdRegisteredClientRepository(
-            CimdProperties properties, TokenSettings tokenSettings, Clock clock, Map<String, String> pinnedDocuments) {
+            CimdProperties properties,
+            Set<String> scopes,
+            TokenSettings tokenSettings,
+            Clock clock,
+            Map<String, String> pinnedDocuments) {
+        this.scopes = Set.copyOf(scopes);
         this.allowedClients = Set.copyOf(
                 properties.allowedClients().stream().map(URI::toString).toList());
         this.cacheTtl = properties.cacheTtl();
@@ -221,7 +229,7 @@ public class CimdRegisteredClientRepository implements RegisteredClientRepositor
                 .authorizationGrantType(AuthorizationGrantType.AUTHORIZATION_CODE)
                 .authorizationGrantType(AuthorizationGrantType.REFRESH_TOKEN)
                 .redirectUris(uris -> uris.addAll(redirectUris))
-                .scope(MCP_SCOPE)
+                .scopes(registered -> registered.addAll(scopes))
                 .clientSettings(ClientSettings.builder()
                         .requireProofKey(true)
                         .requireAuthorizationConsent(true)

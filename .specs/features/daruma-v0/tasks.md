@@ -238,9 +238,9 @@ T17 → T20
 
 **Done when**:
 
-- [ ] `ResourceAudienceIT`: a Daruma-resource token carries `aud` `<DARUMA_ORIGIN>/mcp` and only `daruma.*` scopes, a findraco one today's audience and `findraco.mcp`, and both keep them after a refresh (C30); unknown resource → `invalid_target`, foreign scope → `invalid_scope`; a Daruma token on findraco `/mcp` and findraco `/api` → 401 (C31)
-- [ ] `AuthorizationServerIT`, `OAuthRefreshIT`, `McpSecurityIT` green unchanged
-- [ ] Gate check passes
+- [x] `ResourceAudienceIT`: a Daruma-resource token carries `aud` `<DARUMA_ORIGIN>/mcp` and only `daruma.*` scopes, a findraco one today's audience and `findraco.mcp`, and both keep them after a refresh (C30); unknown resource → `invalid_target`, foreign scope → `invalid_scope`; a Daruma token on findraco `/mcp` and findraco `/api` → 401 (C31)
+- [x] `AuthorizationServerIT`, `OAuthRefreshIT`, `McpSecurityIT` green unchanged
+- [x] Gate check passes
 
 **Tests**: integration
 **Gate**: quick
