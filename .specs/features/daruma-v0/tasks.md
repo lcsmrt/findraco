@@ -530,8 +530,8 @@ T17 → T20
 
 **Done when**:
 
-- [ ] `actionlint` (or `python3 -c "import yaml"` parse) clean; the job's steps run locally in the same order
-- [ ] Gate check passes
+- [x] `actionlint` (or `python3 -c "import yaml"` parse) clean; the job's steps run locally in the same order
+- [x] Gate check passes
 
 **Tests**: none (CI config, build gate)
 **Gate**: quick

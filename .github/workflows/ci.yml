@@ -22,6 +22,7 @@ jobs:
     outputs:
       frontend: ${{ steps.diff.outputs.frontend }}
       backend: ${{ steps.diff.outputs.backend }}
+      daruma: ${{ steps.diff.outputs.daruma }}
       deployable: ${{ steps.diff.outputs.deployable }}
       base: ${{ steps.diff.outputs.base }}
     steps:
@@ -44,6 +45,7 @@ jobs:
           set -euo pipefail
           frontend=true
           backend=true
+          daruma=true
           base=""
           usable_base=""
           if [[ "$EVENT" == push ]]; then
@@ -54,19 +56,21 @@ jobs:
             usable_base=$base
             frontend=false
             backend=false
-            # Docs touch no app; anything outside both apps (root config, the
-            # lockfile, this workflow, compose files) may affect either.
+            daruma=false
+            # Docs touch no app; anything outside the apps (root config, the
+            # lockfile, this workflow, compose files) may affect any of them.
             while IFS= read -r file; do
               case "$file" in
                 .specs/*|.claude/*|*.md) ;;
                 frontend/*) frontend=true ;;
                 backend/*) backend=true ;;
-                *) frontend=true; backend=true ;;
+                daruma-web/*) daruma=true ;;
+                *) frontend=true; backend=true; daruma=true ;;
               esac
             done < <(git diff --name-only "$base" "$GITHUB_SHA")
           fi
           deployable=false
-          if [[ "$frontend" == true || "$backend" == true ]]; then deployable=true; fi
+          if [[ "$frontend" == true || "$backend" == true || "$daruma" == true ]]; then deployable=true; fi
           # A merge of a branch that was up to date with main has the exact tree
           # its last push already passed with, so testing it again proves nothing.
           # The diff above still decides whether there is anything to deploy.
@@ -78,14 +82,16 @@ jobs:
                 echo "::notice::Tree already passed in the run for $sha; skipping tests."
                 frontend=false
                 backend=false
+                daruma=false
                 break
               fi
             done
           fi
-          echo "base=${base:-none} frontend=$frontend backend=$backend deployable=$deployable"
+          echo "base=${base:-none} frontend=$frontend backend=$backend daruma=$daruma deployable=$deployable"
           {
             echo "frontend=$frontend"
             echo "backend=$backend"
+            echo "daruma=$daruma"
             echo "deployable=$deployable"
             echo "base=$usable_base"
           } >> "$GITHUB_OUTPUT"
@@ -177,6 +183,49 @@ jobs:
           pnpm exec vitest run --project=tooling
           pnpm exec vitest run --project=critical --coverage
 
+  daruma-web:
+    needs: changes
+    if: needs.changes.outputs.daruma == 'true'
+    runs-on: ubuntu-latest
+    env:
+      HUSKY: "0"
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          package-manager-cache: false
+
+      # pnpm version comes from the root package.json "packageManager" field.
+      - name: Enable pnpm
+        run: corepack enable
+
+      - name: Locate the pnpm store
+        id: pnpm-store
+        run: echo "path=$(pnpm store path --silent)" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/cache@v6
+        with:
+          path: ${{ steps.pnpm-store.outputs.path }}
+          key: pnpm-store-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
+          restore-keys: pnpm-store-${{ runner.os }}-
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Lint
+        working-directory: daruma-web
+        run: pnpm lint
+
+      - name: Build
+        working-directory: daruma-web
+        run: pnpm build
+
+      # Small enough to run whole on every push that reaches this job; no browser is involved.
+      - name: Test
+        working-directory: daruma-web
+        run: pnpm test
+
   backend:
     needs: changes
     if: needs.changes.outputs.backend == 'true'
@@ -197,7 +246,7 @@ jobs:
         run: ./mvnw -B verify
 
   deploy:
-    needs: [changes, frontend, backend]
+    needs: [changes, frontend, backend, daruma-web]
     # A skipped app job would skip this one by default; `!cancelled()` lets it
     # run, and each app must have passed or been skipped as unchanged.
     if: >-
@@ -206,6 +255,7 @@ jobs:
       && needs.changes.outputs.deployable == 'true'
       && contains(fromJSON('["success", "skipped"]'), needs.frontend.result)
       && contains(fromJSON('["success", "skipped"]'), needs.backend.result)
+      && contains(fromJSON('["success", "skipped"]'), needs.daruma-web.result)
     runs-on: ubuntu-latest
     concurrency:
       group: deploy-production
