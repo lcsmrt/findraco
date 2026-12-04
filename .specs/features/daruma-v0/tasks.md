@@ -155,10 +155,10 @@ T17 → T20
 
 **Done when**:
 
-- [ ] `DarumaIsolationIT`: role `daruma` gets `42501` on `SELECT` from `public.users`; `has_schema_privilege('daruma','public','USAGE')` is false; `daruma.flyway_schema_history` exists and holds V1; no foreign key from schema `daruma` to `public`; the context still holds the JPA `transactionManager` (R3)
-- [ ] `DarumaMigrationsIT`: schema `daruma` follows the constraint and index naming of `MigrationsIT`
-- [ ] Every existing IT still green (`truncateAll` change)
-- [ ] Gate check passes
+- [x] `DarumaIsolationIT`: role `daruma` gets `42501` on `SELECT` from `public.users`; `has_schema_privilege('daruma','public','USAGE')` is false; `daruma.flyway_schema_history` exists and holds V1; no foreign key from schema `daruma` to `public`; the context still holds the JPA `transactionManager` (R3)
+- [x] `DarumaMigrationsIT`: schema `daruma` follows the constraint and index naming of `MigrationsIT`
+- [x] Every existing IT still green (`truncateAll` change)
+- [x] Gate check passes
 
 **Tests**: integration
 **Gate**: quick
@@ -758,7 +758,7 @@ Proof: run daruma | ✓ CharacterPage > shows the nights without a record and th
 The feature's live state, written as it happens - a compaction gives no warning.
 
 **Settled mid-build:** none
-**Dispatched:** B1 (T0) - 2026-12-03 23:35 - opus worker - stopped by the user before any commit; B1 (T0) re-dispatched - sonnet worker
+**Dispatched:** B1 (T0) done (a154457a); B2 (T1-T6) - 2026-12-04 - sonnet worker
 **Walked:** none
 
 ---
