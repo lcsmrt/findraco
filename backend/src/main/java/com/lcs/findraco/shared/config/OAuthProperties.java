@@ -17,7 +17,9 @@ import org.springframework.validation.annotation.Validated;
 /**
  * The authorization server that issues Claude's tokens. {@code issuer} is the origin the server's metadata names,
  * {@code resources} the resources it issues tokens for, by name (each with its canonical URL, the {@code aud} of its
- * tokens, and its scopes), {@code defaultResource} the one a request that names none is for, and {@code signingKey} the path of the PKCS#8 PEM holding the RSA key that signs them: a key generated at startup
+ * tokens, and its scopes), {@code defaultResource} the one a request that names none is for, {@code
+ * darumaApiAudience} the audience of the access tokens of a Daruma session (its REST API, not an OAuth resource), and
+ * {@code signingKey} the path of the PKCS#8 PEM holding the RSA key that signs them: a key generated at startup
  * would invalidate every live token on each deploy, so the application refuses to start without one. {@code
  * grantPurgeCron} is when the daily job deletes expired grants (a Spring cron expression, or {@code -} for never).
  */
@@ -31,6 +33,7 @@ public record OAuthProperties(
         @NotNull URI issuer,
         @NotEmpty Map<String, @Valid OAuthResource> resources,
         @NotBlank String defaultResource,
+        @NotNull URI darumaApiAudience,
         @NotNull Path signingKey,
         @NotNull @Valid CimdProperties cimd,
         @NotBlank String grantPurgeCron) {

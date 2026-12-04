@@ -6,6 +6,7 @@ import com.lcs.findraco.shared.ratelimit.RateLimit;
 import com.lcs.findraco.shared.ratelimit.RateLimiter;
 import com.lcs.findraco.shared.security.EmailNormalizer;
 import com.lcs.findraco.shared.security.PasswordNormalizer;
+import com.lcs.findraco.user.model.User;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
@@ -17,12 +18,17 @@ public class AuthenticationService {
 
     private final AuthenticationManager authenticationManager;
     private final SessionService sessionService;
+    private final DarumaSessionService darumaSessionService;
     private final RateLimiter rateLimiter;
 
     public AuthenticationService(
-            AuthenticationManager authenticationManager, SessionService sessionService, RateLimiter rateLimiter) {
+            AuthenticationManager authenticationManager,
+            SessionService sessionService,
+            DarumaSessionService darumaSessionService,
+            RateLimiter rateLimiter) {
         this.authenticationManager = authenticationManager;
         this.sessionService = sessionService;
+        this.darumaSessionService = darumaSessionService;
         this.rateLimiter = rateLimiter;
     }
 
@@ -32,12 +38,22 @@ public class AuthenticationService {
      */
     @Transactional
     public IssuedSession authenticate(LoginRequest dto, String ip) {
+        return sessionService.open(verified(dto, ip));
+    }
+
+    /** The same check and the same limits, opening a session of the Daruma PWA instead. */
+    @Transactional
+    public IssuedSession authenticateForDaruma(LoginRequest dto, String ip) {
+        return darumaSessionService.open(verified(dto, ip));
+    }
+
+    private User verified(LoginRequest dto, String ip) {
         rateLimiter.consume(RateLimit.LOGIN_IP, ip);
         rateLimiter.consume(RateLimit.LOGIN_EMAIL, EmailNormalizer.normalize(dto.email()));
 
         Authentication authentication = authenticationManager.authenticate(new UsernamePasswordAuthenticationToken(
                 EmailNormalizer.normalize(dto.email()), PasswordNormalizer.normalize(dto.password())));
 
-        return sessionService.open(((CustomUserDetails) authentication.getPrincipal()).getUser());
+        return ((CustomUserDetails) authentication.getPrincipal()).getUser();
     }
 }

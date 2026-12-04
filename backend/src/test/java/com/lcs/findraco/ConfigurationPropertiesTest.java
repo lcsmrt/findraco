@@ -103,6 +103,7 @@ class ConfigurationPropertiesTest {
             Map.entry("app.oauth.resources.daruma-mcp.uri", "https://daruma.app/mcp"),
             Map.entry("app.oauth.resources.daruma-mcp.scopes", "daruma.read,daruma.write,daruma.sensitive"),
             Map.entry("app.oauth.default-resource", "findraco"),
+            Map.entry("app.oauth.daruma-api-audience", "https://daruma.app/api"),
             Map.entry("app.daruma.datasource.username", "daruma"),
             Map.entry("app.daruma.datasource.password", "secret"),
             Map.entry("app.daruma.datasource.pool-max-size", "3"),

@@ -259,9 +259,9 @@ T17 → T20
 
 **Done when**:
 
-- [ ] `DarumaSessionIT`: login, refresh with rotation, logout; a findraco session cookie or row refreshes no Daruma session and the reverse; cookie attributes as above; wrong password counts toward the login rate limit (C34)
-- [ ] `SessionIT`, `AuthenticationIT`, `OpenApiSnapshotIT` green with `backend/openapi.json` unchanged
-- [ ] Gate: phase 3 build - `cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B verify` green
+- [x] `DarumaSessionIT`: login, refresh with rotation, logout; a findraco session cookie or row refreshes no Daruma session and the reverse; cookie attributes as above; wrong password counts toward the login rate limit (C34)
+- [x] `SessionIT`, `AuthenticationIT`, `OpenApiSnapshotIT` green with `backend/openapi.json` unchanged
+- [x] Gate: phase 3 build - `cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B verify` green
 
 **Tests**: integration
 **Gate**: build

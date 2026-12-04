@@ -1,0 +1,157 @@
+{
+  "components" : {
+    "schemas" : {
+      "AuthenticationResponse" : {
+        "properties" : {
+          "token" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "LoginRequest" : {
+        "properties" : {
+          "email" : {
+            "maxLength" : 255,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "password" : {
+            "maxLength" : 1024,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "email", "password" ],
+        "type" : "object"
+      }
+    },
+    "securitySchemes" : {
+      "bearerAuth" : {
+        "bearerFormat" : "JWT",
+        "name" : "bearerAuth",
+        "scheme" : "bearer",
+        "type" : "http"
+      }
+    }
+  },
+  "info" : {
+    "contact" : {
+      "email" : "lucas.mrt.dev@gmail.com",
+      "name" : "Lucas Martins"
+    },
+    "description" : "API for personal finance management.",
+    "license" : {
+      "name" : "MIT License",
+      "url" : "https://opensource.org/licenses/MIT"
+    },
+    "title" : "findraco API"
+  },
+  "openapi" : "3.1.0",
+  "paths" : {
+    "/api/account/session/daruma/login" : {
+      "post" : {
+        "operationId" : "login",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/LoginRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AuthenticationResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "security" : [ ],
+        "summary" : "Signs in to Daruma; returns an access token and sets the Daruma session cookie",
+        "tags" : [ "Account sessions" ]
+      }
+    },
+    "/api/account/session/daruma/logout" : {
+      "post" : {
+        "operationId" : "logout",
+        "parameters" : [ {
+          "in" : "cookie",
+          "name" : "daruma_session",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "security" : [ ],
+        "summary" : "Signs out of Daruma on this device and clears its cookie",
+        "tags" : [ "Account sessions" ]
+      }
+    },
+    "/api/account/session/daruma/refresh" : {
+      "post" : {
+        "operationId" : "refresh",
+        "parameters" : [ {
+          "in" : "cookie",
+          "name" : "daruma_session",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AuthenticationResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "security" : [ ],
+        "summary" : "Renews the Daruma session from its cookie; returns a new access token and rotates the cookie",
+        "tags" : [ "Account sessions" ]
+      }
+    }
+  },
+  "security" : [ {
+    "bearerAuth" : [ ]
+  } ],
+  "tags" : [ {
+    "description" : "Login and token issuance.",
+    "name" : "Authentication"
+  }, {
+    "description" : "The account resource: register, read, and update the current user.",
+    "name" : "Users"
+  }, {
+    "description" : "Plans and their membership: create, rename, delete, members, roles, ownership.",
+    "name" : "Plans"
+  }, {
+    "description" : "Manage a plan's invitations (owner), or preview/accept one by token.",
+    "name" : "Invitations"
+  }, {
+    "description" : "Plan-scoped transactions, including recurring series and CSV import.",
+    "name" : "Transactions"
+  }, {
+    "description" : "Plan-scoped transaction categories.",
+    "name" : "Categories"
+  }, {
+    "description" : "Plan-scoped financial summary and breakdowns.",
+    "name" : "Dashboard"
+  } ]
+}
