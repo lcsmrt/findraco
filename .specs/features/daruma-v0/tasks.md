@@ -323,8 +323,8 @@ T17 → T20
 
 **Done when**:
 
-- [ ] `DarumaAccountIT`: C46, C47; a wrong confirmation is 422 and deletes nothing
-- [ ] Gate: phase 4 build - `cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B verify` green
+- [x] `DarumaAccountIT`: C46, C47; a wrong confirmation is 422 and deletes nothing
+- [x] Gate: phase 4 build - `cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B verify` green
 
 **Tests**: integration
 **Gate**: build

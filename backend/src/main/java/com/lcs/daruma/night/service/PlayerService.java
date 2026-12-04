@@ -39,4 +39,10 @@ public class PlayerService {
     public void raiseMaxLevel(long id, int level) {
         players.raiseMaxLevel(id, level);
     }
+
+    /** Erases the player's row; their facts and pauses go with it. */
+    @DarumaTransactional
+    public void delete(PlayerRef ref) {
+        players.delete(ref);
+    }
 }

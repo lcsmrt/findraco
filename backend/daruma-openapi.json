@@ -77,6 +77,77 @@
         },
         "type" : "object"
       },
+      "DeleteDataRequest" : {
+        "properties" : {
+          "confirmation" : {
+            "maxLength" : 32,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "confirmation" ],
+        "type" : "object"
+      },
+      "ExportFactResponse" : {
+        "properties" : {
+          "night" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "recordedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "result" : {
+            "$ref" : "#/components/schemas/NightResult"
+          },
+          "rulesVersion" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "schemaVersion" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "source" : {
+            "$ref" : "#/components/schemas/NightSource"
+          },
+          "timeZone" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "ExportPauseResponse" : {
+        "properties" : {
+          "firstNight" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "lastNight" : {
+            "format" : "date",
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "ExportResponse" : {
+        "properties" : {
+          "facts" : {
+            "items" : {
+              "$ref" : "#/components/schemas/ExportFactResponse"
+            },
+            "type" : "array"
+          },
+          "pauses" : {
+            "items" : {
+              "$ref" : "#/components/schemas/ExportPauseResponse"
+            },
+            "type" : "array"
+          }
+        },
+        "type" : "object"
+      },
       "FocusResponse" : {
         "properties" : {
           "area" : {
@@ -106,6 +177,10 @@
       },
       "NightResult" : {
         "enum" : [ "FIZ", "FALHEI", "FOLGA", "REMOVIDA" ],
+        "type" : "string"
+      },
+      "NightSource" : {
+        "enum" : [ "MCP", "PWA" ],
         "type" : "string"
       },
       "NightState" : {
@@ -325,6 +400,47 @@
         },
         "summary" : "Reads the character and the current week",
         "tags" : [ "Character" ]
+      }
+    },
+    "/api/daruma/data" : {
+      "delete" : {
+        "operationId" : "deleteData",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/DeleteDataRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "summary" : "Deletes every Daruma record of the player, once confirmed by typing APAGAR",
+        "tags" : [ "Account" ]
+      }
+    },
+    "/api/daruma/export" : {
+      "get" : {
+        "operationId" : "exportData",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ExportResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Exports every fact and pause of the player",
+        "tags" : [ "Account" ]
       }
     },
     "/api/daruma/nights" : {

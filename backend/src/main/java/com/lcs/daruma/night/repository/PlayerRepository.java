@@ -68,6 +68,14 @@ public class PlayerRepository {
                 .update();
     }
 
+    /** Deletes the player; the foreign keys of facts and pauses cascade. */
+    public void delete(PlayerRef ref) {
+        jdbc.sql("DELETE FROM players WHERE issuer = :issuer AND subject = :subject")
+                .param("issuer", ref.issuer())
+                .param("subject", ref.subject())
+                .update();
+    }
+
     private static Player player(ResultSet rs, int row) throws SQLException {
         return new Player(
                 rs.getLong("id"),
