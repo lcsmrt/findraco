@@ -50,7 +50,7 @@ export const DarumaGrant: Story = {
       canvas.getByText("Read your Daruma character and your week"),
     ).toBeVisible();
     await expect(
-      canvas.getByText("Record nights and plan pauses"),
+      canvas.getByText("Record nights and mark folgas"),
     ).toBeVisible();
     await expect(
       canvas.queryByText("Read your plans, categories and transactions"),

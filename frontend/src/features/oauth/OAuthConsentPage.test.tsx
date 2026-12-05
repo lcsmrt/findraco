@@ -67,7 +67,7 @@ describe("OAuthConsentPage", () => {
     expect(await screen.findByText("Read your plans, categories and transactions")).toBeTruthy();
     expect(screen.getByText("Create, confirm and edit transactions")).toBeTruthy();
     expect(screen.queryByText("Read your Daruma character and your week")).toBeNull();
-    expect(screen.queryByText("Record nights and plan pauses")).toBeNull();
+    expect(screen.queryByText("Record nights and mark folgas")).toBeNull();
   });
 
   it("lists what a Daruma grant allows", async () => {
@@ -79,7 +79,7 @@ describe("OAuthConsentPage", () => {
     });
 
     expect(await screen.findByText("Read your Daruma character and your week")).toBeTruthy();
-    expect(screen.getByText("Record nights and plan pauses")).toBeTruthy();
+    expect(screen.getByText("Record nights and mark folgas")).toBeTruthy();
     expect(screen.queryByText("Read your plans, categories and transactions")).toBeNull();
     expect(screen.queryByText("Create, confirm and edit transactions")).toBeNull();
     expect(screen.getByRole("heading", { level: 1, name: "Connect Claude to Daruma" })).toBeTruthy();
