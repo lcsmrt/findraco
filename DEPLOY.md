@@ -1,5 +1,12 @@
 # Deploy checklist — findraco rebrand
 
+> **Hosting since 2026-12-04:** the new VPS (Debian 13, `ssh vps-nova`), documented in the private repo
+> `lcsmrt/base` under `infra/`. Traefik (the `platform` stack) terminates TLS for `findraco.lcsmrt.com`
+> and routes to `findraco-web` by its labels; no container here publishes a port. The API joins the
+> platform's internal `db` network and reaches the shared Postgres 17 as `postgres:5432`, database and
+> role `findraco` (not a superuser). Items below that mention the docker0 gateway, `SERVER_ADDRESS` or
+> `WEB_PORT` describe the old VPS and no longer apply.
+
 The app has been renamed to **findraco**. Deploying the rebrand requires a few manual
 Portainer/VPS steps in addition to the normal `git push` → GitHub Actions redeploy flow.
 
@@ -23,7 +30,7 @@ Portainer/VPS steps in addition to the normal `git push` → GitHub Actions rede
 - [ ] Update the Portainer stack comment/URL reference (the workflow error message mentions
   `/stacks/findraco?id=<STACK_ID>`).
 
-- [ ] Before deploying the network slice (API reachable only through the proxy): set `SERVER_ADDRESS`
+- [x] (Old VPS only; superseded by the Traefik setup above.) Before deploying the network slice (API reachable only through the proxy): set `SERVER_ADDRESS`
   in the Portainer stack env to the **docker0 gateway**, usually `172.17.0.1` (check with
   `ip -4 addr show docker0`). The compose file refuses to start without it, on purpose: an unset value
   must never bind the API on the public IP. The nginx container reaches the API through
@@ -151,7 +158,7 @@ self.addEventListener("activate", (event) => {
 ## Daruma
 
 Daruma is a second product in the same API process: its own host (`daruma.lcsmrt.com`), its own PWA container
-(`daruma-web`, port `DARUMA_WEB_PORT`, default 5001), its own database role and schema, and its own Claude
+(`daruma-web`, routed by Traefik labels, no published port), its own database role and schema, and its own Claude
 connector. findraco's host and login are unchanged. Do these steps in order, after the VPS migration and its
 backup.
 
@@ -164,11 +171,9 @@ backup.
   `t`, that role can read schema `daruma` (risk R7) and Daruma's isolation is only as strong as that role.
 - [ ] **Stack variables** in Portainer (the compose file refuses to deploy without them):
   `DARUMA_ORIGIN=https://daruma.lcsmrt.com` (no path, no trailing slash; the audience of Daruma's tokens),
-  `DARUMA_DATASOURCE_USERNAME=daruma`, `DARUMA_DATASOURCE_PASSWORD=<the password above>`. `DARUMA_WEB_PORT` is
-  optional.
-- [ ] **DNS and TLS.** Add an `A` or `CNAME` record for `daruma.lcsmrt.com`, and route that host in the TLS
-  terminator to the VPS port `DARUMA_WEB_PORT` with a certificate. Do it before the merge that deploys, or the
-  new `daruma-web` container has no host. The terminator must send `X-Forwarded-Proto: https`, as for findraco.
+  `DARUMA_DATASOURCE_USERNAME=daruma`, `DARUMA_DATASOURCE_PASSWORD=<the password above>`.
+- [ ] **DNS and TLS.** `daruma.lcsmrt.com` must resolve to the VPS (the `*.lcsmrt.com` wildcard does). Traefik
+  issues the certificate on the first request and routes by the `daruma-web` labels; nothing else to configure.
 
 ### After the deploy
 
