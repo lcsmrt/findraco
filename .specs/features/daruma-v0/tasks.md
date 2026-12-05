@@ -759,7 +759,7 @@ Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -Dit
 The feature's live state, written as it happens - a compaction gives no warning.
 
 **Settled mid-build:** none
-**Dispatched:** B1 (T0) done (a154457a); B2 (T1-T6) done (7ab02824); B3 (T7-T12) done (12a8f83e); B4 (T13-T20) done (see git log); Verifier round 1 done: FAIL, F1-F6 (verification.md); fix round 1 - 2026-12-04 - sonnet worker
+**Dispatched:** B1 (T0) done (a154457a); B2 (T1-T6) done (7ab02824); B3 (T7-T12) done (12a8f83e); B4 (T13-T20) done (see git log); Verifier round 1 done: FAIL, F1-F6 (verification.md); fix round 1 done; pause removed (D16); second pass on C58 and the removal (opus) passed with F7 fixed; gate green at a5eebcbf (2026-12-05)
 **Walked:** 2026-12-04 - Lucas, on his phone, at https://daruma.lcsmrt.com (deployed from this branch on the new VPS): signed in and saw the character screen. His reaction is in `.specs/features/daruma-visual/context.md`. Claude connector (M4): Lucas connected Claude to https://daruma.lcsmrt.com/mcp after fix dedacefc (2026-12-04).
 
 ---

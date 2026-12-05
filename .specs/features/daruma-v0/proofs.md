@@ -1,9 +1,9 @@
 # daruma-v0 proofs
 
-**HEAD**: 737fcd89
+**HEAD**: a5eebcbf
 **Tree**: clean
 **Shell**: /bin/sh
-**Result**: 67 pass, 0 fail
+**Result**: 61 pass, 0 fail
 
 | Check | Proof | Result |
 | --- | --- | --- |
@@ -49,11 +49,6 @@
 | C38 | `cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q test -Dtest='ArchitectureTest#productsDoNotDepen` | pass |
 | C39 | `cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -Dit.test='LogHygieneIT#darumaRecordLogsN` | pass |
 | C40 | `cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -Dit.test='AuthenticationIT,SessionIT,Aut` | pass |
-| C41 | `cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -Dit.test='PauseIT#plannedPauseMarksNight` | pass |
-| C42 | `cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -Dit.test='PauseIT#pauseStartingTodayIsRe` | pass |
-| C43 | `cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q test -Dtest='ScoreEngineTest#pausedNightNeitherC` | pass |
-| C44 | `cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q test -Dtest='ScoreEngineTest#pausedWeekScalesGoa` | pass |
-| C45 | `cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -Dit.test='PauseIT#cancelRemovesFutureAnd` | pass |
 | C46 | `cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -Dit.test='DarumaAccountIT#exportReturnsF` | pass |
 | C47 | `cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -Dit.test='DarumaAccountIT#deleteErasesDa` | pass |
 | C48 | `run daruma / ✓ AccountPage > deletes only after typing APAGAR` | pass |
@@ -61,7 +56,6 @@
 | C50 | `cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -Dit.test='NightRecordIT#nightIsJudgedInT` | pass |
 | C51 | `cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -Dit.test='NightRecordIT#retryWithSameKey` | pass |
 | C52 | `cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -Dit.test='CharacterIT#emptyPlayerIsLevel` | pass |
-| C53 | `cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -Dit.test='NightRecordIT#recordOnPausedNi` | pass |
 | C54 | `run unit / ✓ OAuthConsentPage > lists what a findraco grant allows` | pass |
 | C54 | `run unit / ✓ OAuthConsentPage > lists what a Daruma grant allows` | pass |
 | C55 | `cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q test -Dtest='ScoreEngineTest#openWeekListsUnreco` | pass |
@@ -80,39 +74,39 @@
 `Run daruma` - exit 0
 
 ```
- ✓ |unit| src/features/account/AccountPage.test.tsx > AccountPage > deletes only after typing APAGAR 319ms
- ✓ |unit| src/features/account/AccountPage.test.tsx > AccountPage > downloads the export as a JSON file 30ms
- ✓ |unit| src/features/account/AccountPage.test.tsx > AccountPage > shows the failure and stays signed in when the deletion does not reach the API 93ms
- ✓ |unit| src/features/character/CharacterPage.test.tsx > CharacterPage > records the default night and confirms it 62ms
- ✓ |unit| src/features/character/CharacterPage.test.tsx > CharacterPage > records the night the server picks at tap time, not the one loaded earlier 54ms
- ✓ |unit| src/features/auth/LoginPage.test.tsx > LoginPage > signs in through the Daruma session and opens the character 386ms
- ✓ |unit| src/features/auth/LoginPage.test.tsx > LoginPage > shows the wrong-password copy and stays on the sign-in 138ms
- ✓ |unit| src/features/character/CharacterPage.test.tsx > CharacterPage > offers to change a night already registered 39ms
- ✓ |unit| src/features/character/CharacterPage.test.tsx > CharacterPage > keeps the buttons enabled when the API is unreachable 47ms
- ✓ |unit| src/features/character/CharacterPage.test.tsx > CharacterPage > shows the nights without a record and the deadline 15ms
+ ✓ |unit| src/features/account/AccountPage.test.tsx > AccountPage > downloads the export as a JSON file 22ms
+ ✓ |unit| src/features/account/AccountPage.test.tsx > AccountPage > shows the failure and stays signed in when the deletion does not reach the API 48ms
+ ✓ |unit| src/features/character/CharacterPage.test.tsx > CharacterPage > records the night the server picks at tap time, not the one loaded earlier 29ms
+ ✓ |unit| src/features/character/CharacterPage.test.tsx > CharacterPage > offers to change a night already registered 28ms
+ ✓ |unit| src/features/character/CharacterPage.test.tsx > CharacterPage > keeps the buttons enabled when the API is unreachable 36ms
+ ✓ |unit| src/features/character/CharacterPage.test.tsx > CharacterPage > shows the nights without a record and the deadline 14ms
+ ✓ |unit| src/api/services/useCharacterService.test.ts > useCharacterService > reuses the idempotency key while the same record has not succeeded, then issues a new one (DARUMA edge: idempotency) 211ms
+ ✓ |unit| src/api/services/useCharacterService.test.ts > useCharacterService > issues another key for another result on the same night 106ms
+ ✓ |unit| src/features/auth/LoginPage.test.tsx > LoginPage > signs in through the Daruma session and opens the character 280ms
+ ✓ |unit| src/features/auth/LoginPage.test.tsx > LoginPage > shows the wrong-password copy and stays on the sign-in 93ms
 
  Test Files  14 passed (14)
       Tests  77 passed (77)
-   Start at  23:14:25
-   Duration  12.20s (transform 3.20s, setup 44.38s, collect 19.02s, tests 4.79s, environment 81.40s, prepare 2.39s)
+   Start at  00:30:09
+   Duration  5.45s (transform 1.33s, setup 27.70s, collect 5.31s, tests 4.10s, environment 23.04s, prepare 1.88s)
 ```
 
 `Run unit` - exit 0
 
 ```
- ✓ |unit| src/features/oauth/OAuthLoginPage.test.tsx > OAuthLoginPage > shows the wrong-credentials message for a bare ?error 10ms
+ ✓ |unit| src/features/oauth/OAuthLoginPage.test.tsx > OAuthLoginPage > shows the wrong-credentials message for a bare ?error 9ms
  ✓ |unit| src/features/oauth/OAuthLoginPage.test.tsx > OAuthLoginPage > shows the rate-limit message for ?error=rate-limited 7ms
  ✓ |unit| src/features/oauth/OAuthConsentPage.test.tsx > OAuthConsentPage > posts the decision to the authorization server 183ms
  ✓ |unit| src/features/oauth/OAuthConsentPage.test.tsx > OAuthConsentPage > lists what a findraco grant allows 17ms
- ✓ |unit| src/features/oauth/OAuthConsentPage.test.tsx > OAuthConsentPage > lists what a Daruma grant allows 23ms
+ ✓ |unit| src/features/oauth/OAuthConsentPage.test.tsx > OAuthConsentPage > lists what a Daruma grant allows 19ms
  ✓ |unit| src/features/oauth/OAuthConsentPage.test.tsx > OAuthConsentPage > posts each Daruma scope as its own field 27ms
- ✓ |unit| src/features/oauth/OAuthConsentPage.test.tsx > OAuthConsentPage > asks which host the pending request redirects to 18ms
- ✓ |unit| src/features/oauth/OAuthConsentPage.test.tsx > OAuthConsentPage > offers no decision when the app is unknown 17ms
+ ✓ |unit| src/features/oauth/OAuthConsentPage.test.tsx > OAuthConsentPage > asks which host the pending request redirects to 28ms
+ ✓ |unit| src/features/oauth/OAuthConsentPage.test.tsx > OAuthConsentPage > offers no decision when the app is unknown 21ms
 
  Test Files  4 passed (4)
       Tests  15 passed (15)
-   Start at  23:14:40
-   Duration  1.67s (transform 342ms, setup 641ms, collect 894ms, tests 525ms, environment 2.36s, prepare 264ms)
+   Start at  00:30:17
+   Duration  1.45s (transform 293ms, setup 520ms, collect 742ms, tests 560ms, environment 2.09s, prepare 174ms)
 
 No story files found for the specified pattern: src/**/*.mdx
 ```
@@ -120,15 +114,15 @@ No story files found for the specified pattern: src/**/*.mdx
 `cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -Dit.test='NightRecordIT#recordStoresAnIm` - exit 0
 
 ```
-2026-12-04T23:15:09.506-03:00  INFO 952123 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable resources capabilities, notification: true
-2026-12-04T23:15:09.509-03:00  INFO 952123 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable resources templates capabilities, notification: true
-2026-12-04T23:15:09.510-03:00  INFO 952123 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable prompts capabilities, notification: true
-2026-12-04T23:15:09.512-03:00  INFO 952123 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable completions capabilities
-2026-12-04T23:15:09.575-03:00  INFO 952123 --- [           main] [] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
-2026-12-04T23:15:09.576-03:00  INFO 952123 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
-2026-12-04T23:15:09.578-03:00  INFO 952123 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 2 ms
-2026-12-04T23:15:09.617-03:00  INFO 952123 --- [           main] [] com.lcs.daruma.night.NightRecordIT       : Started NightRecordIT in 14.808 seconds (process running for 16.201)
-2026-12-04T23:15:10.451-03:00  INFO 952123 --- [           main] [037bfe0c-a3c7-498c-a07c-6f5ef0c14128] c.l.f.shared.web.RequestLogFilter        : POST /api/daruma/nights 200 211ms userId=player-record planId=-
+2026-12-05T00:30:42.440-03:00  INFO 1048067 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable resources capabilities, notification: true
+2026-12-05T00:30:42.442-03:00  INFO 1048067 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable resources templates capabilities, notification: true
+2026-12-05T00:30:42.443-03:00  INFO 1048067 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable prompts capabilities, notification: true
+2026-12-05T00:30:42.445-03:00  INFO 1048067 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable completions capabilities
+2026-12-05T00:30:42.500-03:00  INFO 1048067 --- [           main] [] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-12-05T00:30:42.501-03:00  INFO 1048067 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-05T00:30:42.504-03:00  INFO 1048067 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 3 ms
+2026-12-05T00:30:42.549-03:00  INFO 1048067 --- [           main] [] com.lcs.daruma.night.NightRecordIT       : Started NightRecordIT in 12.113 seconds (process running for 13.32)
+2026-12-05T00:30:43.102-03:00  INFO 1048067 --- [           main] [5a922ca4-e144-431e-be86-72bfa315acac] c.l.f.shared.web.RequestLogFilter        : POST /api/daruma/nights 200 181ms userId=player-record planId=-
 Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
 OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
 WARNING: A Java agent has been loaded dynamically (/home/lcs/.m2/repository/net/bytebuddy/byte-buddy-agent/1.18.17/byte-buddy-agent-1.18.17.jar)
@@ -146,35 +140,35 @@ WARNING: Dynamic loading of agents will be disallowed by default in a future rel
 `cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -Dit.test='NightRecordIT#notStartedNightI` - exit 0
 
 ```
-2026-12-04T23:15:46.559-03:00  INFO 953065 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable resources capabilities, notification: true
-2026-12-04T23:15:46.561-03:00  INFO 953065 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable resources templates capabilities, notification: true
-2026-12-04T23:15:46.563-03:00  INFO 953065 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable prompts capabilities, notification: true
-2026-12-04T23:15:46.565-03:00  INFO 953065 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable completions capabilities
-2026-12-04T23:15:46.617-03:00  INFO 953065 --- [           main] [] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
-2026-12-04T23:15:46.618-03:00  INFO 953065 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
-2026-12-04T23:15:46.620-03:00  INFO 953065 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 2 ms
-2026-12-04T23:15:46.662-03:00  INFO 953065 --- [           main] [] com.lcs.daruma.night.NightRecordIT       : Started NightRecordIT in 11.727 seconds (process running for 13.121)
-2026-12-04T23:15:47.260-03:00  INFO 953065 --- [           main] [9b171a96-ae3e-41a2-9810-8756fa6a452e] c.l.f.shared.web.RequestLogFilter        : POST /api/daruma/nights 422 182ms userId=player-record planId=-
+2026-12-05T00:31:16.283-03:00  INFO 1048846 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable resources capabilities, notification: true
+2026-12-05T00:31:16.284-03:00  INFO 1048846 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable resources templates capabilities, notification: true
+2026-12-05T00:31:16.285-03:00  INFO 1048846 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable prompts capabilities, notification: true
+2026-12-05T00:31:16.287-03:00  INFO 1048846 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable completions capabilities
+2026-12-05T00:31:16.330-03:00  INFO 1048846 --- [           main] [] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-12-05T00:31:16.330-03:00  INFO 1048846 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-05T00:31:16.331-03:00  INFO 1048846 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
+2026-12-05T00:31:16.364-03:00  INFO 1048846 --- [           main] [] com.lcs.daruma.night.NightRecordIT       : Started NightRecordIT in 10.271 seconds (process running for 11.425)
+2026-12-05T00:31:16.927-03:00  INFO 1048846 --- [           main] [539176e0-1ca1-4c99-8642-64dc268cf358] c.l.f.shared.web.RequestLogFilter        : POST /api/daruma/nights 422 148ms userId=player-record planId=-
 Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
 WARNING: A Java agent has been loaded dynamically (/home/lcs/.m2/repository/net/bytebuddy/byte-buddy-agent/1.18.17/byte-buddy-agent-1.18.17.jar)
 WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
 WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
 WARNING: Dynamic loading of agents will be disallowed by default in a future release
-OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
 ```
 
 `cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -Dit.test='NightRecordIT#correctionSupers` - exit 0
 
 ```
-2026-12-04T23:16:20.166-03:00  INFO 953525 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Registered tools: 12
-2026-12-04T23:16:20.166-03:00  INFO 953525 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable resources capabilities, notification: true
-2026-12-04T23:16:20.177-03:00  INFO 953525 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable resources templates capabilities, notification: true
-2026-12-04T23:16:20.178-03:00  INFO 953525 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable prompts capabilities, notification: true
-2026-12-04T23:16:20.180-03:00  INFO 953525 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable completions capabilities
-2026-12-04T23:16:20.251-03:00  INFO 953525 --- [           main] [] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
-2026-12-04T23:16:20.251-03:00  INFO 953525 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
-2026-12-04T23:16:20.252-03:00  INFO 953525 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
-2026-12-04T23:16:20.293-03:00  INFO 953525 --- [           main] [] com.lcs.daruma.night.NightRecordIT       : Started NightRecordIT in 12.877 seconds (process running for 14.109)
+2026-12-05T00:31:45.241-03:00  INFO 1049323 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Registered tools: 12
+2026-12-05T00:31:45.242-03:00  INFO 1049323 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable resources capabilities, notification: true
+2026-12-05T00:31:45.244-03:00  INFO 1049323 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable resources templates capabilities, notification: true
+2026-12-05T00:31:45.245-03:00  INFO 1049323 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable prompts capabilities, notification: true
+2026-12-05T00:31:45.246-03:00  INFO 1049323 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable completions capabilities
+2026-12-05T00:31:45.293-03:00  INFO 1049323 --- [           main] [] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-12-05T00:31:45.293-03:00  INFO 1049323 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-05T00:31:45.294-03:00  INFO 1049323 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
+2026-12-05T00:31:45.328-03:00  INFO 1049323 --- [           main] [] com.lcs.daruma.night.NightRecordIT       : Started NightRecordIT in 9.674 seconds (process running for 10.864)
 Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
 OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
 WARNING: A Java agent has been loaded dynamically (/home/lcs/.m2/repository/net/bytebuddy/byte-buddy-agent/1.18.17/byte-buddy-agent-1.18.17.jar)
@@ -186,35 +180,35 @@ WARNING: Dynamic loading of agents will be disallowed by default in a future rel
 `cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -Dit.test='NightRecordIT#folgaAfterDeadli` - exit 0
 
 ```
-2026-12-04T23:16:52.348-03:00  INFO 954015 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Registered tools: 12
-2026-12-04T23:16:52.349-03:00  INFO 954015 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable resources capabilities, notification: true
-2026-12-04T23:16:52.351-03:00  INFO 954015 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable resources templates capabilities, notification: true
-2026-12-04T23:16:52.352-03:00  INFO 954015 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable prompts capabilities, notification: true
-2026-12-04T23:16:52.354-03:00  INFO 954015 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable completions capabilities
-2026-12-04T23:16:52.405-03:00  INFO 954015 --- [           main] [] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
-2026-12-04T23:16:52.405-03:00  INFO 954015 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
-2026-12-04T23:16:52.407-03:00  INFO 954015 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
-2026-12-04T23:16:52.446-03:00  INFO 954015 --- [           main] [] com.lcs.daruma.night.NightRecordIT       : Started NightRecordIT in 11.912 seconds (process running for 13.317)
+2026-12-05T00:32:13.826-03:00  INFO 1049787 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Registered tools: 12
+2026-12-05T00:32:13.826-03:00  INFO 1049787 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable resources capabilities, notification: true
+2026-12-05T00:32:13.828-03:00  INFO 1049787 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable resources templates capabilities, notification: true
+2026-12-05T00:32:13.829-03:00  INFO 1049787 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable prompts capabilities, notification: true
+2026-12-05T00:32:13.830-03:00  INFO 1049787 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable completions capabilities
+2026-12-05T00:32:13.874-03:00  INFO 1049787 --- [           main] [] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-12-05T00:32:13.875-03:00  INFO 1049787 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-05T00:32:13.876-03:00  INFO 1049787 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
+2026-12-05T00:32:13.908-03:00  INFO 1049787 --- [           main] [] com.lcs.daruma.night.NightRecordIT       : Started NightRecordIT in 9.622 seconds (process running for 10.757)
 Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
 WARNING: A Java agent has been loaded dynamically (/home/lcs/.m2/repository/net/bytebuddy/byte-buddy-agent/1.18.17/byte-buddy-agent-1.18.17.jar)
 WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
 WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
 WARNING: Dynamic loading of agents will be disallowed by default in a future release
-OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
 ```
 
 `cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -Dit.test='DarumaMcpToolsIT#futureFolgaIs` - exit 0
 
 ```
-2026-12-04T23:17:23.480-03:00  INFO 954553 --- [           main] [bc5e7cee-24ea-4b0d-9dc2-9d750798de74] c.l.f.shared.web.RequestLogFilter        : POST /daruma/mcp 200 99ms userId=player-tools planId=-
-2026-12-04T23:17:23.545-03:00  INFO 954553 --- [           main] [64aa3801-6c49-4cac-9095-51260fb5bbe6] c.l.daruma.mcp.service.DarumaToolRunner  : Daruma tool=remover_folga player=player-tools outcome=ok durationMs=11
-2026-12-04T23:17:23.546-03:00  INFO 954553 --- [           main] [64aa3801-6c49-4cac-9095-51260fb5bbe6] c.l.f.shared.web.RequestLogFilter        : POST /daruma/mcp 200 16ms userId=player-tools planId=-
-2026-12-04T23:17:23.569-03:00  INFO 954553 --- [           main] [a252409c-1df0-44b3-9aa6-b9c295272195] c.l.daruma.mcp.service.DarumaToolRunner  : Daruma tool=remover_folga player=player-tools outcome=error durationMs=6
-2026-12-04T23:17:23.570-03:00  INFO 954553 --- [           main] [a252409c-1df0-44b3-9aa6-b9c295272195] c.l.f.shared.web.RequestLogFilter        : POST /daruma/mcp 200 10ms userId=player-tools planId=-
-2026-12-04T23:17:23.585-03:00  INFO 954553 --- [           main] [a4102323-40b9-4512-bb34-cfc067d02aa4] c.l.daruma.mcp.service.DarumaToolRunner  : Daruma tool=registrar_noite player=player-tools outcome=ok durationMs=9
-2026-12-04T23:17:23.586-03:00  INFO 954553 --- [           main] [a4102323-40b9-4512-bb34-cfc067d02aa4] c.l.f.shared.web.RequestLogFilter        : POST /daruma/mcp 200 14ms userId=player-tools planId=-
-2026-12-04T23:17:23.599-03:00  INFO 954553 --- [           main] [8ffba0c3-6c6a-4c4c-956e-fa235ceb0158] c.l.daruma.mcp.service.DarumaToolRunner  : Daruma tool=remover_folga player=player-tools outcome=error durationMs=3
-2026-12-04T23:17:23.600-03:00  INFO 954553 --- [           main] [8ffba0c3-6c6a-4c4c-956e-fa235ceb0158] c.l.f.shared.web.RequestLogFilter        : POST /daruma/mcp 200 8ms userId=player-tools planId=-
+2026-12-05T00:32:42.594-03:00  INFO 1050283 --- [           main] [775e4082-a4f4-4e31-9bb0-576569c97986] c.l.f.shared.web.RequestLogFilter        : POST /daruma/mcp 200 101ms userId=player-tools planId=-
+2026-12-05T00:32:42.661-03:00  INFO 1050283 --- [           main] [a6b9db03-a9f0-457f-9174-ff84cdbe6569] c.l.daruma.mcp.service.DarumaToolRunner  : Daruma tool=remover_folga player=player-tools outcome=ok durationMs=9
+2026-12-05T00:32:42.662-03:00  INFO 1050283 --- [           main] [a6b9db03-a9f0-457f-9174-ff84cdbe6569] c.l.f.shared.web.RequestLogFilter        : POST /daruma/mcp 200 13ms userId=player-tools planId=-
+2026-12-05T00:32:42.680-03:00  INFO 1050283 --- [           main] [b1c157f3-0528-4a77-8bc1-3f37f7327f37] c.l.daruma.mcp.service.DarumaToolRunner  : Daruma tool=remover_folga player=player-tools outcome=error durationMs=4
+2026-12-05T00:32:42.680-03:00  INFO 1050283 --- [           main] [b1c157f3-0528-4a77-8bc1-3f37f7327f37] c.l.f.shared.web.RequestLogFilter        : POST /daruma/mcp 200 7ms userId=player-tools planId=-
+2026-12-05T00:32:42.690-03:00  INFO 1050283 --- [           main] [6c87f6cd-b769-4774-bc0d-738e020f074b] c.l.daruma.mcp.service.DarumaToolRunner  : Daruma tool=registrar_noite player=player-tools outcome=ok durationMs=6
+2026-12-05T00:32:42.691-03:00  INFO 1050283 --- [           main] [6c87f6cd-b769-4774-bc0d-738e020f074b] c.l.f.shared.web.RequestLogFilter        : POST /daruma/mcp 200 9ms userId=player-tools planId=-
+2026-12-05T00:32:42.698-03:00  INFO 1050283 --- [           main] [5a803d14-3d89-47ba-9d31-5e0fc57420d6] c.l.daruma.mcp.service.DarumaToolRunner  : Daruma tool=remover_folga player=player-tools outcome=error durationMs=2
+2026-12-05T00:32:42.699-03:00  INFO 1050283 --- [           main] [5a803d14-3d89-47ba-9d31-5e0fc57420d6] c.l.f.shared.web.RequestLogFilter        : POST /daruma/mcp 200 5ms userId=player-tools planId=-
 Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
 OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
 WARNING: A Java agent has been loaded dynamically (/home/lcs/.m2/repository/net/bytebuddy/byte-buddy-agent/1.18.17/byte-buddy-agent-1.18.17.jar)
@@ -226,15 +220,15 @@ WARNING: Dynamic loading of agents will be disallowed by default in a future rel
 `cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -Dit.test='DarumaMcpToolsIT#aFolgaCanBeRe` - exit 0
 
 ```
-2026-12-04T23:17:52.949-03:00  INFO 955092 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Registered tools: 12
-2026-12-04T23:17:52.950-03:00  INFO 955092 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable resources capabilities, notification: true
-2026-12-04T23:17:52.952-03:00  INFO 955092 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable resources templates capabilities, notification: true
-2026-12-04T23:17:52.953-03:00  INFO 955092 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable prompts capabilities, notification: true
-2026-12-04T23:17:52.954-03:00  INFO 955092 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable completions capabilities
-2026-12-04T23:17:53.007-03:00  INFO 955092 --- [           main] [] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
-2026-12-04T23:17:53.007-03:00  INFO 955092 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
-2026-12-04T23:17:53.009-03:00  INFO 955092 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 2 ms
-2026-12-04T23:17:53.049-03:00  INFO 955092 --- [           main] [] com.lcs.daruma.mcp.DarumaMcpToolsIT      : Started DarumaMcpToolsIT in 10.511 seconds (process running for 11.714)
+2026-12-05T00:33:09.906-03:00  INFO 1050744 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Registered tools: 12
+2026-12-05T00:33:09.907-03:00  INFO 1050744 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable resources capabilities, notification: true
+2026-12-05T00:33:09.909-03:00  INFO 1050744 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable resources templates capabilities, notification: true
+2026-12-05T00:33:09.909-03:00  INFO 1050744 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable prompts capabilities, notification: true
+2026-12-05T00:33:09.911-03:00  INFO 1050744 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable completions capabilities
+2026-12-05T00:33:09.957-03:00  INFO 1050744 --- [           main] [] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-12-05T00:33:09.957-03:00  INFO 1050744 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-05T00:33:09.958-03:00  INFO 1050744 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
+2026-12-05T00:33:09.991-03:00  INFO 1050744 --- [           main] [] com.lcs.daruma.mcp.DarumaMcpToolsIT      : Started DarumaMcpToolsIT in 9.521 seconds (process running for 10.619)
 Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
 OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
 WARNING: A Java agent has been loaded dynamically (/home/lcs/.m2/repository/net/bytebuddy/byte-buddy-agent/1.18.17/byte-buddy-agent-1.18.17.jar)
@@ -246,15 +240,15 @@ WARNING: Dynamic loading of agents will be disallowed by default in a future rel
 `cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -Dit.test='NightRecordIT#secondFolgaInAWe` - exit 0
 
 ```
-2026-12-04T23:18:22.548-03:00  INFO 955564 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Registered tools: 12
-2026-12-04T23:18:22.549-03:00  INFO 955564 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable resources capabilities, notification: true
-2026-12-04T23:18:22.551-03:00  INFO 955564 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable resources templates capabilities, notification: true
-2026-12-04T23:18:22.552-03:00  INFO 955564 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable prompts capabilities, notification: true
-2026-12-04T23:18:22.554-03:00  INFO 955564 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable completions capabilities
-2026-12-04T23:18:22.616-03:00  INFO 955564 --- [           main] [] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
-2026-12-04T23:18:22.617-03:00  INFO 955564 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
-2026-12-04T23:18:22.618-03:00  INFO 955564 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
-2026-12-04T23:18:22.657-03:00  INFO 955564 --- [           main] [] com.lcs.daruma.night.NightRecordIT       : Started NightRecordIT in 10.558 seconds (process running for 11.794)
+2026-12-05T00:33:38.366-03:00  INFO 1051238 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Registered tools: 12
+2026-12-05T00:33:38.367-03:00  INFO 1051238 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable resources capabilities, notification: true
+2026-12-05T00:33:38.377-03:00  INFO 1051238 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable resources templates capabilities, notification: true
+2026-12-05T00:33:38.379-03:00  INFO 1051238 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable prompts capabilities, notification: true
+2026-12-05T00:33:38.381-03:00  INFO 1051238 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable completions capabilities
+2026-12-05T00:33:38.430-03:00  INFO 1051238 --- [           main] [] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-12-05T00:33:38.430-03:00  INFO 1051238 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-05T00:33:38.431-03:00  INFO 1051238 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
+2026-12-05T00:33:38.465-03:00  INFO 1051238 --- [           main] [] com.lcs.daruma.night.NightRecordIT       : Started NightRecordIT in 9.363 seconds (process running for 10.424)
 Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
 OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
 WARNING: A Java agent has been loaded dynamically (/home/lcs/.m2/repository/net/bytebuddy/byte-buddy-agent/1.18.17/byte-buddy-agent-1.18.17.jar)
@@ -266,15 +260,15 @@ WARNING: Dynamic loading of agents will be disallowed by default in a future rel
 `cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -Dit.test='CharacterIT#nightWithoutFactIs` - exit 0
 
 ```
-2026-12-04T23:18:53.599-03:00  INFO 956166 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable resources templates capabilities, notification: true
-2026-12-04T23:18:53.601-03:00  INFO 956166 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable prompts capabilities, notification: true
-2026-12-04T23:18:53.604-03:00  INFO 956166 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable completions capabilities
-2026-12-04T23:18:53.675-03:00  INFO 956166 --- [           main] [] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
-2026-12-04T23:18:53.676-03:00  INFO 956166 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
-2026-12-04T23:18:53.678-03:00  INFO 956166 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 2 ms
-2026-12-04T23:18:53.716-03:00  INFO 956166 --- [           main] [] com.lcs.daruma.score.CharacterIT         : Started CharacterIT in 11.058 seconds (process running for 12.397)
-2026-12-04T23:18:54.284-03:00  INFO 956166 --- [           main] [4b41350f-f18e-470e-a900-b66b6a5d6c72] c.l.f.shared.web.RequestLogFilter        : GET /api/daruma/character 200 170ms userId=player-character planId=-
-2026-12-04T23:18:54.357-03:00  INFO 956166 --- [           main] [fdbd0e55-459b-4b3f-aea5-34964f70a34f] c.l.f.shared.web.RequestLogFilter        : GET /api/daruma/character 200 9ms userId=player-character planId=-
+2026-12-05T00:34:06.737-03:00  INFO 1051705 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable resources templates capabilities, notification: true
+2026-12-05T00:34:06.738-03:00  INFO 1051705 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable prompts capabilities, notification: true
+2026-12-05T00:34:06.739-03:00  INFO 1051705 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable completions capabilities
+2026-12-05T00:34:06.787-03:00  INFO 1051705 --- [           main] [] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-12-05T00:34:06.787-03:00  INFO 1051705 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-05T00:34:06.788-03:00  INFO 1051705 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
+2026-12-05T00:34:06.822-03:00  INFO 1051705 --- [           main] [] com.lcs.daruma.score.CharacterIT         : Started CharacterIT in 9.556 seconds (process running for 10.611)
+2026-12-05T00:34:07.367-03:00  INFO 1051705 --- [           main] [8ffb7626-765c-49e1-925a-53e3e70f32f8] c.l.f.shared.web.RequestLogFilter        : GET /api/daruma/character 200 142ms userId=player-character planId=-
+2026-12-05T00:34:07.440-03:00  INFO 1051705 --- [           main] [7b4b116d-7b32-484c-b6ac-ce259dea66cb] c.l.f.shared.web.RequestLogFilter        : GET /api/daruma/character 200 7ms userId=player-character planId=-
 Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
 OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
 WARNING: A Java agent has been loaded dynamically (/home/lcs/.m2/repository/net/bytebuddy/byte-buddy-agent/1.18.17/byte-buddy-agent-1.18.17.jar)
@@ -286,35 +280,35 @@ WARNING: Dynamic loading of agents will be disallowed by default in a future rel
 `cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -Dit.test='NightRecordIT#lateRecordScores` - exit 0
 
 ```
-2026-12-04T23:19:24.869-03:00  INFO 956657 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Registered tools: 12
-2026-12-04T23:19:24.869-03:00  INFO 956657 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable resources capabilities, notification: true
-2026-12-04T23:19:24.872-03:00  INFO 956657 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable resources templates capabilities, notification: true
-2026-12-04T23:19:24.873-03:00  INFO 956657 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable prompts capabilities, notification: true
-2026-12-04T23:19:24.874-03:00  INFO 956657 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable completions capabilities
-2026-12-04T23:19:24.930-03:00  INFO 956657 --- [           main] [] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
-2026-12-04T23:19:24.930-03:00  INFO 956657 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
-2026-12-04T23:19:24.932-03:00  INFO 956657 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
-2026-12-04T23:19:24.976-03:00  INFO 956657 --- [           main] [] com.lcs.daruma.night.NightRecordIT       : Started NightRecordIT in 10.777 seconds (process running for 12.057)
+2026-12-05T00:34:34.764-03:00  INFO 1052156 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Registered tools: 12
+2026-12-05T00:34:34.764-03:00  INFO 1052156 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable resources capabilities, notification: true
+2026-12-05T00:34:34.766-03:00  INFO 1052156 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable resources templates capabilities, notification: true
+2026-12-05T00:34:34.767-03:00  INFO 1052156 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable prompts capabilities, notification: true
+2026-12-05T00:34:34.768-03:00  INFO 1052156 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable completions capabilities
+2026-12-05T00:34:34.814-03:00  INFO 1052156 --- [           main] [] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-12-05T00:34:34.815-03:00  INFO 1052156 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-05T00:34:34.816-03:00  INFO 1052156 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
+2026-12-05T00:34:34.849-03:00  INFO 1052156 --- [           main] [] com.lcs.daruma.night.NightRecordIT       : Started NightRecordIT in 9.584 seconds (process running for 10.822)
 Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
-OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
 WARNING: A Java agent has been loaded dynamically (/home/lcs/.m2/repository/net/bytebuddy/byte-buddy-agent/1.18.17/byte-buddy-agent-1.18.17.jar)
 WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
 WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
 WARNING: Dynamic loading of agents will be disallowed by default in a future release
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
 ```
 
 `cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -Dit.test='NightRecordIT#recordAfterWindo` - exit 0
 
 ```
-2026-12-04T23:19:54.735-03:00  INFO 957132 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Registered tools: 12
-2026-12-04T23:19:54.736-03:00  INFO 957132 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable resources capabilities, notification: true
-2026-12-04T23:19:54.738-03:00  INFO 957132 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable resources templates capabilities, notification: true
-2026-12-04T23:19:54.739-03:00  INFO 957132 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable prompts capabilities, notification: true
-2026-12-04T23:19:54.741-03:00  INFO 957132 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable completions capabilities
-2026-12-04T23:19:54.797-03:00  INFO 957132 --- [           main] [] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
-2026-12-04T23:19:54.797-03:00  INFO 957132 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
-2026-12-04T23:19:54.798-03:00  INFO 957132 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
-2026-12-04T23:19:54.838-03:00  INFO 957132 --- [           main] [] com.lcs.daruma.night.NightRecordIT       : Started NightRecordIT in 10.526 seconds (process running for 11.738)
+2026-12-05T00:35:03.319-03:00  INFO 1052640 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Registered tools: 12
+2026-12-05T00:35:03.320-03:00  INFO 1052640 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable resources capabilities, notification: true
+2026-12-05T00:35:03.323-03:00  INFO 1052640 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable resources templates capabilities, notification: true
+2026-12-05T00:35:03.324-03:00  INFO 1052640 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable prompts capabilities, notification: true
+2026-12-05T00:35:03.326-03:00  INFO 1052640 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable completions capabilities
+2026-12-05T00:35:03.381-03:00  INFO 1052640 --- [           main] [] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-12-05T00:35:03.381-03:00  INFO 1052640 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-05T00:35:03.383-03:00  INFO 1052640 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
+2026-12-05T00:35:03.416-03:00  INFO 1052640 --- [           main] [] com.lcs.daruma.night.NightRecordIT       : Started NightRecordIT in 9.461 seconds (process running for 10.555)
 Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
 OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
 WARNING: A Java agent has been loaded dynamically (/home/lcs/.m2/repository/net/bytebuddy/byte-buddy-agent/1.18.17/byte-buddy-agent-1.18.17.jar)
@@ -326,35 +320,35 @@ WARNING: Dynamic loading of agents will be disallowed by default in a future rel
 `cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -Dit.test='DarumaMcpToolsIT#registrarNoit` - exit 0
 
 ```
-2026-12-04T23:20:25.944-03:00  INFO 957617 --- [           main] [] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
-2026-12-04T23:20:25.944-03:00  INFO 957617 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
-2026-12-04T23:20:25.946-03:00  INFO 957617 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 2 ms
-2026-12-04T23:20:25.985-03:00  INFO 957617 --- [           main] [] com.lcs.daruma.mcp.DarumaMcpToolsIT      : Started DarumaMcpToolsIT in 11.151 seconds (process running for 12.493)
-2026-12-04T23:20:26.550-03:00  INFO 957617 --- [           main] [b659758e-d9dc-4a6c-8b29-ae9c19229c1d] i.m.server.McpAsyncServer                : Client initialize request - Protocol: 2025-06-18, Capabilities: ClientCapabilities[experimental=null, roots=null, sampling=null, elicitation=null, extensions=null], Info: Implementation[name=test, title=null, version=1, description=null, icons=null, websiteUrl=null]
-2026-12-04T23:20:26.573-03:00  INFO 957617 --- [           main] [b659758e-d9dc-4a6c-8b29-ae9c19229c1d] c.l.f.shared.web.RequestLogFilter        : POST /daruma/mcp 200 179ms userId=player-tools planId=-
-2026-12-04T23:20:26.588-03:00  INFO 957617 --- [           main] [cbbb7f9b-b1a7-4a38-b23b-1a78dc1c5e65] c.l.f.shared.web.RequestLogFilter        : POST /daruma/mcp 202 9ms userId=player-tools planId=-
-2026-12-04T23:20:26.676-03:00  INFO 957617 --- [           main] [e1882624-f79f-4811-a085-98182496a565] c.l.daruma.mcp.service.DarumaToolRunner  : Daruma tool=registrar_noite player=player-tools outcome=ok durationMs=66
-2026-12-04T23:20:26.692-03:00  INFO 957617 --- [           main] [e1882624-f79f-4811-a085-98182496a565] c.l.f.shared.web.RequestLogFilter        : POST /daruma/mcp 200 101ms userId=player-tools planId=-
+2026-12-05T00:35:31.797-03:00  INFO 1053113 --- [           main] [] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-12-05T00:35:31.798-03:00  INFO 1053113 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-05T00:35:31.799-03:00  INFO 1053113 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
+2026-12-05T00:35:31.831-03:00  INFO 1053113 --- [           main] [] com.lcs.daruma.mcp.DarumaMcpToolsIT      : Started DarumaMcpToolsIT in 9.511 seconds (process running for 10.559)
+2026-12-05T00:35:32.324-03:00  INFO 1053113 --- [           main] [08cf623f-b9d4-4f2d-9b40-6aa58f9c1c45] i.m.server.McpAsyncServer                : Client initialize request - Protocol: 2025-06-18, Capabilities: ClientCapabilities[experimental=null, roots=null, sampling=null, elicitation=null, extensions=null], Info: Implementation[name=test, title=null, version=1, description=null, icons=null, websiteUrl=null]
+2026-12-05T00:35:32.349-03:00  INFO 1053113 --- [           main] [08cf623f-b9d4-4f2d-9b40-6aa58f9c1c45] c.l.f.shared.web.RequestLogFilter        : POST /daruma/mcp 200 157ms userId=player-tools planId=-
+2026-12-05T00:35:32.365-03:00  INFO 1053113 --- [           main] [b3148872-d98b-4cee-a861-609c1d7336ae] c.l.f.shared.web.RequestLogFilter        : POST /daruma/mcp 202 10ms userId=player-tools planId=-
+2026-12-05T00:35:32.448-03:00  INFO 1053113 --- [           main] [a8142026-6ed6-4792-952b-d8e81abcfe68] c.l.daruma.mcp.service.DarumaToolRunner  : Daruma tool=registrar_noite player=player-tools outcome=ok durationMs=63
+2026-12-05T00:35:32.462-03:00  INFO 1053113 --- [           main] [a8142026-6ed6-4792-952b-d8e81abcfe68] c.l.f.shared.web.RequestLogFilter        : POST /daruma/mcp 200 95ms userId=player-tools planId=-
 Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
-OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
 WARNING: A Java agent has been loaded dynamically (/home/lcs/.m2/repository/net/bytebuddy/byte-buddy-agent/1.18.17/byte-buddy-agent-1.18.17.jar)
 WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
 WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
 WARNING: Dynamic loading of agents will be disallowed by default in a future release
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
 ```
 
 `cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -Dit.test='DarumaToolScopeIT#writeToolWit` - exit 0
 
 ```
-2026-12-04T23:20:57.100-03:00  INFO 958153 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable resources templates capabilities, notification: true
-2026-12-04T23:20:57.101-03:00  INFO 958153 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable prompts capabilities, notification: true
-2026-12-04T23:20:57.102-03:00  INFO 958153 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable completions capabilities
-2026-12-04T23:20:57.163-03:00  INFO 958153 --- [           main] [] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
-2026-12-04T23:20:57.163-03:00  INFO 958153 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
-2026-12-04T23:20:57.165-03:00  INFO 958153 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 2 ms
-2026-12-04T23:20:57.206-03:00  INFO 958153 --- [           main] [] com.lcs.daruma.mcp.DarumaToolScopeIT     : Started DarumaToolScopeIT in 10.828 seconds (process running for 12.179)
-2026-12-04T23:20:57.639-03:00  INFO 958153 --- [           main] [f3caf1e8-9a54-4df8-a1cf-e4cbc9347e24] c.l.f.shared.web.RequestLogFilter        : POST - 403 18ms userId=player-scope planId=-
-2026-12-04T23:20:57.645-03:00  INFO 958153 --- [           main] [ef926154-b7e0-40ee-ad40-f6a9b6150e76] c.l.f.shared.web.RequestLogFilter        : POST - 403 1ms userId=player-scope planId=-
+2026-12-05T00:36:00.208-03:00  INFO 1053577 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable resources templates capabilities, notification: true
+2026-12-05T00:36:00.209-03:00  INFO 1053577 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable prompts capabilities, notification: true
+2026-12-05T00:36:00.210-03:00  INFO 1053577 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable completions capabilities
+2026-12-05T00:36:00.253-03:00  INFO 1053577 --- [           main] [] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-12-05T00:36:00.254-03:00  INFO 1053577 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-05T00:36:00.255-03:00  INFO 1053577 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
+2026-12-05T00:36:00.288-03:00  INFO 1053577 --- [           main] [] com.lcs.daruma.mcp.DarumaToolScopeIT     : Started DarumaToolScopeIT in 9.308 seconds (process running for 10.425)
+2026-12-05T00:36:00.663-03:00  INFO 1053577 --- [           main] [3d2ad39d-f9f6-4704-bd78-3dddc603484b] c.l.f.shared.web.RequestLogFilter        : POST - 403 14ms userId=player-scope planId=-
+2026-12-05T00:36:00.668-03:00  INFO 1053577 --- [           main] [3f2a15c2-cae9-4467-83d4-132de5faf823] c.l.f.shared.web.RequestLogFilter        : POST - 403 1ms userId=player-scope planId=-
 Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
 OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
 WARNING: A Java agent has been loaded dynamically (/home/lcs/.m2/repository/net/bytebuddy/byte-buddy-agent/1.18.17/byte-buddy-agent-1.18.17.jar)
@@ -378,15 +372,15 @@ WARNING: Dynamic loading of agents will be disallowed by default in a future rel
 `cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -Dit.test='NightRecordIT#correctionThatLo` - exit 0
 
 ```
-2026-12-04T23:21:36.010-03:00  INFO 959212 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Registered tools: 12
-2026-12-04T23:21:36.011-03:00  INFO 959212 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable resources capabilities, notification: true
-2026-12-04T23:21:36.013-03:00  INFO 959212 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable resources templates capabilities, notification: true
-2026-12-04T23:21:36.013-03:00  INFO 959212 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable prompts capabilities, notification: true
-2026-12-04T23:21:36.015-03:00  INFO 959212 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable completions capabilities
-2026-12-04T23:21:36.060-03:00  INFO 959212 --- [           main] [] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
-2026-12-04T23:21:36.061-03:00  INFO 959212 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
-2026-12-04T23:21:36.062-03:00  INFO 959212 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
-2026-12-04T23:21:36.095-03:00  INFO 959212 --- [           main] [] com.lcs.daruma.night.NightRecordIT       : Started NightRecordIT in 11.202 seconds (process running for 12.591)
+2026-12-05T00:36:35.139-03:00  INFO 1054500 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Registered tools: 12
+2026-12-05T00:36:35.139-03:00  INFO 1054500 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable resources capabilities, notification: true
+2026-12-05T00:36:35.141-03:00  INFO 1054500 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable resources templates capabilities, notification: true
+2026-12-05T00:36:35.142-03:00  INFO 1054500 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable prompts capabilities, notification: true
+2026-12-05T00:36:35.144-03:00  INFO 1054500 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable completions capabilities
+2026-12-05T00:36:35.191-03:00  INFO 1054500 --- [           main] [] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-12-05T00:36:35.192-03:00  INFO 1054500 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-05T00:36:35.193-03:00  INFO 1054500 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
+2026-12-05T00:36:35.229-03:00  INFO 1054500 --- [           main] [] com.lcs.daruma.night.NightRecordIT       : Started NightRecordIT in 9.268 seconds (process running for 10.433)
 Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
 OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
 WARNING: A Java agent has been loaded dynamically (/home/lcs/.m2/repository/net/bytebuddy/byte-buddy-agent/1.18.17/byte-buddy-agent-1.18.17.jar)
@@ -422,15 +416,15 @@ WARNING: Dynamic loading of agents will be disallowed by default in a future rel
 `cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -Dit.test='CharacterIT#scoreResponsesCarr` - exit 0
 
 ```
-2026-12-04T23:22:17.841-03:00  INFO 960997 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable resources templates capabilities, notification: true
-2026-12-04T23:22:17.842-03:00  INFO 960997 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable prompts capabilities, notification: true
-2026-12-04T23:22:17.843-03:00  INFO 960997 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable completions capabilities
-2026-12-04T23:22:17.888-03:00  INFO 960997 --- [           main] [] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
-2026-12-04T23:22:17.888-03:00  INFO 960997 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
-2026-12-04T23:22:17.889-03:00  INFO 960997 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
-2026-12-04T23:22:17.922-03:00  INFO 960997 --- [           main] [] com.lcs.daruma.score.CharacterIT         : Started CharacterIT in 9.577 seconds (process running for 10.723)
-2026-12-04T23:22:18.439-03:00  INFO 960997 --- [           main] [81b9d2d1-ef5d-4e24-84bf-bd3bac59f67f] c.l.f.shared.web.RequestLogFilter        : GET /api/daruma/character 200 145ms userId=player-character planId=-
-2026-12-04T23:22:18.523-03:00  INFO 960997 --- [           main] [b47b64d6-0538-4be8-b06d-1fb544f9b04b] c.l.f.shared.web.RequestLogFilter        : POST /api/daruma/nights 200 39ms userId=player-character planId=-
+2026-12-05T00:37:17.598-03:00  INFO 1055911 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable resources templates capabilities, notification: true
+2026-12-05T00:37:17.599-03:00  INFO 1055911 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable prompts capabilities, notification: true
+2026-12-05T00:37:17.601-03:00  INFO 1055911 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable completions capabilities
+2026-12-05T00:37:17.647-03:00  INFO 1055911 --- [           main] [] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-12-05T00:37:17.647-03:00  INFO 1055911 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-05T00:37:17.648-03:00  INFO 1055911 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
+2026-12-05T00:37:17.684-03:00  INFO 1055911 --- [           main] [] com.lcs.daruma.score.CharacterIT         : Started CharacterIT in 9.492 seconds (process running for 10.542)
+2026-12-05T00:37:18.208-03:00  INFO 1055911 --- [           main] [898ad5b7-4240-4e0b-9509-ab54111e6309] c.l.f.shared.web.RequestLogFilter        : GET /api/daruma/character 200 141ms userId=player-character planId=-
+2026-12-05T00:37:18.277-03:00  INFO 1055911 --- [           main] [b9764b73-3bbd-4d69-b23c-244bbf886555] c.l.f.shared.web.RequestLogFilter        : POST /api/daruma/nights 200 33ms userId=player-character planId=-
 Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
 OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
 WARNING: A Java agent has been loaded dynamically (/home/lcs/.m2/repository/net/bytebuddy/byte-buddy-agent/1.18.17/byte-buddy-agent-1.18.17.jar)
@@ -442,15 +436,15 @@ WARNING: Dynamic loading of agents will be disallowed by default in a future rel
 `cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -Dit.test='ScorePerformanceIT#tenYearsOfF` - exit 0
 
 ```
-2026-12-04T23:22:47.044-03:00  INFO 961526 --- [           main] [546e3e00-d18c-48b3-933c-467225151369] c.l.f.shared.web.RequestLogFilter        : GET /api/daruma/character 200 13ms userId=player-ten-years planId=-
-2026-12-04T23:22:47.057-03:00  INFO 961526 --- [           main] [e4767e6e-8763-4c0f-8e4e-394f16a0b61b] c.l.f.shared.web.RequestLogFilter        : GET /api/daruma/character 200 10ms userId=player-ten-years planId=-
-2026-12-04T23:22:47.072-03:00  INFO 961526 --- [           main] [31ff0b04-9379-4e20-be38-3fa34dd0ab9e] c.l.f.shared.web.RequestLogFilter        : GET /api/daruma/character 200 12ms userId=player-ten-years planId=-
-2026-12-04T23:22:47.089-03:00  INFO 961526 --- [           main] [79776f90-18f3-4909-825b-7b90564a03d1] c.l.f.shared.web.RequestLogFilter        : GET /api/daruma/character 200 13ms userId=player-ten-years planId=-
-2026-12-04T23:22:47.104-03:00  INFO 961526 --- [           main] [6c297795-18ae-4daa-9720-2df258673183] c.l.f.shared.web.RequestLogFilter        : GET /api/daruma/character 200 12ms userId=player-ten-years planId=-
-2026-12-04T23:22:47.117-03:00  INFO 961526 --- [           main] [f5486fdc-f9a9-4652-8e09-5b8588a71b6d] c.l.f.shared.web.RequestLogFilter        : GET /api/daruma/character 200 10ms userId=player-ten-years planId=-
-2026-12-04T23:22:47.132-03:00  INFO 961526 --- [           main] [b1dcdac2-8145-424b-907a-8a9df30265b7] c.l.f.shared.web.RequestLogFilter        : GET /api/daruma/character 200 13ms userId=player-ten-years planId=-
-2026-12-04T23:22:47.146-03:00  INFO 961526 --- [           main] [4a6fddf8-f13e-4769-9a15-e50523665cfc] c.l.f.shared.web.RequestLogFilter        : GET /api/daruma/character 200 11ms userId=player-ten-years planId=-
-2026-12-04T23:22:47.159-03:00  INFO 961526 --- [           main] [eee3ec7b-fbd9-4199-8a91-c1af5e5b58ec] c.l.f.shared.web.RequestLogFilter        : GET /api/daruma/character 200 10ms userId=player-ten-years planId=-
+2026-12-05T00:37:48.631-03:00  INFO 1056384 --- [           main] [5375a896-eaf5-46e7-aef2-c9262f5cb7b9] c.l.f.shared.web.RequestLogFilter        : GET /api/daruma/character 200 12ms userId=player-ten-years planId=-
+2026-12-05T00:37:48.646-03:00  INFO 1056384 --- [           main] [2b20e3bd-8b28-40ca-8248-cf900e71aae5] c.l.f.shared.web.RequestLogFilter        : GET /api/daruma/character 200 12ms userId=player-ten-years planId=-
+2026-12-05T00:37:48.662-03:00  INFO 1056384 --- [           main] [bba6b818-ac93-429d-9b13-d860411afdb5] c.l.f.shared.web.RequestLogFilter        : GET /api/daruma/character 200 13ms userId=player-ten-years planId=-
+2026-12-05T00:37:48.674-03:00  INFO 1056384 --- [           main] [5a0635b6-c2b0-4174-8dc6-e92e933c7119] c.l.f.shared.web.RequestLogFilter        : GET /api/daruma/character 200 9ms userId=player-ten-years planId=-
+2026-12-05T00:37:48.688-03:00  INFO 1056384 --- [           main] [682fb4c7-d0d4-40bb-87d5-a05762b5e817] c.l.f.shared.web.RequestLogFilter        : GET /api/daruma/character 200 11ms userId=player-ten-years planId=-
+2026-12-05T00:37:48.703-03:00  INFO 1056384 --- [           main] [8c491a75-6e82-4d2c-b4a4-746c6519b412] c.l.f.shared.web.RequestLogFilter        : GET /api/daruma/character 200 11ms userId=player-ten-years planId=-
+2026-12-05T00:37:48.721-03:00  INFO 1056384 --- [           main] [61633a46-a33d-48ca-916b-e36fe890752e] c.l.f.shared.web.RequestLogFilter        : GET /api/daruma/character 200 15ms userId=player-ten-years planId=-
+2026-12-05T00:37:48.738-03:00  INFO 1056384 --- [           main] [b51d864b-663d-4203-add9-1976885f544e] c.l.f.shared.web.RequestLogFilter        : GET /api/daruma/character 200 14ms userId=player-ten-years planId=-
+2026-12-05T00:37:48.755-03:00  INFO 1056384 --- [           main] [8692a0b8-d45c-47be-8c28-e9b8266ca0c6] c.l.f.shared.web.RequestLogFilter        : GET /api/daruma/character 200 15ms userId=player-ten-years planId=-
 Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
 OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
 WARNING: A Java agent has been loaded dynamically (/home/lcs/.m2/repository/net/bytebuddy/byte-buddy-agent/1.18.17/byte-buddy-agent-1.18.17.jar)
@@ -462,15 +456,15 @@ WARNING: Dynamic loading of agents will be disallowed by default in a future rel
 `cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -Dit.test='ResourceAudienceIT#tokenAudien` - exit 0
 
 ```
-2026-12-04T23:23:14.555-03:00  INFO 962002 --- [           main] [0aecf8f9-717f-4055-9311-7d00c81a8062] c.l.f.shared.web.RequestLogFilter        : POST - 200 52ms userId=- planId=-
-2026-12-04T23:23:14.557-03:00  INFO 962002 --- [           main] [b1ef457f-5356-45c1-882f-79d223102f81] c.l.f.shared.web.RequestLogFilter        : GET - 302 0ms userId=- planId=-
-2026-12-04T23:23:14.621-03:00  INFO 962002 --- [           main] [c5acce74-7ec0-4f93-9f80-b202994adc9c] c.l.f.shared.web.RequestLogFilter        : POST - 302 63ms userId=- planId=-
-2026-12-04T23:23:14.627-03:00  INFO 962002 --- [           main] [c539aba6-5717-4398-b6c8-612b69f3f01b] c.l.f.shared.web.RequestLogFilter        : GET - 302 4ms userId=- planId=-
-2026-12-04T23:23:14.641-03:00  INFO 962002 --- [           main] [e7b2b8ef-9dc0-4d8c-acae-b694d1185b16] c.l.f.shared.web.RequestLogFilter        : POST - 302 12ms userId=- planId=-
-2026-12-04T23:23:14.663-03:00  INFO 962002 --- [           main] [bdbb7a15-b04a-4f08-9756-5719dc4a5dbd] c.l.f.shared.web.RequestLogFilter        : POST - 200 20ms userId=- planId=-
-2026-12-04T23:23:14.749-03:00  INFO 962002 --- [           main] [c03701a9-5be9-45a1-ae5a-a6a71a184bc9] c.l.f.shared.web.RequestLogFilter        : POST - 200 27ms userId=- planId=-
-2026-12-04T23:23:14.766-03:00  INFO 962002 --- [           main] [9a96cd16-a933-41dc-814d-dadf04696fde] c.l.f.shared.web.RequestLogFilter        : POST - 200 16ms userId=- planId=-
-2026-12-04T23:23:14.783-03:00  INFO 962002 --- [           main] [f0958104-5807-495c-ae2c-800a5a343a26] c.l.f.shared.web.RequestLogFilter        : POST - 200 15ms userId=- planId=-
+2026-12-05T00:38:18.659-03:00  INFO 1056850 --- [           main] [92574770-f747-45b7-883b-607530a8d069] c.l.f.shared.web.RequestLogFilter        : POST - 200 60ms userId=- planId=-
+2026-12-05T00:38:18.661-03:00  INFO 1056850 --- [           main] [d80b0edb-28fd-4f5c-8124-9f4dbbb84e4f] c.l.f.shared.web.RequestLogFilter        : GET - 302 0ms userId=- planId=-
+2026-12-05T00:38:18.698-03:00  INFO 1056850 --- [           main] [06fc4227-5a64-4092-b3b1-e62c2403dead] c.l.f.shared.web.RequestLogFilter        : POST - 302 35ms userId=- planId=-
+2026-12-05T00:38:18.706-03:00  INFO 1056850 --- [           main] [bbdccc92-9abb-4081-b133-8f2042e9c844] c.l.f.shared.web.RequestLogFilter        : GET - 302 6ms userId=- planId=-
+2026-12-05T00:38:18.727-03:00  INFO 1056850 --- [           main] [204014b3-a8f7-41ff-957e-9416bf643b13] c.l.f.shared.web.RequestLogFilter        : POST - 302 19ms userId=- planId=-
+2026-12-05T00:38:18.758-03:00  INFO 1056850 --- [           main] [191fba6a-6eda-4638-8a13-e021789368e7] c.l.f.shared.web.RequestLogFilter        : POST - 200 28ms userId=- planId=-
+2026-12-05T00:38:18.926-03:00  INFO 1056850 --- [           main] [ebb568c9-d262-4045-b6c3-706090003074] c.l.f.shared.web.RequestLogFilter        : POST - 200 73ms userId=- planId=-
+2026-12-05T00:38:18.943-03:00  INFO 1056850 --- [           main] [ac93ad61-acc6-4370-b7e6-645420235ee0] c.l.f.shared.web.RequestLogFilter        : POST - 200 16ms userId=- planId=-
+2026-12-05T00:38:18.960-03:00  INFO 1056850 --- [           main] [419a9c8c-f291-4c1d-81a7-7618521203b3] c.l.f.shared.web.RequestLogFilter        : POST - 200 15ms userId=- planId=-
 Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
 OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
 WARNING: A Java agent has been loaded dynamically (/home/lcs/.m2/repository/net/bytebuddy/byte-buddy-agent/1.18.17/byte-buddy-agent-1.18.17.jar)
@@ -482,15 +476,15 @@ WARNING: Dynamic loading of agents will be disallowed by default in a future rel
 `cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -Dit.test='ResourceAudienceIT#darumaToken` - exit 0
 
 ```
-2026-12-04T23:23:41.599-03:00  INFO 962500 --- [           main] [] c.lcs.findraco.auth.ResourceAudienceIT   : Started ResourceAudienceIT in 9.499 seconds (process running for 10.577)
-2026-12-04T23:23:42.062-03:00  WARN 962500 --- [           main] [2e5325e9-b886-45ce-b8cd-b39440195f8a] c.l.f.a.s.CimdRegisteredClientRepository : Client metadata document http://127.0.0.1:1/oauth/test-client could not be fetched: ResourceAccessException
-2026-12-04T23:23:42.070-03:00  INFO 962500 --- [           main] [2e5325e9-b886-45ce-b8cd-b39440195f8a] c.l.f.shared.web.RequestLogFilter        : GET - 302 52ms userId=- planId=-
-2026-12-04T23:23:42.444-03:00  INFO 962500 --- [           main] [55620f31-f0f2-4959-af93-9069904787ec] c.l.f.shared.web.RequestLogFilter        : POST - 302 369ms userId=- planId=-
-2026-12-04T23:23:42.539-03:00  INFO 962500 --- [           main] [13d375e5-c849-4002-a27a-67fb07f05cf4] c.l.f.shared.web.RequestLogFilter        : GET - 302 90ms userId=- planId=-
-2026-12-04T23:23:42.621-03:00  INFO 962500 --- [           main] [62dc5512-178a-4795-83e3-d1ef9f3d5f9f] c.l.f.shared.web.RequestLogFilter        : POST - 302 79ms userId=- planId=-
-2026-12-04T23:23:42.677-03:00  INFO 962500 --- [           main] [02213a4d-85b0-4f30-9040-63e21c2de477] c.l.f.shared.web.RequestLogFilter        : POST - 200 54ms userId=- planId=-
-2026-12-04T23:23:42.686-03:00  INFO 962500 --- [           main] [7232afff-4b9d-472d-9026-74c06643472f] c.l.f.shared.web.RequestLogFilter        : POST - 401 8ms userId=- planId=-
-2026-12-04T23:23:42.790-03:00  INFO 962500 --- [           main] [62a75c13-136f-49a2-9fd7-015368032f71] c.l.f.shared.web.RequestLogFilter        : GET - 401 100ms userId=- planId=-
+2026-12-05T00:38:48.154-03:00  INFO 1057323 --- [           main] [] c.lcs.findraco.auth.ResourceAudienceIT   : Started ResourceAudienceIT in 10.086 seconds (process running for 11.151)
+2026-12-05T00:38:48.601-03:00  WARN 1057323 --- [           main] [b7fe37a5-5d65-46bb-a7d2-5859e5466a7d] c.l.f.a.s.CimdRegisteredClientRepository : Client metadata document http://127.0.0.1:1/oauth/test-client could not be fetched: ResourceAccessException
+2026-12-05T00:38:48.609-03:00  INFO 1057323 --- [           main] [b7fe37a5-5d65-46bb-a7d2-5859e5466a7d] c.l.f.shared.web.RequestLogFilter        : GET - 302 48ms userId=- planId=-
+2026-12-05T00:38:48.886-03:00  INFO 1057323 --- [           main] [3ae76fa1-5d1d-4afe-9797-4fa4a1aa4100] c.l.f.shared.web.RequestLogFilter        : POST - 302 273ms userId=- planId=-
+2026-12-05T00:38:48.918-03:00  INFO 1057323 --- [           main] [ee17032a-b402-4f71-aa4c-d90cbaeccab8] c.l.f.shared.web.RequestLogFilter        : GET - 302 30ms userId=- planId=-
+2026-12-05T00:38:48.968-03:00  INFO 1057323 --- [           main] [38bde4d6-4664-4233-94d7-be68f7b9ba11] c.l.f.shared.web.RequestLogFilter        : POST - 302 49ms userId=- planId=-
+2026-12-05T00:38:49.018-03:00  INFO 1057323 --- [           main] [bc5e38dc-4212-44ed-af65-997a4308717c] c.l.f.shared.web.RequestLogFilter        : POST - 200 48ms userId=- planId=-
+2026-12-05T00:38:49.029-03:00  INFO 1057323 --- [           main] [258ae9a2-f75d-4826-8a58-574395889abf] c.l.f.shared.web.RequestLogFilter        : POST - 401 8ms userId=- planId=-
+2026-12-05T00:38:49.107-03:00  INFO 1057323 --- [           main] [49a26104-8a12-43de-a2f0-aa5a3245594a] c.l.f.shared.web.RequestLogFilter        : GET - 401 75ms userId=- planId=-
 Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
 OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
 WARNING: A Java agent has been loaded dynamically (/home/lcs/.m2/repository/net/bytebuddy/byte-buddy-agent/1.18.17/byte-buddy-agent-1.18.17.jar)
@@ -502,55 +496,55 @@ WARNING: Dynamic loading of agents will be disallowed by default in a future rel
 `cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -Dit.test='ResourceAudienceIT#findracoTok` - exit 0
 
 ```
-2026-12-04T23:24:09.979-03:00  INFO 963002 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable completions capabilities
-2026-12-04T23:24:10.026-03:00  INFO 963002 --- [           main] [] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
-2026-12-04T23:24:10.026-03:00  INFO 963002 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
-2026-12-04T23:24:10.028-03:00  INFO 963002 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
-2026-12-04T23:24:10.064-03:00  INFO 963002 --- [           main] [] c.lcs.findraco.auth.ResourceAudienceIT   : Started ResourceAudienceIT in 9.837 seconds (process running for 10.915)
-2026-12-04T23:24:10.722-03:00  INFO 963002 --- [           main] [d94cbd9b-447f-41c1-9732-60d3c7ea624a] c.l.f.shared.web.RequestLogFilter        : GET - 401 24ms userId=- planId=-
-2026-12-04T23:24:10.729-03:00  INFO 963002 --- [           main] [00496da3-444f-4d14-b920-acaec7bef358] c.l.f.shared.web.RequestLogFilter        : POST - 401 0ms userId=- planId=-
-2026-12-04T23:24:10.733-03:00  INFO 963002 --- [           main] [a92c6880-1dea-4d74-b0a1-013ace893fd3] c.l.f.shared.web.RequestLogFilter        : GET - 401 3ms userId=- planId=-
-2026-12-04T23:24:10.736-03:00  INFO 963002 --- [           main] [01f3015e-7974-4888-9957-940f6c19fef5] c.l.f.shared.web.RequestLogFilter        : POST - 401 1ms userId=- planId=-
+2026-12-05T00:39:16.484-03:00  INFO 1057818 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable completions capabilities
+2026-12-05T00:39:16.531-03:00  INFO 1057818 --- [           main] [] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-12-05T00:39:16.531-03:00  INFO 1057818 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-05T00:39:16.532-03:00  INFO 1057818 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
+2026-12-05T00:39:16.590-03:00  INFO 1057818 --- [           main] [] c.lcs.findraco.auth.ResourceAudienceIT   : Started ResourceAudienceIT in 9.495 seconds (process running for 10.61)
+2026-12-05T00:39:17.108-03:00  INFO 1057818 --- [           main] [19b4197a-8582-4338-a33e-5ee3084abaa4] c.l.f.shared.web.RequestLogFilter        : GET - 401 17ms userId=- planId=-
+2026-12-05T00:39:17.122-03:00  INFO 1057818 --- [           main] [42aaddac-6bd6-4aba-a4c9-d0fdc18a98a2] c.l.f.shared.web.RequestLogFilter        : POST - 401 0ms userId=- planId=-
+2026-12-05T00:39:17.127-03:00  INFO 1057818 --- [           main] [2c3c8e61-7e8a-451e-b370-d83e9b620148] c.l.f.shared.web.RequestLogFilter        : GET - 401 3ms userId=- planId=-
+2026-12-05T00:39:17.129-03:00  INFO 1057818 --- [           main] [34d3eda0-bcaa-4f1e-b135-a44c5ba45a3d] c.l.f.shared.web.RequestLogFilter        : POST - 401 1ms userId=- planId=-
 Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
 WARNING: A Java agent has been loaded dynamically (/home/lcs/.m2/repository/net/bytebuddy/byte-buddy-agent/1.18.17/byte-buddy-agent-1.18.17.jar)
 WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
 WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
 WARNING: Dynamic loading of agents will be disallowed by default in a future release
-OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
 ```
 
 `cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -Dit.test='DarumaProtectedResourceMetadat` - exit 0
 
 ```
-2026-12-04T23:24:42.678-03:00  INFO 963822 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable resources capabilities, notification: true
-2026-12-04T23:24:42.681-03:00  INFO 963822 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable resources templates capabilities, notification: true
-2026-12-04T23:24:42.683-03:00  INFO 963822 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable prompts capabilities, notification: true
-2026-12-04T23:24:42.685-03:00  INFO 963822 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable completions capabilities
-2026-12-04T23:24:42.744-03:00  INFO 963822 --- [           main] [] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
-2026-12-04T23:24:42.745-03:00  INFO 963822 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
-2026-12-04T23:24:42.746-03:00  INFO 963822 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
-2026-12-04T23:24:42.786-03:00  INFO 963822 --- [           main] [] .l.d.m.DarumaProtectedResourceMetadataIT : Started DarumaProtectedResourceMetadataIT in 10.987 seconds (process running for 12.245)
-2026-12-04T23:24:43.205-03:00  INFO 963822 --- [           main] [f99ac8b0-d368-4deb-a8b5-6140101d7e96] c.l.f.shared.web.RequestLogFilter        : GET /daruma/.well-known/oauth-protected-resource 200 40ms userId=- planId=-
+2026-12-05T00:39:44.588-03:00  INFO 1058281 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable resources capabilities, notification: true
+2026-12-05T00:39:44.590-03:00  INFO 1058281 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable resources templates capabilities, notification: true
+2026-12-05T00:39:44.591-03:00  INFO 1058281 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable prompts capabilities, notification: true
+2026-12-05T00:39:44.592-03:00  INFO 1058281 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable completions capabilities
+2026-12-05T00:39:44.641-03:00  INFO 1058281 --- [           main] [] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-12-05T00:39:44.641-03:00  INFO 1058281 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-05T00:39:44.642-03:00  INFO 1058281 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
+2026-12-05T00:39:44.676-03:00  INFO 1058281 --- [           main] [] .l.d.m.DarumaProtectedResourceMetadataIT : Started DarumaProtectedResourceMetadataIT in 9.307 seconds (process running for 10.366)
+2026-12-05T00:39:45.052-03:00  INFO 1058281 --- [           main] [4ddaf97e-cb55-4fae-a760-ea416a98f24a] c.l.f.shared.web.RequestLogFilter        : GET /daruma/.well-known/oauth-protected-resource 200 34ms userId=- planId=-
 Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
 WARNING: A Java agent has been loaded dynamically (/home/lcs/.m2/repository/net/bytebuddy/byte-buddy-agent/1.18.17/byte-buddy-agent-1.18.17.jar)
 WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
 WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
 WARNING: Dynamic loading of agents will be disallowed by default in a future release
-OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
 ```
 
 `cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -Dit.test='DarumaSessionIT#sessionsDoNotC` - exit 0
 
 ```
-2026-12-04T23:25:14.884-03:00  INFO 964533 --- [           main] [c15f5cb7-cfe9-446b-a30a-3f4184c6b685] c.l.f.shared.web.RequestLogFilter        : POST /api/account/session/daruma/login 200 84ms userId=- planId=-
-2026-12-04T23:25:14.922-03:00  INFO 964533 --- [           main] [aedf1056-51c0-4dcb-889a-0dcb1c97f407] c.l.f.shared.web.RequestLogFilter        : POST /api/account/session/daruma/refresh 401 36ms userId=- planId=-
-2026-12-04T23:25:14.973-03:00  INFO 964533 --- [           main] [399077e5-3a6f-4c22-89e5-9d6c7e6f97bc] c.l.f.shared.web.RequestLogFilter        : POST /api/findraco/auth/refresh 401 9ms userId=- planId=-
-2026-12-04T23:25:14.987-03:00  INFO 964533 --- [           main] [3a7b8847-7ee6-4462-8ed2-038a3c509322] c.l.f.shared.web.RequestLogFilter        : POST /api/findraco/auth/refresh 200 13ms userId=- planId=-
-2026-12-04T23:25:15.011-03:00  INFO 964533 --- [           main] [069f7468-c62f-4c1c-9cb9-82975b62a0ec] c.l.f.shared.web.RequestLogFilter        : POST /api/account/session/daruma/refresh 200 22ms userId=- planId=-
-2026-12-04T23:25:15.021-03:00  INFO 964533 --- [           main] [45726666-8cc5-466b-a2ce-814ee8f4a6b7] c.l.f.shared.web.RequestLogFilter        : POST /api/account/session/daruma/logout 204 7ms userId=- planId=-
-2026-12-04T23:25:15.029-03:00  INFO 964533 --- [           main] [fa419cb8-4db3-408c-8142-4f12ebd778df] c.l.f.shared.web.RequestLogFilter        : POST /api/findraco/auth/logout 204 6ms userId=- planId=-
-2026-12-04T23:25:15.039-03:00  INFO 964533 --- [           main] [704626a4-188e-4f1b-80d4-ad5c423233d4] c.l.f.shared.web.RequestLogFilter        : POST /api/findraco/auth/refresh 200 8ms userId=- planId=-
-2026-12-04T23:25:15.057-03:00  INFO 964533 --- [           main] [c5ec4984-96c2-40bf-80c7-919a24559236] c.l.f.shared.web.RequestLogFilter        : POST /api/account/session/daruma/refresh 200 16ms userId=- planId=-
+2026-12-05T00:40:14.053-03:00  INFO 1058741 --- [           main] [80854bef-f237-4418-b98b-93d0d4f49ff9] c.l.f.shared.web.RequestLogFilter        : POST /api/account/session/daruma/login 200 55ms userId=- planId=-
+2026-12-05T00:40:14.086-03:00  INFO 1058741 --- [           main] [cf49c3fd-07cd-472e-9212-f383aaac828f] c.l.f.shared.web.RequestLogFilter        : POST /api/account/session/daruma/refresh 401 31ms userId=- planId=-
+2026-12-05T00:40:14.121-03:00  INFO 1058741 --- [           main] [f915611f-9e4a-4c08-a8ec-0dab85833546] c.l.f.shared.web.RequestLogFilter        : POST /api/findraco/auth/refresh 401 5ms userId=- planId=-
+2026-12-05T00:40:14.137-03:00  INFO 1058741 --- [           main] [25da739c-d4b9-4da1-a266-f5985cd729ff] c.l.f.shared.web.RequestLogFilter        : POST /api/findraco/auth/refresh 200 9ms userId=- planId=-
+2026-12-05T00:40:14.155-03:00  INFO 1058741 --- [           main] [c97beba0-fa7e-44bc-a37a-4d65f1bd16e2] c.l.f.shared.web.RequestLogFilter        : POST /api/account/session/daruma/refresh 200 16ms userId=- planId=-
+2026-12-05T00:40:14.161-03:00  INFO 1058741 --- [           main] [535fb89e-470b-4dd0-9e39-aed20b28b3ac] c.l.f.shared.web.RequestLogFilter        : POST /api/account/session/daruma/logout 204 5ms userId=- planId=-
+2026-12-05T00:40:14.165-03:00  INFO 1058741 --- [           main] [30b2b722-a5d3-4119-be77-4738966d0620] c.l.f.shared.web.RequestLogFilter        : POST /api/findraco/auth/logout 204 3ms userId=- planId=-
+2026-12-05T00:40:14.172-03:00  INFO 1058741 --- [           main] [631d7ab0-a08c-4018-811e-2369a3955044] c.l.f.shared.web.RequestLogFilter        : POST /api/findraco/auth/refresh 200 5ms userId=- planId=-
+2026-12-05T00:40:14.183-03:00  INFO 1058741 --- [           main] [6c0e4ee9-67ef-47f0-afb2-ae96e4447102] c.l.f.shared.web.RequestLogFilter        : POST /api/account/session/daruma/refresh 200 9ms userId=- planId=-
 Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
 OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
 WARNING: A Java agent has been loaded dynamically (/home/lcs/.m2/repository/net/bytebuddy/byte-buddy-agent/1.18.17/byte-buddy-agent-1.18.17.jar)
@@ -562,15 +556,15 @@ WARNING: Dynamic loading of agents will be disallowed by default in a future rel
 `cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -Dit.test='DarumaSessionIT#cookieIsHostOn` - exit 0
 
 ```
-2026-12-04T23:25:46.832-03:00  INFO 965041 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable resources capabilities, notification: true
-2026-12-04T23:25:46.834-03:00  INFO 965041 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable resources templates capabilities, notification: true
-2026-12-04T23:25:46.835-03:00  INFO 965041 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable prompts capabilities, notification: true
-2026-12-04T23:25:46.837-03:00  INFO 965041 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable completions capabilities
-2026-12-04T23:25:46.891-03:00  INFO 965041 --- [           main] [] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
-2026-12-04T23:25:46.891-03:00  INFO 965041 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
-2026-12-04T23:25:46.893-03:00  INFO 965041 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 2 ms
-2026-12-04T23:25:46.937-03:00  INFO 965041 --- [           main] [] com.lcs.findraco.auth.DarumaSessionIT    : Started DarumaSessionIT in 11.443 seconds (process running for 12.952)
-2026-12-04T23:25:47.813-03:00  INFO 965041 --- [           main] [75076205-7e8d-4c6f-84dd-287d6d945fc7] c.l.f.shared.web.RequestLogFilter        : POST /api/account/session/daruma/login 200 424ms userId=- planId=-
+2026-12-05T00:40:41.488-03:00  INFO 1059204 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable resources capabilities, notification: true
+2026-12-05T00:40:41.490-03:00  INFO 1059204 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable resources templates capabilities, notification: true
+2026-12-05T00:40:41.491-03:00  INFO 1059204 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable prompts capabilities, notification: true
+2026-12-05T00:40:41.492-03:00  INFO 1059204 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable completions capabilities
+2026-12-05T00:40:41.537-03:00  INFO 1059204 --- [           main] [] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-12-05T00:40:41.538-03:00  INFO 1059204 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-05T00:40:41.539-03:00  INFO 1059204 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
+2026-12-05T00:40:41.572-03:00  INFO 1059204 --- [           main] [] com.lcs.findraco.auth.DarumaSessionIT    : Started DarumaSessionIT in 9.212 seconds (process running for 10.25)
+2026-12-05T00:40:42.336-03:00  INFO 1059204 --- [           main] [fbf9817b-60cf-48d5-9061-e525a7701841] c.l.f.shared.web.RequestLogFilter        : POST /api/account/session/daruma/login 200 357ms userId=- planId=-
 Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
 OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
 WARNING: A Java agent has been loaded dynamically (/home/lcs/.m2/repository/net/bytebuddy/byte-buddy-agent/1.18.17/byte-buddy-agent-1.18.17.jar)
@@ -582,15 +576,15 @@ WARNING: Dynamic loading of agents will be disallowed by default in a future rel
 `cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -Dit.test='DarumaIsolationIT#playerIsIssu` - exit 0
 
 ```
-2026-12-04T23:26:18.475-03:00  INFO 965618 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Registered tools: 12
-2026-12-04T23:26:18.476-03:00  INFO 965618 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable resources capabilities, notification: true
-2026-12-04T23:26:18.479-03:00  INFO 965618 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable resources templates capabilities, notification: true
-2026-12-04T23:26:18.481-03:00  INFO 965618 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable prompts capabilities, notification: true
-2026-12-04T23:26:18.483-03:00  INFO 965618 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable completions capabilities
-2026-12-04T23:26:18.558-03:00  INFO 965618 --- [           main] [] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
-2026-12-04T23:26:18.558-03:00  INFO 965618 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
-2026-12-04T23:26:18.560-03:00  INFO 965618 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 2 ms
-2026-12-04T23:26:18.599-03:00  INFO 965618 --- [           main] [] c.l.d.shared.config.DarumaIsolationIT    : Started DarumaIsolationIT in 10.574 seconds (process running for 11.755)
+2026-12-05T00:41:09.762-03:00  INFO 1059655 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Registered tools: 12
+2026-12-05T00:41:09.763-03:00  INFO 1059655 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable resources capabilities, notification: true
+2026-12-05T00:41:09.765-03:00  INFO 1059655 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable resources templates capabilities, notification: true
+2026-12-05T00:41:09.765-03:00  INFO 1059655 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable prompts capabilities, notification: true
+2026-12-05T00:41:09.767-03:00  INFO 1059655 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable completions capabilities
+2026-12-05T00:41:09.814-03:00  INFO 1059655 --- [           main] [] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-12-05T00:41:09.814-03:00  INFO 1059655 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-05T00:41:09.815-03:00  INFO 1059655 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
+2026-12-05T00:41:09.849-03:00  INFO 1059655 --- [           main] [] c.l.d.shared.config.DarumaIsolationIT    : Started DarumaIsolationIT in 9.489 seconds (process running for 10.517)
 Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
 OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
 WARNING: A Java agent has been loaded dynamically (/home/lcs/.m2/repository/net/bytebuddy/byte-buddy-agent/1.18.17/byte-buddy-agent-1.18.17.jar)
@@ -602,15 +596,15 @@ WARNING: Dynamic loading of agents will be disallowed by default in a future rel
 `cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -Dit.test='DarumaIsolationIT#darumaRoleCa` - exit 0
 
 ```
-2026-12-04T23:26:50.659-03:00  INFO 966210 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Registered tools: 12
-2026-12-04T23:26:50.659-03:00  INFO 966210 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable resources capabilities, notification: true
-2026-12-04T23:26:50.661-03:00  INFO 966210 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable resources templates capabilities, notification: true
-2026-12-04T23:26:50.662-03:00  INFO 966210 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable prompts capabilities, notification: true
-2026-12-04T23:26:50.664-03:00  INFO 966210 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable completions capabilities
-2026-12-04T23:26:50.714-03:00  INFO 966210 --- [           main] [] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
-2026-12-04T23:26:50.714-03:00  INFO 966210 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
-2026-12-04T23:26:50.715-03:00  INFO 966210 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
-2026-12-04T23:26:50.761-03:00  INFO 966210 --- [           main] [] c.l.d.shared.config.DarumaIsolationIT    : Started DarumaIsolationIT in 11.632 seconds (process running for 13.037)
+2026-12-05T00:41:39.844-03:00  INFO 1060159 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Registered tools: 12
+2026-12-05T00:41:39.844-03:00  INFO 1060159 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable resources capabilities, notification: true
+2026-12-05T00:41:39.846-03:00  INFO 1060159 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable resources templates capabilities, notification: true
+2026-12-05T00:41:39.847-03:00  INFO 1060159 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable prompts capabilities, notification: true
+2026-12-05T00:41:39.848-03:00  INFO 1060159 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable completions capabilities
+2026-12-05T00:41:39.902-03:00  INFO 1060159 --- [           main] [] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-12-05T00:41:39.902-03:00  INFO 1060159 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-05T00:41:39.904-03:00  INFO 1060159 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 2 ms
+2026-12-05T00:41:39.942-03:00  INFO 1060159 --- [           main] [] c.l.d.shared.config.DarumaIsolationIT    : Started DarumaIsolationIT in 10.127 seconds (process running for 11.208)
 Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
 OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
 WARNING: A Java agent has been loaded dynamically (/home/lcs/.m2/repository/net/bytebuddy/byte-buddy-agent/1.18.17/byte-buddy-agent-1.18.17.jar)
@@ -622,114 +616,42 @@ WARNING: Dynamic loading of agents will be disallowed by default in a future rel
 `cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q test -Dtest='ArchitectureTest#productsDoNotDepen` - exit 0
 
 ```
-23:27:02.949 [main] INFO com.tngtech.archunit.core.PluginLoader -- Detected Java version 25.0.5
-23:27:05.187 [main] INFO com.tngtech.archunit.core.PluginLoader -- Detected Java version 25.0.5
+00:41:52.246 [main] INFO com.tngtech.archunit.core.PluginLoader -- Detected Java version 25.0.5
+00:41:54.118 [main] INFO com.tngtech.archunit.core.PluginLoader -- Detected Java version 25.0.5
 ```
 
 `cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -Dit.test='LogHygieneIT#darumaRecordLogsN` - exit 0
 
 ```
-2026-12-04T23:27:27.192-03:00  INFO 967173 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
-2026-12-04T23:27:27.194-03:00  INFO 967173 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 2 ms
-2026-12-04T23:27:27.241-03:00  INFO 967173 --- [           main] [] com.lcs.findraco.shared.LogHygieneIT     : Started LogHygieneIT in 10.84 seconds (process running for 12.048)
-2026-12-04T23:27:27.835-03:00  INFO 967173 --- [           main] [90b8fd03-99fd-48df-8dda-54780ad2812d] c.l.f.shared.web.RequestLogFilter        : POST /api/daruma/nights 200 202ms userId=hygiene-player planId=-
-2026-12-04T23:27:27.883-03:00  INFO 967173 --- [           main] [5c0a6c4a-5805-4a82-9c45-4b35719274d5] i.m.server.McpAsyncServer                : Client initialize request - Protocol: 2025-06-18, Capabilities: ClientCapabilities[experimental=null, roots=null, sampling=null, elicitation=null, extensions=null], Info: Implementation[name=test, title=null, version=1, description=null, icons=null, websiteUrl=null]
-2026-12-04T23:27:27.903-03:00  INFO 967173 --- [           main] [5c0a6c4a-5805-4a82-9c45-4b35719274d5] c.l.f.shared.web.RequestLogFilter        : POST /daruma/mcp 200 47ms userId=hygiene-player planId=-
-2026-12-04T23:27:27.913-03:00  INFO 967173 --- [           main] [4c65ead3-ea5c-419d-9494-fce77c295645] c.l.f.shared.web.RequestLogFilter        : POST /daruma/mcp 202 8ms userId=hygiene-player planId=-
-2026-12-04T23:27:27.964-03:00  INFO 967173 --- [           main] [65af81b4-164a-4927-ae91-3da1ca3b5ac8] c.l.daruma.mcp.service.DarumaToolRunner  : Daruma tool=registrar_noite player=hygiene-player outcome=ok durationMs=33
-2026-12-04T23:27:27.979-03:00  INFO 967173 --- [           main] [65af81b4-164a-4927-ae91-3da1ca3b5ac8] c.l.f.shared.web.RequestLogFilter        : POST /daruma/mcp 200 64ms userId=hygiene-player planId=-
+2026-12-05T00:42:13.102-03:00  INFO 1060874 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-05T00:42:13.104-03:00  INFO 1060874 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 2 ms
+2026-12-05T00:42:13.143-03:00  INFO 1060874 --- [           main] [] com.lcs.findraco.shared.LogHygieneIT     : Started LogHygieneIT in 9.323 seconds (process running for 10.383)
+2026-12-05T00:42:13.710-03:00  INFO 1060874 --- [           main] [a64770a0-2ca7-4413-8ae7-c9b5186f0307] c.l.f.shared.web.RequestLogFilter        : POST /api/daruma/nights 200 187ms userId=hygiene-player planId=-
+2026-12-05T00:42:13.752-03:00  INFO 1060874 --- [           main] [6b0b61e4-857f-420d-98ac-5639b3410946] i.m.server.McpAsyncServer                : Client initialize request - Protocol: 2025-06-18, Capabilities: ClientCapabilities[experimental=null, roots=null, sampling=null, elicitation=null, extensions=null], Info: Implementation[name=test, title=null, version=1, description=null, icons=null, websiteUrl=null]
+2026-12-05T00:42:13.780-03:00  INFO 1060874 --- [           main] [6b0b61e4-857f-420d-98ac-5639b3410946] c.l.f.shared.web.RequestLogFilter        : POST /daruma/mcp 200 53ms userId=hygiene-player planId=-
+2026-12-05T00:42:13.789-03:00  INFO 1060874 --- [           main] [a9e59e8e-1948-4aa3-ad83-bc0b89da5120] c.l.f.shared.web.RequestLogFilter        : POST /daruma/mcp 202 7ms userId=hygiene-player planId=-
+2026-12-05T00:42:13.836-03:00  INFO 1060874 --- [           main] [d8ba626f-ff6b-42ad-93eb-38f70e558489] c.l.daruma.mcp.service.DarumaToolRunner  : Daruma tool=registrar_noite player=hygiene-player outcome=ok durationMs=31
+2026-12-05T00:42:13.851-03:00  INFO 1060874 --- [           main] [d8ba626f-ff6b-42ad-93eb-38f70e558489] c.l.f.shared.web.RequestLogFilter        : POST /daruma/mcp 200 60ms userId=hygiene-player planId=-
 Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
-OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
 WARNING: A Java agent has been loaded dynamically (/home/lcs/.m2/repository/net/bytebuddy/byte-buddy-agent/1.18.17/byte-buddy-agent-1.18.17.jar)
 WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
 WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
 WARNING: Dynamic loading of agents will be disallowed by default in a future release
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
 ```
 
 `cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -Dit.test='AuthenticationIT,SessionIT,Aut` - exit 0
 
 ```
-2026-12-04T23:28:09.773-03:00  WARN 967727 --- [           main] [f89e01eb-f5c3-4b84-b2a4-3ebd0dcf328a] c.l.f.shared.ratelimit.RateLimiter       : Rate limit MCP_USER exceeded; retry in 3600s
-2026-12-04T23:28:09.773-03:00  INFO 967727 --- [           main] [f89e01eb-f5c3-4b84-b2a4-3ebd0dcf328a] c.l.findraco.mcp.service.McpToolRunner   : MCP tool=list_plans user=1 plan=null outcome=rate-limited durationMs=1
-2026-12-04T23:28:09.774-03:00  INFO 967727 --- [           main] [f89e01eb-f5c3-4b84-b2a4-3ebd0dcf328a] c.l.f.shared.web.RequestLogFilter        : POST /mcp 200 3ms userId=1 planId=-
-2026-12-04T23:28:09.835-03:00  INFO 967727 --- [           main] [e019a76a-6366-4c6c-9240-e40ca58819b4] c.l.f.shared.web.RequestLogFilter        : POST - 401 1ms userId=- planId=-
-2026-12-04T23:28:09.837-03:00  INFO 967727 --- [           main] [cff6f161-40e1-41bd-b3bb-e5401412a496] c.l.f.shared.web.RequestLogFilter        : POST - 401 0ms userId=- planId=-
-2026-12-04T23:28:09.889-03:00  INFO 967727 --- [           main] [e893054e-9422-42a1-bfb4-3028d4275eb4] c.l.f.shared.web.RequestLogFilter        : GET - 200 2ms userId=- planId=-
-2026-12-04T23:28:09.890-03:00  INFO 967727 --- [           main] [88bc7a3e-5711-45b6-92fe-d761609083f1] c.l.f.shared.web.RequestLogFilter        : GET - 200 0ms userId=- planId=-
-2026-12-04T23:28:09.946-03:00  INFO 967727 --- [           main] [c1f0d0d9-29ce-4337-a777-6ae3584caa03] c.l.f.shared.web.RequestLogFilter        : POST - 401 0ms userId=- planId=-
-2026-12-04T23:28:09.948-03:00  INFO 967727 --- [           main] [5ac81955-5472-4cce-bb03-3a9018c1bb57] c.l.f.shared.web.RequestLogFilter        : POST - 401 0ms userId=- planId=-
-Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
-OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
-WARNING: A Java agent has been loaded dynamically (/home/lcs/.m2/repository/net/bytebuddy/byte-buddy-agent/1.18.17/byte-buddy-agent-1.18.17.jar)
-WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
-WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
-WARNING: Dynamic loading of agents will be disallowed by default in a future release
-```
-
-`cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -Dit.test='PauseIT#plannedPauseMarksNight` - exit 0
-
-```
-2026-12-04T23:28:40.047-03:00  INFO 968308 --- [           main] [] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
-2026-12-04T23:28:40.047-03:00  INFO 968308 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
-2026-12-04T23:28:40.049-03:00  INFO 968308 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 2 ms
-2026-12-04T23:28:40.094-03:00  INFO 968308 --- [           main] [] com.lcs.daruma.pause.PauseIT             : Started PauseIT in 10.507 seconds (process running for 11.805)
-2026-12-04T23:28:40.634-03:00  INFO 968308 --- [           main] [20f92a12-9196-49db-bcaa-0eca489da689] i.m.server.McpAsyncServer                : Client initialize request - Protocol: 2025-06-18, Capabilities: ClientCapabilities[experimental=null, roots=null, sampling=null, elicitation=null, extensions=null], Info: Implementation[name=test, title=null, version=1, description=null, icons=null, websiteUrl=null]
-2026-12-04T23:28:40.658-03:00  INFO 968308 --- [           main] [20f92a12-9196-49db-bcaa-0eca489da689] c.l.f.shared.web.RequestLogFilter        : POST /daruma/mcp 200 186ms userId=player-pause planId=-
-2026-12-04T23:28:40.673-03:00  INFO 968308 --- [           main] [12729364-972c-4c08-8c71-15d725b3ff87] c.l.f.shared.web.RequestLogFilter        : POST /daruma/mcp 202 8ms userId=player-pause planId=-
-2026-12-04T23:28:40.750-03:00  INFO 968308 --- [           main] [d5d6aa53-f665-4812-98ba-612379c711e4] c.l.daruma.mcp.service.DarumaToolRunner  : Daruma tool=planejar_pausa player=player-pause outcome=ok durationMs=62
-2026-12-04T23:28:40.768-03:00  INFO 968308 --- [           main] [d5d6aa53-f665-4812-98ba-612379c711e4] c.l.f.shared.web.RequestLogFilter        : POST /daruma/mcp 200 94ms userId=player-pause planId=-
-Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
-OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
-WARNING: A Java agent has been loaded dynamically (/home/lcs/.m2/repository/net/bytebuddy/byte-buddy-agent/1.18.17/byte-buddy-agent-1.18.17.jar)
-WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
-WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
-WARNING: Dynamic loading of agents will be disallowed by default in a future release
-```
-
-`cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -Dit.test='PauseIT#pauseStartingTodayIsRe` - exit 0
-
-```
-2026-12-04T23:29:10.902-03:00  INFO 968850 --- [           main] [] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
-2026-12-04T23:29:10.902-03:00  INFO 968850 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
-2026-12-04T23:29:10.904-03:00  INFO 968850 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 2 ms
-2026-12-04T23:29:10.946-03:00  INFO 968850 --- [           main] [] com.lcs.daruma.pause.PauseIT             : Started PauseIT in 10.744 seconds (process running for 11.957)
-2026-12-04T23:29:11.462-03:00  INFO 968850 --- [           main] [2e372536-21b9-4ab5-a211-d753c90184e7] i.m.server.McpAsyncServer                : Client initialize request - Protocol: 2025-06-18, Capabilities: ClientCapabilities[experimental=null, roots=null, sampling=null, elicitation=null, extensions=null], Info: Implementation[name=test, title=null, version=1, description=null, icons=null, websiteUrl=null]
-2026-12-04T23:29:11.497-03:00  INFO 968850 --- [           main] [2e372536-21b9-4ab5-a211-d753c90184e7] c.l.f.shared.web.RequestLogFilter        : POST /daruma/mcp 200 160ms userId=player-pause planId=-
-2026-12-04T23:29:11.511-03:00  INFO 968850 --- [           main] [33ba333f-d52d-4e52-9ed8-77af448e27c1] c.l.f.shared.web.RequestLogFilter        : POST /daruma/mcp 202 8ms userId=player-pause planId=-
-2026-12-04T23:29:11.563-03:00  INFO 968850 --- [           main] [5a9cc076-5a16-4060-99d7-b2fe60cff6cd] c.l.daruma.mcp.service.DarumaToolRunner  : Daruma tool=planejar_pausa player=player-pause outcome=error durationMs=35
-2026-12-04T23:29:11.579-03:00  INFO 968850 --- [           main] [5a9cc076-5a16-4060-99d7-b2fe60cff6cd] c.l.f.shared.web.RequestLogFilter        : POST /daruma/mcp 200 67ms userId=player-pause planId=-
-Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
-OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
-WARNING: A Java agent has been loaded dynamically (/home/lcs/.m2/repository/net/bytebuddy/byte-buddy-agent/1.18.17/byte-buddy-agent-1.18.17.jar)
-WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
-WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
-WARNING: Dynamic loading of agents will be disallowed by default in a future release
-```
-
-`cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q test -Dtest='ScoreEngineTest#pausedNightNeitherC` - exit 0
-
-```
-(no output)
-```
-
-`cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q test -Dtest='ScoreEngineTest#pausedWeekScalesGoa` - exit 0
-
-```
-(no output)
-```
-
-`cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -Dit.test='PauseIT#cancelRemovesFutureAnd` - exit 0
-
-```
-2026-12-04T23:29:48.760-03:00  INFO 969851 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Registered tools: 12
-2026-12-04T23:29:48.761-03:00  INFO 969851 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable resources capabilities, notification: true
-2026-12-04T23:29:48.763-03:00  INFO 969851 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable resources templates capabilities, notification: true
-2026-12-04T23:29:48.765-03:00  INFO 969851 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable prompts capabilities, notification: true
-2026-12-04T23:29:48.767-03:00  INFO 969851 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable completions capabilities
-2026-12-04T23:29:48.834-03:00  INFO 969851 --- [           main] [] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
-2026-12-04T23:29:48.835-03:00  INFO 969851 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
-2026-12-04T23:29:48.837-03:00  INFO 969851 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 2 ms
-2026-12-04T23:29:48.880-03:00  INFO 969851 --- [           main] [] com.lcs.daruma.pause.PauseIT             : Started PauseIT in 10.6 seconds (process running for 11.881)
+2026-12-05T00:42:51.396-03:00  WARN 1061363 --- [           main] [77ed2296-51df-452c-b0b2-21b73c005a3c] c.l.f.shared.ratelimit.RateLimiter       : Rate limit MCP_USER exceeded; retry in 3600s
+2026-12-05T00:42:51.397-03:00  INFO 1061363 --- [           main] [77ed2296-51df-452c-b0b2-21b73c005a3c] c.l.findraco.mcp.service.McpToolRunner   : MCP tool=list_plans user=1 plan=null outcome=rate-limited durationMs=0
+2026-12-05T00:42:51.397-03:00  INFO 1061363 --- [           main] [77ed2296-51df-452c-b0b2-21b73c005a3c] c.l.f.shared.web.RequestLogFilter        : POST /mcp 200 3ms userId=1 planId=-
+2026-12-05T00:42:51.453-03:00  INFO 1061363 --- [           main] [61a9773b-f341-4abe-9a42-6afaeb995456] c.l.f.shared.web.RequestLogFilter        : POST - 401 1ms userId=- planId=-
+2026-12-05T00:42:51.454-03:00  INFO 1061363 --- [           main] [d223f2ca-d0c6-4571-a6da-1d55dc096b87] c.l.f.shared.web.RequestLogFilter        : POST - 401 0ms userId=- planId=-
+2026-12-05T00:42:51.504-03:00  INFO 1061363 --- [           main] [0b419165-3f4c-45d5-b8af-708aa2005636] c.l.f.shared.web.RequestLogFilter        : GET - 200 1ms userId=- planId=-
+2026-12-05T00:42:51.505-03:00  INFO 1061363 --- [           main] [ec3a8dc8-25a4-46c1-9da3-c21026a867ac] c.l.f.shared.web.RequestLogFilter        : GET - 200 0ms userId=- planId=-
+2026-12-05T00:42:51.551-03:00  INFO 1061363 --- [           main] [5dee2bc9-dadc-49e9-be0a-056ab21de0b2] c.l.f.shared.web.RequestLogFilter        : POST - 401 0ms userId=- planId=-
+2026-12-05T00:42:51.553-03:00  INFO 1061363 --- [           main] [803998b8-e15d-4b72-a58f-2f6c4ab4edbf] c.l.f.shared.web.RequestLogFilter        : POST - 401 0ms userId=- planId=-
 Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
 OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
 WARNING: A Java agent has been loaded dynamically (/home/lcs/.m2/repository/net/bytebuddy/byte-buddy-agent/1.18.17/byte-buddy-agent-1.18.17.jar)
@@ -741,15 +663,15 @@ WARNING: Dynamic loading of agents will be disallowed by default in a future rel
 `cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -Dit.test='DarumaAccountIT#exportReturnsF` - exit 0
 
 ```
-2026-12-04T23:30:19.251-03:00  INFO 970405 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable resources capabilities, notification: true
-2026-12-04T23:30:19.253-03:00  INFO 970405 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable resources templates capabilities, notification: true
-2026-12-04T23:30:19.254-03:00  INFO 970405 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable prompts capabilities, notification: true
-2026-12-04T23:30:19.256-03:00  INFO 970405 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable completions capabilities
-2026-12-04T23:30:19.316-03:00  INFO 970405 --- [           main] [] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
-2026-12-04T23:30:19.316-03:00  INFO 970405 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
-2026-12-04T23:30:19.318-03:00  INFO 970405 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
-2026-12-04T23:30:19.359-03:00  INFO 970405 --- [           main] [] com.lcs.daruma.account.DarumaAccountIT   : Started DarumaAccountIT in 10.672 seconds (process running for 12.175)
-2026-12-04T23:30:19.928-03:00  INFO 970405 --- [           main] [9d22c2a8-e0bb-40d4-97db-6d1e4e41ef69] c.l.f.shared.web.RequestLogFilter        : GET /api/daruma/export 200 168ms userId=player-account planId=-
+2026-12-05T00:43:18.926-03:00  INFO 1061905 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable resources capabilities, notification: true
+2026-12-05T00:43:18.928-03:00  INFO 1061905 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable resources templates capabilities, notification: true
+2026-12-05T00:43:18.929-03:00  INFO 1061905 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable prompts capabilities, notification: true
+2026-12-05T00:43:18.930-03:00  INFO 1061905 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable completions capabilities
+2026-12-05T00:43:18.974-03:00  INFO 1061905 --- [           main] [] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-12-05T00:43:18.974-03:00  INFO 1061905 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-05T00:43:18.975-03:00  INFO 1061905 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
+2026-12-05T00:43:19.010-03:00  INFO 1061905 --- [           main] [] com.lcs.daruma.account.DarumaAccountIT   : Started DarumaAccountIT in 9.321 seconds (process running for 10.413)
+2026-12-05T00:43:19.521-03:00  INFO 1061905 --- [           main] [50c8ba1b-a806-4b97-a525-f2bbe175cf0a] c.l.f.shared.web.RequestLogFilter        : GET /api/daruma/export 200 123ms userId=player-account planId=-
 Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
 OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
 WARNING: A Java agent has been loaded dynamically (/home/lcs/.m2/repository/net/bytebuddy/byte-buddy-agent/1.18.17/byte-buddy-agent-1.18.17.jar)
@@ -761,21 +683,21 @@ WARNING: Dynamic loading of agents will be disallowed by default in a future rel
 `cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -Dit.test='DarumaAccountIT#deleteErasesDa` - exit 0
 
 ```
-2026-12-04T23:30:49.461-03:00  INFO 970942 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable resources capabilities, notification: true
-2026-12-04T23:30:49.464-03:00  INFO 970942 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable resources templates capabilities, notification: true
-2026-12-04T23:30:49.465-03:00  INFO 970942 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable prompts capabilities, notification: true
-2026-12-04T23:30:49.467-03:00  INFO 970942 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable completions capabilities
-2026-12-04T23:30:49.521-03:00  INFO 970942 --- [           main] [] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
-2026-12-04T23:30:49.522-03:00  INFO 970942 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
-2026-12-04T23:30:49.523-03:00  INFO 970942 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
-2026-12-04T23:30:49.577-03:00  INFO 970942 --- [           main] [] com.lcs.daruma.account.DarumaAccountIT   : Started DarumaAccountIT in 10.48 seconds (process running for 11.83)
-2026-12-04T23:30:50.271-03:00  INFO 970942 --- [           main] [87432b3d-4597-4702-b4ba-33cecb84824f] c.l.f.shared.web.RequestLogFilter        : DELETE /api/daruma/data 204 132ms userId=player-account planId=-
+2026-12-05T00:43:47.286-03:00  INFO 1062364 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable resources capabilities, notification: true
+2026-12-05T00:43:47.289-03:00  INFO 1062364 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable resources templates capabilities, notification: true
+2026-12-05T00:43:47.290-03:00  INFO 1062364 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable prompts capabilities, notification: true
+2026-12-05T00:43:47.291-03:00  INFO 1062364 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable completions capabilities
+2026-12-05T00:43:47.336-03:00  INFO 1062364 --- [           main] [] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-12-05T00:43:47.337-03:00  INFO 1062364 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-05T00:43:47.338-03:00  INFO 1062364 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
+2026-12-05T00:43:47.371-03:00  INFO 1062364 --- [           main] [] com.lcs.daruma.account.DarumaAccountIT   : Started DarumaAccountIT in 9.602 seconds (process running for 10.678)
+2026-12-05T00:43:47.965-03:00  INFO 1062364 --- [           main] [a57682a0-97cb-4af5-a7fa-5e611ba735b8] c.l.f.shared.web.RequestLogFilter        : DELETE /api/daruma/data 204 120ms userId=player-account planId=-
 Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
-OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
 WARNING: A Java agent has been loaded dynamically (/home/lcs/.m2/repository/net/bytebuddy/byte-buddy-agent/1.18.17/byte-buddy-agent-1.18.17.jar)
 WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
 WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
 WARNING: Dynamic loading of agents will be disallowed by default in a future release
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
 ```
 
 `cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q test -Dtest='ScoreEngineTest#semRegistroCostsNot` - exit 0
@@ -787,75 +709,55 @@ WARNING: Dynamic loading of agents will be disallowed by default in a future rel
 `cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -Dit.test='NightRecordIT#nightIsJudgedInT` - exit 0
 
 ```
-2026-12-04T23:31:24.211-03:00  INFO 971691 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Registered tools: 12
-2026-12-04T23:31:24.211-03:00  INFO 971691 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable resources capabilities, notification: true
-2026-12-04T23:31:24.214-03:00  INFO 971691 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable resources templates capabilities, notification: true
-2026-12-04T23:31:24.215-03:00  INFO 971691 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable prompts capabilities, notification: true
-2026-12-04T23:31:24.216-03:00  INFO 971691 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable completions capabilities
-2026-12-04T23:31:24.270-03:00  INFO 971691 --- [           main] [] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
-2026-12-04T23:31:24.271-03:00  INFO 971691 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
-2026-12-04T23:31:24.272-03:00  INFO 971691 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
-2026-12-04T23:31:24.312-03:00  INFO 971691 --- [           main] [] com.lcs.daruma.night.NightRecordIT       : Started NightRecordIT in 10.719 seconds (process running for 12.047)
+2026-12-05T00:44:18.598-03:00  INFO 1063057 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Registered tools: 12
+2026-12-05T00:44:18.599-03:00  INFO 1063057 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable resources capabilities, notification: true
+2026-12-05T00:44:18.601-03:00  INFO 1063057 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable resources templates capabilities, notification: true
+2026-12-05T00:44:18.602-03:00  INFO 1063057 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable prompts capabilities, notification: true
+2026-12-05T00:44:18.603-03:00  INFO 1063057 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable completions capabilities
+2026-12-05T00:44:18.651-03:00  INFO 1063057 --- [           main] [] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-12-05T00:44:18.651-03:00  INFO 1063057 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-05T00:44:18.652-03:00  INFO 1063057 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
+2026-12-05T00:44:18.691-03:00  INFO 1063057 --- [           main] [] com.lcs.daruma.night.NightRecordIT       : Started NightRecordIT in 9.315 seconds (process running for 10.432)
 Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
-OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
 WARNING: A Java agent has been loaded dynamically (/home/lcs/.m2/repository/net/bytebuddy/byte-buddy-agent/1.18.17/byte-buddy-agent-1.18.17.jar)
 WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
 WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
 WARNING: Dynamic loading of agents will be disallowed by default in a future release
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
 ```
 
 `cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -Dit.test='NightRecordIT#retryWithSameKey` - exit 0
 
 ```
-2026-12-04T23:31:54.504-03:00  INFO 972211 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable resources templates capabilities, notification: true
-2026-12-04T23:31:54.505-03:00  INFO 972211 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable prompts capabilities, notification: true
-2026-12-04T23:31:54.507-03:00  INFO 972211 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable completions capabilities
-2026-12-04T23:31:54.557-03:00  INFO 972211 --- [           main] [] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
-2026-12-04T23:31:54.557-03:00  INFO 972211 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
-2026-12-04T23:31:54.559-03:00  INFO 972211 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
-2026-12-04T23:31:54.607-03:00  INFO 972211 --- [           main] [] com.lcs.daruma.night.NightRecordIT       : Started NightRecordIT in 10.451 seconds (process running for 11.737)
-2026-12-04T23:31:55.281-03:00  INFO 972211 --- [           main] [314db6b4-ea58-4f12-909c-f537f7334759] c.l.f.shared.web.RequestLogFilter        : POST /api/daruma/nights 200 172ms userId=player-record planId=-
-2026-12-04T23:31:55.320-03:00  INFO 972211 --- [           main] [04c1ca9e-e0e0-4daf-bcf9-5a6777f29e09] c.l.f.shared.web.RequestLogFilter        : POST /api/daruma/nights 200 12ms userId=player-record planId=-
+2026-12-05T00:44:46.610-03:00  INFO 1063509 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable resources templates capabilities, notification: true
+2026-12-05T00:44:46.611-03:00  INFO 1063509 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable prompts capabilities, notification: true
+2026-12-05T00:44:46.612-03:00  INFO 1063509 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable completions capabilities
+2026-12-05T00:44:46.656-03:00  INFO 1063509 --- [           main] [] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-12-05T00:44:46.657-03:00  INFO 1063509 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-05T00:44:46.658-03:00  INFO 1063509 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
+2026-12-05T00:44:46.690-03:00  INFO 1063509 --- [           main] [] com.lcs.daruma.night.NightRecordIT       : Started NightRecordIT in 9.357 seconds (process running for 10.406)
+2026-12-05T00:44:47.302-03:00  INFO 1063509 --- [           main] [babc5542-ab2f-496b-9e96-06a02bf8ace0] c.l.f.shared.web.RequestLogFilter        : POST /api/daruma/nights 200 149ms userId=player-record planId=-
+2026-12-05T00:44:47.324-03:00  INFO 1063509 --- [           main] [57273d89-77b1-4941-bb5a-c38f7b832ba0] c.l.f.shared.web.RequestLogFilter        : POST /api/daruma/nights 200 9ms userId=player-record planId=-
 Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
 WARNING: A Java agent has been loaded dynamically (/home/lcs/.m2/repository/net/bytebuddy/byte-buddy-agent/1.18.17/byte-buddy-agent-1.18.17.jar)
 WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
 WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
 WARNING: Dynamic loading of agents will be disallowed by default in a future release
-OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
 ```
 
 `cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -Dit.test='CharacterIT#emptyPlayerIsLevel` - exit 0
 
 ```
-2026-12-04T23:32:25.584-03:00  INFO 972759 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable resources capabilities, notification: true
-2026-12-04T23:32:25.587-03:00  INFO 972759 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable resources templates capabilities, notification: true
-2026-12-04T23:32:25.588-03:00  INFO 972759 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable prompts capabilities, notification: true
-2026-12-04T23:32:25.590-03:00  INFO 972759 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable completions capabilities
-2026-12-04T23:32:25.643-03:00  INFO 972759 --- [           main] [] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
-2026-12-04T23:32:25.643-03:00  INFO 972759 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
-2026-12-04T23:32:25.645-03:00  INFO 972759 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
-2026-12-04T23:32:25.684-03:00  INFO 972759 --- [           main] [] com.lcs.daruma.score.CharacterIT         : Started CharacterIT in 11.224 seconds (process running for 12.503)
-2026-12-04T23:32:26.261-03:00  INFO 972759 --- [           main] [a8bebb16-90ec-4460-a516-b65a2d348987] c.l.f.shared.web.RequestLogFilter        : GET /api/daruma/character 200 159ms userId=player-nobody planId=-
-Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
-OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
-WARNING: A Java agent has been loaded dynamically (/home/lcs/.m2/repository/net/bytebuddy/byte-buddy-agent/1.18.17/byte-buddy-agent-1.18.17.jar)
-WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
-WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
-WARNING: Dynamic loading of agents will be disallowed by default in a future release
-```
-
-`cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -Dit.test='NightRecordIT#recordOnPausedNi` - exit 0
-
-```
-2026-12-04T23:32:56.438-03:00  INFO 973270 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable resources capabilities, notification: true
-2026-12-04T23:32:56.441-03:00  INFO 973270 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable resources templates capabilities, notification: true
-2026-12-04T23:32:56.442-03:00  INFO 973270 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable prompts capabilities, notification: true
-2026-12-04T23:32:56.443-03:00  INFO 973270 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable completions capabilities
-2026-12-04T23:32:56.495-03:00  INFO 973270 --- [           main] [] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
-2026-12-04T23:32:56.495-03:00  INFO 973270 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
-2026-12-04T23:32:56.497-03:00  INFO 973270 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 2 ms
-2026-12-04T23:32:56.535-03:00  INFO 973270 --- [           main] [] com.lcs.daruma.night.NightRecordIT       : Started NightRecordIT in 11.281 seconds (process running for 12.496)
-2026-12-04T23:32:57.187-03:00  INFO 973270 --- [           main] [a7c98dd1-c99d-4bd5-928d-bb1d5d718854] c.l.f.shared.web.RequestLogFilter        : POST /api/daruma/nights 422 159ms userId=player-record planId=-
+2026-12-05T00:45:14.833-03:00  INFO 1064011 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable resources capabilities, notification: true
+2026-12-05T00:45:14.835-03:00  INFO 1064011 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable resources templates capabilities, notification: true
+2026-12-05T00:45:14.836-03:00  INFO 1064011 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable prompts capabilities, notification: true
+2026-12-05T00:45:14.838-03:00  INFO 1064011 --- [           main] [] o.s.a.m.s.c.a.McpServerAutoConfiguration : Enable completions capabilities
+2026-12-05T00:45:14.884-03:00  INFO 1064011 --- [           main] [] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-12-05T00:45:14.884-03:00  INFO 1064011 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-05T00:45:14.885-03:00  INFO 1064011 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
+2026-12-05T00:45:14.918-03:00  INFO 1064011 --- [           main] [] com.lcs.daruma.score.CharacterIT         : Started CharacterIT in 9.349 seconds (process running for 10.525)
+2026-12-05T00:45:15.446-03:00  INFO 1064011 --- [           main] [20aa8bbb-d901-4a47-898a-7d9c50697fd0] c.l.f.shared.web.RequestLogFilter        : GET /api/daruma/character 200 159ms userId=player-nobody planId=-
 Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
 OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
 WARNING: A Java agent has been loaded dynamically (/home/lcs/.m2/repository/net/bytebuddy/byte-buddy-agent/1.18.17/byte-buddy-agent-1.18.17.jar)
@@ -873,15 +775,15 @@ WARNING: Dynamic loading of agents will be disallowed by default in a future rel
 `cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -Dit.test='DarumaMcpToolsIT#replyListsOpe` - exit 0
 
 ```
-2026-12-04T23:33:31.056-03:00  INFO 974015 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 2 ms
-2026-12-04T23:33:31.124-03:00  INFO 974015 --- [           main] [] com.lcs.daruma.mcp.DarumaMcpToolsIT      : Started DarumaMcpToolsIT in 11.022 seconds (process running for 12.279)
-2026-12-04T23:33:31.665-03:00  INFO 974015 --- [           main] [81d07655-ad15-42ec-b530-25e0909ad21b] i.m.server.McpAsyncServer                : Client initialize request - Protocol: 2025-06-18, Capabilities: ClientCapabilities[experimental=null, roots=null, sampling=null, elicitation=null, extensions=null], Info: Implementation[name=test, title=null, version=1, description=null, icons=null, websiteUrl=null]
-2026-12-04T23:33:31.688-03:00  INFO 974015 --- [           main] [81d07655-ad15-42ec-b530-25e0909ad21b] c.l.f.shared.web.RequestLogFilter        : POST /daruma/mcp 200 173ms userId=player-tools planId=-
-2026-12-04T23:33:31.702-03:00  INFO 974015 --- [           main] [be9e685f-3208-4451-8fd2-f5ef36065899] c.l.f.shared.web.RequestLogFilter        : POST /daruma/mcp 202 9ms userId=player-tools planId=-
-2026-12-04T23:33:31.769-03:00  INFO 974015 --- [           main] [60e90869-0a39-49ba-8f51-924f09446ec9] c.l.daruma.mcp.service.DarumaToolRunner  : Daruma tool=ver_personagem player=player-tools outcome=ok durationMs=51
-2026-12-04T23:33:31.785-03:00  INFO 974015 --- [           main] [60e90869-0a39-49ba-8f51-924f09446ec9] c.l.f.shared.web.RequestLogFilter        : POST /daruma/mcp 200 82ms userId=player-tools planId=-
-2026-12-04T23:33:31.817-03:00  INFO 974015 --- [           main] [b8a7a666-d5d0-46b7-9c83-5f71ab5d1fc0] c.l.daruma.mcp.service.DarumaToolRunner  : Daruma tool=registrar_noite player=player-tools outcome=ok durationMs=25
-2026-12-04T23:33:31.818-03:00  INFO 974015 --- [           main] [b8a7a666-d5d0-46b7-9c83-5f71ab5d1fc0] c.l.f.shared.web.RequestLogFilter        : POST /daruma/mcp 200 30ms userId=player-tools planId=-
+2026-12-05T00:45:47.491-03:00  INFO 1064691 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
+2026-12-05T00:45:47.525-03:00  INFO 1064691 --- [           main] [] com.lcs.daruma.mcp.DarumaMcpToolsIT      : Started DarumaMcpToolsIT in 9.811 seconds (process running for 10.861)
+2026-12-05T00:45:48.010-03:00  INFO 1064691 --- [           main] [16c2442d-90ef-4e1b-bef1-dae1ae5aa104] i.m.server.McpAsyncServer                : Client initialize request - Protocol: 2025-06-18, Capabilities: ClientCapabilities[experimental=null, roots=null, sampling=null, elicitation=null, extensions=null], Info: Implementation[name=test, title=null, version=1, description=null, icons=null, websiteUrl=null]
+2026-12-05T00:45:48.032-03:00  INFO 1064691 --- [           main] [16c2442d-90ef-4e1b-bef1-dae1ae5aa104] c.l.f.shared.web.RequestLogFilter        : POST /daruma/mcp 200 149ms userId=player-tools planId=-
+2026-12-05T00:45:48.045-03:00  INFO 1064691 --- [           main] [3f7be525-4be9-43f5-a1c9-5485d9725478] c.l.f.shared.web.RequestLogFilter        : POST /daruma/mcp 202 8ms userId=player-tools planId=-
+2026-12-05T00:45:48.107-03:00  INFO 1064691 --- [           main] [f8af55d6-617b-445c-a311-9c50a3099c8b] c.l.daruma.mcp.service.DarumaToolRunner  : Daruma tool=ver_personagem player=player-tools outcome=ok durationMs=48
+2026-12-05T00:45:48.122-03:00  INFO 1064691 --- [           main] [f8af55d6-617b-445c-a311-9c50a3099c8b] c.l.f.shared.web.RequestLogFilter        : POST /daruma/mcp 200 76ms userId=player-tools planId=-
+2026-12-05T00:45:48.149-03:00  INFO 1064691 --- [           main] [bd0f9848-d005-4c0e-ac55-97753a7c4811] c.l.daruma.mcp.service.DarumaToolRunner  : Daruma tool=registrar_noite player=player-tools outcome=ok durationMs=21
+2026-12-05T00:45:48.150-03:00  INFO 1064691 --- [           main] [bd0f9848-d005-4c0e-ac55-97753a7c4811] c.l.f.shared.web.RequestLogFilter        : POST /daruma/mcp 200 26ms userId=player-tools planId=-
 Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
 OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
 WARNING: A Java agent has been loaded dynamically (/home/lcs/.m2/repository/net/bytebuddy/byte-buddy-agent/1.18.17/byte-buddy-agent-1.18.17.jar)
@@ -893,15 +795,15 @@ WARNING: Dynamic loading of agents will be disallowed by default in a future rel
 `cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -Dit.test='DarumaConsentPostIT' -Dsurefir` - exit 0
 
 ```
-2026-12-04T23:34:02.247-03:00  INFO 974531 --- [           main] [c3f54456-9bf7-4a97-bd85-79a391bab8ec] c.l.f.shared.web.RequestLogFilter        : GET - 302 59ms userId=- planId=-
-2026-12-04T23:34:02.580-03:00  INFO 974531 --- [           main] [e900d7cc-bc96-4edd-bd4e-ffe73266eefc] c.l.f.shared.web.RequestLogFilter        : POST - 302 327ms userId=- planId=-
-2026-12-04T23:34:02.614-03:00  INFO 974531 --- [           main] [2c871297-c10b-4010-8df7-8dc0e37388d1] c.l.f.shared.web.RequestLogFilter        : GET - 302 32ms userId=- planId=-
-2026-12-04T23:34:02.677-03:00  INFO 974531 --- [           main] [c016a951-1054-40e5-ac63-da714bb7dff8] c.l.f.shared.web.RequestLogFilter        : POST - 302 61ms userId=- planId=-
-2026-12-04T23:34:02.789-03:00  INFO 974531 --- [           main] [19ee423c-5e82-4055-acfd-1b6fe242da17] c.l.f.shared.web.RequestLogFilter        : POST - 200 55ms userId=- planId=-
-2026-12-04T23:34:02.855-03:00  INFO 974531 --- [           main] [dfbee9f7-3e51-4962-9a3d-4ee6c212aacc] c.l.f.shared.web.RequestLogFilter        : GET - 302 1ms userId=- planId=-
-2026-12-04T23:34:02.889-03:00  INFO 974531 --- [           main] [0c25da2e-9ab3-4b58-8134-90547a04cc31] c.l.f.shared.web.RequestLogFilter        : POST - 302 32ms userId=- planId=-
-2026-12-04T23:34:02.896-03:00  INFO 974531 --- [           main] [b750ef85-3658-44e1-8d93-d23bff15272d] c.l.f.shared.web.RequestLogFilter        : GET - 302 5ms userId=- planId=-
-2026-12-04T23:34:02.904-03:00  INFO 974531 --- [           main] [5ace1f65-673d-44c8-94bf-44e2cb3d9097] c.l.f.shared.web.RequestLogFilter        : POST - 302 6ms userId=- planId=-
+2026-12-05T00:46:16.157-03:00  INFO 1065149 --- [           main] [28c09d50-68aa-401b-83c6-fa7e0f36ff08] c.l.f.shared.web.RequestLogFilter        : GET - 302 47ms userId=- planId=-
+2026-12-05T00:46:16.475-03:00  INFO 1065149 --- [           main] [d6830098-dcbc-4eb0-977e-f65487654301] c.l.f.shared.web.RequestLogFilter        : POST - 302 314ms userId=- planId=-
+2026-12-05T00:46:16.506-03:00  INFO 1065149 --- [           main] [904b0d0d-6d61-416c-825a-d94e4a33667f] c.l.f.shared.web.RequestLogFilter        : GET - 302 29ms userId=- planId=-
+2026-12-05T00:46:16.558-03:00  INFO 1065149 --- [           main] [df80b69a-26b8-4974-85e6-74c25c14d802] c.l.f.shared.web.RequestLogFilter        : POST - 302 50ms userId=- planId=-
+2026-12-05T00:46:16.655-03:00  INFO 1065149 --- [           main] [29c6dbdc-9238-4234-b06b-5393b52ccece] c.l.f.shared.web.RequestLogFilter        : POST - 200 46ms userId=- planId=-
+2026-12-05T00:46:16.714-03:00  INFO 1065149 --- [           main] [d70099ab-24f4-4ca2-b042-c56915ae6de1] c.l.f.shared.web.RequestLogFilter        : GET - 302 0ms userId=- planId=-
+2026-12-05T00:46:16.782-03:00  INFO 1065149 --- [           main] [57f46e20-8328-425d-9377-a690eb33f4da] c.l.f.shared.web.RequestLogFilter        : POST - 302 67ms userId=- planId=-
+2026-12-05T00:46:16.789-03:00  INFO 1065149 --- [           main] [259253a1-ae5d-4d2b-b8ce-bc594ea967f3] c.l.f.shared.web.RequestLogFilter        : GET - 302 5ms userId=- planId=-
+2026-12-05T00:46:16.796-03:00  INFO 1065149 --- [           main] [eb971fc9-7287-4553-9b73-53d4023823e4] c.l.f.shared.web.RequestLogFilter        : POST - 302 5ms userId=- planId=-
 Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
 OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
 WARNING: A Java agent has been loaded dynamically (/home/lcs/.m2/repository/net/bytebuddy/byte-buddy-agent/1.18.17/byte-buddy-agent-1.18.17.jar)
