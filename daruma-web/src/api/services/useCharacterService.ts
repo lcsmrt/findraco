@@ -20,7 +20,8 @@ export function useGetCharacter() {
 }
 
 type RecordInput = {
-  night: string;
+  /** Left out, the server records the night rule 2 picks at the moment the request arrives. */
+  night?: string;
   result: RecordableResult;
 };
 
@@ -38,8 +39,10 @@ export function useRecordNight() {
   return useMutation({
     mutationFn: ({ night, result }: RecordInput) => {
       const previous = pending.current;
-      const retry = previous?.night === night && previous.result === result;
-      const key = retry ? previous.key : crypto.randomUUID();
+      const key =
+        previous !== null && previous.night === night && previous.result === result
+          ? previous.key
+          : crypto.randomUUID();
       pending.current = { night, result, key };
       return recordNight({ body: { night, result, idempotencyKey: key } });
     },

@@ -24,7 +24,7 @@ export function CharacterPage() {
       xpGained={record.data?.xpGained ?? null}
       isRecording={record.isPending}
       errorMessage={recordErrorMessage(record.error)}
-      onRecord={(result) => record.mutate({ night: character.defaultNight, result })}
+      onRecord={(result) => record.mutate({ result })}
     />
   );
 }

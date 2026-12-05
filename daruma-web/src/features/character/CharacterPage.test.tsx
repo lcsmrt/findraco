@@ -1,6 +1,8 @@
 import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it } from "vitest";
+import { http, HttpResponse } from "msw";
+import { describe, expect, it, onTestFinished, vi } from "vitest";
+import type { RecordableResult, RecordNightResponse } from "@/api/dtos";
 import { characterHandlers } from "@/api/services/character.handlers";
 import { buildCharacter, weekOf } from "@/test/characterFixture";
 import { recordRequests } from "@/test/recordRequests";
@@ -76,7 +78,35 @@ describe("CharacterPage", () => {
 
     expect((await screen.findByRole("status")).textContent).toContain("Noite de 03/12 registrada · fiz");
     expect(screen.getByText("+10 XP")).toBeTruthy();
-    expect(await requests[0].json()).toMatchObject({ night: "2026-12-03", result: "FIZ" });
+    const body = await requests[0].json();
+    expect(body).toMatchObject({ result: "FIZ" });
+    expect(body).not.toHaveProperty("night");
+  });
+
+  it("records the night the server picks at tap time, not the one loaded earlier", async () => {
+    // Loaded at 19:00 on the 3rd, when the latest night that started is the 2nd; tapped at 20:05, when it is the 3rd.
+    vi.useFakeTimers({ toFake: ["Date"] });
+    onTestFinished(() => {
+      vi.useRealTimers();
+    });
+    vi.setSystemTime(new Date("2026-12-03T19:00:00-03:00"));
+    await renderLoaded(buildCharacter({ defaultNight: "2026-12-02" }));
+    server.use(
+      http.post<never, { night?: string; result: RecordableResult }, RecordNightResponse>(
+        "*/daruma/nights",
+        async ({ request }) => {
+          const body = await request.json();
+          const now = new Date();
+          const night = body.night ?? (now.getHours() >= 20 ? "2026-12-03" : "2026-12-02");
+          return HttpResponse.json({ night, result: body.result, xpGained: 10, character: buildCharacter({ defaultNight: night, defaultNightResult: body.result }) });
+        },
+      ),
+    );
+    vi.setSystemTime(new Date("2026-12-03T20:05:00-03:00"));
+
+    await userEvent.setup({ advanceTimers: () => undefined }).click(screen.getByRole("button", { name: "fiz" }));
+
+    expect((await screen.findByRole("status")).textContent).toContain("Noite de 03/12 registrada · fiz");
   });
 
   it("offers to change a night already registered", async () => {
