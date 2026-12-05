@@ -489,7 +489,7 @@ T17 → T20
 
 **Done when**:
 
-- [x] `OAuthConsentPage.test.tsx`: C54; the findraco case unchanged
+- [x] `OAuthConsentPage.test.tsx`: C54 (both grants' bullets) and C58 (one `scope` field per scope); `DarumaConsentPostIT` posts the same shape to the server (C58)
 - [x] Stories: findraco grant, Daruma grant; a11y clean
 - [x] Gate check passes
 
@@ -597,6 +597,7 @@ Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -Dit
 
 **C6** - A folga for a future night is accepted, can be removed until 23:30 of that night, and not after (DARUMA-01, AC 5b)
 Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -Dit.test='DarumaMcpToolsIT#futureFolgaIsAcceptedAndRemovableUntilItsDeadline' -Dsurefire.skip=true
+Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -Dit.test='DarumaMcpToolsIT#aFolgaCanBeRemovedUntilExactly2330OfItsNight' -Dsurefire.skip=true
 
 **C7** - A second folga in the same week is refused with "Já existe uma folga nesta semana.", and re-marking the same night is not (DARUMA-01, AC 6)
 Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -Dit.test='NightRecordIT#secondFolgaInAWeekIsRefused' -Dsurefire.skip=true
@@ -681,6 +682,7 @@ Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -Dit
 
 **C34** - A Daruma session never refreshes from a findraco cookie or row and the reverse; its cookie is host-only, `daruma_session`, on its own path (DARUMA-04, AC 4)
 Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -Dit.test='DarumaSessionIT#sessionsDoNotCrossProducts' -Dsurefire.skip=true
+Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -Dit.test='DarumaSessionIT#cookieIsHostOnlyOnItsOwnPathAndNeverSentToFindracoRoutes' -Dsurefire.skip=true
 
 **C35** - The Daruma login screen signs in through `/api/account/session/daruma/login` and opens the character (DARUMA-04, AC 4)
 Proof: run daruma | ✓ LoginPage > signs in through the Daruma session and opens the character
@@ -740,6 +742,7 @@ Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -Dit
 Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -Dit.test='NightRecordIT#recordOnPausedNightIsRefused' -Dsurefire.skip=true
 
 **C54** - The consent page lists Daruma's access for a `daruma.*` grant and today's bullets for a findraco grant (DARUMA-04, AC 1 and AC 9; design R9)
+Proof: run unit | ✓ OAuthConsentPage > lists what a findraco grant allows
 Proof: run unit | ✓ OAuthConsentPage > lists what a Daruma grant allows
 
 **C55** - While a week is open, its started unpaused nights `sem registro` are listed with the deadline 23:59 of the Monday after the week; a closed week lists none (DARUMA-01 AC 12, DARUMA-02 AC 5b; engine)
@@ -750,6 +753,10 @@ Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -Dit
 
 **C57** - The screen shows the open unrecorded nights and the deadline to record them (DARUMA-02, AC 5b)
 Proof: run daruma | ✓ CharacterPage > shows the nights without a record and the deadline
+
+**C58** - Claude connects to Daruma through the real consent page: the form posts each Daruma scope as its own `scope` field, and a grant posted that way yields a code and a Daruma-audience token with both scopes (DARUMA-04, AC 1; the consent loop fixed in dedacefc)
+Proof: run unit | ✓ OAuthConsentPage > posts each Daruma scope as its own field
+Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -Dit.test='DarumaConsentPostIT' -Dsurefire.skip=true
 
 ---
 
