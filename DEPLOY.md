@@ -1,5 +1,12 @@
 # Deploy checklist — findraco rebrand
 
+> **Hosting since 2026-12-04:** the new VPS (Debian 13, `ssh vps-nova`), documented in the private repo
+> `lcsmrt/base` under `infra/`. Traefik (the `platform` stack) terminates TLS for `findraco.lcsmrt.com`
+> and routes to `findraco-web` by its labels; no container here publishes a port. The API joins the
+> platform's internal `db` network and reaches the shared Postgres 17 as `postgres:5432`, database and
+> role `findraco` (not a superuser). Items below that mention the docker0 gateway, `SERVER_ADDRESS` or
+> `WEB_PORT` describe the old VPS and no longer apply.
+
 The app has been renamed to **findraco**. Deploying the rebrand requires a few manual
 Portainer/VPS steps in addition to the normal `git push` → GitHub Actions redeploy flow.
 
@@ -23,7 +30,7 @@ Portainer/VPS steps in addition to the normal `git push` → GitHub Actions rede
 - [ ] Update the Portainer stack comment/URL reference (the workflow error message mentions
   `/stacks/findraco?id=<STACK_ID>`).
 
-- [ ] Before deploying the network slice (API reachable only through the proxy): set `SERVER_ADDRESS`
+- [x] (Old VPS only; superseded by the Traefik setup above.) Before deploying the network slice (API reachable only through the proxy): set `SERVER_ADDRESS`
   in the Portainer stack env to the **docker0 gateway**, usually `172.17.0.1` (check with
   `ip -4 addr show docker0`). The compose file refuses to start without it, on purpose: an unset value
   must never bind the API on the public IP. The nginx container reaches the API through
