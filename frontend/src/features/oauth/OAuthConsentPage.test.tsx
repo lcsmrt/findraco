@@ -58,6 +58,18 @@ describe("OAuthConsentPage", () => {
     });
   });
 
+  it("lists what a findraco grant allows", async () => {
+    server.use(
+      oauthHandlers.clientInfo({ name: "Claude", redirectHost: "claude.ai" }),
+    );
+    renderWithProviders(<OAuthConsentPage />, { route: ROUTE });
+
+    expect(await screen.findByText("Read your plans, categories and transactions")).toBeTruthy();
+    expect(screen.getByText("Create, confirm and edit transactions")).toBeTruthy();
+    expect(screen.queryByText("Read your Daruma character and your week")).toBeNull();
+    expect(screen.queryByText("Record nights and plan pauses")).toBeNull();
+  });
+
   it("lists what a Daruma grant allows", async () => {
     server.use(
       oauthHandlers.clientInfo({ name: "Claude", redirectHost: "claude.ai" }),
