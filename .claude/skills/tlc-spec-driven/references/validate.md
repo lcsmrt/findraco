@@ -19,6 +19,12 @@ a new session and write `Verifier: self-verified (degraded - no sub-agent)`; the
    each `Run` group and each lone proof once, one at a time, finds each check's line in its group's
    output, runs the `**Build**:` commands, checks the pictures and the walk, and writes `proofs.md`
    with the tail of every run. A red row goes back to an implementer before anything else.
+   A lone Maven `test`/`verify` selection (`-Dtest=` / `-Dit.test=`, `Class`, `Class#method`,
+   `Class#m1+m2`, comma lists) is first judged from the JUnit XML reports already under
+   `target/surefire-reports` / `failsafe-reports`, when the tree is clean and each report is newer
+   than every tracked file of its module: the row reads `pass (report)`. The selections left run in
+   one Maven invocation per module and goal, then are judged from the reports it wrote; a build
+   failure there reruns each alone. Anything it cannot parse runs alone, as written.
 2. The orchestrator dispatches, in the same turn and in parallel, the screens sub-agent when a
    criterion cites a capture ([verify-screens.md](verify-screens.md)) and the Verifier. Both read the
    same `HEAD`. The dispatch names the feature, the files and the diff range, and nothing about what
