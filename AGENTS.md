@@ -16,7 +16,7 @@ Personal-finance app: Spring Boot API (`backend`) + React/TS SPA (`frontend`).
 - Research how it's usually solved before reinventing; prefer established patterns.
 - Consistency and clarity over cleverness. No premature abstraction, no junk.
 - For anything larger than a quick fix, follow the **TLC Spec-Driven** workflow
-  (`.claude/skills/tlc-spec-driven/SKILL.md`).
+  (the `tlc-lcs-sdd` skill, installed at user level from the private `lcsmrt/base` repo).
 
 ---
 
@@ -122,7 +122,7 @@ Before working on a specific layer, read the matching skill first:
 | Frontend form | `.claude/skills/form-creation/SKILL.md` |
 | Frontend API integration | `.claude/skills/api-integration/SKILL.md` |
 | Frontend tests and stories | `.claude/skills/frontend-testing/SKILL.md` |
-| Spec-driven planning/execution | `.claude/skills/tlc-spec-driven/SKILL.md` |
+| Spec-driven planning/execution | the `tlc-lcs-sdd` skill (user level, `~/.claude/skills/tlc-lcs-sdd`) |
 
 ---
 

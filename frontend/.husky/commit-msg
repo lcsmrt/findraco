@@ -1,1 +1,4 @@
-python3 .claude/skills/tlc-spec-driven/scripts/check_commit.py "$1"
+# The commit-message check ships with the tlc-lcs-sdd skill (lcsmrt/base, linked into ~/.claude/skills).
+# A machine without the skill skips the check instead of refusing every commit.
+check="$HOME/.claude/skills/tlc-lcs-sdd/scripts/check_commit.py"
+if [ -f "$check" ]; then python3 "$check" "$1"; fi

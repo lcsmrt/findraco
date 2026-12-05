@@ -55,7 +55,7 @@ Portainer stack, never in the repo.
 
 ## Spec-Driven Development
 
-This project is planned and built with the `tlc-spec-driven` workflow. All planning artifacts live in [`.specs/`](./.specs):
+This project is planned and built with the `tlc-lcs-sdd` workflow (our fork of tlc-spec-driven). All planning artifacts live in [`.specs/`](./.specs):
 
 - `.specs/STATE.md` — project decisions (`AD-NNN`) and the latest pause **Handoff** — **read this first when resuming**
 - `.specs/project/` — vision (`PROJECT.md`), roadmap and open todos (`ROADMAP.md`), raw ideas (`IDEAS.md`)
