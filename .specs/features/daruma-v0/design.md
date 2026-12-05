@@ -3,6 +3,8 @@
 **Spec**: `.specs/features/daruma-v0/spec.md`
 **Status**: Final (2026-12-03)
 
+> **Pause removed (D16, 2026-12-04).** Everywhere below that describes the pause (the `pause` package, `planejar_pausa`/`cancelar_pausa`/`listar_pausas`, the `pausa` night state, the goal `round(5 × unpaused / 7)`, "paused night counts as recorded", the refusal to record on a paused night, the `pauses` table and the pause in the export) is removed from v0: the goal is always 5, relief is the folga only. Rules version is 2 and `V2__drop_pause.sql` drops the table (V1 is untouched, it already ran in production).
+
 ---
 
 ## Architecture Overview
@@ -91,7 +93,7 @@ All three deliver the same scope; the recommendation is A.
 ```
 backend/src/main/java/com/lcs/daruma/
   night/      controller, service, repository, model, request, response, exception   facts, record rules
-  pause/      controller, service, repository, model, request, response, exception
+  pause/      (removed, D16)
   score/      model (pure engine, rules), service (loads facts, calls engine)
   account/    controller, service (export, delete)
   mcp/        config (server, chain, scope filter), tool, service (runner)
@@ -146,7 +148,7 @@ sequenceDiagram
 
 ### Daruma MCP server (`daruma.mcp`)
 
-- **Purpose**: The Daruma connector (DARUMA-01, DARUMA-05), separate from findraco's `/mcp`.
+- **Purpose**: The Daruma connector (DARUMA-01), separate from findraco's `/mcp`.
 - **Location**: backend path `/daruma/mcp`; public URL `https://daruma.lcsmrt.com/mcp` (nginx maps it). Canonical resource = `${DARUMA_ORIGIN}/mcp`.
 - **Server**: a programmatic `McpSyncServer` on its own `WebMvcStreamableServerTransportProvider` (`mcpEndpoint("/daruma/mcp")`), exposed only through a uniquely named `RouterFunction` bean. Daruma tools are `SyncToolSpecification`s, **never** `@McpTool`: Spring AI's annotation scanner registers every annotated bean on the auto-configured (findraco) server. No bean of the transport-provider or server type is exposed, so findraco's auto-configuration does not back off. Spring AI documents one server per app; a second programmatic one is **unverified** and is spike T0's main question (fallback: the MCP Java SDK used directly with the same router function).
 - **Chain**: its own ordered chain, ahead of findraco's catch-all, for `/daruma/mcp` and `/daruma/.well-known/oauth-protected-resource`; decoder audience `<origin>/mcp`; 401 with `WWW-Authenticate: Bearer resource_metadata="https://daruma.lcsmrt.com/.well-known/oauth-protected-resource/mcp", scope="daruma.read daruma.write"`.
@@ -158,16 +160,13 @@ sequenceDiagram
 | --- | --- | --- |
 | `registrar_noite` | write | `resultado` (fiz/falhei/folga), `noite` (date, optional), `chave` (idempotency key, optional, ≤64) |
 | `ver_personagem` | read | none |
-| `planejar_pausa` | write | `inicio`, `fim` |
-| `cancelar_pausa` | write | `pausa_id` |
-| `listar_pausas` | read | none |
 
 The tool description of `registrar_noite` tells the client to send a fresh UUID as `chave` per user intent and reuse it on retry.
 
 ### Night recording (`daruma.night`)
 
 - **Interfaces**: `NightService.record(PlayerRef, RecordNightCommand(night?, result, idempotencyKey?, zone), Instant now): RecordNightResponse`.
-- **Rules** (in the service, they need the clock and other facts): night resolution and windows (below); paused night refused ("Essa noite está em pausa."); folga deadline; one folga per week counted on effective facts excluding the night being recorded (so re-marking the same night is a correction). Writes take `SELECT ... FOR UPDATE` on the player row, so two concurrent writes cannot both pass the folga check. An idempotency key already stored returns that fact and the current score without inserting.
+- **Rules** (in the service, they need the clock and other facts): night resolution and windows (below); folga deadline; one folga per week counted on effective facts excluding the night being recorded (so re-marking the same night is a correction). Writes take `SELECT ... FOR UPDATE` on the player row, so two concurrent writes cannot both pass the folga check. An idempotency key already stored returns that fact and the current score without inserting.
 - **XP gained** = score after − score before, both computed by the engine in the same transaction. After the write, `players.max_level = greatest(max_level, computed level)` (the only stored derivative; see Score).
 
 ### Time: nights, rollover, zone (`daruma.night.model.NightClock`, pure)
@@ -191,25 +190,25 @@ Windows added after the draft (D13, D14): `fiz`/`falhei` for night N are accepte
 
 - **Purpose**: DARUMA-03: everything derived from facts, recomputed on every read.
 - **Interfaces**:
-  - `Score ScoreEngine.score(ScoreInput input, Rules rules)`; `ScoreInput(List<NightFact> facts, List<PauseRange> pauses, LocalDate currentNight, LocalDate gameToday, ZonedDateTime now, int levelFloor)` (`now` decides which weeks are closed, D13).
+  - `Score ScoreEngine.score(ScoreInput input, Rules rules)`; `ScoreInput(List<NightFact> facts, LocalDate currentNight, LocalDate gameToday, ZonedDateTime now, int levelFloor)` (`now` decides which weeks are closed, D13).
   - `Rules` record: `version`, `xpPerFiz=10`, `returnBonus=10`, `returnWindowNights=2`, `weeklyBonus=30`, `weeklyGoal=5`, `closeDaysAfterWeek=1` (the week closes at 23:59 of the following Monday), `hpPerFailure=15`, `hpWindowNights=7`, `levelCostStep=50`. `Rules.CURRENT` is the one in force (D4: global, not player-editable).
 - **Algorithm** (one pass over nights in date order, so late recording scores identically, AC8):
-  1. Effective fact per night = newest `recorded_at`, tiebreak id (AC4). Paused nights are `pausa` regardless of facts.
-  2. XP: +10 per effective `fiz`; return bonus on the first `fiz` within 2 nights after a `falhei`, at most one per week (by the `fiz` night); weekly bonus: +30 once when `fiz` reaches the scaled goal (D12: the only weekly bonus, no minimum); none when the scaled goal is 0 (fully paused week) or when the week closed with any unpaused night `sem registro` (D13). While the week is open the bonus counts provisionally and disappears if the week closes with a night unrecorded. A correction that drops a week under its goal simply stops producing the bonus (AC5, AC6).
-  3. Scaled goal: `round(5 × unpaused nights / 7)`, half up (`Math.round`) (D6: one goal, no minimum).
+  1. Effective fact per night = newest `recorded_at`, tiebreak id (AC4).
+  2. XP: +10 per effective `fiz`; return bonus on the first `fiz` within 2 nights after a `falhei`, at most one per week (by the `fiz` night); weekly bonus: +30 once when `fiz` reaches the goal of 5 (D12: the only weekly bonus, no minimum); none when the week closed with any night `sem registro` (D13). While the week is open the bonus counts provisionally and disappears if the week closes with a night unrecorded. A correction that drops a week under its goal simply stops producing the bonus (AC5, AC6).
+  3. Goal: always `weeklyGoal` = 5 (D6, D16: no scaling).
   4. HP = 100 − 15 × `falhei` among the 7 nights ending at `currentNight`, floor 0. HP decides nothing else in v0 (no modo fôlego, D12).
   5. Level from XP: reaching level L costs `25·L·(L−1)` total (50 × n per step). Displayed level = `max(computed, levelFloor)` (AC3); when the floor wins, progress toward the next level shows 0.
-  6. Open nights: every unpaused night `sem registro` that has started and whose week is still open, with its `recordDeadline` (D13, DARUMA-01 AC12, DARUMA-02 AC5b).
+  6. Open nights: every night `sem registro` that has started and whose week is still open, with its `recordDeadline` (D13, DARUMA-01 AC12, DARUMA-02 AC5b).
 - **Versioning**: `ScoreEngineGoldenTest` holds fixed fact sets with expected scores keyed by `Rules.CURRENT.version`; a rule change without a version bump fails it, a bump forces new expectations. Every score response carries `rulesVersion` (AC7). Facts store the version in force when recorded, for export and audit; scoring always uses the current one (AC2).
 - **Cost**: 3,650 facts load in one indexed query and score in one linear pass, far under the 200 ms budget (AC8); `ScorePerformanceIT` seeds 3,650 facts and asserts the endpoint's p95 over 50 calls on the CI runner as a regression guard (the production number is a UAT check).
 
-### Pause (`daruma.pause`)
+### Pause (`daruma.pause`) - removed by D16
 
-`PauseService.plan(player, first, last, now)`: first night ≥ tomorrow by `gameToday` ("Pausa precisa começar a partir de amanhã."), `last ≥ first`, no overlap with another pause (422, "Já existe uma pausa nesses dias."). `cancel`: not started → delete row; started → `last_night = currentNight` (AC5).
+The pause is not in v0: no service, no tools, no table. When it returns, rule C of D16 is the starting point (goal fixed at 5, a pause only removes nights).
 
 ### Account (`daruma.account`)
 
-`GET /api/daruma/export` → JSON of every fact (with `rulesVersion`, `timeZone`, `schemaVersion`) and pause. `DELETE /api/daruma/data` with body `{confirmation: "APAGAR"}` → `DELETE FROM daruma.players WHERE ...` cascades all rows; the account and findraco data are untouched by construction (other schema, other role). Both live on the PWA "Conta" screen, not as MCP tools.
+`GET /api/daruma/export` → JSON of every fact (with `rulesVersion`, `timeZone`, `schemaVersion`). `DELETE /api/daruma/data` with body `{confirmation: "APAGAR"}` → `DELETE FROM daruma.players WHERE ...` cascades all rows; the account and findraco data are untouched by construction (other schema, other role). Both live on the PWA "Conta" screen, not as MCP tools.
 
 ### Daruma PWA (`daruma-web/`)
 
@@ -250,15 +249,7 @@ CREATE TABLE night_facts (
 CREATE INDEX idx_night_facts_player_id_night ON night_facts (player_id, night, recorded_at);
 CREATE UNIQUE INDEX uk_night_facts_player_id_idempotency_key ON night_facts (player_id, idempotency_key)
   WHERE idempotency_key IS NOT NULL;
-CREATE TABLE pauses (
-  id bigint GENERATED ALWAYS AS IDENTITY CONSTRAINT pk_pauses PRIMARY KEY,
-  player_id bigint NOT NULL CONSTRAINT fk_pauses_player_id REFERENCES players (id) ON DELETE CASCADE,
-  first_night date NOT NULL,
-  last_night date NOT NULL,
-  created_at timestamptz NOT NULL,
-  CONSTRAINT ck_pauses_range CHECK (last_night >= first_night)
-);
-CREATE INDEX idx_pauses_player_id ON pauses (player_id);
+-- pauses table: created by V1, dropped by V2__drop_pause.sql (D16)
 ```
 
 - Facts are never updated: `NightFactRepository` has insert and select only (review; `NightRecordIT` asserts a correction adds a row).
@@ -286,7 +277,7 @@ The test container runs the same statements from an init script, so `DarumaIsola
 
 | Error Scenario | Handling | User Impact |
 | --- | --- | --- |
-| Rule refusals (night not started, folga late, second folga, paused night, pause starts today, overlapping pause) | `DarumaExceptions.*` → 422 `urn:daruma:problem:<slug>` via `DarumaProblemAdvice` (`@RestControllerAdvice(basePackages = "com.lcs.daruma")`, highest precedence, so findraco's global advice never formats a Daruma error); in MCP the runner returns the spec's Portuguese message as an error result | PWA maps slug → copy; Claude reads the fixed message |
+| Rule refusals (night not started, folga late, second folga, pause rules removed by D16) | `DarumaExceptions.*` → 422 `urn:daruma:problem:<slug>` via `DarumaProblemAdvice` (`@RestControllerAdvice(basePackages = "com.lcs.daruma")`, highest precedence, so findraco's global advice never formats a Daruma error); in MCP the runner returns the spec's Portuguese message as an error result | PWA maps slug → copy; Claude reads the fixed message |
 | No/invalid/foreign token on `/api/daruma` or `/daruma/mcp` | 401 (MCP: with `resource_metadata`) | PWA renews or goes to `/entrar`; Claude starts the OAuth flow |
 | Token lacks scope | 403 `insufficient_scope` | Claude may step up; nothing stored |
 | Idempotent retry | 200 with the stored fact | Same answer, no duplicate |
@@ -314,7 +305,7 @@ The test container runs the same statements from an init script, so `DarumaIsola
 | DARUMA-04 AC7 | `ArchitectureTest` new rules, each planted once |
 | DARUMA-04 AC8 | `LogHygieneIT` gains a Daruma record: no result or narration in logs |
 | DARUMA-04 AC9 | Existing `AuthenticationIT`, `SessionIT`, MCP ITs, `OAuthClientFlow` tests stay green unchanged (regression gate) |
-| DARUMA-05 | `PauseIT` (AC1, AC2, AC5) + `ScoreEngineTest` (AC3, AC4 scaling) |
+| DARUMA-05 | removed (D16) |
 | DARUMA-06 | `DarumaAccountIT` (export shape; delete leaves `public` row counts unchanged) |
 
 Tooling knock-ons, fixed in the same slices: `PlanAuthorizationMatrixIT` lists Daruma and account-session endpoints in `NOT_ROLE_SCOPED`; `OpenApiSnapshotIT` excludes `/api/daruma/**` and `/api/account/**` from findraco's document (Daruma gets its own grouped document and snapshot `backend/daruma-openapi.json`); `BoundedInputsIT` gets Daruma request cases.
@@ -378,9 +369,9 @@ Project-level decisions to append to `STATE.md` when the design is approved: **A
 All six open questions are closed; the spec and `context.md` carry them.
 
 - Q1 (fôlego on a closed week): moot. Modo fôlego, the wager and the 3-night bonus are removed (D12); relief = the folga; the only weekly bonus is +30 at 5 nights.
-- D6 (2026-12-03): one goal, 5 nights a week; the minimum of 3 is gone from rules, responses and screen. A paused week's goal is `round(5 × unpaused / 7)`.
-- Q2 (fully paused week): no weekly bonus when the scaled goal is 0.
-- Q3 (record on a paused night): rejected with "Essa noite está em pausa."
+- D6 (2026-12-03): one goal, 5 nights a week; the minimum of 3 is gone from rules, responses and screen. (The pause scaling that followed was removed by D16.)
+- Q2 (fully paused week): removed by D16.
+- Q3 (record on a paused night): removed by D16.
 - Q4 (folga ahead): a folga can be planned for a future night and removed until 23:30 of that night (D14).
 - Q5 (export/delete): "Conta" screen in the PWA; delete requires typing APAGAR; no MCP tools.
 - Q6 (front standards): pt-BR only, no Storybook in v0 (D15).

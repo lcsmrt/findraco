@@ -28,7 +28,7 @@ Backend proofs are lone Maven commands that select one test method: failsafe and
 | Code Layer | Required Test Type | Coverage Expectation | Location Pattern | Run Command |
 | ---------- | ------------------ | -------------------- | ---------------- | ----------- |
 | Spike (T0) | none | Throwaway ITs on a scratch branch, discarded; the findings are the deliverable | - | - |
-| Daruma pure logic (`NightClock`, `ScoreEngine`, `Rules`) | unit (`*Test`, no Spring, fixed `Clock`) | 1:1 to the spec's score, time and pause ACs and every listed edge; one golden set per rules version | `backend/src/test/java/com/lcs/daruma/**/*Test.java` | `./mvnw -B -q test -Dtest='<Class>#<method>'` |
+| Daruma pure logic (`NightClock`, `ScoreEngine`, `Rules`) | unit (`*Test`, no Spring, fixed `Clock`) | 1:1 to the spec's score, time ACs and every listed edge; one golden set per rules version | `backend/src/test/java/com/lcs/daruma/**/*Test.java` | `./mvnw -B -q test -Dtest='<Class>#<method>'` |
 | Daruma endpoints, MCP tools, persistence, isolation | integration (`*IT`, extends `AbstractIntegrationTest`, Testcontainers) | One IT per rule asserting status and `urn:daruma:problem:<slug>`, and the rows in schema `daruma`; happy + edge + refusal per route or tool | `backend/src/test/java/com/lcs/daruma/**/*IT.java` | `./mvnw -B -q verify -Dit.test='<Class>#<method>' -Dsurefire.skip=true` |
 | `auth` changes (resource registry, Daruma sessions) | integration | Each resource and audience rule both ways; existing auth and MCP ITs unchanged | `backend/src/test/java/com/lcs/findraco/auth/*IT.java` | same as above |
 | Product boundary | ArchUnit (`ArchitectureTest`) | Each new rule fails on a violation | `backend/src/test/java/com/lcs/findraco/ArchitectureTest.java` | `./mvnw -B -q test -Dtest=ArchitectureTest` |
@@ -217,7 +217,7 @@ T17 → T20
 
 **Done when**:
 
-- [x] `ScoreEngineTest`: one test per rule and edge named in Checks (C21, C24-C27, C43, C44, C49, C55), plus level 2 at 50, 5 at 500, 10 at 2,250
+- [x] `ScoreEngineTest`: one test per rule and edge named in Checks (C21, C24-C27, C49, C55; C43 and C44 removed by D16), plus level 2 at 50, 5 at 500, 10 at 2,250
 - [x] `ScoreEngineGoldenTest`: a rule change without a version bump fails it (C22)
 - [x] Gate: phase 2 build - `cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B verify` green
 
@@ -302,7 +302,7 @@ T17 → T20
 
 **Done when**:
 
-- [x] `NightRecordIT`: C1, C3, C4, C5, C7, C9, C10, C23, C50, C51, C53
+- [x] `NightRecordIT`: C1, C3, C4, C5, C7, C9, C10, C23, C50, C51 (C53 removed by D16)
 - [x] `LogHygieneIT#darumaRecordLogsNoFactContent` (C39)
 - [x] Gate check passes
 
@@ -315,10 +315,10 @@ T17 → T20
 
 ### T9: Export and delete
 
-**What**: `daruma.account`: `GET /api/daruma/export` (every fact with `rulesVersion`, `timeZone`, `schemaVersion`, and every pause), `DELETE /api/daruma/data` with `{confirmation: "APAGAR"}` (anything else 422) deleting the player row, which cascades. `daruma-openapi.json` regenerated; `PlanAuthorizationMatrixIT` updated.
+**What**: `daruma.account`: `GET /api/daruma/export` (every fact with `rulesVersion`, `timeZone`, `schemaVersion`), `DELETE /api/daruma/data` with `{confirmation: "APAGAR"}` (anything else 422) deleting the player row, which cascades. `daruma-openapi.json` regenerated; `PlanAuthorizationMatrixIT` updated.
 **Where**: `backend/src/main/java/com/lcs/daruma/account/service/DarumaAccountService.java`
 **Depends on**: T8
-**Reuses**: `PlayerRepository`, `NightFactRepository`, `PauseRepository`
+**Reuses**: `PlayerRepository`, `NightFactRepository`
 **Requirement**: DARUMA-06 (AC1, AC2)
 
 **Done when**:
@@ -376,23 +376,23 @@ T17 → T20
 
 ---
 
-### T12: Pauses
+### T12: Pauses (removed by D16)
 
-**What**: `PauseService.plan(player, first, last, now)` (first ≥ tomorrow by `gameToday`, `last ≥ first`, no overlap, 422 with the spec's and design's messages), `cancel` (not started → delete; started → `last_night = currentNight`), `list`; MCP tools `planejar_pausa`, `cancelar_pausa`, `listar_pausas` with template narration.
-**Where**: `backend/src/main/java/com/lcs/daruma/pause/service/PauseService.java`
+**What**: ~~`PauseService.plan` / `cancel` / `list` and the MCP tools `planejar_pausa`, `cancelar_pausa`, `listar_pausas`~~. Removed on 2026-12-04 by D16 (no pause in v0): the code, the tests, the `PAUSA` night state, the goal scaling and the pause table (migration `V2__drop_pause.sql`, rules version 2) are gone. Done in the D16 removal batch, not as a task of the plan.
+**Where**: `backend/src/main/resources/db/daruma/V2__drop_pause.sql`
 **Depends on**: T11
-**Reuses**: `PauseRepository`, `NightClock`, `DarumaToolRunner`
-**Requirement**: DARUMA-05 (AC1, AC2, AC5)
+**Reuses**: none
+**Requirement**: DARUMA-05 (removed, D16)
 
 **Done when**:
 
-- [x] `PauseIT`: C41, C42, C45; an overlapping pause is refused
+- [x] ~~`PauseIT`: C41, C42, C45; an overlapping pause is refused~~ (removed by D16)
 - [x] Gate: phase 5 build - `cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B verify` green
 
-**Tests**: integration
+**Tests**: none (removed)
 **Gate**: build
 
-**Commit**: `feat(daruma): plan and cancel pauses`
+**Commit**: `refactor(daruma): remove the pause (D16)`
 
 ---
 
@@ -702,23 +702,18 @@ Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -Dit
 **C40** - findraco's web login, session, authorization server and MCP connector tests pass unchanged (DARUMA-04, AC 9)
 Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -Dit.test='AuthenticationIT,SessionIT,AuthorizationServerIT,OAuthRefreshIT,McpSecurityIT,McpCaptureToolsIT' -Dsurefire.skip=true
 
-**C41** - `planejar_pausa` from tomorrow stores the pause and its nights read `pausa` (DARUMA-05, AC 1)
-Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -Dit.test='PauseIT#plannedPauseMarksNightsPausa' -Dsurefire.skip=true
+~~C41~~ - Removed by D16 (no pause in v0): ~~`planejar_pausa` from tomorrow stores the pause and its nights read `pausa` (DARUMA-05, AC 1)~~
 
-**C42** - A pause starting today or earlier is refused with "Pausa precisa começar a partir de amanhã." (DARUMA-05, AC 2)
-Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -Dit.test='PauseIT#pauseStartingTodayIsRefused' -Dsurefire.skip=true
+~~C42~~ - Removed by D16 (no pause in v0): ~~A pause starting today or earlier is refused with "Pausa precisa começar a partir de amanhã." (DARUMA-05, AC 2)~~
 
-**C43** - A paused night neither counts toward the goal nor reduces HP (DARUMA-05, AC 3)
-Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q test -Dtest='ScoreEngineTest#pausedNightNeitherCountsNorCostsHp' -Dsurefire.failIfNoSpecifiedTests=true
+~~C43~~ - Removed by D16 (no pause in v0): ~~A paused night neither counts toward the goal nor reduces HP (DARUMA-05, AC 3)~~
 
-**C44** - A week with paused nights scales its goal to `round(5 × unpaused / 7)`; a week whose scaled goal is 0 gets no bonus (DARUMA-05, AC 4)
-Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q test -Dtest='ScoreEngineTest#pausedWeekScalesGoals' -Dsurefire.failIfNoSpecifiedTests=true
+~~C44~~ - Removed by D16 (no pause in v0): ~~A week with paused nights scales its goal to `round(5 × unpaused / 7)`; a week whose scaled goal is 0 gets no bonus (DARUMA-05, AC 4)~~
 
-**C45** - Cancelling a pause before it starts removes it; cancelling a started one ends it at the current night (DARUMA-05, AC 5)
-Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -Dit.test='PauseIT#cancelRemovesFutureAndEndsStartedPause' -Dsurefire.skip=true
+~~C45~~ - Removed by D16 (no pause in v0): ~~Cancelling a pause before it starts removes it; cancelling a started one ends it at the current night (DARUMA-05, AC 5)~~
 
-**C46** - Export returns every fact and pause of the player, each fact with rules version and timezone (DARUMA-06, AC 1)
-Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -Dit.test='DarumaAccountIT#exportReturnsFactsAndPausesWithVersionAndZone' -Dsurefire.skip=true
+**C46** - Export returns every fact of the player, each fact with rules version and timezone (DARUMA-06, AC 1)
+Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -Dit.test='DarumaAccountIT#exportReturnsFactsWithVersionAndZone' -Dsurefire.skip=true
 
 **C47** - Confirmed deletion removes every Daruma row of the player and leaves the account and every `public` row count unchanged (DARUMA-06, AC 2)
 Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -Dit.test='DarumaAccountIT#deleteErasesDarumaRowsOnly' -Dsurefire.skip=true
@@ -738,14 +733,13 @@ Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -Dit
 **C52** - With no fact at all the character is level 1, 0 XP, 100 HP and seven `sem registro` nights, and nothing is written (edge case "no fact")
 Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -Dit.test='CharacterIT#emptyPlayerIsLevelOneWithFullHp' -Dsurefire.skip=true
 
-**C53** - Recording on a paused night is refused with "Essa noite está em pausa." (spec assumption "Recording on a paused night", DARUMA-05)
-Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -Dit.test='NightRecordIT#recordOnPausedNightIsRefused' -Dsurefire.skip=true
+~~C53~~ - Removed by D16 (no pause in v0): ~~Recording on a paused night is refused with "Essa noite está em pausa." (spec assumption "Recording on a paused night", DARUMA-05)~~
 
 **C54** - The consent page lists Daruma's access for a `daruma.*` grant and today's bullets for a findraco grant (DARUMA-04, AC 1 and AC 9; design R9)
 Proof: run unit | ✓ OAuthConsentPage > lists what a findraco grant allows
 Proof: run unit | ✓ OAuthConsentPage > lists what a Daruma grant allows
 
-**C55** - While a week is open, its started unpaused nights `sem registro` are listed with the deadline 23:59 of the Monday after the week; a closed week lists none (DARUMA-01 AC 12, DARUMA-02 AC 5b; engine)
+**C55** - While a week is open, its started nights `sem registro` are listed with the deadline 23:59 of the Monday after the week; a closed week lists none (DARUMA-01 AC 12, DARUMA-02 AC 5b; engine)
 Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q test -Dtest='ScoreEngineTest#openWeekListsUnrecordedNightsWithDeadline' -Dsurefire.failIfNoSpecifiedTests=true
 
 **C56** - A Daruma tool reply with open unrecorded nights lists them and the deadline in the structured result and in the narration (DARUMA-01, AC 12)
