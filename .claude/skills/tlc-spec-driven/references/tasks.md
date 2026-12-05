@@ -146,6 +146,9 @@ Proof: `npx playwright test e2e/checkout.spec.ts -g "suspended account"`
   that selects it, judged by its exit code. A runner that exits 0 when its filter selects nothing
   (`node --test`, `dotnet test`) passes a lone proof on a typo, so with one of those even a single
   test gets a `Run` line and a `run` proof. A suite going green settles no single claim.
+  A lone Maven proof written as `-Dtest='Class#method'` or `-Dit.test='Class#method'` (plain names,
+  no wildcards, no `-pl`) is cheap: `check_proofs.py` reuses fresh JUnit reports and batches such
+  proofs into one build, so write each selection in that exact form, one test per proof.
 - **Runs go one at a time.** `check_proofs.py` never runs two groups or lone proofs side by side, so
   tests that share a database or a port stay safe; a group's own parallelism is the project's.
 - **A state a capture draws** is proven by its picture: `Proof: browser captures/<capture>.running.png`
