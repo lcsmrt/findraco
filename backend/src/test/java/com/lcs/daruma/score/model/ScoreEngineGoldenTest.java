@@ -44,6 +44,20 @@ class ScoreEngineGoldenTest {
         return facts;
     }
 
+    /** Facts on chosen nights, each recorded at 21:00 of its own night: {@code night, result} pairs. */
+    private static List<NightFact> factsOn(Object... nightsAndResults) {
+        List<NightFact> facts = new ArrayList<>();
+        for (int i = 0; i < nightsAndResults.length; i += 2) {
+            LocalDate night = LocalDate.parse((String) nightsAndResults[i]);
+            facts.add(new NightFact(
+                    i / 2 + 1L,
+                    night,
+                    (NightResult) nightsAndResults[i + 1],
+                    night.atTime(21, 0).atZone(SAO_PAULO).toInstant()));
+        }
+        return facts;
+    }
+
     private static Score.Week week(String start, int done, int goal, NightState... states) {
         LocalDate first = LocalDate.parse(start);
         List<Score.WeekNight> nights = new ArrayList<>();
@@ -102,6 +116,42 @@ class ScoreEngineGoldenTest {
                                     0,
                                     100,
                                     100,
+                                    week("2026-12-14", 0, 5, SEM, SEM, SEM, SEM, SEM, SEM, SEM),
+                                    List.of(new OpenNight(LocalDate.parse("2026-12-14"), SECOND_DEADLINE)))),
+                    // The return bonus window is two nights: a fiz two nights after a falhei earns it (10 + 10)...
+                    new Golden(
+                            "2026-12-15T10:00",
+                            factsOn("2026-12-07", FALHEI, "2026-12-09", FIZ),
+                            new Score(
+                                    20,
+                                    1,
+                                    20,
+                                    50,
+                                    100,
+                                    week("2026-12-14", 0, 5, SEM, SEM, SEM, SEM, SEM, SEM, SEM),
+                                    List.of(new OpenNight(LocalDate.parse("2026-12-14"), SECOND_DEADLINE)))),
+                    // ...three nights after it does not (10 only)...
+                    new Golden(
+                            "2026-12-15T10:00",
+                            factsOn("2026-12-07", FALHEI, "2026-12-10", FIZ),
+                            new Score(
+                                    10,
+                                    1,
+                                    10,
+                                    50,
+                                    100,
+                                    week("2026-12-14", 0, 5, SEM, SEM, SEM, SEM, SEM, SEM, SEM),
+                                    List.of(new OpenNight(LocalDate.parse("2026-12-14"), SECOND_DEADLINE)))),
+                    // ...and a second return in the same week earns nothing: 10 + 10 (first return), then 10.
+                    new Golden(
+                            "2026-12-15T10:00",
+                            factsOn("2026-12-07", FALHEI, "2026-12-08", FIZ, "2026-12-09", FALHEI, "2026-12-10", FIZ),
+                            new Score(
+                                    30,
+                                    1,
+                                    30,
+                                    50,
+                                    85,
                                     week("2026-12-14", 0, 5, SEM, SEM, SEM, SEM, SEM, SEM, SEM),
                                     List.of(new OpenNight(LocalDate.parse("2026-12-14"), SECOND_DEADLINE))))));
 
