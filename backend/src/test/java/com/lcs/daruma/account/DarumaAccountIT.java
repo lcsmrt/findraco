@@ -59,15 +59,13 @@ class DarumaAccountIT extends AbstractDarumaIT {
     }
 
     @Test
-    void exportReturnsFactsAndPausesWithVersionAndZone() throws Exception {
+    void exportReturnsFactsWithVersionAndZone() throws Exception {
         long id = player(PLAYER);
         factWithVersion(id, MONDAY, "fiz", 1, "America/Sao_Paulo");
         factWithVersion(id, MONDAY, "falhei", 2, "Asia/Tokyo");
         factWithVersion(id, MONDAY.plusDays(1), "folga", 2, "America/Sao_Paulo");
-        pause(id, MONDAY.plusDays(20), MONDAY.plusDays(26));
         long other = player("player-other");
         factWithVersion(other, MONDAY, "fiz", 1, "America/Sao_Paulo");
-        pause(other, MONDAY.plusDays(2), MONDAY.plusDays(3));
 
         JsonNode export = objectMapper.readTree(
                 mockMvc.perform(get(DarumaAccountRoutes.EXPORT).with(asPlayer(PLAYER)))
@@ -94,10 +92,7 @@ class DarumaAccountIT extends AbstractDarumaIT {
         assertThat(facts.get(0).path("schemaVersion").asInt()).isEqualTo(1);
         assertThat(facts.get(0).path("recordedAt").asString()).isEqualTo("2026-11-24T10:00:00Z");
         assertThat(facts.get(0).path("source").asString()).isEqualTo("MCP");
-        // Every pause, and nothing of another player.
-        assertThat(export.path("pauses")).hasSize(1);
-        assertThat(export.path("pauses").get(0).path("firstNight").asString()).isEqualTo("2026-12-13");
-        assertThat(export.path("pauses").get(0).path("lastNight").asString()).isEqualTo("2026-12-19");
+        // Nothing of another player: the three facts above are all of this one.
     }
 
     @Test
@@ -116,14 +111,12 @@ class DarumaAccountIT extends AbstractDarumaIT {
         long id = player(PLAYER);
         fact(id, MONDAY, "fiz", Instant.now(), "America/Sao_Paulo");
         fact(id, MONDAY.plusDays(1), "falhei", Instant.now(), "America/Sao_Paulo");
-        pause(id, MONDAY.plusDays(20), MONDAY.plusDays(26));
         long other = player("player-other");
         fact(other, MONDAY, "fiz", Instant.now(), "America/Sao_Paulo");
 
         erase(PLAYER, Map.of("confirmation", "APAGAR")).andExpect(status().isNoContent());
 
         assertThat(count("night_facts WHERE player_id = " + id)).isZero();
-        assertThat(count("pauses WHERE player_id = " + id)).isZero();
         assertThat(count("players WHERE id = " + id)).isZero();
         // Another player keeps everything, and so does findraco: its account, its plan, every public row.
         assertThat(count("players WHERE id = " + other)).isOne();
@@ -139,7 +132,6 @@ class DarumaAccountIT extends AbstractDarumaIT {
     void aWrongConfirmationIs422AndDeletesNothing() throws Exception {
         long id = player(PLAYER);
         fact(id, MONDAY, "fiz", Instant.now(), "America/Sao_Paulo");
-        pause(id, MONDAY.plusDays(20), MONDAY.plusDays(26));
 
         for (String confirmation : List.of("apagar", "APAGAR ", "SIM", "")) {
             erase(PLAYER, Map.of("confirmation", confirmation))
@@ -149,7 +141,6 @@ class DarumaAccountIT extends AbstractDarumaIT {
 
         assertThat(count("players")).isOne();
         assertThat(count("night_facts")).isOne();
-        assertThat(count("pauses")).isOne();
     }
 
     @Test
@@ -165,7 +156,6 @@ class DarumaAccountIT extends AbstractDarumaIT {
                         .getContentAsString());
 
         assertThat(export.path("facts")).isEmpty();
-        assertThat(export.path("pauses")).isEmpty();
     }
 
     private Map<String, Long> publicRowCounts() {

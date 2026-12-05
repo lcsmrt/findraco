@@ -75,14 +75,14 @@ class CharacterIT extends AbstractDarumaIT {
 
     @Test
     void scoreResponsesCarryRulesVersion() throws Exception {
-        character(PLAYER).andExpect(jsonPath("$.rulesVersion").value(1));
+        character(PLAYER).andExpect(jsonPath("$.rulesVersion").value(2));
 
         mockMvc.perform(post(NightRoutes.NIGHT)
                         .with(asPlayer(PLAYER))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"result\":\"FIZ\"}"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.character.rulesVersion").value(1));
+                .andExpect(jsonPath("$.character.rulesVersion").value(2));
     }
 
     @Test
@@ -110,7 +110,6 @@ class CharacterIT extends AbstractDarumaIT {
         fact(id, monday.plusDays(1), "falhei", at, "America/Sao_Paulo");
         fact(id, monday.plusDays(2), "folga", at, "America/Sao_Paulo");
         fact(id, monday.plusDays(4), "fiz", at, "America/Sao_Paulo");
-        pause(id, monday.plusDays(3), monday.plusDays(3));
 
         JsonNode character = characterJson(PLAYER);
 
@@ -120,10 +119,10 @@ class CharacterIT extends AbstractDarumaIT {
                 .valueStream()
                 .map(night -> night.path("state").asString())
                 .toList();
-        assertThat(states).containsExactly("FIZ", "FALHEI", "FOLGA", "PAUSA", "FIZ", "SEM_REGISTRO", "SEM_REGISTRO");
+        assertThat(states)
+                .containsExactly("FIZ", "FALHEI", "FOLGA", "SEM_REGISTRO", "FIZ", "SEM_REGISTRO", "SEM_REGISTRO");
         assertThat(character.path("week").path("done").asInt()).isEqualTo(2);
-        // One paused night scales the goal of 5 to round(5 * 6 / 7) = 4.
-        assertThat(character.path("week").path("goal").asInt()).isEqualTo(4);
+        assertThat(character.path("week").path("goal").asInt()).isEqualTo(5);
         assertThat(character.path("week").path("start").asString()).isEqualTo(monday.toString());
         assertThat(character.path("xp").asInt()).isEqualTo(20);
         assertThat(character.path("level").asInt()).isEqualTo(1);

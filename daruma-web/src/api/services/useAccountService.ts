@@ -11,7 +11,7 @@ async function deleteData(payload: DeleteDataRequest): Promise<void> {
   await darumaApi.delete("/daruma/data", { data: payload.body });
 }
 
-/** Reads every fact and pause of the player; the caller decides what to do with the file. */
+/** Reads every fact of the player; the caller decides what to do with the file. */
 export function useExportData() {
   return useMutation({ mutationFn: exportData });
 }

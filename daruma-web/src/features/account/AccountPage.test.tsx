@@ -59,7 +59,7 @@ describe("AccountPage", () => {
   });
 
   it("downloads the export as a JSON file", async () => {
-    const exported = { facts: [], pauses: [{ firstNight: "2026-12-15", lastNight: "2026-12-29" }] };
+    const exported = { facts: [] };
     server.use(accountHandlers.export(exported));
     const blobs: Blob[] = [];
     Object.defineProperty(URL, "createObjectURL", {

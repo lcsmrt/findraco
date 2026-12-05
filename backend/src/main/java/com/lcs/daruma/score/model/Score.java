@@ -11,11 +11,11 @@ import java.util.List;
 public record Score(
         int xp, int level, int xpIntoLevel, int xpForNextLevel, int hp, Week week, List<OpenNight> openNights) {
 
-    /** The week of "today": its seven nights, the nights {@code done} and the {@code goal} scaled for pauses. */
+    /** The week of "today": its seven nights, the nights {@code done} and the {@code goal}. */
     public record Week(LocalDate start, List<WeekNight> nights, int done, int goal) {}
 
     public record WeekNight(LocalDate night, NightState state) {}
 
-    /** A started, unpaused night with no fact whose week is still open, and the instant that week closes. */
+    /** A started night with no fact whose week is still open, and the instant that week closes. */
     public record OpenNight(LocalDate night, ZonedDateTime deadline) {}
 }

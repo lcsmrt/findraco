@@ -19,11 +19,10 @@ const EXPORT: ExportResponse = {
       source: "PWA",
     },
   ],
-  pauses: [{ firstNight: "2026-12-15", lastNight: "2026-12-29" }],
 };
 
 describe("useAccountService", () => {
-  it("exports with GET /api/daruma/export and returns the facts and pauses (DARUMA-06 AC 1)", async () => {
+  it("exports with GET /api/daruma/export and returns the facts (DARUMA-06 AC 1)", async () => {
     server.use(accountHandlers.export(EXPORT));
     const requests = recordRequests();
 

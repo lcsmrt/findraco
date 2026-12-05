@@ -6,7 +6,7 @@ export type NightResult = "FIZ" | "FALHEI" | "FOLGA" | "REMOVIDA";
 /** What the screen can record: a folga is removed through Claude only. */
 export type RecordableResult = Exclude<NightResult, "REMOVIDA">;
 
-export type NightState = "FIZ" | "FALHEI" | "FOLGA" | "PAUSA" | "SEM_REGISTRO";
+export type NightState = "FIZ" | "FALHEI" | "FOLGA" | "SEM_REGISTRO";
 
 export type LoginRequest = {
   body: { email: string; password: string };
@@ -95,14 +95,8 @@ export type ExportFactResponse = {
   source: NightSource;
 };
 
-export type ExportPauseResponse = {
-  firstNight: string;
-  lastNight: string;
-};
-
 export type ExportResponse = {
   facts: ExportFactResponse[];
-  pauses: ExportPauseResponse[];
 };
 
 /** The `application/problem+json` body of a refusal. */

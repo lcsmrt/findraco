@@ -115,14 +115,14 @@ class NightRecordIT extends AbstractDarumaIT {
         assertThat(row.get("habit")).isEqualTo("sleep");
         assertThat(row.get("time_zone")).isEqualTo("America/Sao_Paulo");
         assertThat(((Number) row.get("schema_version")).intValue()).isEqualTo(1);
-        assertThat(((Number) row.get("rules_version")).intValue()).isEqualTo(1);
+        assertThat(((Number) row.get("rules_version")).intValue()).isEqualTo(2);
         assertThat(row.get("source")).isEqualTo("pwa");
         assertThat(((java.sql.Timestamp) row.get("recorded_at")).toInstant())
                 .isBetween(before.minusSeconds(1), Instant.now().plusSeconds(1));
         assertThat(body.path("result").asString()).isEqualTo("FIZ");
         assertThat(body.path("xpGained").asInt()).isEqualTo(10);
         assertThat(body.path("character").path("xp").asInt()).isEqualTo(10);
-        assertThat(body.path("character").path("rulesVersion").asInt()).isEqualTo(1);
+        assertThat(body.path("character").path("rulesVersion").asInt()).isEqualTo(2);
     }
 
     @Test
@@ -392,26 +392,6 @@ class NightRecordIT extends AbstractDarumaIT {
                 send(body, "America/Sao_Paulo").andReturn().getResponse().getContentAsString();
         assertThat(retryBody).isEqualTo(firstBody);
         assertThat(rows("WHERE idempotency_key = 'key-api'")).isOne();
-    }
-
-    // ---- C53: a paused night ----
-
-    @Test
-    void recordOnPausedNightIsRefused() throws Exception {
-        long id = player(PLAYER);
-        pause(id, MONDAY.plusDays(1), MONDAY.plusDays(2));
-
-        for (NightResult result : List.of(NightResult.FIZ, NightResult.FALHEI, NightResult.FOLGA)) {
-            assertThatThrownBy(() -> record(REF, command(night(1), result), at("2026-11-24T21:00:00")))
-                    .isInstanceOf(NightExceptions.NightPausedException.class)
-                    .hasMessage("Essa noite está em pausa.");
-        }
-        assertThat(rows("")).isZero();
-
-        LocalDate tomorrow = LocalDate.now(clock).plusDays(2);
-        pause(id, tomorrow, tomorrow);
-        send(Map.of("result", "FIZ", "night", tomorrow.toString()), "America/Sao_Paulo")
-                .andExpect(problem(HttpStatus.UNPROCESSABLE_CONTENT, "night-paused"));
     }
 
     // ---- what the API refuses about the request itself ----

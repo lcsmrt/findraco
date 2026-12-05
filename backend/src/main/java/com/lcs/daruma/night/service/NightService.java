@@ -12,8 +12,6 @@ import com.lcs.daruma.night.model.RecordNightCommand;
 import com.lcs.daruma.night.model.StoredNightFact;
 import com.lcs.daruma.night.repository.NightFactRepository;
 import com.lcs.daruma.night.response.RecordNightResponse;
-import com.lcs.daruma.pause.model.PauseRange;
-import com.lcs.daruma.pause.service.PauseService;
 import com.lcs.daruma.score.model.CharacterSheet;
 import com.lcs.daruma.score.model.Rules;
 import com.lcs.daruma.score.service.ScoreService;
@@ -30,7 +28,7 @@ import org.springframework.stereotype.Service;
 
 /**
  * Records a night: resolves which night it is, refuses what the rules refuse, stores one immutable fact and answers
- * what it earned. The rules need the clock, the other facts and the pauses, so they live here and not in the
+ * what it earned. The rules need the clock, the other facts, so they live here and not in the
  * entities; the player's row is locked for the whole write, so two concurrent writes cannot both pass the folga
  * check.
  */
@@ -42,15 +40,12 @@ public class NightService {
 
     private final PlayerService players;
     private final NightFactRepository facts;
-    private final PauseService pauses;
     private final ScoreService scores;
     private final Clock clock;
 
-    public NightService(
-            PlayerService players, NightFactRepository facts, PauseService pauses, ScoreService scores, Clock clock) {
+    public NightService(PlayerService players, NightFactRepository facts, ScoreService scores, Clock clock) {
         this.players = players;
         this.facts = facts;
-        this.pauses = pauses;
         this.scores = scores;
         this.clock = clock;
     }
@@ -68,12 +63,11 @@ public class NightService {
         ZoneId requested = command.zone();
         Player player = players.lockOrCreate(ref, requested != null ? requested : PlayerZones.DEFAULT, now);
         ZoneId zone = requested != null ? requested : player.zone();
-        List<PauseRange> pauseRanges = pauses.rangesOf(player.id());
 
         if (command.idempotencyKey() != null) {
             Optional<StoredNightFact> stored = facts.findByKey(player.id(), command.idempotencyKey());
             if (stored.isPresent()) {
-                return replay(player, stored.get(), pauseRanges, zone, now);
+                return replay(player, stored.get(), zone, now);
             }
         }
 
@@ -83,10 +77,10 @@ public class NightService {
         NightClock judging = facts.effective(player.id(), night)
                 .map(existing -> new NightClock(now, existing.zone()))
                 .orElse(requestClock);
-        refuseWhatTheRulesRefuse(player, command.result(), night, judging, pauseRanges);
+        refuseWhatTheRulesRefuse(player, command.result(), night, judging);
 
         List<NightFact> before = facts.facts(player.id());
-        CharacterSheet beforeSheet = scores.sheetOf(before, pauseRanges, zone, now, player.maxLevel());
+        CharacterSheet beforeSheet = scores.sheetOf(before, zone, now, player.maxLevel());
         long id = facts.insert(new NewNightFact(
                 player.id(),
                 night,
@@ -99,7 +93,7 @@ public class NightService {
                 command.idempotencyKey()));
         List<NightFact> after = new ArrayList<>(before);
         after.add(new NightFact(id, night, command.result(), now));
-        CharacterSheet afterSheet = scores.sheetOf(after, pauseRanges, zone, now, player.maxLevel());
+        CharacterSheet afterSheet = scores.sheetOf(after, zone, now, player.maxLevel());
 
         players.raiseMaxLevel(
                 player.id(),
@@ -129,9 +123,8 @@ public class NightService {
             throw new NightExceptions.FolgaNotRemovableException();
         }
 
-        List<PauseRange> pauseRanges = pauses.rangesOf(player.id());
         List<NightFact> before = facts.facts(player.id());
-        CharacterSheet beforeSheet = scores.sheetOf(before, pauseRanges, folga.zone(), now, player.maxLevel());
+        CharacterSheet beforeSheet = scores.sheetOf(before, folga.zone(), now, player.maxLevel());
         long id = facts.insert(new NewNightFact(
                 player.id(),
                 night,
@@ -144,7 +137,7 @@ public class NightService {
                 null));
         List<NightFact> after = new ArrayList<>(before);
         after.add(new NightFact(id, night, NightResult.REMOVIDA, now));
-        CharacterSheet afterSheet = scores.sheetOf(after, pauseRanges, folga.zone(), now, player.maxLevel());
+        CharacterSheet afterSheet = scores.sheetOf(after, folga.zone(), now, player.maxLevel());
         players.raiseMaxLevel(
                 player.id(),
                 Math.max(beforeSheet.score().level(), afterSheet.score().level()));
@@ -155,11 +148,7 @@ public class NightService {
                 afterSheet);
     }
 
-    private void refuseWhatTheRulesRefuse(
-            Player player, NightResult result, LocalDate night, NightClock judging, List<PauseRange> pauseRanges) {
-        if (pauseRanges.stream().anyMatch(pause -> pause.contains(night))) {
-            throw new NightExceptions.NightPausedException();
-        }
+    private void refuseWhatTheRulesRefuse(Player player, NightResult result, LocalDate night, NightClock judging) {
         if (result == NightResult.FOLGA) {
             if (!judging.folgaOpen(night)) {
                 throw new NightExceptions.FolgaTooLateException();
@@ -182,26 +171,20 @@ public class NightService {
     }
 
     /** A retry: the stored fact and the current character, the XP it earned worked out from the facts around it. */
-    private RecordNightResponse replay(
-            Player player, StoredNightFact stored, List<PauseRange> pauseRanges, ZoneId zone, Instant now) {
+    private RecordNightResponse replay(Player player, StoredNightFact stored, ZoneId zone, Instant now) {
         List<NightFact> all = facts.facts(player.id());
         long id = stored.fact().id();
-        int xpWith = scores.sheetOf(
-                        all.stream().filter(fact -> fact.id() <= id).toList(),
-                        pauseRanges,
-                        zone,
-                        now,
-                        player.maxLevel())
+        int xpWith = scores.sheetOf(all.stream().filter(fact -> fact.id() <= id).toList(), zone, now, player.maxLevel())
                 .score()
                 .xp();
         int xpWithout = scores.sheetOf(
-                        all.stream().filter(fact -> fact.id() < id).toList(), pauseRanges, zone, now, player.maxLevel())
+                        all.stream().filter(fact -> fact.id() < id).toList(), zone, now, player.maxLevel())
                 .score()
                 .xp();
         return RecordNightResponse.from(
                 stored.fact().night(),
                 stored.fact().result(),
                 xpWith - xpWithout,
-                scores.sheetOf(all, pauseRanges, zone, now, player.maxLevel()));
+                scores.sheetOf(all, zone, now, player.maxLevel()));
     }
 }

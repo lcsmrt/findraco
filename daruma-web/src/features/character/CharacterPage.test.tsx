@@ -23,8 +23,8 @@ describe("CharacterPage", () => {
       buildCharacter({
         week: {
           start: "2026-11-30",
-          nights: weekOf(["FIZ", "FALHEI", "FOLGA", "PAUSA", "SEM_REGISTRO", "SEM_REGISTRO", "SEM_REGISTRO"]),
-          done: 1,
+          nights: weekOf(["FIZ", "FALHEI", "FOLGA", "FIZ", "SEM_REGISTRO", "SEM_REGISTRO", "SEM_REGISTRO"]),
+          done: 2,
           goal: 5,
         },
       }),
@@ -37,7 +37,7 @@ describe("CharacterPage", () => {
       "seg 30: fiz",
       "ter 01: falhei",
       "qua 02: folga",
-      "qui 03: pausa",
+      "qui 03: fiz",
       "sex 04: sem registro",
       "sáb 05: sem registro",
       "dom 06: sem registro",

@@ -5,6 +5,5 @@ public enum NightState {
     FIZ,
     FALHEI,
     FOLGA,
-    PAUSA,
     SEM_REGISTRO
 }

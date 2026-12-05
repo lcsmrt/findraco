@@ -69,9 +69,9 @@ class ScoreEngineGoldenTest {
 
     private static final NightState SEM = NightState.SEM_REGISTRO;
 
-    /** Version 1: a closed first week with a falhei answered, then Monday of the next; an open week; a missed one. */
+    /** Version 2 (the pause removed, D16; nothing else changed): a closed first week with a falhei answered, then Monday of the next; an open week; a missed one. */
     private static final Map<Integer, List<Golden>> GOLDEN = Map.of(
-            1,
+            2,
             List.of(
                     new Golden(
                             "2026-12-15T10:00",
@@ -164,8 +164,7 @@ class ScoreEngineGoldenTest {
     private static Score score(Golden golden, Rules rules) {
         ZonedDateTime at = LocalDateTime.parse(golden.now()).atZone(SAO_PAULO);
         NightClock clock = new NightClock(at.toInstant(), SAO_PAULO);
-        return ScoreEngine.score(
-                new ScoreInput(golden.facts(), List.of(), clock.currentNight(), clock.gameToday(), at, 1), rules);
+        return ScoreEngine.score(new ScoreInput(golden.facts(), clock.currentNight(), clock.gameToday(), at, 1), rules);
     }
 
     @Test

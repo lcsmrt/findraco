@@ -24,7 +24,7 @@ public class DarumaAccountController {
         this.accountService = accountService;
     }
 
-    @Operation(summary = "Exports every fact and pause of the player")
+    @Operation(summary = "Exports every fact of the player")
     @GetMapping(DarumaAccountRoutes.EXPORT)
     public ResponseEntity<ExportResponse> exportData(@CurrentPlayer PlayerRef player) {
         return ResponseEntity.ok(accountService.export(player));

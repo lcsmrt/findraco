@@ -88,16 +88,6 @@ public abstract class AbstractDarumaIT extends AbstractIntegrationTest {
                 .update();
     }
 
-    protected void pause(long playerId, LocalDate first, LocalDate last) {
-        darumaJdbc
-                .sql("INSERT INTO pauses (player_id, first_night, last_night, created_at) "
-                        + "VALUES (:player, :first, :last, now())")
-                .param("player", playerId)
-                .param("first", first)
-                .param("last", last)
-                .update();
-    }
-
     /** The text of a tool result that is an error; fails when it is not one. */
     protected static String errorText(JsonNode result) {
         assertThat(result.path("isError").asBoolean())

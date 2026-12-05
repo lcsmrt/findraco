@@ -9,7 +9,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import com.lcs.daruma.night.model.NightClock;
 import com.lcs.daruma.night.model.NightFact;
 import com.lcs.daruma.night.model.NightResult;
-import com.lcs.daruma.pause.model.PauseRange;
 import com.lcs.daruma.score.model.Score.OpenNight;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -60,14 +59,13 @@ class ScoreEngineTest {
     }
 
     private static Score score(String now, List<NightFact> facts) {
-        return score(now, facts, List.of(), 1, Rules.CURRENT);
+        return score(now, facts, 1, Rules.CURRENT);
     }
 
-    private static Score score(String now, List<NightFact> facts, List<PauseRange> pauses, int floor, Rules rules) {
+    private static Score score(String now, List<NightFact> facts, int floor, Rules rules) {
         ZonedDateTime at = LocalDateTime.parse(now).atZone(SAO_PAULO);
         NightClock clock = new NightClock(at.toInstant(), SAO_PAULO);
-        return ScoreEngine.score(
-                new ScoreInput(facts, pauses, clock.currentNight(), clock.gameToday(), at, floor), rules);
+        return ScoreEngine.score(new ScoreInput(facts, clock.currentNight(), clock.gameToday(), at, floor), rules);
     }
 
     private static Rules withXpPerFiz(int xpPerFiz) {
@@ -109,7 +107,7 @@ class ScoreEngineTest {
                         NightState.SEM_REGISTRO,
                         NightState.SEM_REGISTRO);
 
-        Score underOtherRules = score("2026-12-11T23:00", facts, List.of(), 1, withXpPerFiz(20));
+        Score underOtherRules = score("2026-12-11T23:00", facts, 1, withXpPerFiz(20));
         assertThat(underOtherRules.xp()).isEqualTo(90);
     }
 
@@ -141,13 +139,13 @@ class ScoreEngineTest {
     }
 
     private static List<Integer> levelAfter(int xp, List<NightFact> facts) {
-        Score score = score("2026-12-08T10:00", facts, List.of(), 1, withXpPerFiz(xp));
+        Score score = score("2026-12-08T10:00", facts, 1, withXpPerFiz(xp));
         return List.of(score.level(), score.xpIntoLevel(), score.xpForNextLevel());
     }
 
     @Test
     void levelNeverFallsBelowTheHighestReached() {
-        Score score = score("2026-12-08T10:00", run("2026-12-07", FIZ), List.of(), 3, Rules.CURRENT);
+        Score score = score("2026-12-08T10:00", run("2026-12-07", FIZ), 3, Rules.CURRENT);
 
         assertThat(score.xp()).isEqualTo(10);
         assertThat(score.level()).isEqualTo(3);
@@ -269,62 +267,6 @@ class ScoreEngineTest {
     }
 
     @Test
-    void pausedNightNeitherCountsNorCostsHp() {
-        List<NightFact> facts = List.of(fact(1, "2026-12-09", FALHEI), fact(2, "2026-12-10", FIZ));
-        List<PauseRange> pause = List.of(new PauseRange(day("2026-12-09"), day("2026-12-10")));
-
-        Score score = score("2026-12-11T10:00", facts, pause, 1, Rules.CURRENT);
-
-        assertThat(score.hp()).isEqualTo(100);
-        assertThat(score.xp()).isZero();
-        assertThat(score.week().done()).isZero();
-        assertThat(score.week().nights().get(2).state()).isEqualTo(NightState.PAUSA);
-        assertThat(score.week().nights().get(3).state()).isEqualTo(NightState.PAUSA);
-    }
-
-    @Test
-    void pausedWeekScalesGoals() {
-        // Two paused nights leave five: the goal is round(5 x 5 / 7) = 4, so four fiz earn the weekly bonus.
-        List<PauseRange> twoPaused = List.of(new PauseRange(day("2026-12-12"), day("2026-12-13")));
-        Score reached = score("2026-12-13T10:00", run("2026-12-07", FIZ, FIZ, FIZ, FIZ), twoPaused, 1, Rules.CURRENT);
-        assertThat(reached.week().goal()).isEqualTo(4);
-        assertThat(reached.xp()).isEqualTo(40 + 30);
-
-        // Four paused nights leave three: round(5 x 3 / 7) = 2.
-        List<PauseRange> fourPaused = List.of(new PauseRange(day("2026-12-10"), day("2026-12-13")));
-        assertThat(score("2026-12-09T10:00", List.of(), fourPaused, 1, Rules.CURRENT)
-                        .week()
-                        .goal())
-                .isEqualTo(2);
-
-        // Six paused nights leave one: round(5 / 7) = 1.
-        List<PauseRange> sixPaused = List.of(new PauseRange(day("2026-12-08"), day("2026-12-13")));
-        assertThat(score("2026-12-07T10:00", List.of(), sixPaused, 1, Rules.CURRENT)
-                        .week()
-                        .goal())
-                .isEqualTo(1);
-
-        // A fully paused week has goal 0, and nothing in it earns the weekly bonus.
-        List<PauseRange> allPaused = List.of(new PauseRange(day("2026-12-07"), day("2026-12-13")));
-        Score paused =
-                score("2026-12-10T10:00", run("2026-12-07", FIZ, FIZ, FIZ, FIZ, FIZ), allPaused, 1, Rules.CURRENT);
-        assertThat(paused.week().goal()).isZero();
-        assertThat(paused.week().done()).isZero();
-        assertThat(paused.xp()).isZero();
-    }
-
-    @Test
-    void pausedNightCountsAsRecordedWhenTheWeekCloses() {
-        List<PauseRange> pause = List.of(new PauseRange(day("2026-12-13"), day("2026-12-13")));
-
-        // Sunday is paused, so the week closes with every night accounted for and keeps its bonus.
-        Score score =
-                score("2026-12-15T10:00", run("2026-12-07", FIZ, FIZ, FIZ, FIZ, FIZ, FOLGA), pause, 1, Rules.CURRENT);
-
-        assertThat(score.xp()).isEqualTo(80);
-    }
-
-    @Test
     void semRegistroCostsNothing() {
         // Wednesday 04:00 has passed with Monday and Tuesday unrecorded.
         Score score = score("2026-12-09T05:00", run("2026-12-09", FIZ));
@@ -376,10 +318,8 @@ class ScoreEngineTest {
     }
 
     @Test
-    void openNightsLeaveOutPausedAndNotYetStartedNights() {
-        List<PauseRange> pause = List.of(new PauseRange(day("2026-12-08"), day("2026-12-08")));
-
-        Score score = score("2026-12-09T10:00", run("2026-12-07", FIZ), pause, 1, Rules.CURRENT);
+    void openNightsLeaveOutNotYetStartedNights() {
+        Score score = score("2026-12-09T10:00", run("2026-12-07", FIZ, FIZ), 1, Rules.CURRENT);
 
         assertThat(score.openNights()).isEmpty();
     }

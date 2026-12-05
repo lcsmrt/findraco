@@ -27,15 +27,6 @@ const MARKS: Record<NightState, { tone: string; shape: ReactNode }> = {
     tone: "text-foreground",
     shape: <path d="M5 18 A9 9 0 0 1 23 18 Z" fill="currentColor" opacity="0.85" />,
   },
-  PAUSA: {
-    tone: "text-muted-foreground",
-    shape: (
-      <>
-        <rect x="8" y="6" width="4" height="16" rx="1.5" fill="currentColor" />
-        <rect x="16" y="6" width="4" height="16" rx="1.5" fill="currentColor" />
-      </>
-    ),
-  },
   SEM_REGISTRO: {
     tone: "text-muted-foreground",
     shape: <ellipse cx="14" cy="14" rx="11" ry="8" fill="none" stroke="currentColor" strokeWidth="2" strokeDasharray="3 3" />,

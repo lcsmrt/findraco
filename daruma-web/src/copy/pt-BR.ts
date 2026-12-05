@@ -52,7 +52,6 @@ export const copy = {
       FIZ: "fiz",
       FALHEI: "falhei",
       FOLGA: "folga",
-      PAUSA: "pausa",
       SEM_REGISTRO: "sem registro",
     },
     openNights: {
@@ -75,13 +74,13 @@ export const copy = {
     error: "Não deu certo agora. Verifique a conexão e tente de novo.",
     export: {
       title: "Meus dados",
-      description: "Baixe todas as suas noites e pausas em um arquivo JSON.",
+      description: "Baixe todas as suas noites em um arquivo JSON.",
       button: "Exportar meus dados",
       filename: "daruma-meus-dados.json",
     },
     delete: {
       title: "Apagar meus dados",
-      description: "Isso apaga todas as suas noites e pausas do Daruma. Não dá para desfazer.",
+      description: "Isso apaga todas as suas noites do Daruma. Não dá para desfazer.",
       confirmLabel: (word: string) => `Digite ${word} para confirmar`,
       button: "Apagar meus dados",
       deleting: "Apagando…",

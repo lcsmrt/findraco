@@ -5,8 +5,6 @@ import com.lcs.daruma.night.model.Player;
 import com.lcs.daruma.night.model.PlayerZones;
 import com.lcs.daruma.night.service.NightFactService;
 import com.lcs.daruma.night.service.PlayerService;
-import com.lcs.daruma.pause.model.PauseRange;
-import com.lcs.daruma.pause.service.PauseService;
 import com.lcs.daruma.score.model.CharacterSheet;
 import com.lcs.daruma.score.response.CharacterResponse;
 import com.lcs.daruma.shared.config.DarumaTransactional;
@@ -25,19 +23,12 @@ public class ScoreService {
 
     private final PlayerService players;
     private final NightFactService facts;
-    private final PauseService pauses;
     private final ScoreCalculator calculator;
     private final Clock clock;
 
-    public ScoreService(
-            PlayerService players,
-            NightFactService facts,
-            PauseService pauses,
-            ScoreCalculator calculator,
-            Clock clock) {
+    public ScoreService(PlayerService players, NightFactService facts, ScoreCalculator calculator, Clock clock) {
         this.players = players;
         this.facts = facts;
-        this.pauses = pauses;
         this.calculator = calculator;
         this.clock = clock;
     }
@@ -56,16 +47,14 @@ public class ScoreService {
         Optional<Player> player = players.find(ref);
         ZoneId zone = PlayerZones.resolve(zoneHeader, player.orElse(null));
         if (player.isEmpty()) {
-            return sheetOf(List.of(), List.of(), zone, now, 1);
+            return sheetOf(List.of(), zone, now, 1);
         }
         long id = player.get().id();
-        return sheetOf(
-                facts.factsOf(id), pauses.rangesOf(id), zone, now, player.get().maxLevel());
+        return sheetOf(facts.factsOf(id), zone, now, player.get().maxLevel());
     }
 
-    /** The character for given facts and pauses: the pure part, which a write also runs on facts it has not stored. */
-    public CharacterSheet sheetOf(
-            List<NightFact> factsOfPlayer, List<PauseRange> pausesOfPlayer, ZoneId zone, Instant now, int levelFloor) {
-        return calculator.sheetOf(factsOfPlayer, pausesOfPlayer, zone, now, levelFloor);
+    /** The character for given facts: the pure part, which a write also runs on facts it has not stored. */
+    public CharacterSheet sheetOf(List<NightFact> factsOfPlayer, ZoneId zone, Instant now, int levelFloor) {
+        return calculator.sheetOf(factsOfPlayer, zone, now, levelFloor);
     }
 }

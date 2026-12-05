@@ -18,7 +18,7 @@ public record Rules(
         int hpWindowNights,
         int levelCostStep) {
 
-    public static final Rules CURRENT = new Rules(1, 10, 10, 2, 30, 5, 15, 7, 50);
+    public static final Rules CURRENT = new Rules(2, 10, 10, 2, 30, 5, 15, 7, 50);
 
     /** Total XP at which {@code level} is reached: {@code levelCostStep / 2 * level * (level - 1)}, 25 x L x (L - 1) now. */
     public int xpToReach(int level) {

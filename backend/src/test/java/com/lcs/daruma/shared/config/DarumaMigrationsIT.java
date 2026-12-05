@@ -47,7 +47,7 @@ class DarumaMigrationsIT extends AbstractIntegrationTest {
                 .isEmpty();
         assertThat(names("SELECT table_name || '.' || column_name FROM information_schema.columns "
                         + "WHERE table_schema = 'daruma' AND data_type = 'timestamp with time zone'"))
-                .containsExactlyInAnyOrder("players.created_at", "night_facts.recorded_at", "pauses.created_at");
+                .containsExactlyInAnyOrder("players.created_at", "night_facts.recorded_at");
     }
 
     private List<String> names(String sql) {

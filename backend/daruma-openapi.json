@@ -118,30 +118,11 @@
         },
         "type" : "object"
       },
-      "ExportPauseResponse" : {
-        "properties" : {
-          "firstNight" : {
-            "format" : "date",
-            "type" : "string"
-          },
-          "lastNight" : {
-            "format" : "date",
-            "type" : "string"
-          }
-        },
-        "type" : "object"
-      },
       "ExportResponse" : {
         "properties" : {
           "facts" : {
             "items" : {
               "$ref" : "#/components/schemas/ExportFactResponse"
-            },
-            "type" : "array"
-          },
-          "pauses" : {
-            "items" : {
-              "$ref" : "#/components/schemas/ExportPauseResponse"
             },
             "type" : "array"
           }
@@ -184,7 +165,7 @@
         "type" : "string"
       },
       "NightState" : {
-        "enum" : [ "FIZ", "FALHEI", "FOLGA", "PAUSA", "SEM_REGISTRO" ],
+        "enum" : [ "FIZ", "FALHEI", "FOLGA", "SEM_REGISTRO" ],
         "type" : "string"
       },
       "OpenNightResponse" : {
@@ -439,7 +420,7 @@
             "description" : "OK"
           }
         },
-        "summary" : "Exports every fact and pause of the player",
+        "summary" : "Exports every fact of the player",
         "tags" : [ "Account" ]
       }
     },

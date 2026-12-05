@@ -19,12 +19,6 @@ public class NightExceptions {
         }
     }
 
-    public static class NightPausedException extends DarumaException {
-        public NightPausedException() {
-            super(DarumaProblemType.NIGHT_PAUSED, HttpStatus.UNPROCESSABLE_CONTENT, "Essa noite está em pausa.");
-        }
-    }
-
     public static class RecordWindowClosedException extends DarumaException {
         public RecordWindowClosedException() {
             super(

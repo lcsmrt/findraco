@@ -1,14 +1,11 @@
 package com.lcs.daruma.mcp.tool;
 
 import com.lcs.daruma.night.model.NightResult;
-import com.lcs.daruma.pause.response.CancelPauseResponse;
-import com.lcs.daruma.pause.response.PauseResponse;
 import com.lcs.daruma.score.response.CharacterResponse;
 import com.lcs.daruma.score.response.OpenNightResponse;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
-import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -42,39 +39,6 @@ public final class DarumaNarration {
     /** A withdrawn folga, and the character afterwards. */
     public static String folgaRemoved(LocalDate night, CharacterResponse character) {
         return "Folga de " + dayAndMonth(night) + " desmarcada. " + character(character);
-    }
-
-    /** A planned pause: its nights, counted inclusively. */
-    public static String pausePlanned(PauseResponse pause) {
-        return "Pausa planejada: de " + dayAndMonth(pause.firstNight()) + " a " + dayAndMonth(pause.lastNight()) + " ("
-                + nights(pause) + ").";
-    }
-
-    /** A cancelled pause: gone when it had not started, ended on the current night when it had. */
-    public static String pauseCancelled(CancelPauseResponse cancelled) {
-        if (cancelled.removed()) {
-            return "Pausa de " + dayAndMonth(cancelled.firstNight()) + " a " + dayAndMonth(cancelled.lastNight())
-                    + " cancelada.";
-        }
-        return "Pausa encerrada na noite de " + dayAndMonth(cancelled.lastNight()) + ".";
-    }
-
-    /** Every pause with its id, which {@code cancelar_pausa} takes. */
-    public static String pauses(List<PauseResponse> pauses) {
-        if (pauses.isEmpty()) {
-            return "Nenhuma pausa planejada.";
-        }
-        return "Pausas: "
-                + pauses.stream()
-                        .map(pause -> dayAndMonth(pause.firstNight()) + " a " + dayAndMonth(pause.lastNight()) + " ("
-                                + nights(pause) + ", id " + pause.id() + ")")
-                        .collect(Collectors.joining("; "))
-                + ".";
-    }
-
-    private static String nights(PauseResponse pause) {
-        long count = pause.firstNight().until(pause.lastNight(), ChronoUnit.DAYS) + 1;
-        return count + (count == 1 ? " noite" : " noites");
     }
 
     private static String wording(NightResult result) {
