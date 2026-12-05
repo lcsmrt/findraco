@@ -32,3 +32,7 @@ v0 "O ritual e o sono": um hábito em foco (sono, área Corpo), check-in pelo Cl
 ## Pending
 
 - Folga: relação com a meta e limite (em discussão).
+
+## 2026-12-04 — Pause removed from v0 (D16)
+
+After the Verifier found the shown level could fall when a pause scaled the goal, three rules were mapped (https://claude.ai/artifact/F6SSAjU3aQkxxS7VaQ8A6X): A, today's (the pause scales the goal); B, a paused week earns no bonus; C, the goal is always 5 and a pause only removes nights (recommended). User: "Tira a pausa agora. Não quero esquentar cabeça com isso agora. Deixa só a folga." Rule C is the starting point when the pause comes back.

@@ -10,7 +10,7 @@ Lucas tracks his life in Markdown (`~/dev/raifu`) and reports to Claude every ni
 
 ## Goals
 
-- [ ] The nightly ritual happens on 5 of 7 nights in 4 of 5 weeks (paused nights excluded).
+- [ ] The nightly ritual happens on 5 of 7 nights in 4 of 5 weeks.
 - [ ] After a failed night, a "fiz" night follows within 2 days.
 - [ ] Stop rule: if after 5 weeks the app does not beat the Markdown report, it is reviewed before v0.5.
 
@@ -48,6 +48,7 @@ Gathered 2026-12-02 in the requirements interview; full record in `context.md`.
 - **D13 — Recording window and silence.** A night can be recorded or corrected until its week closes: 23:59 of the Monday after that week's Sunday; after that it is final. While nights are open and unrecorded, the screen and every Claude reply warn which ones and the deadline. A week with any night left `sem registro` earns no weekly bonus; silence is not punished otherwise. User: "faz sentido ficar até o fechamento da semana, com aviso" (2026-12-03, replacing "até o fim do dia seguinte").
 - **D14 — Folga can be planned ahead** for a future night, and removed until 23:30 of that night; still 1 per week. User: "Pode marcar com antecedência".
 - **D15 — Daruma front: pt-BR only, no Storybook in v0**; copy in one keyed file; the other findraco front rules apply. User: "Só pt-BR, sem Storybook na v0".
+- **D16 — No pause in v0 (2026-12-04).** The pause (DARUMA-05) is removed: tools, storage, the `pausa` night state, goal scaling and its rules. Relief is the folga only; the goal is always 5. Nights not recorded cost nothing (no HP), so a holiday left unrecorded loses only that week's bonus. Reason: scaling the goal by paused nights let the shown level fall (Verifier F1) and opened a loophole; the better rule (goal fixed at 5, a pause only removes nights) is deferred. User: "Tira a pausa agora. Não quero esquentar cabeça com isso agora. Deixa só a folga." Scenarios: https://claude.ai/artifact/F6SSAjU3aQkxxS7VaQ8A6X
 - **D12 — No modo fôlego, no wager, no minimum bonus in v0.** Relief is the folga, chosen by the player; nothing lowers the goal on its own and nothing pays for 3 nights. The only weekly bonus is +30 at 5 nights. User: "Sem aposta agora, só folga e bônus padrão"; "não entendi isso de bonus com 3 dias, pra mim não tem sentido".
 
 ---
@@ -66,11 +67,7 @@ Game numbers are global rules (D4): these are starting values, tuned by use.
 | XP | +10 per "fiz"; +10 return bonus on the first "fiz" within 2 nights after a "falhei", at most once per week; +30 when the week reaches 5 nights. | Milkman 2021 (return bonus); D12. The weekly cap stops farming. | y |
 | Level | Growing curve: going from level n to n+1 costs 50 × n XP (level 2 at 50, level 5 at 500, level 10 at 2,250); level never falls, even if a rule change lowers recomputed XP. | Early levels easy, later ones harder (user, 2026-12-02). At ~80 XP/week: level 5 in ~6 weeks, level 10 in ~7 months. | n |
 | HP | 100 − 15 × "falhei" nights among the last 7 nights; folga and "sem registro" cost nothing. | HP reflects the week; retroactive logging has no damage. | n |
-| Pause | A planned date range, created before it starts; paused nights neither count nor cost; that week's goals scale to `round(goal × unpaused nights / 7)`. | Holidays from 15/12 to 29 or 30/12 (end date to confirm) count as pause. | n |
 | Sensitivity | Every item has a sensitivity level; the sleep habit is `normal`. Scope `daruma.sensitive` exists and no v0 tool needs it. | Foundation 7; sleep is self-tracked behaviour, not a medical record. | n |
-| Paused night at week close | A paused night counts as recorded for the "all 7 nights recorded" rule. | Pause is a planned record, not silence (D13). | n |
-| Fully paused week | A week whose scaled goal is 0 earns no weekly bonus. | Otherwise pause becomes an XP source (design Q2). | y |
-| Recording on a paused night | Rejected with "Essa noite está em pausa." | Accepting and ignoring confuses (design Q3). | n |
 | Export and delete | On a "Conta" screen of the PWA; delete requires typing APAGAR; not MCP tools. | Destructive action stays out of chat (design Q5). | n |
 | Domain | `daruma.lcsmrt.com`. The OAuth consent for the Daruma Claude connector stays on the existing issuer (shown once, when connecting). | D8, D11. | y |
 
@@ -110,7 +107,7 @@ Game numbers are global rules (D4): these are starting values, tuned by use.
 
 **Acceptance Criteria**:
 
-1. WHEN Lucas opens the Daruma PWA signed in THEN the system SHALL show level, XP toward the next level, HP, the habit in focus (sono, área Corpo) and this week's seven nights with their states (`fiz`, `falhei`, `folga`, `pausa`, `sem registro`).
+1. WHEN Lucas opens the Daruma PWA signed in THEN the system SHALL show level, XP toward the next level, HP, the habit in focus (sono, área Corpo) and this week's seven nights with their states (`fiz`, `falhei`, `folga`, `sem registro`).
 2. The screen SHALL show week progress as "N/5".
 3. The screen SHALL show the area Finanças with the label "em breve" and no score.
 4. WHEN Lucas taps `fiz`, `falhei` or `folga` THEN the system SHALL record it for the night selected by rule 2 of the previous story and show "Noite de <dd/mm> registrada" with the result.
@@ -164,19 +161,9 @@ Game numbers are global rules (D4): these are starting values, tuned by use.
 
 ---
 
-### P2: Plan a pause
+### P2: Plan a pause (removed from v0, D16)
 
-**User Story**: As Lucas, I want to plan a pause (holidays from 15/12) so that nights off by design do not count against me.
-
-**Acceptance Criteria**:
-
-1. WHEN `planejar_pausa` is called with a start and end date, start not before tomorrow, THEN the system SHALL store the pause and mark those nights `pausa`.
-2. IF the start date is today or earlier THEN the system SHALL reject it with "Pausa precisa começar a partir de amanhã."
-3. WHILE a night is inside a pause the system SHALL neither count it toward the goal nor reduce HP.
-4. WHEN a week contains paused nights THEN the system SHALL scale its goal to `round(5 × unpaused nights / 7)`.
-5. WHEN a pause is cancelled before it starts THEN the system SHALL remove it; IF it already started THEN the system SHALL end it today.
-
-**Independent Test**: Plan 15–29/12; the week of 22–28/12 shows 7 `pausa` nights and goal 0/0, with no HP change.
+Removed on 2026-12-04 by the user's decision; its criteria no longer apply. See D16.
 
 ---
 
@@ -186,7 +173,7 @@ Game numbers are global rules (D4): these are starting values, tuned by use.
 
 **Acceptance Criteria**:
 
-1. WHEN export is requested THEN the system SHALL return every Daruma fact and pause of the user as JSON, with rules version and timezone per fact.
+1. WHEN export is requested THEN the system SHALL return every Daruma fact of the user as JSON, with rules version and timezone per fact.
 2. WHEN deletion is confirmed THEN the system SHALL delete every Daruma row of the user and leave the account and findraco data untouched.
 
 **Independent Test**: Export, delete, export again → empty; findraco still works.
@@ -210,7 +197,7 @@ Game numbers are global rules (D4): these are starting values, tuned by use.
 | DARUMA-02 | P1: See the character and the week | Design | Pending |
 | DARUMA-03 | P1: Score computed from facts | Design | Pending |
 | DARUMA-04 | P1: Separate identity, token and data | Design | Pending |
-| DARUMA-05 | P2: Plan a pause | Design | Pending |
+| DARUMA-05 | P2: Plan a pause | — | Removed (D16) |
 | DARUMA-06 | P2: Export and delete my data | Design | Pending |
 
 **Coverage:** 6 total, 0 mapped to tasks.
@@ -227,6 +214,6 @@ Game numbers are global rules (D4): these are starting values, tuned by use.
 
 ## Success Criteria
 
-- [ ] 4 of 5 weeks with the ritual on 5 of 7 nights (pause excluded).
+- [ ] 4 of 5 weeks with the ritual on 5 of 7 nights.
 - [ ] Every `falhei` followed by a `fiz` within 2 nights in most cases.
 - [ ] Recording a night takes one MCP call or one tap.
