@@ -28,6 +28,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 FIXTURES = os.path.join(HERE, "fixtures")
@@ -832,6 +833,128 @@ def run_proofs_tooling():
     return ok
 
 
+FAKE_MVN = (
+    'import os, sys, time\n'
+    'a = sys.argv[1:]\n'
+    'goal = "verify" if "verify" in a else "test"\n'
+    'flag = "-Dit.test=" if goal == "verify" else "-Dtest="\n'
+    'sel = next(x[len(flag):] for x in a if x.startswith(flag))\n'
+    'open(os.environ["RAN_LOG"], "a").write(goal + " " + sel + "\\n")\n'
+    'if "BROKEN" in sel:\n'
+    '    print("COMPILATION ERROR"); sys.exit(1)\n'
+    'out = os.path.join("target", "failsafe-reports" if goal == "verify" else "surefire-reports")\n'
+    'os.makedirs(out, exist_ok=True)\n'
+    'bad = 0\n'
+    'for item in sel.split(","):\n'
+    '    cls, _, ms = item.partition("#")\n'
+    '    cases = ""\n'
+    '    for m in (ms.split("+") if ms else ["whole"]):\n'
+    '        if m == "ghost":\n'
+    '            continue\n'
+    '        fail = "<failure/>" if m.startswith("bad") else ""\n'
+    '        bad += bool(fail)\n'
+    '        cases += f\'<testcase classname="com.x.{cls}" name="{m}">{fail}</testcase>\'\n'
+    '    open(os.path.join(out, f"TEST-com.x.{cls}.xml"), "w").write(f"<testsuite>{cases}</testsuite>")\n'
+    'sys.exit(1 if bad else 0)\n')
+
+
+def run_proofs_reports_tooling():
+    """Lone Maven proofs: judged from fresh JUnit reports, else run, grouped when they can be."""
+    root = tempfile.mkdtemp(prefix="proofs-mvn-")
+    fdir = os.path.join(root, ".specs", "features", FEATURE)
+    os.makedirs(fdir)
+    os.makedirs(os.path.join(root, "backend", "src"))
+    write_artifact(os.path.join(root, "backend", "fake.py"), FAKE_MVN)
+    write_artifact(os.path.join(root, "backend", "mvnw"),
+                   f'#!/bin/sh\nexec "{sys.executable.replace(chr(92), "/")}" fake.py "$@"\n')
+    os.chmod(os.path.join(root, "backend", "mvnw"), 0o755)
+    write_artifact(os.path.join(root, "backend", "src", "A.java"), "class A {}\n")
+    write_artifact(os.path.join(root, ".gitignore"), "target/\n")
+    git = ["git", "-c", "user.name=t", "-c", "user.email=t@t", "-c", "commit.gpgsign=false"]
+    for cmd in (["init", "-q"], ["add", "-A"], ["commit", "-q", "-m", "x"]):
+        subprocess.run([*git, *cmd], cwd=root, capture_output=True)
+    sources = [os.path.join(root, "backend", n) for n in ("fake.py", "mvnw", os.path.join("src", "A.java"))]
+    env = {"RAN_LOG": os.path.join(root, ".specs", "ran.log")}
+    old = time.time() - 1000
+
+    def reset():
+        shutil.rmtree(os.path.join(root, "backend", "target"), ignore_errors=True)
+        for f in sources:
+            os.utime(f, (old, old))
+        if os.path.exists(env["RAN_LOG"]):
+            os.remove(env["RAN_LOG"])
+
+    def seed(kind, cls, methods, age=0, fail=()):
+        out = os.path.join(root, "backend", "target", kind)
+        os.makedirs(out, exist_ok=True)
+        cases = "".join(f'<testcase classname="com.x.{cls}" name="{m}">{"<failure/>" if m in fail else ""}</testcase>'
+                        for m in methods)
+        path = os.path.join(out, f"TEST-com.x.{cls}.xml")
+        write_artifact(path, f"<testsuite>{cases}</testsuite>")
+        os.utime(path, (time.time() - age, time.time() - age))
+
+    mv = "cd backend && ./mvnw -B -q"
+    it = lambda sel: f"`{mv} verify -Dit.test='{sel}' -Dsurefire.skip=true`"
+    ut = lambda sel: f"`{mv} test -Dtest='{sel}' -Dsurefire.failIfNoSpecifiedTests=true`"
+    # (description, setup, proofs, expected exit, expected rows, expected invocations)
+    cases = [
+        ("a fresh passing report judges the proof without running it",
+         lambda: seed("failsafe-reports", "NightIT", ["a", "b"]),
+         [it("NightIT#a+b")], 0, {"C1": "pass (report)"}, []),
+        ("a report older than a source runs the proof",
+         lambda: seed("failsafe-reports", "NightIT", ["a"], age=2000),
+         [it("NightIT#a")], 0, {"C1": "pass"}, ["verify NightIT#a"]),
+        ("a selected test the report lacks runs, and a test that never reports is no test ran",
+         lambda: seed("surefire-reports", "ClockTest", ["a"]),
+         [ut("ClockTest#a"), ut("ClockTest#ghost"), ut("ClockTest#z")], 1,
+         {"C1": "pass (report)", "C2": "**no test ran**", "C3": "pass"}, ["test ClockTest#ghost+z"]),
+        ("a failed test in a fresh report is a fail without running",
+         lambda: seed("surefire-reports", "ClockTest", ["a", "bad"], fail=("bad",)),
+         [ut("ClockTest#bad")], 1, {"C1": "**fail**"}, []),
+        ("two lone Maven proofs run in one grouped invocation",
+         lambda: None,
+         [it("NightIT#a"), it("OtherIT"), ut("ClockTest#x"), ut("ClockTest#y")], 0,
+         {"C1": "pass", "C2": "pass", "C3": "pass", "C4": "pass"},
+         ["verify NightIT#a,OtherIT", "test ClockTest#x+y"]),
+        ("a grouped build failure falls back to running each proof alone",
+         lambda: None,
+         [ut("ClockTest#x"), ut("BROKEN#y")], 1, {"C1": "pass", "C2": "**fail**"},
+         ["test ClockTest#x,BROKEN#y", "test ClockTest#x", "test BROKEN#y"]),
+        ("a dirty tree never trusts a report",
+         lambda: (seed("surefire-reports", "ClockTest", ["a"]),
+                  write_artifact(os.path.join(root, "backend", "src", "B.java"), "class B {}\n")),
+         [ut("ClockTest#a")], 1, {"C1": "pass"}, ["test ClockTest#a"]),
+        ("a wildcard selection is not parsed: it runs alone as written",
+         lambda: None,
+         [ut("Clock*"), ut("Other*")], 0, {"C1": "pass", "C2": "pass"}, ["test Clock*", "test Other*"]),
+    ]
+    ok = True
+    try:
+        for desc, setup, proofs, want_code, want_rows, want_runs in cases:
+            reset()
+            extra = os.path.join(root, "backend", "src", "B.java")
+            if os.path.exists(extra):
+                os.remove(extra)
+            setup()
+            write_artifact(os.path.join(fdir, "checks.md"), proofs_md({}, proofs))
+            code, out = run_script("check_proofs.py", FEATURE, "--root", root, env=env)
+            written = read_artifact(os.path.join(fdir, "proofs.md"))
+            rows = result_rows(written)
+            ran = read_artifact(env["RAN_LOG"]).splitlines() if os.path.exists(env["RAN_LOG"]) else []
+            good = (code == want_code and ran == want_runs
+                    and all(rows.get(k, "").startswith(v) for k, v in want_rows.items()))
+            if good:
+                print(f"  ok      check_proofs.py: {desc}")
+            else:
+                ok = False
+                print(f"  BROKEN  check_proofs.py: {desc} - expected exit={want_code}, rows {want_rows}, "
+                      f"runs {want_runs}; got exit={code}, rows {rows}, runs {ran}")
+                print("          " + (out + written).strip().replace("\n", "\n          "))
+    finally:
+        shutil.rmtree(root, ignore_errors=True)
+    return ok
+
+
 def main(argv=None):
     verbose = "-v" in (argv or sys.argv[1:])
     if not os.path.isdir(FIXTURES):
@@ -940,6 +1063,7 @@ def main(argv=None):
     tooling = [run_tooling()]
     if shipped("check_proofs"):
         tooling.append(run_proofs_tooling())
+        tooling.append(run_proofs_reports_tooling())
     tooling_ok = all(tooling)
 
     print(f"\nselftest: {killed} killed, {survived} survived, "
