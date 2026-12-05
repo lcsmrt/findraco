@@ -399,7 +399,11 @@ class PlanAuthorizationMatrixIT extends AbstractIntegrationTest {
             "PATCH /api/findraco/user/me/time-zone",
             "PATCH /api/findraco/user/me/language",
             // The consent page names an OAuth client; public, about no plan.
-            "GET /oauth2/client-info");
+            "GET /oauth2/client-info",
+            // The sign-in of the Daruma PWA: public, about the caller's own session and no plan.
+            "POST /api/account/session/daruma/login",
+            "POST /api/account/session/daruma/refresh",
+            "POST /api/account/session/daruma/logout");
 
     private static List<Row> rows() {
         return List.of(

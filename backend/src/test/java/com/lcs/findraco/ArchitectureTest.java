@@ -1,5 +1,6 @@
 package com.lcs.findraco;
 
+import static com.tngtech.archunit.core.domain.JavaClass.Predicates.resideInAPackage;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.fields;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.methods;
@@ -67,13 +68,16 @@ import org.springframework.data.repository.Repository;
 import org.springframework.security.crypto.factory.PasswordEncoderFactories;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Controller;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
  * Every structural rule of the backend, checked on the production classes. A new rule lands in the
  * commit that makes the code comply, so this class is never red on {@code main}.
  */
-@AnalyzeClasses(packages = "com.lcs.findraco", importOptions = ImportOption.DoNotIncludeTests.class)
+@AnalyzeClasses(
+        packages = {"com.lcs.findraco", "com.lcs.daruma"},
+        importOptions = ImportOption.DoNotIncludeTests.class)
 class ArchitectureTest {
 
     @ArchTest
@@ -111,6 +115,8 @@ class ArchitectureTest {
 
     private static final String ROOT = "com.lcs.findraco";
 
+    private static final String DARUMA_ROOT = "com.lcs.daruma";
+
     @ArchTest
     static final ArchRule onlyThePasswordEncoderConfigBuildsAnEncoder = noClasses()
             .that()
@@ -142,8 +148,10 @@ class ArchitectureTest {
 
     private static final String RESPONSE_LAYER = "response";
 
-    private static final Pattern FEATURE_LAYER = Pattern.compile(
-            Pattern.quote(ROOT) + "\\.(auth|user|plan|category|transaction|dashboard|mcp)\\.([a-z]+)(\\..*)?");
+    /** A class of a product's feature: group 1 is the product root and feature, group 2 the layer. */
+    private static final Pattern FEATURE_LAYER = Pattern.compile("(" + Pattern.quote(ROOT)
+            + "\\.(?:auth|user|plan|category|transaction|dashboard|mcp)|" + Pattern.quote(DARUMA_ROOT)
+            + "\\.(?:night|score|account|mcp))\\.([a-z]+)(\\..*)?");
 
     @ArchTest
     static final ArchRule packagesFollowTheFeatureLayout = classes()
@@ -154,13 +162,19 @@ class ArchitectureTest {
                     ROOT + ".[auth|user|plan|category|transaction|dashboard|mcp]"
                             + ".[controller|service|repository|model|request|response|exception|config]",
                     ROOT + ".transaction.importer",
-                    ROOT + ".mcp.tool")
+                    ROOT + ".mcp.tool",
+                    DARUMA_ROOT + ".shared.[config|error|security]",
+                    DARUMA_ROOT + ".[night|score|account|mcp]"
+                            + ".[controller|service|repository|model|request|response|exception|config]",
+                    DARUMA_ROOT + ".mcp.tool")
             .because("every feature uses the same layer sub-packages, and only the ones it needs");
 
     @ArchTest
     static final ArchRule featuresMeetThroughTheirServicesAndModels = classes()
             .that()
-            .resideInAnyPackage(ROOT + ".[auth|user|plan|category|transaction|dashboard|mcp]..")
+            .resideInAnyPackage(
+                    ROOT + ".[auth|user|plan|category|transaction|dashboard|mcp]..",
+                    DARUMA_ROOT + ".[night|score|account|mcp]..")
             .should(onlyReachOtherFeaturesThrough(CROSS_FEATURE_LAYERS))
             .because("a feature's controllers, requests, exceptions and configuration are its own, and its "
                     + "responses are embedded only by other responses");
@@ -168,10 +182,12 @@ class ArchitectureTest {
     @ArchTest
     static final ArchRule sharedDependsOnNoFeature = noClasses()
             .that()
-            .resideInAPackage(ROOT + ".shared..")
+            .resideInAnyPackage(ROOT + ".shared..", DARUMA_ROOT + ".shared..")
             .should()
             .dependOnClassesThat()
-            .resideInAnyPackage(ROOT + ".[auth|user|plan|category|transaction|dashboard|mcp]..")
+            .resideInAnyPackage(
+                    ROOT + ".[auth|user|plan|category|transaction|dashboard|mcp]..",
+                    DARUMA_ROOT + ".[night|score|account|mcp]..")
             .because("every feature builds on shared, so shared cannot know any of them");
 
     @ArchTest
@@ -216,7 +232,7 @@ class ArchitectureTest {
     @ArchTest
     static final ArchRule modelsTakeDomainValuesOnly = noClasses()
             .that()
-            .resideInAPackage(ROOT + ".*.model")
+            .resideInAnyPackage(ROOT + ".*.model", DARUMA_ROOT + ".*.model")
             .should()
             .dependOnClassesThat()
             .resideInAnyPackage(
@@ -225,6 +241,11 @@ class ArchitectureTest {
                     ROOT + ".*.request",
                     ROOT + ".*.response",
                     ROOT + ".shared.security",
+                    DARUMA_ROOT + ".*.service",
+                    DARUMA_ROOT + ".*.repository",
+                    DARUMA_ROOT + ".*.request",
+                    DARUMA_ROOT + ".*.response",
+                    DARUMA_ROOT + ".shared.security",
                     "org.springframework.security..")
             .because("an aggregate's rules hold on every entry path (HTTP, CSV, a future connector) only if it "
                     + "takes domain values and reaches no use case");
@@ -252,7 +273,8 @@ class ArchitectureTest {
     @ArchTest
     static final ArchRule dtosAreRecords = classes()
             .that()
-            .resideInAnyPackage(ROOT + ".*.request", ROOT + ".*.response")
+            .resideInAnyPackage(
+                    ROOT + ".*.request", ROOT + ".*.response", DARUMA_ROOT + ".*.request", DARUMA_ROOT + ".*.response")
             .and()
             .arePublic()
             .should()
@@ -262,7 +284,7 @@ class ArchitectureTest {
     @ArchTest
     static final ArchRule requestNamesMatchTheirPackage = classes()
             .that()
-            .resideInAPackage(ROOT + ".*.request")
+            .resideInAnyPackage(ROOT + ".*.request", DARUMA_ROOT + ".*.request")
             .and()
             .arePublic()
             .should()
@@ -274,7 +296,7 @@ class ArchitectureTest {
     @ArchTest
     static final ArchRule responseNamesMatchTheirPackage = classes()
             .that()
-            .resideInAPackage(ROOT + ".*.response")
+            .resideInAnyPackage(ROOT + ".*.response", DARUMA_ROOT + ".*.response")
             .and()
             .arePublic()
             .should()
@@ -284,7 +306,7 @@ class ArchitectureTest {
     @ArchTest
     static final ArchRule requestTextAndCollectionsAreBounded = fields().that()
             .areDeclaredInClassesThat()
-            .resideInAPackage(ROOT + ".*.request")
+            .resideInAnyPackage(ROOT + ".*.request", DARUMA_ROOT + ".*.request")
             .and()
             .areNotStatic()
             .and()
@@ -303,7 +325,8 @@ class ArchitectureTest {
     @ArchTest
     static final ArchRule dtosKeepTheirComponentNames = noClasses()
             .that()
-            .resideInAnyPackage(ROOT + ".*.request", ROOT + ".*.response")
+            .resideInAnyPackage(
+                    ROOT + ".*.request", ROOT + ".*.response", DARUMA_ROOT + ".*.request", DARUMA_ROOT + ".*.response")
             .should()
             .dependOnClassesThat()
             .haveFullyQualifiedName("com.fasterxml.jackson.annotation.JsonProperty")
@@ -312,7 +335,8 @@ class ArchitectureTest {
     @ArchTest
     static final ArchRule dtosDeclareNoNestedTypes = noClasses()
             .that()
-            .resideInAnyPackage(ROOT + ".*.request", ROOT + ".*.response")
+            .resideInAnyPackage(
+                    ROOT + ".*.request", ROOT + ".*.response", DARUMA_ROOT + ".*.request", DARUMA_ROOT + ".*.response")
             .should()
             .beNestedClasses()
             .because("every DTO has its own file, so names never collide");
@@ -320,8 +344,10 @@ class ArchitectureTest {
     @ArchTest
     static void dtoNamesAreUnique(JavaClasses classes) {
         Map<String, List<String>> byName = classes.stream()
-                .filter(javaClass ->
-                        javaClass.getPackageName().matches(Pattern.quote(ROOT) + "\\.\\w+\\.(request|response)"))
+                .filter(javaClass -> javaClass
+                        .getPackageName()
+                        .matches("(" + Pattern.quote(ROOT) + "|" + Pattern.quote(DARUMA_ROOT)
+                                + ")\\.\\w+\\.(request|response)"))
                 .collect(Collectors.groupingBy(
                         JavaClass::getSimpleName, Collectors.mapping(JavaClass::getName, Collectors.toList())));
 
@@ -353,6 +379,70 @@ class ArchitectureTest {
             .should(takeNoEntityParameter())
             .because("a resolver supplies values (PlanContext, AuthenticatedUser); services load entities in their "
                     + "own transaction");
+
+    /**
+     * Packages the two products may share. Empty in v0: a product reaches the other only through standard tokens
+     * (issuer, audience, subject, scope), so splitting Daruma into its own service stays a configuration change.
+     */
+    private static final String[] CONTRACT_PACKAGES = {};
+
+    @ArchTest
+    static void productsDoNotDependOnEachOther(JavaClasses classes) {
+        noClasses()
+                .that()
+                .resideInAPackage(DARUMA_ROOT + "..")
+                .should()
+                .dependOnClassesThat(resideInAPackage(ROOT + "..").and(areOutside(CONTRACT_PACKAGES)))
+                .because("Daruma is a product of its own; the findraco code it could import is code a later split "
+                        + "would have to carry along")
+                .check(classes);
+        noClasses()
+                .that()
+                .resideInAPackage(ROOT + "..")
+                .should()
+                .dependOnClassesThat(resideInAPackage(DARUMA_ROOT + "..").and(areOutside(CONTRACT_PACKAGES)))
+                .because("findraco must not know Daruma: the products meet only in the process and the identity "
+                        + "tokens")
+                .check(classes);
+    }
+
+    @ArchTest
+    static void everyDarumaTransactionRunsOnDarumasTransactionManager(JavaClasses classes) {
+        noClasses()
+                .that()
+                .resideInAPackage(DARUMA_ROOT + "..")
+                .and()
+                .areNotAnnotations()
+                .should()
+                .beAnnotatedWith(Transactional.class)
+                .because("a plain @Transactional binds to findraco's JPA manager, so a Daruma write would run "
+                        + "without a transaction on its own connection; use @DarumaTransactional")
+                .check(classes);
+        noMethods()
+                .that()
+                .areDeclaredInClassesThat()
+                .resideInAPackage(DARUMA_ROOT + "..")
+                .should()
+                .beAnnotatedWith(Transactional.class)
+                .because("a plain @Transactional binds to findraco's JPA manager; use @DarumaTransactional")
+                .check(classes);
+    }
+
+    @ArchTest
+    static final ArchRule darumaToolsAreNeverAnnotationScanned = noClasses()
+            .that()
+            .resideInAPackage(DARUMA_ROOT + "..")
+            .should()
+            .dependOnClassesThat()
+            .haveFullyQualifiedName("org.springframework.ai.mcp.annotation.McpTool")
+            .because("Spring AI registers every @McpTool bean on findraco's auto-configured server; Daruma's tools "
+                    + "are specifications on its own server");
+
+    private static DescribedPredicate<JavaClass> areOutside(String... packages) {
+        return DescribedPredicate.describe(
+                "outside the contract packages",
+                type -> !JavaClass.Predicates.resideInAnyPackage(packages).test(type));
+    }
 
     private static ArchCondition<JavaClass> carryNoSchemaAnnotations() {
         return new ArchCondition<>("carry no @Index, @UniqueConstraint, @ForeignKey, nullable, unique or length") {
@@ -395,7 +485,7 @@ class ArchitectureTest {
                 }
                 String originFeature = originMatcher.group(1);
                 boolean fromResponse = RESPONSE_LAYER.equals(originMatcher.group(2));
-                Set<String> reachable = originFeature.equals(ADAPTER_FEATURE) ? ADAPTER_LAYERS : layers;
+                Set<String> reachable = originFeature.endsWith("." + ADAPTER_FEATURE) ? ADAPTER_LAYERS : layers;
                 for (Dependency dependency : origin.getDirectDependenciesFromSelf()) {
                     Matcher target =
                             FEATURE_LAYER.matcher(dependency.getTargetClass().getPackageName());

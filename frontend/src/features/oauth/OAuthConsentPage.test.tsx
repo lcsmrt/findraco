@@ -24,12 +24,15 @@ async function decide(label: "Allow" | "Deny") {
   const button = await screen.findByRole("button", { name: label });
   const form = button.closest("form")!;
   let decision: Record<string, FormDataEntryValue> = {};
+  let scopes: FormDataEntryValue[] = [];
   form.addEventListener("submit", (event) => {
     event.preventDefault();
-    decision = Object.fromEntries(new FormData(form, event.submitter));
+    const data = new FormData(form, event.submitter);
+    decision = Object.fromEntries(data);
+    scopes = data.getAll("scope");
   });
   await user.click(button);
-  return { form, decision };
+  return { form, decision, scopes };
 }
 
 describe("OAuthConsentPage", () => {
@@ -53,6 +56,44 @@ describe("OAuthConsentPage", () => {
     expect((await decide("Deny")).decision).toMatchObject({
       consent_action: "deny",
     });
+  });
+
+  it("lists what a findraco grant allows", async () => {
+    server.use(
+      oauthHandlers.clientInfo({ name: "Claude", redirectHost: "claude.ai" }),
+    );
+    renderWithProviders(<OAuthConsentPage />, { route: ROUTE });
+
+    expect(await screen.findByText("Read your plans, categories and transactions")).toBeTruthy();
+    expect(screen.getByText("Create, confirm and edit transactions")).toBeTruthy();
+    expect(screen.queryByText("Read your Daruma character and your week")).toBeNull();
+    expect(screen.queryByText("Record nights and mark folgas")).toBeNull();
+  });
+
+  it("lists what a Daruma grant allows", async () => {
+    server.use(
+      oauthHandlers.clientInfo({ name: "Claude", redirectHost: "claude.ai" }),
+    );
+    renderWithProviders(<OAuthConsentPage />, {
+      route: ROUTE.replace("scope=findraco.mcp", "scope=daruma.read%20daruma.write"),
+    });
+
+    expect(await screen.findByText("Read your Daruma character and your week")).toBeTruthy();
+    expect(screen.getByText("Record nights and mark folgas")).toBeTruthy();
+    expect(screen.queryByText("Read your plans, categories and transactions")).toBeNull();
+    expect(screen.queryByText("Create, confirm and edit transactions")).toBeNull();
+    expect(screen.getByRole("heading", { level: 1, name: "Connect Claude to Daruma" })).toBeTruthy();
+  });
+
+  it("posts each Daruma scope as its own field", async () => {
+    server.use(
+      oauthHandlers.clientInfo({ name: "Claude", redirectHost: "claude.ai" }),
+    );
+    renderWithProviders(<OAuthConsentPage />, {
+      route: ROUTE.replace("scope=findraco.mcp", "scope=daruma.read%20daruma.write"),
+    });
+
+    expect((await decide("Allow")).scopes).toEqual(["daruma.read", "daruma.write"]);
   });
 
   it("asks which host the pending request redirects to", async () => {

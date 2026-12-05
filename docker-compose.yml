@@ -22,6 +22,11 @@ services:
       - OAUTH_ISSUER=${OAUTH_ISSUER:?set OAUTH_ISSUER to the public origin, see DEPLOY.md}
       - MCP_RESOURCE=${MCP_RESOURCE:?set MCP_RESOURCE to the public /mcp URL, see DEPLOY.md}
       - OAUTH_SIGNING_KEY=${OAUTH_SIGNING_KEY:?set OAUTH_SIGNING_KEY to the mounted key path, see DEPLOY.md}
+      # Daruma: its public origin (the audience of its tokens) and its own database role, created once with
+      # backend/scripts/daruma-roles.sql. No defaults, for the same reason as above.
+      - DARUMA_ORIGIN=${DARUMA_ORIGIN:?set DARUMA_ORIGIN to the public Daruma origin, see DEPLOY.md}
+      - DARUMA_DATASOURCE_USERNAME=${DARUMA_DATASOURCE_USERNAME:?set DARUMA_DATASOURCE_USERNAME to the daruma role}
+      - DARUMA_DATASOURCE_PASSWORD=${DARUMA_DATASOURCE_PASSWORD:?set DARUMA_DATASOURCE_PASSWORD to the daruma role password}
       - SMTP_HOST=${SMTP_HOST:-}
       - SMTP_PORT=${SMTP_PORT:-587}
       - SMTP_USER=${SMTP_USER:-}
@@ -45,6 +50,22 @@ services:
       - traefik.enable=true
       - traefik.http.routers.findraco.rule=Host(`${FINDRACO_HOST:-findraco.lcsmrt.com}`)
       - traefik.http.services.findraco.loadbalancer.server.port=80
+    depends_on:
+      - findraco-api
+    restart: unless-stopped
+
+  daruma-web:
+    build:
+      context: .
+      dockerfile: daruma-web/Dockerfile
+    image: daruma-web
+    container_name: daruma-web
+    # Traefik (the platform stack) terminates TLS for Daruma's own host and routes here by these labels.
+    networks: [app, proxy]
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.daruma.rule=Host(`${DARUMA_HOST:-daruma.lcsmrt.com}`)
+      - traefik.http.services.daruma.loadbalancer.server.port=80
     depends_on:
       - findraco-api
     restart: unless-stopped

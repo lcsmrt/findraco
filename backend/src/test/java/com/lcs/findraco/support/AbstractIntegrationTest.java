@@ -1,5 +1,6 @@
 package com.lcs.findraco.support;
 
+import com.lcs.findraco.FindracoApplication;
 import java.sql.Connection;
 import java.time.LocalDate;
 import java.util.List;
@@ -15,7 +16,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 
-@SpringBootTest(webEnvironment = WebEnvironment.MOCK)
+@SpringBootTest(classes = FindracoApplication.class, webEnvironment = WebEnvironment.MOCK)
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
 @Import({TestcontainersConfig.class, TestAuthHelper.class, Fixtures.class})
@@ -44,8 +45,9 @@ public abstract class AbstractIntegrationTest {
                 jdbcTemplate.execute((ConnectionCallback<String>) Connection::getCatalog));
 
         List<String> tables = jdbcTemplate.queryForList(
-                "SELECT table_name FROM information_schema.tables "
-                        + "WHERE table_schema = 'public' AND table_name <> 'flyway_schema_history'",
+                "SELECT table_schema || '.' || table_name FROM information_schema.tables "
+                        + "WHERE table_schema IN ('public', 'daruma') AND table_type = 'BASE TABLE' "
+                        + "AND table_name <> 'flyway_schema_history'",
                 String.class);
         if (tables.isEmpty()) {
             return;

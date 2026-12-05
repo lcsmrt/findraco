@@ -2,6 +2,9 @@ package com.lcs.findraco;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.lcs.daruma.mcp.config.DarumaMcpProperties;
+import com.lcs.daruma.shared.config.DarumaAuthProperties;
+import com.lcs.daruma.shared.config.DarumaDataSourceProperties;
 import com.lcs.findraco.auth.config.CorsProperties;
 import com.lcs.findraco.auth.config.JwtProperties;
 import com.lcs.findraco.auth.config.MailExecutorProperties;
@@ -97,7 +100,17 @@ class ConfigurationPropertiesTest {
             Map.entry("app.rate-limit.mcp-user.capacity", "60"),
             Map.entry("app.rate-limit.mcp-user.period", "PT1M"),
             Map.entry("app.oauth.issuer", "https://findraco.app"),
-            Map.entry("app.oauth.mcp-resource", "https://findraco.app/mcp"),
+            Map.entry("app.oauth.resources.findraco.uri", "https://findraco.app/mcp"),
+            Map.entry("app.oauth.resources.findraco.scopes", "findraco.mcp"),
+            Map.entry("app.oauth.resources.daruma-mcp.uri", "https://daruma.app/mcp"),
+            Map.entry("app.oauth.resources.daruma-mcp.scopes", "daruma.read,daruma.write,daruma.sensitive"),
+            Map.entry("app.oauth.default-resource", "findraco"),
+            Map.entry("app.oauth.daruma-api-audience", "https://daruma.app/api"),
+            Map.entry("app.daruma.datasource.username", "daruma"),
+            Map.entry("app.daruma.datasource.password", "secret"),
+            Map.entry("app.daruma.datasource.pool-max-size", "3"),
+            Map.entry("app.daruma.mcp.rate-limit-capacity", "60"),
+            Map.entry("app.daruma.mcp.rate-limit-period", "PT1M"),
             Map.entry("app.oauth.signing-key", "/run/secrets/oauth-signing-key.pem"),
             Map.entry("app.oauth.cimd.allowed-clients", "https://claude.ai/oauth/mcp-oauth-client-metadata"),
             Map.entry("app.oauth.cimd.cache-ttl", "PT24H"),
@@ -119,7 +132,10 @@ class ConfigurationPropertiesTest {
         SeriesProperties.class,
         PlanPurgeProperties.class,
         TransactionTrashProperties.class,
-        OAuthProperties.class
+        OAuthProperties.class,
+        DarumaDataSourceProperties.class,
+        DarumaAuthProperties.class,
+        DarumaMcpProperties.class
     })
     static class AllProperties {}
 
@@ -253,6 +269,68 @@ class ConfigurationPropertiesTest {
                     .isInstanceOf(BindValidationException.class)
                     .hasMessageContaining("on field 'signingKey'");
         });
+    }
+
+    @Test
+    void defaultResourceMustBeAConfiguredResource() {
+        assertStartupFailsOn(Map.of("app.oauth.default-resource", "nowhere"), "app.oauth", "defaultResourceConfigured");
+    }
+
+    @Test
+    void everyResourceNeedsAtLeastOneScope() {
+        runWithout("app.oauth.resources.daruma-mcp.scopes")
+                .run(context -> assertThat(context).hasFailed());
+    }
+
+    @Test
+    void darumaDatabaseRoleIsRequired() {
+        runWithout("app.daruma.datasource.username").run(context -> {
+            assertThat(context).hasFailed();
+            assertThat(context.getStartupFailure())
+                    .rootCause()
+                    .isInstanceOf(BindValidationException.class)
+                    .hasMessageContaining("on field 'username'");
+        });
+    }
+
+    @Test
+    void darumaPoolSizeIsBounded() {
+        assertStartupFailsOn(
+                Map.of("app.daruma.datasource.pool-max-size", "0"), "app.daruma.datasource", "poolMaxSize");
+    }
+
+    @Test
+    void darumaReadsItsIssuerAudienceAndMcpResourceFromTheOauthKeys() {
+        runWith(Map.of()).run(context -> {
+            DarumaAuthProperties properties = context.getBean(DarumaAuthProperties.class);
+            assertThat(properties.issuer().toString()).isEqualTo("https://findraco.app");
+            assertThat(properties.darumaApiAudience().toString()).isEqualTo("https://daruma.app/api");
+            assertThat(properties.mcpResource().toString()).isEqualTo("https://daruma.app/mcp");
+        });
+    }
+
+    @Test
+    void darumaToolRateLimitDefaultIsSixtyPerMinute() throws IOException {
+        Properties shipped = PropertiesLoaderUtils.loadProperties(
+                new FileSystemResource("src/main/resources/application.properties"));
+
+        DarumaMcpProperties properties = new Binder(new MapConfigurationPropertySource(shipped))
+                .bind("app.daruma.mcp", DarumaMcpProperties.class)
+                .get();
+
+        assertThat(properties.rateLimitCapacity()).isEqualTo(60);
+        assertThat(properties.rateLimitPeriod()).isEqualTo(Duration.ofMinutes(1));
+    }
+
+    @Test
+    void darumaToolRateLimitIsBounded() {
+        assertStartupFailsOn(Map.of("app.daruma.mcp.rate-limit-capacity", "0"), "app.daruma.mcp", "rateLimitCapacity");
+    }
+
+    @Test
+    void darumaMcpResourceMustBeConfigured() {
+        runWithout("app.oauth.resources.daruma-mcp.uri", "app.oauth.resources.daruma-mcp.scopes")
+                .run(context -> assertThat(context).hasFailed());
     }
 
     private static void assertStartupFailsOn(Map<String, String> overrides, String prefix, String field) {

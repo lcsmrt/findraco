@@ -6,6 +6,9 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 
+import com.lcs.daruma.night.controller.NightRoutes;
+import com.lcs.daruma.support.DarumaProblemMatchers;
+import com.lcs.daruma.support.DarumaTokens;
 import com.lcs.findraco.category.controller.CategoryRoutes;
 import com.lcs.findraco.plan.controller.ContactRoutes;
 import com.lcs.findraco.plan.controller.PlanRoutes;
@@ -18,6 +21,8 @@ import com.lcs.findraco.support.AbstractIntegrationTest;
 import com.lcs.findraco.transaction.controller.ImportRoutes;
 import com.lcs.findraco.transaction.controller.TransactionRoutes;
 import com.lcs.findraco.user.model.User;
+import com.nimbusds.jose.jwk.source.JWKSource;
+import com.nimbusds.jose.proc.SecurityContext;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -25,6 +30,7 @@ import java.util.Map;
 import java.util.stream.IntStream;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.ResultActions;
@@ -40,6 +46,9 @@ class BoundedInputsIT extends AbstractIntegrationTest {
     @Autowired
     private PlanMembershipRepository membershipRepository;
 
+    @Autowired
+    private JWKSource<SecurityContext> jwkSource;
+
     @Test
     void aStringLongerThanItsColumnIsRefused() throws Exception {
         User owner = fixtures.aUser();
@@ -51,6 +60,18 @@ class BoundedInputsIT extends AbstractIntegrationTest {
                         Map.of("type", "DEBIT", "description", "x".repeat(256)))
                 .andExpect(problem(HttpStatus.UNPROCESSABLE_CONTENT, "validation-failed"))
                 .andExpect(jsonPath("$.errors[0].field").value("description"))
+                .andExpect(jsonPath("$.errors[0].code").value("Size"));
+    }
+
+    @Test
+    void aDarumaIdempotencyKeyLongerThanItsBoundIsRefused() throws Exception {
+        mockMvc.perform(post(NightRoutes.NIGHT)
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + DarumaTokens.api(jwkSource, "bounded-player"))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(
+                                Map.of("result", "FIZ", "idempotencyKey", "k".repeat(65)))))
+                .andExpect(DarumaProblemMatchers.problem(HttpStatus.UNPROCESSABLE_CONTENT, "validation-failed"))
+                .andExpect(jsonPath("$.errors[0].field").value("idempotencyKey"))
                 .andExpect(jsonPath("$.errors[0].code").value("Size"));
     }
 

@@ -5,8 +5,8 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.boot.context.properties.ConfigurationPropertiesScan;
 import org.springframework.scheduling.annotation.EnableScheduling;
 
-@SpringBootApplication
-@ConfigurationPropertiesScan
+@SpringBootApplication(scanBasePackages = {"com.lcs.findraco", "com.lcs.daruma"})
+@ConfigurationPropertiesScan(basePackages = {"com.lcs.findraco", "com.lcs.daruma"})
 @EnableScheduling
 public class FindracoApplication {
 

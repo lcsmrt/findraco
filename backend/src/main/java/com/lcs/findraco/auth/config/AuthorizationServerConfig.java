@@ -4,6 +4,7 @@ import com.lcs.findraco.auth.controller.OAuthRoutes;
 import com.lcs.findraco.auth.service.CimdRegisteredClientRepository;
 import com.lcs.findraco.auth.service.ReplayRevokingAuthorizationService;
 import com.lcs.findraco.shared.config.OAuthProperties;
+import com.lcs.findraco.shared.config.OAuthResource;
 import com.lcs.findraco.shared.ratelimit.RateLimiter;
 import com.nimbusds.jose.jwk.source.JWKSource;
 import com.nimbusds.jose.proc.SecurityContext;
@@ -33,10 +34,12 @@ import org.springframework.security.oauth2.core.OAuth2AuthenticationException;
 import org.springframework.security.oauth2.core.OAuth2Error;
 import org.springframework.security.oauth2.core.OAuth2ErrorCodes;
 import org.springframework.security.oauth2.core.OAuth2Token;
+import org.springframework.security.oauth2.core.endpoint.OAuth2AuthorizationRequest;
 import org.springframework.security.oauth2.core.endpoint.OAuth2ParameterNames;
 import org.springframework.security.oauth2.jwt.NimbusJwtEncoder;
 import org.springframework.security.oauth2.server.authorization.JdbcOAuth2AuthorizationConsentService;
 import org.springframework.security.oauth2.server.authorization.JdbcOAuth2AuthorizationService;
+import org.springframework.security.oauth2.server.authorization.OAuth2Authorization;
 import org.springframework.security.oauth2.server.authorization.OAuth2AuthorizationConsentService;
 import org.springframework.security.oauth2.server.authorization.OAuth2AuthorizationServerMetadataClaimNames;
 import org.springframework.security.oauth2.server.authorization.OAuth2AuthorizationService;
@@ -108,7 +111,6 @@ public class AuthorizationServerConfig {
             RateLimiter rateLimiter,
             OAuthProperties properties)
             throws Exception {
-        String mcpResource = properties.mcpResource().toString();
         // Every redirect this chain issues lands on the issuer's origin, never one rebuilt from the request: behind
         // a TLS-terminating proxy the request's own scheme and host are the proxy's hop, not the user's.
         URI issuer = properties.issuer();
@@ -150,6 +152,11 @@ public class AuthorizationServerConfig {
                                             List.of(
                                                     AuthorizationGrantType.AUTHORIZATION_CODE.getValue(),
                                                     AuthorizationGrantType.REFRESH_TOKEN.getValue()));
+                                    // SPEC_DEVIATION: design.md lists every resource's scopes here; the issuer
+                                    // keeps advertising findraco's one.
+                                    // Reason: AuthorizationServerIT pins this list and the task requires it green
+                                    // unchanged; clients take a resource's scopes from its protected-resource
+                                    // metadata, so Daruma loses nothing.
                                     claims.put(
                                             OAuth2AuthorizationServerMetadataClaimNames.SCOPES_SUPPORTED,
                                             List.of(CimdRegisteredClientRepository.MCP_SCOPE));
@@ -173,7 +180,7 @@ public class AuthorizationServerConfig {
                                                 ? denyAware(converter)
                                                 : converter))
                                 .authorizationCodeRequestAuthenticationValidator(
-                                        authorizationRequestValidator(mcpResource))))
+                                        authorizationRequestValidator(properties))))
                 .authorizeHttpRequests(authorize -> authorize
                         .requestMatchers(HttpMethod.GET, OAuthRoutes.CLIENT_INFO)
                         .permitAll()
@@ -252,7 +259,11 @@ public class AuthorizationServerConfig {
     public CimdRegisteredClientRepository registeredClientRepository(
             OAuthProperties properties, TokenSettings tokenSettings, Clock clock) {
         return new CimdRegisteredClientRepository(
-                properties.cimd(), tokenSettings, clock, CimdRegisteredClientRepository.pinnedDocuments());
+                properties.cimd(),
+                properties.allScopes(),
+                tokenSettings,
+                clock,
+                CimdRegisteredClientRepository.pinnedDocuments());
     }
 
     @Bean
@@ -270,35 +281,54 @@ public class AuthorizationServerConfig {
     public OAuth2TokenGenerator<OAuth2Token> tokenGenerator(
             JWKSource<SecurityContext> jwkSource, OAuthProperties properties, Clock clock) {
         JwtGenerator accessTokens = new JwtGenerator(new NimbusJwtEncoder(jwkSource));
-        accessTokens.setJwtCustomizer(audience(properties.mcpResource().toString()));
+        accessTokens.setJwtCustomizer(audience(properties));
         return new DelegatingOAuth2TokenGenerator(accessTokens, new PublicClientRefreshTokenGenerator(clock));
     }
 
-    /** Every access token is for the MCP endpoint; a request naming another resource gets none (RFC 8707). */
-    private static OAuth2TokenCustomizer<JwtEncodingContext> audience(String mcpResource) {
+    /**
+     * An access token is for the resource its grant was authorized for, read from the authorization request stored with
+     * the grant, so a refresh keeps the audience (RFC 8707). A token request naming another resource gets none.
+     */
+    private static OAuth2TokenCustomizer<JwtEncodingContext> audience(OAuthProperties properties) {
         return context -> {
             if (!OAuth2TokenType.ACCESS_TOKEN.equals(context.getTokenType())) {
                 return;
             }
+            OAuthResource resource = grantedResource(context.getAuthorization(), properties);
             Authentication grant = context.getAuthorizationGrant();
-            Object resource = grant instanceof OAuth2AuthorizationGrantAuthenticationToken request
+            Object requested = grant instanceof OAuth2AuthorizationGrantAuthenticationToken request
                     ? request.getAdditionalParameters().get(RESOURCE)
                     : null;
-            if (resource != null && !mcpResource.equals(resource)) {
+            if (requested != null && !resource.uri().toString().equals(requested)) {
                 throw new OAuth2AuthenticationException(new OAuth2Error("invalid_target"));
             }
             // A singleton list, as Spring's own audience: the claims are stored with the grant, and Spring's JSON
             // allowlist reads back that list type but not List.of's.
-            context.getClaims().audience(Collections.singletonList(mcpResource));
+            context.getClaims()
+                    .audience(Collections.singletonList(resource.uri().toString()));
         };
+    }
+
+    /** The resource the grant's authorization request named; a request that named none is for the default one. */
+    private static OAuthResource grantedResource(OAuth2Authorization authorization, OAuthProperties properties) {
+        OAuth2AuthorizationRequest stored =
+                authorization == null ? null : authorization.getAttribute(OAuth2AuthorizationRequest.class.getName());
+        Object named = stored == null ? null : stored.getAdditionalParameters().get(RESOURCE);
+        if (named == null) {
+            return properties.defaultResourceEntry();
+        }
+        return properties
+                .resourceByUri(named)
+                .orElseThrow(() -> new OAuth2AuthenticationException(new OAuth2Error("invalid_target")));
     }
 
     /**
      * Spring's redirect and scope checks, a loopback redirect on {@code localhost} matched on any port as on
-     * 127.0.0.1 (RFC 8252; Claude Code registers both), and the RFC 8707 resource, which must be the MCP endpoint.
+     * 127.0.0.1 (RFC 8252; Claude Code registers both), and the RFC 8707 resource: it must be one of ours (none means
+     * the default) and the requested scopes must all belong to it.
      */
     private static Consumer<OAuth2AuthorizationCodeRequestAuthenticationContext> authorizationRequestValidator(
-            String mcpResource) {
+            OAuthProperties properties) {
         Consumer<OAuth2AuthorizationCodeRequestAuthenticationContext> redirectUri = context -> {
             OAuth2AuthorizationCodeRequestAuthenticationToken request = context.getAuthentication();
             UriComponents requested = request.getRedirectUri() == null
@@ -322,9 +352,18 @@ public class AuthorizationServerConfig {
         Consumer<OAuth2AuthorizationCodeRequestAuthenticationContext> resource = context -> {
             OAuth2AuthorizationCodeRequestAuthenticationToken request = context.getAuthentication();
             Object requested = request.getAdditionalParameters().get(RESOURCE);
-            if (requested != null && !mcpResource.equals(requested)) {
+            OAuthResource named = requested == null
+                    ? properties.defaultResourceEntry()
+                    : properties.resourceByUri(requested).orElse(null);
+            if (named == null) {
                 throw new OAuth2AuthorizationCodeRequestAuthenticationException(
-                        new OAuth2Error("invalid_target", "The resource must be " + mcpResource, null), request);
+                        new OAuth2Error("invalid_target", "The resource is not served here.", null), request);
+            }
+            if (!named.scopes().containsAll(request.getScopes())) {
+                throw new OAuth2AuthorizationCodeRequestAuthenticationException(
+                        new OAuth2Error(
+                                OAuth2ErrorCodes.INVALID_SCOPE, "A scope does not belong to the resource.", null),
+                        request);
             }
         };
         return redirectUri

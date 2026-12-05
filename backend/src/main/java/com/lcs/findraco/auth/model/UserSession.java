@@ -26,6 +26,8 @@ public class UserSession {
 
     private Instant createdAt;
 
+    private String audience = SessionAudience.FINDRACO.value();
+
     public UserSession() {}
 
     public Long getId() {
@@ -78,5 +80,13 @@ public class UserSession {
 
     public void setCreatedAt(Instant createdAt) {
         this.createdAt = createdAt;
+    }
+
+    public String getAudience() {
+        return audience;
+    }
+
+    public void setAudience(SessionAudience audience) {
+        this.audience = audience.value();
     }
 }

@@ -1,0 +1,56 @@
+package com.lcs.daruma.shared.config;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import com.lcs.findraco.support.AbstractIntegrationTest;
+import java.util.List;
+import javax.sql.DataSource;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.jdbc.core.JdbcTemplate;
+
+/** Schema {@code daruma} follows the naming and indexing rules {@code MigrationsIT} holds schema {@code public} to. */
+class DarumaMigrationsIT extends AbstractIntegrationTest {
+
+    @Autowired
+    private DataSource dataSource;
+
+    @Test
+    void everyConstraintCarriesAConventionalName() {
+        assertThat(names("SELECT conname FROM pg_constraint WHERE connamespace = 'daruma'::regnamespace "
+                        + "AND conrelid <> 'daruma.flyway_schema_history'::regclass "
+                        + "AND contype IN ('p', 'u', 'f', 'c') AND conname !~ '^(pk|uk|fk|ck)_'"))
+                .isEmpty();
+    }
+
+    @Test
+    void everyIndexCarriesAConventionalName() {
+        assertThat(names("SELECT indexname FROM pg_indexes WHERE schemaname = 'daruma' "
+                        + "AND tablename <> 'flyway_schema_history' AND indexname !~ '^(pk|uk|idx)_'"))
+                .isEmpty();
+    }
+
+    @Test
+    void everyForeignKeyIsIndexed() {
+        assertThat(names("SELECT c.conrelid::regclass::text || ' ' || c.conname FROM pg_constraint c "
+                        + "WHERE c.contype = 'f' AND c.connamespace = 'daruma'::regnamespace "
+                        + "AND NOT EXISTS (SELECT 1 FROM pg_index i WHERE i.indrelid = c.conrelid "
+                        + "AND i.indkey[0] = c.conkey[1])"))
+                .isEmpty();
+    }
+
+    @Test
+    void instantColumnsAreTimestamptz() {
+        assertThat(names("SELECT table_name || '.' || column_name FROM information_schema.columns "
+                        + "WHERE table_schema = 'daruma' AND table_name <> 'flyway_schema_history' "
+                        + "AND data_type = 'timestamp without time zone'"))
+                .isEmpty();
+        assertThat(names("SELECT table_name || '.' || column_name FROM information_schema.columns "
+                        + "WHERE table_schema = 'daruma' AND data_type = 'timestamp with time zone'"))
+                .containsExactlyInAnyOrder("players.created_at", "night_facts.recorded_at");
+    }
+
+    private List<String> names(String sql) {
+        return new JdbcTemplate(dataSource).queryForList(sql, String.class);
+    }
+}

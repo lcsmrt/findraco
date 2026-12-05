@@ -37,12 +37,19 @@ public final class McpClient {
 
     private final MockMvc mockMvc;
     private final String token;
+    private final String path;
     private String sessionId;
     private int nextId = 1;
 
     public McpClient(MockMvc mockMvc, String token) {
+        this(mockMvc, token, "/mcp");
+    }
+
+    /** A client of another MCP endpoint of the same application (Daruma's, at {@code /daruma/mcp}). */
+    public McpClient(MockMvc mockMvc, String token, String path) {
         this.mockMvc = mockMvc;
         this.token = token;
+        this.path = path;
     }
 
     /** An access token as the authorization server signs it, with the given audience and scope. */
@@ -69,7 +76,7 @@ public final class McpClient {
 
     /** The raw request, for the cases where the chain answers before MCP does. */
     public MockHttpServletRequestBuilder request(String body) {
-        MockHttpServletRequestBuilder request = post("/mcp")
+        MockHttpServletRequestBuilder request = post(path)
                 .header(HttpHeaders.AUTHORIZATION, "Bearer " + token)
                 .contentType(MediaType.APPLICATION_JSON)
                 .accept(MediaType.APPLICATION_JSON, MediaType.TEXT_EVENT_STREAM)
@@ -101,6 +108,11 @@ public final class McpClient {
     /** A tool call's result: {@code isError} and the text Claude reads, parsed when it is JSON. */
     public JsonNode callTool(String name, Map<String, Object> arguments) throws Exception {
         return call("tools/call", Map.of("name", name, "arguments", arguments)).path("result");
+    }
+
+    /** The whole JSON-RPC message a tool call answered, for the calls the server refuses with an {@code error}. */
+    public JsonNode callToolRaw(String name, Map<String, Object> arguments) throws Exception {
+        return call("tools/call", Map.of("name", name, "arguments", arguments));
     }
 
     /** The JSON a successful tool call returned. */

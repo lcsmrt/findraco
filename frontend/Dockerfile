@@ -9,6 +9,7 @@ ENV HUSKY=0
 COPY pnpm-workspace.yaml pnpm-lock.yaml package.json ./
 COPY backend/package.json backend/
 COPY frontend/package.json frontend/
+COPY daruma-web/package.json daruma-web/
 RUN pnpm install --frozen-lockfile --filter findraco-frontend...
 COPY frontend frontend
 RUN pnpm --filter findraco-frontend build

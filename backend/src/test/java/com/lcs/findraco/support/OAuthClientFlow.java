@@ -38,22 +38,38 @@ public final class OAuthClientFlow {
     private static final JsonMapper JSON = JsonMapper.builder().build();
 
     private final MockMvc mockMvc;
+    private final String resource;
+    private final String scope;
 
+    /** A client of findraco's own MCP resource. */
     public OAuthClientFlow(MockMvc mockMvc) {
+        this(mockMvc, RESOURCE, SCOPE);
+    }
+
+    /** A client of another resource, asking for the given space-separated scopes. */
+    public OAuthClientFlow(MockMvc mockMvc, String resource, String scope) {
         this.mockMvc = mockMvc;
+        this.resource = resource;
+        this.scope = scope;
     }
 
     /** The parameters of the authorization request Claude opens in the browser. */
     public static MultiValueMap<String, String> authorizeParams() {
+        return authorizeParams(RESOURCE, SCOPE);
+    }
+
+    public static MultiValueMap<String, String> authorizeParams(String resource, String scope) {
         MultiValueMap<String, String> params = new LinkedMultiValueMap<>();
         params.add("response_type", "code");
         params.add("client_id", CLIENT_ID);
         params.add("redirect_uri", REDIRECT_URI);
-        params.add("scope", SCOPE);
+        params.add("scope", scope);
         params.add("state", STATE);
         params.add("code_challenge", CODE_CHALLENGE);
         params.add("code_challenge_method", "S256");
-        params.add("resource", RESOURCE);
+        if (resource != null) {
+            params.add("resource", resource);
+        }
         return params;
     }
 
@@ -67,7 +83,8 @@ public final class OAuthClientFlow {
 
     /** Opens the authorization request anonymously, then posts the sign-in form; the session is signed in. */
     public MockHttpSession signIn(User user) throws Exception {
-        MvcResult redirectToLogin = mockMvc.perform(authorizeRequest()).andReturn();
+        MvcResult redirectToLogin = mockMvc.perform(authorizeRequest(authorizeParams(resource, scope)))
+                .andReturn();
         // The session the anonymous request opened holds the saved authorization request.
         MockHttpSession session = (MockHttpSession)
                 Objects.requireNonNull(redirectToLogin.getRequest().getSession(false), "the sign-in session");
@@ -83,7 +100,8 @@ public final class OAuthClientFlow {
 
     /** The {@code state} the consent page posts back, from the redirect to it. */
     public String consentState(MockHttpSession session) throws Exception {
-        String consent = mockMvc.perform(authorizeRequest().session(session))
+        String consent = mockMvc.perform(
+                        authorizeRequest(authorizeParams(resource, scope)).session(session))
                 .andReturn()
                 .getResponse()
                 .getRedirectedUrl();
@@ -96,7 +114,7 @@ public final class OAuthClientFlow {
                 .session(session)
                 .param("client_id", CLIENT_ID)
                 .param("state", state)
-                .param("scope", SCOPE)
+                .param("scope", scope.split(" "))
                 .param("consent_action", action));
     }
 
@@ -111,21 +129,37 @@ public final class OAuthClientFlow {
     }
 
     public ResultActions exchange(String code) throws Exception {
-        return mockMvc.perform(post("/oauth2/token")
-                .param("grant_type", "authorization_code")
-                .param("code", code)
-                .param("redirect_uri", REDIRECT_URI)
-                .param("client_id", CLIENT_ID)
-                .param("code_verifier", CODE_VERIFIER)
-                .param("resource", RESOURCE));
+        return exchange(code, resource);
+    }
+
+    /** The token request names {@code requestedResource} (none when null), whatever the authorization request named. */
+    public ResultActions exchange(String code, String requestedResource) throws Exception {
+        return mockMvc.perform(withResource(
+                post("/oauth2/token")
+                        .param("grant_type", "authorization_code")
+                        .param("code", code)
+                        .param("redirect_uri", REDIRECT_URI)
+                        .param("client_id", CLIENT_ID)
+                        .param("code_verifier", CODE_VERIFIER),
+                requestedResource));
     }
 
     public ResultActions refresh(String refreshToken, String clientId) throws Exception {
-        return mockMvc.perform(post("/oauth2/token")
-                .param("grant_type", "refresh_token")
-                .param("refresh_token", refreshToken)
-                .param("client_id", clientId)
-                .param("resource", RESOURCE));
+        return refresh(refreshToken, clientId, resource);
+    }
+
+    public ResultActions refresh(String refreshToken, String clientId, String requestedResource) throws Exception {
+        return mockMvc.perform(withResource(
+                post("/oauth2/token")
+                        .param("grant_type", "refresh_token")
+                        .param("refresh_token", refreshToken)
+                        .param("client_id", clientId),
+                requestedResource));
+    }
+
+    private static MockHttpServletRequestBuilder withResource(
+            MockHttpServletRequestBuilder request, String requestedResource) {
+        return requestedResource == null ? request : request.param("resource", requestedResource);
     }
 
     /** The token response of a full connection: sign in, allow, exchange. */

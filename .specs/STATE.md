@@ -242,6 +242,22 @@
 - **Date**: 2026-11-20
 - **Status**: active
 
+### AD-031
+- **Decision**: Daruma is a second product inside the findraco deployable: package root `com.lcs.daruma` with zero imports to or from `com.lcs.findraco` (ArchUnit), its own Postgres schema `daruma`, its own database role and its own Flyway history (`db/daruma`), and its own non-default DataSource and transaction manager (`@DarumaTransactional`).
+- **Reason**: the spec keeps the two products' data and code separable (a later split is a package move), and one deploy and one database host were chosen to keep v0 small (D1, design "Package layout"). Spike T0 (2026-12-03) confirmed the second DataSource and transaction manager coexist with findraco's JPA ones.
+- **Trade-off**: shared fate on deploy (a Daruma startup failure stops findraco); the split trigger is in design D1.
+- **Scope**: `backend` (`com.lcs.daruma`, `db/daruma`, `ArchitectureTest`), `docker-compose.yml`, ops script `backend/scripts/daruma-roles.sql`.
+- **Date**: 2026-12-03
+- **Status**: active
+
+### AD-032
+- **Decision**: The authorization server issues per-resource access tokens: a resource registry (`app.oauth.resources`, default `findraco`), the audience taken from the grant's stored `OAuth2AuthorizationRequest` (so refresh keeps it), `invalid_target` for an unknown or mismatched resource and `invalid_scope` for scopes outside the resource's set. First-party sessions carry an audience (`user_sessions.audience`: `findraco` or `daruma`) and a refresh never crosses audiences.
+- **Reason**: Claude must connect to Daruma's MCP and to findraco's with different audiences and scopes through one issuer, and the Daruma PWA signs in on its own host without a redirect to findraco (DARUMA-04). Spike T0 confirmed the customizer reads the stored request on code and refresh grants.
+- **Trade-off**: findraco's connector sees no change (default resource), but `auth` now knows a second resource.
+- **Scope**: `auth` (`AuthorizationServerConfig`, `CimdRegisteredClientRepository`, `SessionService`, `AccountSessionController`), `V36` migration.
+- **Date**: 2026-12-03
+- **Status**: active
+
 ## Handoff
 
 - **Run**: 2026-11-18/19. Design refactor plan: `.specs/project/DESIGN-PLAN.md` (owner answers, phases 0–7, R17 contacts). Phases 0 and 1 shipped: the stacked PRs #35–#39 merged into their bases, so #40 (`feat/neutral-movements` → `main`) carried them; merged 2026-11-20, deploy green, production at `1.0.0-beta.36` with V27–V29. Stack branches deleted locally and on GitHub (2026-11-22).

@@ -40,6 +40,24 @@ export const Ready: Story = {
   },
 };
 
+export const DarumaGrant: Story = {
+  args: { scope: "daruma.read daruma.write" },
+  play: async ({ canvas }) => {
+    await expect(
+      canvas.getByRole("heading", { level: 1, name: "Connect Claude to Daruma" }),
+    ).toBeVisible();
+    await expect(
+      canvas.getByText("Read your Daruma character and your week"),
+    ).toBeVisible();
+    await expect(
+      canvas.getByText("Record nights and mark folgas"),
+    ).toBeVisible();
+    await expect(
+      canvas.queryByText("Read your plans, categories and transactions"),
+    ).toBeNull();
+  },
+};
+
 export const UnknownClient: Story = {
   args: { client: undefined },
   play: async ({ canvas }) => {

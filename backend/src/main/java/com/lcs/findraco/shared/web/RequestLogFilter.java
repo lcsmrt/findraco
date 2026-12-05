@@ -12,6 +12,9 @@ import org.slf4j.LoggerFactory;
 import org.springframework.core.Ordered;
 import org.springframework.core.annotation.Order;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.core.context.SecurityContext;
+import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
+import org.springframework.security.web.context.RequestAttributeSecurityContextRepository;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 import org.springframework.web.servlet.HandlerMapping;
@@ -57,9 +60,23 @@ public class RequestLogFilter extends OncePerRequestFilter {
         return pattern != null ? pattern : NONE;
     }
 
+    /**
+     * The user the authentication filter set, else the subject of a verified bearer token (the resource servers
+     * authenticate without setting the attribute). The security filters clear the context before this filter's
+     * {@code finally} runs, so the token is read from the request attribute where the chain saved the context.
+     */
     private static Object userId(HttpServletRequest request) {
         Object userId = request.getAttribute(USER_ID_ATTRIBUTE);
-        return userId != null ? userId : NONE;
+        if (userId != null) {
+            return userId;
+        }
+        if (request.getAttribute(RequestAttributeSecurityContextRepository.DEFAULT_REQUEST_ATTR_NAME)
+                        instanceof SecurityContext context
+                && context.getAuthentication() instanceof JwtAuthenticationToken token
+                && token.getToken().getSubject() != null) {
+            return token.getToken().getSubject();
+        }
+        return NONE;
     }
 
     private static Object planId(HttpServletRequest request) {

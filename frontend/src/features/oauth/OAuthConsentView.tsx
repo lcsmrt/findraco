@@ -4,6 +4,7 @@ import { Button } from "@/components/button/base/Button";
 import { Spinner } from "@/components/spinner/base/Spinner";
 import { Text } from "@/components/typography/base/Text";
 import { useTranslation } from "react-i18next";
+import { consentGrant } from "./utils/consentGrant";
 
 type OAuthConsentViewProps = {
   isLoading: boolean;
@@ -28,6 +29,7 @@ export function OAuthConsentView({
   csrfToken,
 }: OAuthConsentViewProps) {
   const { t } = useTranslation();
+  const { product, bullets } = consentGrant(scope);
 
   if (isLoading) {
     return (
@@ -48,8 +50,10 @@ export function OAuthConsentView({
 
   return (
     <AuthCard
-      title={t("oauth.consent.title", { name: client.name })}
-      description={t("oauth.consent.description", { name: client.name })}
+      title={t(product === "daruma" ? "oauth.consent.titleDaruma" : "oauth.consent.title", { name: client.name })}
+      description={t(product === "daruma" ? "oauth.consent.descriptionDaruma" : "oauth.consent.description", {
+        name: client.name,
+      })}
     >
       <form
         method="post"
@@ -58,17 +62,23 @@ export function OAuthConsentView({
       >
         <input type="hidden" name="client_id" value={clientId} />
         <input type="hidden" name="state" value={state} />
-        <input type="hidden" name="scope" value={scope} />
+        {/* One field per scope: the authorization server reads each value as a whole scope, so a single
+            space-separated value never matches and the consent page comes back instead of the redirect. */}
+        {scope
+          .split(/\s+/)
+          .filter(Boolean)
+          .map((name) => (
+            <input key={name} type="hidden" name="scope" value={name} />
+          ))}
         <input type="hidden" name="_csrf" value={csrfToken} />
         <div className="flex flex-col gap-2">
           <Text variant="label">{t("oauth.consent.canDo")}</Text>
           <ul className="list-disc pl-5">
-            <li>
-              <Text>{t("oauth.consent.readPlans")}</Text>
-            </li>
-            <li>
-              <Text>{t("oauth.consent.writeTransactions")}</Text>
-            </li>
+            {bullets.map((bullet) => (
+              <li key={bullet}>
+                <Text>{t(bullet)}</Text>
+              </li>
+            ))}
           </ul>
           <Text variant="secondary">
             {t("oauth.consent.redirectsTo", { host: client.redirectHost })}
