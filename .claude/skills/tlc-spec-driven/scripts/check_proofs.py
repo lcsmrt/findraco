@@ -20,6 +20,22 @@ was renamed, reads `no test ran` instead of a green exit code. Commands run one 
 once, with no timeout: a run's own parallelism is whatever the project configured for it. On
 Windows they run in Git for Windows' bash, because proofs are written for a POSIX shell.
 
+Two things make a lone Maven proof cheaper without proving less, and both stay inside the same
+rule (a selected test that is not seen passing is `no test ran` or `fail`, never a pass):
+
+  - Fresh reports. A lone `mvnw test -Dtest=...` or `mvnw verify -Dit.test=...` proof (`Class`,
+    `Class#method`, `Class#m1+m2`, comma lists; no wildcards, no `-pl`/`-f`) is first looked up in
+    the JUnit XML the build already left in `<module>/target/surefire-reports` (`failsafe-reports`
+    for `verify`). A report counts only when the git tree is clean and the report file is newer than
+    every tracked file of the module (`git ls-files`, `target/` excluded), so an edit or a branch
+    switch voids it. Every selected test must be there and passed: the row reads `pass (report)`;
+    a failed one reads `fail (report)`; a test the reports do not have is run, not assumed.
+  - Grouped runs. The proofs left over that are such Maven selections, with the same directory,
+    environment, goal and flags, run in one invocation with the union of their selections; each is
+    then judged from the reports that run wrote. When that run left no report for a proof and
+    exited non-zero (a build failure), the proof runs alone, so one broken test hides no other.
+  Anything else (not Maven, not parseable) runs alone, as written.
+
 Usage:
   python3 <skill-dir>/scripts/check_proofs.py <feature> [--root DIR]
 
@@ -30,9 +46,11 @@ Writes .specs/features/<feature>/proofs.md. Exit 0 every proof passed on a clean
 import argparse
 import os
 import re
+import shlex
 import shutil
 import subprocess
 import sys
+import xml.etree.ElementTree as ET
 
 from lean_config import RUN_PROOF_RE, RUN_RE, checks_file
 
@@ -163,6 +181,155 @@ def cell(text, width=110):
     return text.replace("|", "/").replace("`", "")[:width]
 
 
+# ---- Maven selections judged from JUnit XML reports -------------------------------------------
+
+MVN_RE = re.compile(r"^(?:cd\s+(\S+)\s*&&\s*)?((?:[A-Za-z_]\w*=\S+\s+)*)((?:\./)?mvnw?)\s+(.+)$")
+SELECT_FLAG = {"test": "-Dtest=", "verify": "-Dit.test="}
+REPORT_DIR = {"test": "surefire-reports", "verify": "failsafe-reports"}
+UNSUPPORTED_FLAGS = ("-pl", "--projects", "-f", "--file", "-rf", "-am", "-amd", "-T")
+
+
+def parse_selection(value):
+    """{class: set of methods, or None for the whole class} from `A,B#m1+m2`, or None if it uses
+    anything else (wildcards, exclusions, packages as paths, parameter indexes)."""
+    sel = {}
+    for item in value.split(","):
+        cls, _, methods = item.strip().partition("#")
+        if not re.fullmatch(r"[A-Za-z_][\w$.]*", cls) or cls.endswith(".java"):
+            return None
+        ms = [m for m in methods.split("+") if m] if methods else None
+        if methods and (not ms or any(not re.fullmatch(r"[A-Za-z_]\w*", m) for m in ms)):
+            return None
+        if cls in sel and (sel[cls] is None or ms is None):
+            sel[cls] = None
+        else:
+            sel[cls] = (sel.get(cls) or set()) | set(ms) if ms else None
+    return sel or None
+
+
+def parse_maven(proof):
+    """A lone Maven `test`/`verify` selection as a dict, or None when it is anything else."""
+    m = MVN_RE.match(proof)
+    if not m:
+        return None
+    try:
+        tokens = shlex.split(m.group(4))
+    except ValueError:
+        return None
+    goals = [t for t in tokens if not t.startswith("-")]
+    if len(goals) != 1 or goals[0] not in SELECT_FLAG or any(t in UNSUPPORTED_FLAGS for t in tokens):
+        return None
+    goal, flag = goals[0], SELECT_FLAG[goals[0]]
+    at = [i for i, t in enumerate(tokens) if t.startswith(flag)]
+    if len(at) != 1:
+        return None
+    sel = parse_selection(tokens[at[0]][len(flag):])
+    if sel is None:
+        return None
+    rest = tuple(t for i, t in enumerate(tokens) if i != at[0])
+    return {"dir": m.group(1) or ".", "env": m.group(2), "tool": m.group(3), "goal": goal,
+            "rest": rest, "sel": sel, "flag": flag, "tokens": tokens, "at": at[0]}
+
+
+def union_command(parsed, members):
+    """One command running the union of the members' selections, flags and order as the first wrote them."""
+    union = {}
+    for sel in members:
+        for cls, ms in sel.items():
+            if cls in union and (union[cls] is None or ms is None):
+                union[cls] = None
+            else:
+                union[cls] = (union.get(cls) or set()) | (ms or set()) if ms else None
+    value = ",".join(c if ms is None else f"{c}#{'+'.join(sorted(ms))}" for c, ms in union.items())
+    tokens = [parsed["flag"] + value if i == parsed["at"] else t for i, t in enumerate(parsed["tokens"])]
+    cd = f"cd {parsed['dir']} && " if parsed["dir"] != "." else ""
+    return f"{cd}{parsed['env']}{parsed['tool']} {shlex.join(tokens)}"
+
+
+def newest_source(root, module, cache):
+    """Newest mtime among the tracked files under `module`, `target/` excluded (None if unknown)."""
+    if module not in cache:
+        p = subprocess.run(["git", "ls-files", "-z", "--", module], cwd=root, capture_output=True)
+        newest = None
+        if p.returncode == 0:
+            base = os.path.normpath(module)
+            for rel in p.stdout.decode("utf-8", "replace").split("\0"):
+                inside = os.path.relpath(rel, base) if rel else ""
+                if not rel or inside.split(os.sep)[0] == "target":
+                    continue
+                try:
+                    t = os.path.getmtime(os.path.join(root, rel))
+                except OSError:
+                    continue
+                newest = t if newest is None else max(newest, t)
+        cache[module] = newest
+    return cache[module]
+
+
+def read_reports(directory):
+    """[(path, mtime, [(classname, name, status)])] for each TEST-*.xml in `directory`."""
+    out = []
+    if not os.path.isdir(directory):
+        return out
+    for name in sorted(os.listdir(directory)):
+        if not (name.startswith("TEST-") and name.endswith(".xml")):
+            continue
+        path = os.path.join(directory, name)
+        try:
+            tree = ET.parse(path)
+            mtime = os.path.getmtime(path)
+        except (ET.ParseError, OSError):
+            continue
+        cases = []
+        for tc in tree.getroot().iter("testcase"):
+            status = "passed"
+            if tc.find("failure") is not None or tc.find("error") is not None:
+                status = "failed"
+            elif tc.find("skipped") is not None:
+                status = "skipped"
+            cases.append((tc.get("classname") or "", tc.get("name") or "", status))
+        out.append((path, mtime, cases))
+    return out
+
+
+def class_matches(classname, wanted):
+    if "." in wanted:
+        return classname == wanted or classname.startswith(wanted + "$")
+    return classname.split(".")[-1].split("$")[0] == wanted
+
+
+def method_matches(name, method):
+    return name == method or name.startswith((method + "(", method + "["))
+
+
+def judge_reports(parsed, root, cache):
+    """'pass', 'fail', or None (cannot be judged from fresh reports: missing, stale or unseen)."""
+    newest = newest_source(root, parsed["dir"], cache)
+    if newest is None:
+        return None
+    reports = read_reports(os.path.join(root, parsed["dir"], "target", REPORT_DIR[parsed["goal"]]))
+    verdict = "pass"
+    for cls, methods in parsed["sel"].items():
+        seen = []
+        for path, mtime, cases in reports:
+            hit = [c for c in cases if class_matches(c[0], cls)]
+            if methods is not None:
+                hit = [c for c in hit if any(method_matches(c[1], m) for m in methods)]
+            if hit:
+                if mtime <= newest:
+                    return None  # a report this proof relies on is older than the sources
+                seen += hit
+        if methods is not None:
+            for m in methods:
+                if not any(method_matches(c[1], m) for c in seen):
+                    return None
+        if not any(c[2] != "skipped" for c in seen):
+            return None
+        if any(c[2] == "failed" for c in seen):
+            verdict = "fail"
+    return verdict
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[1])
     ap.add_argument("feature")
@@ -186,11 +353,49 @@ def main(argv=None):
                 used_runs.append(m.group(1))
             elif not m and proof and not proof.lower().startswith(("browser", "walk")) and proof not in lone:
                 lone.append(proof)
-    results = {}  # command -> (exit code, output)
+    results = {}  # command -> (exit code, output), for every command that ran
+    ran = []      # lone commands in the order they ran, for the Output section
+    verdicts = {}  # lone proof -> result text, when it was judged from reports
     for name in used_runs:
         results.setdefault(runs[name], run(root, runs[name], bash))
+
+    parsed = {p: parse_maven(p) for p in lone}
+    parsed = {p: v for p, v in parsed.items() if v}
+    clean, cache = not dirty_paths(root), {}
+    pending = []
     for proof in lone:
-        results.setdefault(proof, run(root, proof, bash))
+        v = judge_reports(parsed[proof], root, cache) if clean and proof in parsed else None
+        if v:
+            verdicts[proof] = "pass (report)" if v == "pass" else "**fail** (report)"
+        else:
+            pending.append(proof)
+    def shape(proof):
+        q = parsed[proof]
+        return (q["dir"], q["env"], q["tool"], q["goal"], q["rest"])
+
+    groups = {}
+    for proof in pending:
+        if proof in parsed:
+            groups.setdefault(shape(proof), []).append(proof)
+    alone = [p for p in pending if p not in parsed or len(groups[shape(p)]) < 2]
+    for members in groups.values():
+        if len(members) < 2:
+            continue
+        cmd = union_command(parsed[members[0]], [parsed[p]["sel"] for p in members])
+        results[cmd] = run(root, cmd, bash)
+        ran.append(cmd)
+        for proof in members:
+            v = judge_reports(parsed[proof], root, cache)
+            if v:
+                verdicts[proof] = "pass" if v == "pass" else "**fail**"
+            elif results[cmd][0] == 0:
+                verdicts[proof] = "**no test ran**"
+            else:
+                alone.append(proof)  # the grouped run left nothing for it: run it by itself
+    for proof in alone:
+        results[proof] = run(root, proof, bash)
+        ran.append(proof)
+        verdicts[proof] = "**fail**" if results[proof][0] else "pass"
 
     rows = []
     for cid, proofs in checks:
@@ -218,8 +423,8 @@ def main(argv=None):
                     code, output = results[runs[m.group(1)]]
                     if not sees(output, _unquote(m.group(2))):
                         result = "**fail**" if code else "**no test ran**"
-            elif results[proof][0]:
-                result = "**fail**"
+            else:
+                result = verdicts[proof]
             rows.append((cid, proof, result))
 
     for name in used_runs:
@@ -246,7 +451,7 @@ def main(argv=None):
         for name in used_runs:
             code, output = results[runs[name]]
             out += [f"`Run {name}` - exit {code}", "", "```", *tail(output), "```", ""]
-        for proof in lone:
+        for proof in ran:
             code, output = results[proof]
             out += [f"`{cell(proof)}` - exit {code}", "", "```", *tail(output), "```", ""]
     with open(os.path.join(fdir, "proofs.md"), "w", encoding="utf-8") as f:
