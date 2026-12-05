@@ -62,7 +62,14 @@ export function OAuthConsentView({
       >
         <input type="hidden" name="client_id" value={clientId} />
         <input type="hidden" name="state" value={state} />
-        <input type="hidden" name="scope" value={scope} />
+        {/* One field per scope: the authorization server reads each value as a whole scope, so a single
+            space-separated value never matches and the consent page comes back instead of the redirect. */}
+        {scope
+          .split(/\s+/)
+          .filter(Boolean)
+          .map((name) => (
+            <input key={name} type="hidden" name="scope" value={name} />
+          ))}
         <input type="hidden" name="_csrf" value={csrfToken} />
         <div className="flex flex-col gap-2">
           <Text variant="label">{t("oauth.consent.canDo")}</Text>
