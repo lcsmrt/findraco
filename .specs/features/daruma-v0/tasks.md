@@ -758,7 +758,7 @@ Proof: run daruma | ✓ CharacterPage > shows the nights without a record and th
 The feature's live state, written as it happens - a compaction gives no warning.
 
 **Settled mid-build:** none
-**Dispatched:** B1 (T0) done (a154457a); B2 (T1-T6) done (7ab02824); B3 (T7-T12) done (12a8f83e); B4 (T13-T20) done (see git log); Verifier - 2026-12-04 - opus (diff 6f4b0535..HEAD)
+**Dispatched:** B1 (T0) done (a154457a); B2 (T1-T6) done (7ab02824); B3 (T7-T12) done (12a8f83e); B4 (T13-T20) done (see git log); Verifier round 1 done: FAIL, F1-F6 (verification.md); fix round 1 - 2026-12-04 - sonnet worker
 **Walked:** 2026-12-04 - Lucas, on his phone, at https://daruma.lcsmrt.com (deployed from this branch on the new VPS): signed in and saw the character screen. His reaction is in `.specs/features/daruma-visual/context.md`. Claude connector (M4) not yet walked.
 
 ---
