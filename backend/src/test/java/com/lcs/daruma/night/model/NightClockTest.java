@@ -88,6 +88,28 @@ class NightClockTest {
     }
 
     @Test
+    void theLastMinuteOfTheDeadlineStillCountsAndTuesdayBeginsClosed() {
+        LocalDate fridayNight = day("2026-12-11");
+        Instant mondayAt2359And30 =
+                ZonedDateTime.of(2026, 12, 14, 23, 59, 30, 0, SAO_PAULO).toInstant();
+        Instant mondayAt2359And59 = ZonedDateTime.of(2026, 12, 14, 23, 59, 59, 999_000_000, SAO_PAULO)
+                .toInstant();
+        Instant tuesdayAtMidnight =
+                ZonedDateTime.of(2026, 12, 15, 0, 0, 0, 0, SAO_PAULO).toInstant();
+
+        assertThat(new NightClock(mondayAt2359And30, SAO_PAULO).weekClosed(fridayNight))
+                .isFalse();
+        assertThat(new NightClock(mondayAt2359And30, SAO_PAULO).recordOpen(fridayNight))
+                .isTrue();
+        assertThat(new NightClock(mondayAt2359And59, SAO_PAULO).recordOpen(fridayNight))
+                .isTrue();
+        assertThat(new NightClock(tuesdayAtMidnight, SAO_PAULO).weekClosed(fridayNight))
+                .isTrue();
+        assertThat(new NightClock(tuesdayAtMidnight, SAO_PAULO).recordOpen(fridayNight))
+                .isFalse();
+    }
+
+    @Test
     void weekRunsMondayThroughSundayByNightDate() {
         assertThat(NightClock.weekOf(day("2026-12-07"))).isEqualTo(day("2026-12-07"));
         assertThat(NightClock.weekOf(day("2026-12-13"))).isEqualTo(day("2026-12-07"));

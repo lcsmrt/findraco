@@ -57,8 +57,14 @@ public record NightClock(Instant now, ZoneId zone) {
         return hasStarted(night) && !weekClosed(night);
     }
 
+    /** The week stays open through the whole minute 23:59 of that Monday and closes when Tuesday begins. */
     public boolean weekClosed(LocalDate night) {
-        return now.isAfter(recordDeadline(night).toInstant());
+        Instant closesAt = recordDeadline(night)
+                .toLocalDate()
+                .plusDays(1)
+                .atStartOfDay(zone)
+                .toInstant();
+        return !now.isBefore(closesAt);
     }
 
     private ZonedDateTime at(LocalDate date, LocalTime time) {

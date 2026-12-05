@@ -280,13 +280,16 @@ class NightRecordIT extends AbstractDarumaIT {
         record(REF, command(night(5), NightResult.FIZ), at("2026-11-30T23:59:00"));
         record(REF, command(night(6), NightResult.FALHEI), at("2026-11-30T23:59:00"));
         assertThat(rows("")).isEqualTo(3);
+        // The whole minute counts: 23:59:30 is accepted, and Tuesday's first instant is refused.
+        record(REF, command(night(4), NightResult.FIZ), at("2026-11-30T23:59:30"));
+        assertThat(rows("")).isEqualTo(4);
 
-        assertThatThrownBy(() -> record(REF, command(night(4), NightResult.FIZ), at("2026-12-01T00:00:00")))
+        assertThatThrownBy(() -> record(REF, command(night(4), NightResult.FALHEI), at("2026-12-01T00:00:00")))
                 .isInstanceOf(NightExceptions.RecordWindowClosedException.class)
                 .hasMessage("O prazo dessa noite acabou.");
         assertThatThrownBy(() -> record(REF, command(night(6), NightResult.FIZ), at("2026-12-01T00:00:00")))
                 .isInstanceOf(NightExceptions.RecordWindowClosedException.class);
-        assertThat(rows("")).isEqualTo(3);
+        assertThat(rows("")).isEqualTo(4);
         assertThat(sheet(REF, at("2026-12-01T08:00:00")).score().week().start()).isEqualTo(LocalDate.of(2026, 11, 30));
     }
 
