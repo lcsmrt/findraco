@@ -5,6 +5,8 @@
 
 CREATE ROLE daruma LOGIN PASSWORD :'daruma_password';
 CREATE SCHEMA daruma AUTHORIZATION daruma;
+-- A database that revokes CONNECT from PUBLIC (one database per app) would otherwise refuse role daruma.
+SELECT format('GRANT CONNECT ON DATABASE %I TO daruma', current_database()) \gexec
 -- The default PUBLIC USAGE on schema public would otherwise let role daruma read findraco's tables.
 REVOKE ALL ON SCHEMA public FROM PUBLIC;
 GRANT USAGE, CREATE ON SCHEMA public TO :"findraco_role";
