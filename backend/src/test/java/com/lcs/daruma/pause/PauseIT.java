@@ -4,7 +4,11 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.lcs.daruma.night.model.NightClock;
+import com.lcs.daruma.night.model.NightResult;
+import com.lcs.daruma.night.model.NightSource;
 import com.lcs.daruma.night.model.PlayerZones;
+import com.lcs.daruma.night.model.RecordNightCommand;
+import com.lcs.daruma.night.service.NightService;
 import com.lcs.daruma.pause.exception.PauseExceptions;
 import com.lcs.daruma.pause.response.CancelPauseResponse;
 import com.lcs.daruma.pause.response.PauseResponse;
@@ -36,6 +40,9 @@ class PauseIT extends AbstractDarumaIT {
 
     @Autowired
     private ScoreService scoreService;
+
+    @Autowired
+    private NightService nightService;
 
     @Autowired
     private Clock clock;
@@ -147,6 +154,37 @@ class PauseIT extends AbstractDarumaIT {
                         .query(LocalDate.class)
                         .single())
                 .isEqualTo(LocalDate.of(2026, 11, 25));
+    }
+
+    @Test
+    void aLevelReachedThroughAPauseSurvivesCancellingIt() {
+        for (int night = 0; night < 4; night++) {
+            LocalDate date = LocalDate.of(2026, 11, 23).plusDays(night);
+            nightService.record(
+                    REF,
+                    new RecordNightCommand(date, NightResult.FIZ, null, SAO_PAULO, NightSource.MCP),
+                    at(date + "T21:00:00"));
+        }
+        Instant friday = at("2026-11-27T12:00:00");
+        assertThat(scoreService.sheet(REF, SAO_PAULO.getId(), friday).score().level())
+                .isEqualTo(1);
+
+        // Two paused nights scale the goal to 4, which Mon-Thu already meet: +30 XP, 70 in all, level 2.
+        PauseResponse planned = pauseService.plan(REF, LocalDate.of(2026, 11, 28), LocalDate.of(2026, 11, 29), friday);
+        assertThat(scoreService.sheet(REF, SAO_PAULO.getId(), friday).score().level())
+                .isEqualTo(2);
+
+        // Cancelling takes the +30 back (40 XP), but the level reached is kept, on the sheet and in the floor.
+        Instant later = at("2026-11-27T13:00:00");
+        pauseService.cancel(REF, planned.id(), later);
+        var after = scoreService.sheet(REF, SAO_PAULO.getId(), later).score();
+        assertThat(after.xp()).isEqualTo(40);
+        assertThat(after.level()).isEqualTo(2);
+        assertThat(darumaJdbc
+                        .sql("SELECT max_level FROM players")
+                        .query(Integer.class)
+                        .single())
+                .isEqualTo(2);
     }
 
     @Test

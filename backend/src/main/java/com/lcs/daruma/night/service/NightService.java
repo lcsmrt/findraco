@@ -101,7 +101,9 @@ public class NightService {
         after.add(new NightFact(id, night, command.result(), now));
         CharacterSheet afterSheet = scores.sheetOf(after, pauseRanges, zone, now, player.maxLevel());
 
-        players.raiseMaxLevel(player.id(), afterSheet.score().level());
+        players.raiseMaxLevel(
+                player.id(),
+                Math.max(beforeSheet.score().level(), afterSheet.score().level()));
         if (requested != null && !requested.equals(player.zone())) {
             players.updateZone(player.id(), requested);
         }
@@ -143,6 +145,9 @@ public class NightService {
         List<NightFact> after = new ArrayList<>(before);
         after.add(new NightFact(id, night, NightResult.REMOVIDA, now));
         CharacterSheet afterSheet = scores.sheetOf(after, pauseRanges, folga.zone(), now, player.maxLevel());
+        players.raiseMaxLevel(
+                player.id(),
+                Math.max(beforeSheet.score().level(), afterSheet.score().level()));
         return RecordNightResponse.from(
                 night,
                 NightResult.REMOVIDA,
