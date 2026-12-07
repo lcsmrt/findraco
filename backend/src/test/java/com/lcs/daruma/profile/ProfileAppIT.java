@@ -7,9 +7,11 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import com.lcs.daruma.night.model.NightClock;
 import com.lcs.daruma.profile.controller.ProfileRoutes;
 import com.lcs.daruma.support.AbstractDarumaIT;
 import java.time.LocalDate;
+import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpStatus;
@@ -196,5 +198,90 @@ class ProfileAppIT extends AbstractDarumaIT {
                 .andExpect(status().isBadRequest());
 
         assertThat(count("player_profile")).isZero();
+    }
+
+    private ResultActions putTargets(String json) throws Exception {
+        return mockMvc.perform(put(ProfileRoutes.TARGETS)
+                .with(asPlayer(PLAYER))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(json));
+    }
+
+    private List<Map<String, Object>> settingsRows() {
+        return darumaJdbc
+                .sql("SELECT effective_from::text AS effective_from, training_per_week::text AS training, "
+                        + "reading_days_per_week::text AS reading, wake_mon::text AS wake_mon, "
+                        + "wake_tue::text AS wake_tue, wake_wed::text AS wake_wed "
+                        + "FROM player_settings ORDER BY effective_from")
+                .query()
+                .listOfRows();
+    }
+
+    @Test
+    void putTargetsStoresARowFromMondayCopyingTheRest() throws Exception {
+        LocalDate monday = NightClock.weekOf(gameToday());
+        mcpClient(PLAYER, READ_WRITE)
+                .callJson(
+                        "configurar_metas",
+                        Map.of(
+                                "treinos_semana",
+                                4,
+                                "dias_leitura_semana",
+                                6,
+                                "despertar",
+                                Map.of("seg", "07:00"),
+                                "a_partir_de",
+                                monday.minusDays(14).toString()));
+
+        putTargets("{\"trainingPerWeek\":5}")
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.effectiveFrom").value(monday.toString()))
+                .andExpect(jsonPath("$.trainingPerWeek").value(5))
+                .andExpect(jsonPath("$.readingDaysPerWeek").value(6));
+
+        List<Map<String, Object>> rows = settingsRows();
+        assertThat(rows).hasSize(2);
+        assertThat(rows.get(0))
+                .containsEntry("effective_from", monday.minusDays(14).toString())
+                .containsEntry("training", "4");
+        assertThat(rows.get(1))
+                .containsEntry("effective_from", monday.toString())
+                .containsEntry("training", "5")
+                .containsEntry("reading", "6")
+                .containsEntry("wake_mon", "07:00:00");
+    }
+
+    @Test
+    void targetsOutOfRangeAreRefused() throws Exception {
+        for (String body : List.of(
+                "{\"trainingPerWeek\":0}",
+                "{\"trainingPerWeek\":8}",
+                "{\"readingDaysPerWeek\":0}",
+                "{\"readingDaysPerWeek\":8}")) {
+            putTargets(body).andExpect(problem(HttpStatus.UNPROCESSABLE_CONTENT, "validation-failed"));
+        }
+
+        assertThat(count("player_settings")).isZero();
+    }
+
+    @Test
+    void aNullWakeTimeClearsThatDay() throws Exception {
+        LocalDate monday = NightClock.weekOf(gameToday());
+        mcpClient(PLAYER, READ_WRITE)
+                .callJson(
+                        "configurar_metas",
+                        Map.of(
+                                "despertar",
+                                Map.of("seg", "07:00", "ter", "06:00"),
+                                "a_partir_de",
+                                monday.minusDays(7).toString()));
+
+        putTargets("{\"wake\":{\"MONDAY\":null,\"WEDNESDAY\":\"06:45\"}}").andExpect(status().isOk());
+
+        Map<String, Object> newest = settingsRows().getLast();
+        assertThat(newest)
+                .containsEntry("wake_mon", null)
+                .containsEntry("wake_tue", "06:00:00")
+                .containsEntry("wake_wed", "06:45:00");
     }
 }

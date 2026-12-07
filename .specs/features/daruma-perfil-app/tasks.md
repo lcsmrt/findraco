@@ -120,10 +120,10 @@ T6 → T7 → T8 → T9 → T10 → T11
 
 **Done when**:
 
-- [ ] C8-C10 pass
-- [ ] `daruma-openapi.json` regenerated
-- [ ] Gate check passes: the quick backend gate
-- [ ] Test count: 10 tests in `ProfileAppIT`
+- [x] C8-C10 pass
+- [x] `daruma-openapi.json` regenerated
+- [x] Gate check passes: the quick backend gate
+- [x] Test count: 10 tests in `ProfileAppIT`
 
 **Tests**: integration
 **Gate**: quick

@@ -2,10 +2,13 @@ package com.lcs.daruma.profile.controller;
 
 import com.lcs.daruma.night.model.PlayerZones;
 import com.lcs.daruma.profile.model.Animal;
+import com.lcs.daruma.profile.model.TargetsCommand;
 import com.lcs.daruma.profile.request.UpdateCompanionRequest;
 import com.lcs.daruma.profile.request.UpdateProfileRequest;
+import com.lcs.daruma.profile.request.UpdateTargetsRequest;
 import com.lcs.daruma.profile.response.ProfileDetailResponse;
 import com.lcs.daruma.profile.response.ProfileResponse;
+import com.lcs.daruma.profile.response.TargetsResponse;
 import com.lcs.daruma.profile.service.ProfileReadService;
 import com.lcs.daruma.profile.service.ProfileService;
 import com.lcs.daruma.shared.security.CurrentPlayer;
@@ -14,6 +17,10 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import java.time.Clock;
+import java.time.DayOfWeek;
+import java.time.LocalTime;
+import java.util.EnumMap;
+import java.util.Map;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PutMapping;
@@ -55,6 +62,23 @@ public class ProfileController {
                 request.birthDate(),
                 request.sex(),
                 null,
+                PlayerZones.parse(timeZone).orElse(null),
+                clock.instant()));
+    }
+
+    @Operation(summary = "Saves the targets from this week's Monday; only what is sent changes")
+    @PutMapping(ProfileRoutes.TARGETS)
+    public ResponseEntity<TargetsResponse> updateTargets(
+            @RequestBody @Valid UpdateTargetsRequest request,
+            @RequestHeader(name = PlayerZones.HEADER, required = false) String timeZone,
+            @CurrentPlayer PlayerRef player) {
+        Map<DayOfWeek, LocalTime> wake = new EnumMap<>(DayOfWeek.class);
+        if (request.wake() != null) {
+            wake.putAll(request.wake());
+        }
+        return ResponseEntity.ok(profileService.setTargets(
+                player,
+                new TargetsCommand(null, request.trainingPerWeek(), request.readingDaysPerWeek(), wake),
                 PlayerZones.parse(timeZone).orElse(null),
                 clock.instant()));
     }

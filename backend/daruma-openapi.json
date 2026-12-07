@@ -894,6 +894,30 @@
         },
         "type" : "object"
       },
+      "TargetsResponse" : {
+        "properties" : {
+          "effectiveFrom" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "readingDaysPerWeek" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "trainingPerWeek" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "wake" : {
+            "additionalProperties" : {
+              "format" : "time-local",
+              "type" : "string"
+            },
+            "type" : "object"
+          }
+        },
+        "type" : "object"
+      },
       "TodayNightResponse" : {
         "properties" : {
           "good" : {
@@ -1022,6 +1046,30 @@
           },
           "sex" : {
             "$ref" : "#/components/schemas/Sex"
+          }
+        },
+        "type" : "object"
+      },
+      "UpdateTargetsRequest" : {
+        "properties" : {
+          "readingDaysPerWeek" : {
+            "format" : "int32",
+            "maximum" : 7,
+            "minimum" : 1,
+            "type" : "integer"
+          },
+          "trainingPerWeek" : {
+            "format" : "int32",
+            "maximum" : 7,
+            "minimum" : 1,
+            "type" : "integer"
+          },
+          "wake" : {
+            "additionalProperties" : {
+              "format" : "time-local",
+              "type" : "string"
+            },
+            "type" : "object"
           }
         },
         "type" : "object"
@@ -1539,6 +1587,43 @@
           }
         },
         "summary" : "Chooses the companion: cat or dog",
+        "tags" : [ "Profile" ]
+      }
+    },
+    "/api/daruma/profile/targets" : {
+      "put" : {
+        "operationId" : "updateTargets",
+        "parameters" : [ {
+          "in" : "header",
+          "name" : "Time-Zone",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/UpdateTargetsRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TargetsResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Saves the targets from this week's Monday; only what is sent changes",
         "tags" : [ "Profile" ]
       }
     },
