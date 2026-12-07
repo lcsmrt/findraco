@@ -173,8 +173,8 @@ T21 → T22 → T23 → T24 → T25 → T26 → T27 → T28
 
 **Done when**:
 
-- [ ] `StatusEngineTest`: C19, C20, C26, C35, C36, C37, C38, C39, C42, C43 (the spec's Energia example 16 → 28 is one case)
-- [ ] Gate check passes
+- [x] `StatusEngineTest`: C19, C20, C26, C35, C36, C37, C38, C39, C42, C43 (the spec's Energia example 16 → 28 is one case)
+- [x] Gate check passes
 
 **Tests**: unit
 **Gate**: quick
