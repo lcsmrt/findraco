@@ -1,6 +1,7 @@
 package com.lcs.daruma.checkin.controller;
 
 import com.lcs.daruma.checkin.model.RecordCheckinCommand;
+import com.lcs.daruma.checkin.model.SleepQualityScale;
 import com.lcs.daruma.checkin.model.StillAnswer;
 import com.lcs.daruma.checkin.request.RecordCheckinRequest;
 import com.lcs.daruma.checkin.response.CheckinResponse;
@@ -44,7 +45,7 @@ public class CheckinController {
                 player,
                 new RecordCheckinCommand(
                         request.day(),
-                        request.sleepQuality(),
+                        SleepQualityScale.toStored(request.sleepQuality()),
                         request.stress(),
                         request.fatigue(),
                         request.soreness(),

@@ -93,9 +93,9 @@ public final class DarumaNarration {
 
     /** A check-in stored for its day. */
     public static String checkin(CheckinResponse checkin) {
-        return "Check-in de " + dayAndMonth(checkin.day()) + " registrado: sono " + checkin.sleepQuality()
-                + ", estresse " + checkin.stress() + ", fadiga " + checkin.fatigue() + ", dor " + checkin.soreness()
-                + " (1 é muito bem, 7 é péssimo).";
+        return "Check-in de " + dayAndMonth(checkin.day()) + " registrado: qualidade do sono "
+                + checkin.sleepQuality() + " de 7 (7 é muito bem), estresse " + checkin.stress() + ", fadiga "
+                + checkin.fatigue() + ", dor " + checkin.soreness() + " (7 é o máximo).";
     }
 
     /** A gym stored with its base weights. */

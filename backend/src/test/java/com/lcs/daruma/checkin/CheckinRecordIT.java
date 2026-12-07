@@ -3,9 +3,12 @@ package com.lcs.daruma.checkin;
 import static com.lcs.daruma.support.DarumaProblemMatchers.problem;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import com.lcs.daruma.character.controller.CharacterRoutes;
 import com.lcs.daruma.character.model.CheckinInput;
 import com.lcs.daruma.character.model.ConditionCode;
 import com.lcs.daruma.checkin.controller.CheckinRoutes;
@@ -16,10 +19,13 @@ import com.lcs.daruma.night.model.NightSource;
 import com.lcs.daruma.night.model.PlayerZones;
 import com.lcs.daruma.shared.error.FutureDayException;
 import com.lcs.daruma.shared.security.PlayerRef;
+import com.lcs.daruma.sleep.model.RecordSleepCommand;
+import com.lcs.daruma.sleep.service.SleepService;
 import com.lcs.daruma.support.AbstractDarumaIT;
 import com.lcs.daruma.training.model.MuscleGroup;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.time.LocalTime;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.util.List;
@@ -29,6 +35,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 
 /** The morning check-in: one effective record per game day, ratings from 1 to 7. */
 class CheckinRecordIT extends AbstractDarumaIT {
@@ -38,6 +45,12 @@ class CheckinRecordIT extends AbstractDarumaIT {
 
     @Autowired
     private CheckinService checkins;
+
+    @Autowired
+    private SleepService sleep;
+
+    @Autowired
+    private ObjectMapper objectMapper;
 
     private static PlayerRef ref() {
         return new PlayerRef(ISSUER, PLAYER);
@@ -95,6 +108,82 @@ class CheckinRecordIT extends AbstractDarumaIT {
         assertThat(count("checkin_facts")).isZero();
     }
 
+    private JsonNode postCheckin(int sleepQuality, LocalDate day, String key) throws Exception {
+        String body = "{\"day\":\"" + day + "\",\"sleepQuality\":" + sleepQuality
+                + ",\"stress\":2,\"fatigue\":3,\"soreness\":4,\"idempotencyKey\":\"" + key + "\"}";
+        return objectMapper.readTree(mockMvc.perform(post(CheckinRoutes.CHECKIN)
+                        .with(asPlayer(PLAYER))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(body))
+                .andExpect(status().isOk())
+                .andReturn()
+                .getResponse()
+                .getContentAsString());
+    }
+
+    private List<Integer> storedSleepQualities() {
+        return darumaJdbc
+                .sql("SELECT sleep_quality FROM checkin_facts ORDER BY day")
+                .query(Integer.class)
+                .list();
+    }
+
+    @Test
+    void sleepQualityIsToldHighIsGoodAndStoredHooper() throws Exception {
+        LocalDate today = gameToday();
+
+        postCheckin(1, today.minusDays(2), "k-1");
+        postCheckin(7, today.minusDays(1), "k-7");
+
+        assertThat(storedSleepQualities()).containsExactly(7, 1);
+    }
+
+    @Test
+    void aStoredRowIsReadOnTheHooperScale() throws Exception {
+        LocalDate today = gameToday();
+        for (int back = 1; back <= 7; back++) {
+            sleep.record(
+                    ref(),
+                    new RecordSleepCommand(
+                            today.minusDays(back),
+                            LocalTime.of(23, 0),
+                            LocalTime.of(5, 0),
+                            3,
+                            null,
+                            null,
+                            NightSource.MCP));
+        }
+        String notice = "Seu relato diverge do sono registrado; a Energia segue o sono medido.";
+        JsonNode before =
+                objectMapper.readTree(mockMvc.perform(get(CharacterRoutes.HOME).with(asPlayer(PLAYER)))
+                        .andReturn()
+                        .getResponse()
+                        .getContentAsString());
+
+        // A row stored as 1 (Hooper: muito bem) before the scale changed, written below the boundary.
+        checkins.record(ref(), new RecordCheckinCommand(today, 1, 4, 4, 4, List.of(), null, null, NightSource.MCP));
+        JsonNode after =
+                objectMapper.readTree(mockMvc.perform(get(CharacterRoutes.HOME).with(asPlayer(PLAYER)))
+                        .andReturn()
+                        .getResponse()
+                        .getContentAsString());
+
+        assertThat(before.path("notice").isNull()).isTrue();
+        assertThat(after.path("notice").asString()).isEqualTo(notice);
+    }
+
+    @Test
+    void answerTellsTheStoredRatingBack() throws Exception {
+        LocalDate day = gameToday().minusDays(1);
+
+        JsonNode answer = postCheckin(6, day, "k-back");
+        JsonNode replay = postCheckin(6, day, "k-back");
+
+        assertThat(storedSleepQualities()).containsExactly(2);
+        assertThat(answer.path("sleepQuality").asInt()).isEqualTo(6);
+        assertThat(replay.path("sleepQuality").asInt()).isEqualTo(6);
+    }
+
     @Test
     void claudeRecordsACheckinWithAnAnswerAndARetryStoresOnce() throws Exception {
         Map<String, Object> arguments = Map.of(
@@ -111,8 +200,8 @@ class CheckinRecordIT extends AbstractDarumaIT {
 
         assertThat(reply.path("result").path("fatigue").asInt()).isEqualTo(4);
         assertThat(reply.path("narracao").asString())
-                .isEqualTo("Check-in de 20/11 registrado: sono 3, estresse 2, fadiga 4, dor 5 "
-                        + "(1 é muito bem, 7 é péssimo).");
+                .isEqualTo("Check-in de 20/11 registrado: qualidade do sono 3 de 7 (7 é muito bem), estresse 2, "
+                        + "fadiga 4, dor 5 (7 é o máximo).");
         assertThat(retry).isEqualTo(reply);
         assertThat(count("checkin_facts")).isOne();
         assertThat(count("condition_answers")).isOne();

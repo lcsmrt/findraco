@@ -69,6 +69,7 @@
             "type" : "integer"
           },
           "sleepQuality" : {
+            "description" : "Qualidade do sono: 1 péssima a 7 muito bem.",
             "format" : "int32",
             "type" : "integer"
           },
@@ -558,6 +559,7 @@
             "type" : "string"
           },
           "sleepQuality" : {
+            "description" : "Qualidade do sono: 1 péssima a 7 muito bem.",
             "format" : "int32",
             "maximum" : 7,
             "minimum" : 1,
