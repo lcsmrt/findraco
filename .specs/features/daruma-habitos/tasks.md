@@ -132,8 +132,8 @@ T21 → T22 → T23 → T24 → T25 → T26 → T27 → T28
 
 **Done when**:
 
-- [ ] `ExerciseCatalogTest` green; `ArchitectureTest` green (C94)
-- [ ] Gate: phase 1 build - `cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B verify` green
+- [x] `ExerciseCatalogTest` green; `ArchitectureTest` green (C94)
+- [x] Gate: phase 1 build - `cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B verify` green
 
 **Tests**: unit
 **Gate**: build

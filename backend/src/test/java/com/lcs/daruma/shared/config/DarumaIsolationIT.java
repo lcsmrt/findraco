@@ -73,7 +73,7 @@ class DarumaIsolationIT extends AbstractIntegrationTest {
         assertThat(admin.queryForList(
                         "SELECT version FROM daruma.flyway_schema_history WHERE success ORDER BY installed_rank",
                         String.class))
-                .containsExactly("1", "2");
+                .containsExactly("1", "2", "3");
         assertThat(admin.queryForObject(
                         "SELECT count(*) FROM public.flyway_schema_history WHERE script LIKE '%daruma%'",
                         Integer.class))
