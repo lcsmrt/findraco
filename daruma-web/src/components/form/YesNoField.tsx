@@ -31,7 +31,7 @@ export function YesNoField<TValues extends FieldValues>({ control, name, label }
                   onBlur={field.onBlur}
                   className="peer sr-only"
                 />
-                <span className="pixel-border flex min-h-11 items-center justify-center bg-surface text-ink peer-checked:bg-accent peer-checked:text-accent-foreground peer-focus-visible:outline-2 peer-focus-visible:outline-offset-4 peer-focus-visible:outline-ring">
+                <span className="pixel-border flex min-h-11 items-center justify-center bg-surface text-ink peer-checked:pixel-pressed peer-checked:bg-accent peer-checked:text-accent-foreground peer-focus-visible:outline-2 peer-focus-visible:outline-offset-4 peer-focus-visible:outline-ring">
                   <Text variant="label">{answer ? copy.form.yes : copy.form.no}</Text>
                 </span>
               </label>

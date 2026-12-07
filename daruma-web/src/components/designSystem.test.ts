@@ -8,9 +8,7 @@ const COMPONENTS_DIR = path.resolve(__dirname);
 const WITHOUT_STORY = [
   "chart/AreaChart.tsx",
   "form/FormField.tsx",
-  "form/RatingField.tsx",
   "form/SelectField.tsx",
-  "form/YesNoField.tsx",
   "habits/HabitList.tsx",
 ];
 

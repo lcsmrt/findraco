@@ -33,6 +33,7 @@ export function NightFormView({ onSubmit, isSubmitting, errorMessage }: NightFor
           label={copy.sleep.wakeFeeling}
           max={5}
           anchors={copy.sleep.wakeAnchors}
+          goodEnd="max"
         />
         {errorMessage && (
           <div role="alert">

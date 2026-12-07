@@ -36,6 +36,7 @@ export function CheckinFormView({ questions, onSubmit, isSubmitting, errorMessag
             label={copy.checkin[name]}
             max={7}
             anchors={copy.checkin.anchors[name]}
+            goodEnd="min"
           />
         ))}
         {questions.map((question, index) => (

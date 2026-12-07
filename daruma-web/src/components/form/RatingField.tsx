@@ -9,10 +9,12 @@ type RatingFieldProps<TValues extends FieldValues> = {
   max: number;
   /** What the lowest and the highest value mean. */
   anchors: { min: string; max: string };
+  /** Which end of the scale is the good one: its anchor is written in green, in words as well. */
+  goodEnd: "min" | "max";
 };
 
 /** A row of numbered choices, with what the two ends mean written under them. */
-export function RatingField<TValues extends FieldValues>({ control, name, label, max, anchors }: RatingFieldProps<TValues>) {
+export function RatingField<TValues extends FieldValues>({ control, name, label, max, anchors, goodEnd }: RatingFieldProps<TValues>) {
   return (
     <Controller
       control={control}
@@ -34,8 +36,8 @@ export function RatingField<TValues extends FieldValues>({ control, name, label,
                   onBlur={field.onBlur}
                   className="peer sr-only"
                 />
-                <span className="pixel-border flex min-h-11 items-center justify-center bg-surface text-ink peer-checked:bg-accent peer-checked:text-accent-foreground peer-focus-visible:outline-2 peer-focus-visible:outline-offset-4 peer-focus-visible:outline-ring">
-                  <Text variant="label" numeric>
+                <span className="pixel-border flex min-h-11 items-center justify-center bg-surface text-ink peer-checked:pixel-pressed peer-checked:bg-accent peer-checked:text-accent-foreground peer-focus-visible:outline-2 peer-focus-visible:outline-offset-4 peer-focus-visible:outline-ring">
+                  <Text variant="option">
                     {String(value)}
                   </Text>
                 </span>
@@ -43,8 +45,12 @@ export function RatingField<TValues extends FieldValues>({ control, name, label,
             ))}
           </div>
           <div className="flex justify-between">
-            <Text variant="caption">{anchors.min}</Text>
-            <Text variant="caption">{anchors.max}</Text>
+            <Text variant="caption" className={goodEnd === "min" ? "text-good" : undefined}>
+              {anchors.min}
+            </Text>
+            <Text variant="caption" className={goodEnd === "max" ? "text-good" : undefined}>
+              {anchors.max}
+            </Text>
           </div>
           {fieldState.error?.message && (
             <Text variant="caption" className="text-danger">
