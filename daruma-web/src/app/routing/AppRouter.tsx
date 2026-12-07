@@ -3,12 +3,12 @@ import { AccountPage } from "@/features/account/AccountPage";
 import { CheckinFormPage } from "@/features/checkin/CheckinFormPage";
 import { SheetPage } from "@/features/sheet/SheetPage";
 import { TrainingPage } from "@/features/training/TrainingPage";
+import { WeekPage } from "@/features/week/WeekPage";
 import { HomePage } from "@/features/home/HomePage";
 import { NightFormPage } from "@/features/sleep/NightFormPage";
 import { LoginPage } from "@/features/auth/LoginPage";
 import { AppLayout } from "../layout/AppLayout";
 import { AuthLayout } from "../layout/AuthLayout";
-import { ComingSoon } from "./ComingSoon";
 import { PATHS } from "./paths";
 import { RequireSession } from "./RequireSession";
 
@@ -22,7 +22,7 @@ export function AppRouter() {
         <Route element={<AppLayout />}>
           <Route path={PATHS.home} element={<HomePage />} />
           <Route path={PATHS.sheet} element={<SheetPage />} />
-          <Route path={PATHS.week} element={<ComingSoon />} />
+          <Route path={PATHS.week} element={<WeekPage />} />
           <Route path={PATHS.training} element={<TrainingPage />} />
           <Route path={PATHS.night} element={<NightFormPage />} />
           <Route path={PATHS.checkin} element={<CheckinFormPage />} />

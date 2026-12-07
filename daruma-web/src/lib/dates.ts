@@ -32,3 +32,9 @@ export function fullDate(isoDate: string): string {
 export function monthName(yearMonth: string): string {
   return MONTHS[Number(yearMonth.split("-")[1]) - 1];
 }
+
+/** The day `days` after (or before, when negative) an ISO day, as an ISO day: plain calendar steps, no zone. */
+export function shiftDays(isoDate: string, days: number): string {
+  const { year, month, day } = parts(isoDate);
+  return new Date(Date.UTC(Number(year), Number(month) - 1, Number(day) + days)).toISOString().slice(0, 10);
+}

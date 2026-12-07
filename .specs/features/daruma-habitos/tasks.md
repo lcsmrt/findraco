@@ -641,8 +641,8 @@ T21 → T22 → T23 → T24 → T25 → T26 → T27 → T28
 
 **Done when**:
 
-- [ ] `WeekPage.test.tsx`: C78, C79 (screen half); `useWeekService.test.ts`
-- [ ] Gate check passes
+- [x] `WeekPage.test.tsx`: C78, C79 (screen half); `useWeekService.test.ts`
+- [x] Gate check passes
 
 **Tests**: unit, flow
 **Gate**: quick

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { dayMonth, fullDate, monthName, weekdayDay } from "./dates";
+import { dayMonth, fullDate, monthName, shiftDays, weekdayDay } from "./dates";
 
 describe("dates", () => {
   it("writes a day as dd/mm", () => {
@@ -20,5 +20,12 @@ describe("dates, long forms", () => {
   it("names a month from its year-month text", () => {
     expect(monthName("2026-12")).toBe("dez");
     expect(monthName("2026-01")).toBe("jan");
+  });
+});
+
+describe("dates, steps", () => {
+  it("steps a day by a week across a month and a year end", () => {
+    expect(shiftDays("2026-12-28", 7)).toBe("2027-01-04");
+    expect(shiftDays("2026-03-02", -7)).toBe("2026-02-23");
   });
 });
