@@ -213,8 +213,8 @@ T21 → T22 → T23 → T24 → T25 → T26 → T27 → T28
 
 **Done when**:
 
-- [ ] `AttributeEngineTest`: C27, C29, C50, C51, C52, C55, C56, C57, C58, C59, C60 (the spec's supino example: 70 kg e1RM, ratio 0.875, Novato, 25% to Intermediário is one case)
-- [ ] Gate check passes
+- [x] `AttributeEngineTest`: C27, C29, C50, C51, C52, C55, C56, C57, C58, C59, C60 (the spec's supino example: 70 kg e1RM, ratio 0.875, Novato, 25% to Intermediário is one case)
+- [x] Gate check passes
 
 **Tests**: unit
 **Gate**: quick

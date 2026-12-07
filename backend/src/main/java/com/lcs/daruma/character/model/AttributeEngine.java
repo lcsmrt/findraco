@@ -1,0 +1,373 @@
+package com.lcs.daruma.character.model;
+
+import com.lcs.daruma.reading.model.KnowledgeArea;
+import com.lcs.daruma.training.model.Exercise;
+import java.time.LocalDate;
+import java.time.YearMonth;
+import java.time.temporal.ChronoUnit;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.EnumMap;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalDouble;
+import java.util.TreeMap;
+
+/**
+ * The attributes that move in months, each computed as of a day so the 30-day change and the 12-month series reuse the
+ * same rules. Measured values (e1RM, VO2max) are never changed by the game's status: only detraining, a fact of the
+ * body, lowers them.
+ */
+public final class AttributeEngine {
+
+    private static final List<String> VIGOR_TIERS = List.of("Fraco", "Regular", "Bom", "Ótimo", "Excelente");
+    private static final List<String> FORCA_TIERS =
+            List.of("Sem nível", "Iniciante", "Novato", "Intermediário", "Avançado", "Elite");
+    private static final List<String> RESISTENCIA_TIERS = List.of("Fraco", "Regular", "Bom", "Excelente", "Superior");
+    private static final int MONTHS = 12;
+    private static final int CHANGE_DAYS = 30;
+    private static final int[] AGE_BANDS = {20, 30, 40, 50, 60, 70};
+
+    private final Map<LocalDate, NightScore> nights;
+    private final List<WorkoutInput> sessions;
+    private final List<ReadingInput> readings;
+    private final Map<Long, BookInput> books = new HashMap<>();
+    private final List<WeightInput> weights;
+    private final List<Vo2Input> vo2max;
+    private final ProfileInput profile;
+    private final Rules rules;
+
+    public AttributeEngine(
+            Map<LocalDate, NightScore> nights,
+            List<WorkoutInput> sessions,
+            List<ReadingInput> readings,
+            List<BookInput> books,
+            List<WeightInput> weights,
+            List<Vo2Input> vo2max,
+            ProfileInput profile,
+            Rules rules) {
+        this.nights = nights;
+        this.sessions = sessions;
+        this.readings = readings;
+        books.forEach(book -> this.books.put(book.id(), book));
+        this.weights = weights;
+        this.vo2max = vo2max;
+        this.profile = profile;
+        this.rules = rules;
+    }
+
+    /** Epley's estimate of the one-rep max for 1 to {@code maxReps} reps; the load itself for one rep. */
+    public static OptionalDouble epley(double totalKg, int reps, int maxReps) {
+        if (reps < 1 || reps > maxReps) {
+            return OptionalDouble.empty();
+        }
+        return OptionalDouble.of(reps == 1 ? totalKg : totalKg * (1 + reps / 30.0));
+    }
+
+    /** Mean night points x 100 / 3 over the last 90 days, from 7 recorded nights. */
+    public Vigor vigor(LocalDate asOf) {
+        Rules.Attributes r = rules.attributes();
+        LocalDate from = asOf.minusDays(r.vigorDays() - 1L);
+        int count = 0;
+        int points = 0;
+        for (NightScore night : nights.values()) {
+            LocalDate date = night.night().night();
+            if (!date.isBefore(from) && !date.isAfter(asOf)) {
+                count++;
+                points += night.points();
+            }
+        }
+        if (count < r.vigorMinNights()) {
+            return new Vigor(OptionalDouble.empty(), count, Optional.empty());
+        }
+        double value = points * 100.0 / (3 * count);
+        return new Vigor(
+                OptionalDouble.of(value), count, Optional.of(Tiering.rank(value, r.vigorTiers(), VIGOR_TIERS)));
+    }
+
+    public Forca forca(LocalDate asOf) {
+        Rules.Attributes r = rules.attributes();
+        OptionalDouble bodyweight = latestWeight(asOf);
+        OptionalDouble age = ageOn(asOf);
+        boolean profileMissing = bodyweight.isEmpty() || age.isEmpty() || profile == null || profile.sex() == null;
+        List<LiftResult> lifts = new ArrayList<>();
+        List<Double> positions = new ArrayList<>();
+        for (Exercise lift : Exercise.values()) {
+            if (!lift.rulerLift()) {
+                continue;
+            }
+            Optional<double[]> detrained = detrainedE1rm(lift, asOf);
+            if (detrained.isEmpty()) {
+                continue;
+            }
+            double e1rm = detrained.get()[0];
+            LocalDate lastSet = LocalDate.ofEpochDay((long) detrained.get()[1]);
+            OptionalDouble ratio = OptionalDouble.empty();
+            Optional<Tier> tier = Optional.empty();
+            if (!profileMissing) {
+                double ageFactor = 1 + r.ageFactorPerYear() * Math.max(0, age.getAsDouble() - r.ageFactorFromYears());
+                double value = e1rm / bodyweight.getAsDouble() * ageFactor;
+                ratio = OptionalDouble.of(value);
+                tier = Optional.of(Tiering.rank(
+                        value, rules.standards().strength().get(lift).get(profile.sex()), FORCA_TIERS));
+                positions.add(tier.get().position());
+            }
+            lifts.add(new LiftResult(lift, e1rm, lastSet, ratio, tier));
+        }
+        if (positions.isEmpty()) {
+            return new Forca(lifts, OptionalDouble.empty(), Optional.empty(), profileMissing);
+        }
+        double overall =
+                positions.stream().mapToDouble(Double::doubleValue).average().orElseThrow();
+        return new Forca(
+                lifts, OptionalDouble.of(overall), Optional.of(Tiering.fromPosition(overall, FORCA_TIERS)), false);
+    }
+
+    /** The lift's e1RM after detraining and the epoch day of its last set; the best of 60 days, else the last session's. */
+    private Optional<double[]> detrainedE1rm(Exercise lift, LocalDate asOf) {
+        Rules.Attributes r = rules.attributes();
+        LocalDate windowStart = asOf.minusDays(r.e1rmWindowDays() - 1L);
+        double bestInWindow = 0;
+        LocalDate lastDay = null;
+        double lastDayBest = 0;
+        for (WorkoutInput session : sessions) {
+            if (session.day().isAfter(asOf)) {
+                continue;
+            }
+            double sessionBest = bestE1rm(session, lift);
+            if (sessionBest <= 0) {
+                continue;
+            }
+            if (!session.day().isBefore(windowStart)) {
+                bestInWindow = Math.max(bestInWindow, sessionBest);
+            }
+            if (lastDay == null || session.day().isAfter(lastDay)) {
+                lastDay = session.day();
+                lastDayBest = sessionBest;
+            } else if (session.day().equals(lastDay)) {
+                lastDayBest = Math.max(lastDayBest, sessionBest);
+            }
+        }
+        if (lastDay == null) {
+            return Optional.empty();
+        }
+        double best = bestInWindow > 0 ? bestInWindow : lastDayBest;
+        long weeks = ChronoUnit.DAYS.between(lastDay, asOf) / 7;
+        long beyond = Math.max(0, weeks - r.forcaGraceWeeks());
+        double factor = Math.max(r.forcaFloor(), 1 - r.forcaDecayPerWeek() * beyond);
+        return Optional.of(new double[] {best * factor, lastDay.toEpochDay()});
+    }
+
+    private double bestE1rm(WorkoutInput session, Exercise exercise) {
+        double best = 0;
+        for (SetInput set : session.sets()) {
+            if (set.exercise() == exercise) {
+                best = Math.max(
+                        best,
+                        epley(set.totalKg(), set.reps(), rules.attributes().epleyMaxReps())
+                                .orElse(0));
+            }
+        }
+        return best;
+    }
+
+    public Resistencia resistencia(LocalDate asOf) {
+        Rules.Attributes r = rules.attributes();
+        Vo2Input latest = null;
+        for (Vo2Input measure : vo2max) {
+            if (!measure.day().isAfter(asOf) && (latest == null || measure.day().isAfter(latest.day()))) {
+                latest = measure;
+            }
+        }
+        if (latest == null) {
+            return new Resistencia(OptionalDouble.empty(), null, null, false, Optional.empty());
+        }
+        LocalDate lastSession = latest.day();
+        for (WorkoutInput session : sessions) {
+            if (!session.day().isAfter(asOf) && session.day().isAfter(lastSession)) {
+                lastSession = session.day();
+            }
+        }
+        long weeks = ChronoUnit.DAYS.between(lastSession, asOf) / 7;
+        long beyond = Math.max(0, weeks - r.resistenciaGraceWeeks());
+        double value = latest.value() * Math.max(r.resistenciaFloor(), 1 - r.resistenciaDecayPerWeek() * beyond);
+        boolean stale = ChronoUnit.DAYS.between(latest.day(), asOf) > r.staleVo2maxDays();
+        return new Resistencia(OptionalDouble.of(value), latest.source(), latest.day(), stale, ratingOf(value, asOf));
+    }
+
+    private Optional<Tier> ratingOf(double value, LocalDate asOf) {
+        OptionalDouble age = ageOn(asOf);
+        if (age.isEmpty() || profile == null || profile.sex() == null) {
+            return Optional.empty();
+        }
+        int band = AGE_BANDS[0];
+        for (int start : AGE_BANDS) {
+            if (age.getAsDouble() >= start) {
+                band = start;
+            }
+        }
+        return Optional.of(Tiering.rank(
+                value, rules.standards().vo2max().get(profile.sex()).get(band), RESISTENCIA_TIERS));
+    }
+
+    public Sabedoria sabedoria(LocalDate asOf) {
+        Map<KnowledgeArea, Integer> byArea = new EnumMap<>(KnowledgeArea.class);
+        Map<Long, Integer> byBook = new HashMap<>();
+        int total = 0;
+        for (ReadingInput reading : readings) {
+            BookInput book = books.get(reading.bookId());
+            if (reading.day().isAfter(asOf) || book == null) {
+                continue;
+            }
+            total += reading.pages();
+            byArea.merge(book.area(), reading.pages(), Integer::sum);
+            byBook.merge(book.id(), reading.pages(), Integer::sum);
+        }
+        int finished = (int) byBook.entrySet().stream()
+                .filter(e -> e.getValue() >= books.get(e.getKey()).totalPages())
+                .count();
+        return new Sabedoria(total, byArea, finished);
+    }
+
+    /** Best e1RM per exercise (per gym off the ruler), the longest run of good nights and the most pages in a day. */
+    public List<PersonalRecord> records(LocalDate asOf) {
+        Map<String, PersonalRecord> best = new LinkedHashMap<>();
+        List<WorkoutInput> ordered = sessions.stream()
+                .filter(s -> !s.day().isAfter(asOf))
+                .sorted(Comparator.comparing(WorkoutInput::day))
+                .toList();
+        for (WorkoutInput session : ordered) {
+            for (Exercise exercise : Exercise.values()) {
+                double value = bestE1rm(session, exercise);
+                if (value <= 0) {
+                    continue;
+                }
+                String gym = exercise.rulerLift() ? null : session.gym();
+                String key = exercise.name() + "|" + gym;
+                PersonalRecord current = best.get(key);
+                if (current == null || value > current.value()) {
+                    best.put(key, new PersonalRecord(RecordKind.E1RM, exercise, gym, value, session.day()));
+                }
+            }
+        }
+        List<PersonalRecord> records = new ArrayList<>(best.values());
+        records.sort(Comparator.comparing(PersonalRecord::exercise).thenComparing(r -> String.valueOf(r.gym())));
+        longestGoodRun(asOf).ifPresent(records::add);
+        mostPagesInADay(asOf).ifPresent(records::add);
+        return records;
+    }
+
+    private Optional<PersonalRecord> longestGoodRun(LocalDate asOf) {
+        int bestLength = 0;
+        LocalDate bestEnd = null;
+        int run = 0;
+        LocalDate previous = null;
+        for (NightScore night : new TreeMap<>(nights).values()) {
+            LocalDate date = night.night().night();
+            if (date.isAfter(asOf)) {
+                break;
+            }
+            run = night.good() ? (previous != null && previous.plusDays(1).equals(date) ? run + 1 : 1) : 0;
+            previous = night.good() ? date : null;
+            if (run > bestLength) {
+                bestLength = run;
+                bestEnd = date;
+            }
+        }
+        return bestLength == 0
+                ? Optional.empty()
+                : Optional.of(new PersonalRecord(RecordKind.GOOD_NIGHT_RUN, null, null, bestLength, bestEnd));
+    }
+
+    private Optional<PersonalRecord> mostPagesInADay(LocalDate asOf) {
+        Map<LocalDate, Integer> perDay = new TreeMap<>();
+        readings.stream()
+                .filter(reading -> !reading.day().isAfter(asOf))
+                .forEach(reading -> perDay.merge(reading.day(), reading.pages(), Integer::sum));
+        PersonalRecord best = null;
+        for (Map.Entry<LocalDate, Integer> day : perDay.entrySet()) {
+            if (best == null || day.getValue() > best.value()) {
+                best = new PersonalRecord(RecordKind.PAGES_IN_A_DAY, null, null, day.getValue(), day.getKey());
+            }
+        }
+        return Optional.ofNullable(best);
+    }
+
+    /** The change of each attribute against {@code asOf - 30 days}. */
+    public AttributeChanges changes(LocalDate asOf) {
+        LocalDate before = asOf.minusDays(CHANGE_DAYS);
+        return new AttributeChanges(
+                difference(vigor(asOf).value(), vigor(before).value()),
+                difference(forca(asOf).overall(), forca(before).overall()),
+                difference(resistencia(asOf).vo2max(), resistencia(before).vo2max()));
+    }
+
+    private static OptionalDouble difference(OptionalDouble now, OptionalDouble before) {
+        return now.isPresent() && before.isPresent()
+                ? OptionalDouble.of(now.getAsDouble() - before.getAsDouble())
+                : OptionalDouble.empty();
+    }
+
+    /** The value of each attribute at the end of each of the last 12 months, the current one ending {@code today}. */
+    public MonthlySeries monthlySeries(LocalDate today) {
+        List<OptionalDouble> vigor = new ArrayList<>();
+        List<OptionalDouble> forca = new ArrayList<>();
+        List<OptionalDouble> resistencia = new ArrayList<>();
+        for (int back = MONTHS - 1; back >= 0; back--) {
+            LocalDate end = YearMonth.from(today).minusMonths(back).atEndOfMonth();
+            LocalDate day = end.isAfter(today) ? today : end;
+            vigor.add(vigor(day).value());
+            forca.add(forca(day).overall());
+            resistencia.add(resistencia(day).vo2max());
+        }
+        return new MonthlySeries(vigor, forca, resistencia);
+    }
+
+    /** Best e1RM per session day of each exercise; the same gym only, except ruler lifts across gyms. */
+    public List<ExerciseProgression> progression() {
+        Map<String, Map<LocalDate, Double>> series = new LinkedHashMap<>();
+        Map<String, Exercise> exercises = new HashMap<>();
+        Map<String, String> gyms = new HashMap<>();
+        for (WorkoutInput session : sessions) {
+            for (Exercise exercise : Exercise.values()) {
+                double value = bestE1rm(session, exercise);
+                if (value <= 0) {
+                    continue;
+                }
+                String gym = exercise.rulerLift() ? null : session.gym();
+                String key = exercise.name() + "|" + gym;
+                exercises.put(key, exercise);
+                gyms.put(key, gym);
+                series.computeIfAbsent(key, k -> new TreeMap<>()).merge(session.day(), value, Math::max);
+            }
+        }
+        List<ExerciseProgression> result = new ArrayList<>();
+        series.forEach((key, days) -> {
+            List<ProgressPoint> points = new ArrayList<>();
+            days.forEach((day, value) -> points.add(new ProgressPoint(day, value)));
+            result.add(new ExerciseProgression(exercises.get(key), gyms.get(key), points));
+        });
+        result.sort(Comparator.comparing(ExerciseProgression::exercise).thenComparing(p -> String.valueOf(p.gym())));
+        return result;
+    }
+
+    private OptionalDouble latestWeight(LocalDate asOf) {
+        WeightInput latest = null;
+        for (WeightInput weight : weights) {
+            if (!weight.day().isAfter(asOf) && (latest == null || weight.day().isAfter(latest.day()))) {
+                latest = weight;
+            }
+        }
+        return latest == null ? OptionalDouble.empty() : OptionalDouble.of(latest.kg());
+    }
+
+    private OptionalDouble ageOn(LocalDate day) {
+        if (profile == null || profile.birthDate() == null) {
+            return OptionalDouble.empty();
+        }
+        return OptionalDouble.of((double) ChronoUnit.YEARS.between(profile.birthDate(), day));
+    }
+}
