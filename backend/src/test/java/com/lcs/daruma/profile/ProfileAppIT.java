@@ -1,6 +1,9 @@
 package com.lcs.daruma.profile;
 
+import static com.lcs.daruma.support.DarumaProblemMatchers.problem;
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -9,6 +12,8 @@ import com.lcs.daruma.support.AbstractDarumaIT;
 import java.time.LocalDate;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.ResultActions;
 
 /** The profile screen's API: one read and the four writes that reuse what Claude's tools call. */
@@ -145,5 +150,51 @@ class ProfileAppIT extends AbstractDarumaIT {
         readProfile()
                 .andExpect(jsonPath("$.vo2max.source").value("watch"))
                 .andExpect(jsonPath("$.vo2max.cooperDistanceMeters").value(org.hamcrest.Matchers.nullValue()));
+    }
+
+    @Test
+    void putProfileChangesOnlyWhatIsSent() throws Exception {
+        mcpClient(PLAYER, READ_WRITE)
+                .callJson("configurar_perfil", Map.of("nascimento", "1990-05-03", "sexo", "M", "animal", "cachorro"));
+
+        mockMvc.perform(put(ProfileRoutes.PROFILE)
+                        .with(asPlayer(PLAYER))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"sex\":\"F\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.sex").value("F"))
+                .andExpect(jsonPath("$.birthDate").value("1990-05-03"))
+                .andExpect(jsonPath("$.companion").value("dog"));
+
+        assertThat(darumaJdbc
+                        .sql("SELECT companion, sex, birth_date::text AS birth_date FROM player_profile")
+                        .query()
+                        .singleRow())
+                .containsEntry("companion", "dog")
+                .containsEntry("sex", "F")
+                .containsEntry("birth_date", "1990-05-03");
+    }
+
+    @Test
+    void aBirthDateInTheFutureIsRefused() throws Exception {
+        mockMvc.perform(put(ProfileRoutes.PROFILE)
+                        .with(asPlayer(PLAYER))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"birthDate\":\"" + gameToday().plusDays(1) + "\"}"))
+                .andExpect(problem(HttpStatus.UNPROCESSABLE_CONTENT, "validation-failed"))
+                .andExpect(jsonPath("$.detail").value("Data de nascimento no futuro."));
+
+        assertThat(count("player_profile")).isZero();
+    }
+
+    @Test
+    void anUnknownSexIsRefused() throws Exception {
+        mockMvc.perform(put(ProfileRoutes.PROFILE)
+                        .with(asPlayer(PLAYER))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"sex\":\"X\"}"))
+                .andExpect(status().isBadRequest());
+
+        assertThat(count("player_profile")).isZero();
     }
 }

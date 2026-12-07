@@ -1014,6 +1014,18 @@
         "required" : [ "companion" ],
         "type" : "object"
       },
+      "UpdateProfileRequest" : {
+        "properties" : {
+          "birthDate" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "sex" : {
+            "$ref" : "#/components/schemas/Sex"
+          }
+        },
+        "type" : "object"
+      },
       "ValueResponse" : {
         "properties" : {
           "value" : {
@@ -1455,6 +1467,41 @@
           }
         },
         "summary" : "Reads Perfil: birth date, sex, companion, the targets in force and the latest weight and VO2max",
+        "tags" : [ "Profile" ]
+      },
+      "put" : {
+        "operationId" : "updateProfile",
+        "parameters" : [ {
+          "in" : "header",
+          "name" : "Time-Zone",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/UpdateProfileRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProfileResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Saves the birth date and the sex; only what is sent changes",
         "tags" : [ "Profile" ]
       }
     },
