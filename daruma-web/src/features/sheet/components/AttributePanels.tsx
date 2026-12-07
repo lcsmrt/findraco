@@ -26,14 +26,18 @@ export function ForcaCard({ sheet }: SheetPart) {
   return (
     <AttributeCard
       title={copy.sheet.attributes.forca}
-      summary={forca.overall == null ? copy.sheet.noTier : copy.sheet.forca.overall(formatNumber(forca.overall))}
+      summary={forca.tier == null ? copy.sheet.noTier : copy.sheet.forca.overall(forca.tier)}
       attribute={forca}
     >
       <ul className="flex flex-col gap-1">
         {forca.lifts.map((lift) => (
           <li key={lift.exercise}>
             <Text variant="body">
-              {[copy.sheet.forca.lift(lift.name, lift.e1rm == null ? "-" : formatNumber(lift.e1rm)), lift.tier]
+              {[
+                copy.sheet.forca.lift(lift.name, lift.e1rm == null ? "-" : formatNumber(lift.e1rm)),
+                lift.ratio == null ? null : copy.sheet.forca.ratio(formatNumber(lift.ratio)),
+                lift.tier,
+              ]
                 .filter(Boolean)
                 .join(" · ")}
             </Text>

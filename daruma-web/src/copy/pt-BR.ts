@@ -107,7 +107,11 @@ export const copy = {
     tier: (tier: string, next: string | null) => (next ? `${tier} · próximo: ${next}` : tier),
     change30d: (change: string) => `${change} em 30 dias`,
     vigor: { value: (value: string, nights: number) => `${value} · ${nights} noites` },
-    forca: { overall: (value: string) => `Razão geral ${value}`, lift: (name: string, e1rm: string) => `${name} · e1RM ${e1rm} kg` },
+    forca: {
+      overall: (tier: string) => `Nível geral ${tier}`,
+      lift: (name: string, e1rm: string) => `${name} · e1RM ${e1rm} kg`,
+      ratio: (value: string) => `×${value} do peso`,
+    },
     resistencia: {
       vo2max: (value: string) => `VO2max ${value}`,
       sources: { lab: "laboratório", watch: "relógio", cooper: "teste de Cooper" },

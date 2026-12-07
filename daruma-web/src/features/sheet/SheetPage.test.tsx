@@ -27,8 +27,11 @@ describe("SheetPage", () => {
     expect(chart.textContent).toContain("dez: 72,4");
 
     const forca = screen.getByRole("region", { name: "Força" });
-    expect(within(forca).getByText("Razão geral 1,1")).toBeTruthy();
-    expect(within(forca).getByText("Agachamento livre · e1RM 110 kg · Intermediário")).toBeTruthy();
+    // The mean tier position (3,3) is never the card's value: the tier and each lift's ratio to bodyweight are.
+    expect(within(forca).getByText("Nível geral Intermediário")).toBeTruthy();
+    expect(within(forca).queryByText(/Razão/)).toBeNull();
+    expect(within(forca).queryByText("3,3")).toBeNull();
+    expect(within(forca).getByText("Agachamento livre · e1RM 138 kg · ×1,7 do peso · Intermediário")).toBeTruthy();
     expect(within(forca).getByText("-1 em 30 dias")).toBeTruthy();
 
     const resistencia = screen.getByRole("region", { name: "Resistência" });
@@ -42,7 +45,7 @@ describe("SheetPage", () => {
     expect(within(sabedoria).queryByRole("progressbar")).toBeNull();
 
     const records = screen.getByRole("region", { name: "Recordes" });
-    expect(within(records).getByText("Agachamento livre: 110 kg · 05/12")).toBeTruthy();
+    expect(within(records).getByText("Agachamento livre: 138 kg · 05/12")).toBeTruthy();
     expect(screen.getByRole("link", { name: "Abrir o treino" }).getAttribute("href")).toBe("/treino");
   });
 
