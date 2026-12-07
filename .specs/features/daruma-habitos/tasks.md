@@ -521,8 +521,8 @@ T21 → T22 → T23 → T24 → T25 → T26 → T27 → T28
 
 **Done when**:
 
-- [ ] `spritePath.test.ts` (C72); `AppNav.test.tsx` (C70)
-- [ ] Gate check passes
+- [x] `spritePath.test.ts` (C72); `AppNav.test.tsx` (C70)
+- [x] Gate check passes
 
 **Tests**: unit, flow
 **Gate**: quick
@@ -1015,7 +1015,7 @@ The feature's live state, written as it happens - a compaction gives no warning.
 - B3/T19: `usar_folga` (`habito` sono|treino|leitura, `dia`) and `remover_registro` (`tipo` noite|checkin|treino|leitura|peso|vo2max, `chave`; night, check-in, weight and VO2max keys are the date) live in `RecordAdjustmentTools`; both are MCP-only (no REST route). The folga refusals keep the engine's slugs `no-folga-available`, `folga-outside-window`, `day-already-counts` (422); an unknown removal key is `not-found` (404, "Registro não encontrado."). Folgas enter `CharacterInput` through `FolgaUseRepository`. `DarumaMcpToolsIT` now holds C84, C85, C87, C88, C102.
 - B3/T20: `GET /api/daruma/export` answers `ExportResponse(facts[] (v0 nights, unchanged), records{<table>: [row as stored, snake_case columns]})` for the 18 v1 tables (fact rows carry `rules_version` and `time_zone`; `condition_answers` and `record_removals` carry `time_zone` only, they have no rules version column). Delete needed no code: the cascade covers every table, asserted by `DarumaAccountIT#deleteErasesV1RowsOnly`. `WeekEngine` now counts per week from precomputed maps (it was O(weeks x days) and cost ~70 ms at ten years); `CharacterPerformanceIT` runs `ANALYZE` after seeding. On the dev host (swap-thrashing) p95 spiked above 300 ms in three runs and passed when memory was free: steady state is ~80-100 ms per call.
 - B3: the Proof names of ~45 B1 unit checks (`AttributeEngineTest`, `CharacterEngineTest`, `ConditionEngineTest`, `NightScoringTest`, `SleepRegularityTest`, `StatusEngineTest`, `WeekEngineTest`) do not match the method names B1 wrote; they need aligning before `check_proofs.py`.
-**Dispatched:** B1 (T1–T8) done; B2 (T9–T14) done; B3 (T15–T20, Sonnet) 2026-12-07
+**Dispatched:** B1 (T1–T8) done; B2 (T9–T14) done; B3 (T15–T20) done; B4 (T21–T28, Sonnet) 2026-12-08
 **Walked:** none
 
 ---

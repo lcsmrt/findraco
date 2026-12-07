@@ -24,14 +24,14 @@ describe("recordErrorMessage", () => {
   });
 
   it("shows the rule's own text from a Daruma refusal (DARUMA-01 AC 3)", () => {
-    const problem = { type: "urn:daruma:problem:night-not-started", status: 422, detail: "Essa noite ainda não começou." };
+    const problem = { type: "urn:daruma:problem:night-not-finished", status: 422, detail: "Essa noite ainda não terminou." };
 
-    expect(recordErrorMessage(refusedWith(422, problem))).toBe("Essa noite ainda não começou.");
+    expect(recordErrorMessage(refusedWith(422, problem))).toBe("Essa noite ainda não terminou.");
   });
 
   it("falls back to a generic line for any other answer", () => {
     expect(recordErrorMessage(refusedWith(500, { type: "urn:daruma:problem:internal", status: 500, detail: "Unexpected error." }))).toBe(
-      copy.character.errors.unknown,
+      copy.record.errors.unknown,
     );
   });
 

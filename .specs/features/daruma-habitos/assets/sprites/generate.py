@@ -61,6 +61,12 @@ def emote(s,state,k):
         s.paint(cloud,'9a95a3',True)
         bolt=[(32,8),(33,9),(32,10)] if k==1 else [(48,12),(49,12),(49,13),(50,14),(49,15),(48,16)]
         s.px(bolt,'f2c14e')
+    elif state=='orgulhoso' and k==1:  # small star
+        star={(33,1)}|{(x,2) for x in (32,33,34)}|{(x,3) for x in range(30,37)}|{(x,4) for x in range(31,36)}|{(x,5) for x in (31,32,34,35)}|{(31,6),(35,6)}
+        s.paint(star,'f2c14e',True)
+    elif state=='descansado' and k==1:  # a calm "z"
+        s.px([(30,3),(31,3),(32,3),(33,3),(32,4),(31,5),(30,6),(31,6),(32,6),(33,6)],Z)
+        s.px([(35,1),(36,1),(37,1),(36,2),(35,3),(36,3),(37,3)],Z)
 
 def build(animal,state,k):
     N=int(round(40*k)); s=Spr(N); p=PAL[animal]
@@ -121,11 +127,20 @@ def face(s,animal,state,k,hy,p):
                 s.px([(x0,ey+2),(x0+1,ey+2)],E)                          # half pupil
                 s.px([(x0,ey+3),(x0+1,ey+3)],p['D'])                     # eye bags
             s.px([(19,my),(20,my)],E); s.px([(19,my+1),(20,my+1)],'5a3a3a')
-        else:
+        elif state=='estressado':
             for x0 in (L,R): s.px([(x0,ey+1),(x0+1,ey+1),(x0,ey+2),(x0+1,ey+2)],E)
             s.px([(L-1,ey-1),(L,ey-1),(L+1,ey-2)],E); s.px([(R+2,ey-1),(R+1,ey-1),(R,ey-2)],E)
             s.px([(17,my+1),(18,my),(19,my),(20,my),(21,my),(22,my+1)],E)
             s.px([(31,13+o),(31,14+o),(30,15+o),(31,15+o),(32,15+o),(31,16+o)],'8ec5e8')
+        elif state in ('feliz','orgulhoso'):
+            for x0 in (L,R):
+                s.px([(x0,ey),(x0+1,ey),(x0,ey+1),(x0+1,ey+1),(x0,ey+2),(x0+1,ey+2)],E); s.px([(x0,ey),(x0+1,ey+1)],W)
+            s.px([(17,my),(18,my+1),(19,my+1),(20,my+1),(21,my+1),(22,my)],E)
+            if state=='feliz': s.px([(19,my+2),(20,my+2)],'f08a9a')
+            else: s.px([(L-1,ey-2),(L,ey-2),(R+1,ey-2),(R+2,ey-2)],p['D'])   # proud lifted brows
+        else:  # descansado: soft closed eyes, calm smile
+            for x0 in (L,R): s.px([(x0-1,ey+1),(x0,ey+2),(x0+1,ey+2),(x0+2,ey+1)],E)
+            s.px([(18,my),(19,my+1),(20,my+1),(21,my)],E)
     else:  # 48 version, hand-tuned on a 60 grid
         cy=int(round(hy))           # head centre row
         L,R=21,36                   # eye left columns (3 wide)
@@ -153,19 +168,24 @@ def face(s,animal,state,k,hy,p):
                 s.rect(x0,ey+2,3,2,E); s.px([(x0,ey+2)],W)
                 s.px([(x,ey+4) for x in range(x0,x0+3)],p['D'])    # bags
             s.px([(28,my),(29,my),(30,my),(31,my)],E); s.rect(28,my+1,4,1,'5a3a3a'); s.px([(28,my+1),(31,my+1)],E); s.px([(29,my+2),(30,my+2)],E)
-        else:
+        elif state=='estressado':
             for x0 in (L,R): s.rect(x0,ey+1,3,3,E); s.px([(x0,ey+1)],W)
             s.px([(L-1,ey-1),(L,ey-1),(L+1,ey-2),(L+2,ey-2)],E); s.px([(R+3,ey-1),(R+2,ey-1),(R+1,ey-2),(R,ey-2)],E)
             s.px([(25,my+1),(26,my),(27,my),(28,my),(29,my),(30,my),(31,my),(32,my),(33,my),(34,my+1)],E)
             s.px([(47,cy-7),(47,cy-6),(46,cy-5),(47,cy-5),(48,cy-5),(46,cy-4),(47,cy-4),(48,cy-4),(47,cy-3)],'8ec5e8')
 
-DESC={'normal':'tranquilo','cansado':'cansado: olhos pesados, olheiras, ombros baixos, bateria fraca sobre a cabeca','estressado':'estressado: sobrancelhas tensas, boca torta, nuvem com raio e gota de suor'}
+DESC={'feliz':'feliz: olhos abertos e sorriso largo','orgulhoso':'orgulhoso: sobrancelhas erguidas, sorriso e uma estrela sobre a cabeca','descansado':'descansado: olhos fechados suaves, sorriso calmo e um z sobre a cabeca','normal':'tranquilo','cansado':'cansado: olhos pesados, olheiras, ombros baixos, bateria fraca sobre a cabeca','estressado':'estressado: sobrancelhas tensas, boca torta, nuvem com raio e gota de suor'}
 NAME={'cat':'Gatinho','dog':'Cachorro'}
 items=[]
+STATES={1:('normal','cansado','estressado','feliz','orgulhoso','descansado'),1.5:('normal','cansado','estressado')}
 for k,res in ((1,32),(1.5,48)):
     for a in ('cat','dog'):
-        for st in ('normal','cansado','estressado'):
+        for st in STATES[k]:
             sv=build(a,st,k).svg(f"Sprite pixel art {res} por {res} de {NAME[a].lower()} filhote sentado de frente, {DESC[st]}: cabeca grande, orelhas, olhos, nariz, boca, bochechas, corpo, barriga clara, patinhas, rabo, contorno marrom escuro")
             assert '#' not in sv and '"' not in sv
             items.append((res,NAME[a],st,sv))
+            if k==1:
+                import sys,os
+                for out in sys.argv[1:]:
+                    open(os.path.join(out,f"{'cat' if a=='cat' else 'dog'}-{st}.svg"),'w').write(sv.replace('%23','#'))
 json.dump(items,open('items2.json','w'))

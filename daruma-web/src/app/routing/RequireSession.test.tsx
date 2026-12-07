@@ -28,10 +28,10 @@ function renderGuarded(auth: AuthContextValue) {
     <Routes>
       <Route path={PATHS.login} element={<LoginScreen />} />
       <Route element={<RequireSession />}>
-        <Route path={PATHS.character} element={<DataScreen />} />
+        <Route path={PATHS.home} element={<DataScreen />} />
       </Route>
     </Routes>,
-    { auth, route: PATHS.character },
+    { auth, route: PATHS.home },
   );
 }
 

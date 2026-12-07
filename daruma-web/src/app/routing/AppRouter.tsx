@@ -1,9 +1,9 @@
 import { Navigate, Route, Routes } from "react-router-dom";
 import { AccountPage } from "@/features/account/AccountPage";
-import { CharacterPage } from "@/features/character/CharacterPage";
 import { LoginPage } from "@/features/auth/LoginPage";
 import { AppLayout } from "../layout/AppLayout";
 import { AuthLayout } from "../layout/AuthLayout";
+import { ComingSoon } from "./ComingSoon";
 import { PATHS } from "./paths";
 import { RequireSession } from "./RequireSession";
 
@@ -15,11 +15,16 @@ export function AppRouter() {
       </Route>
       <Route element={<RequireSession />}>
         <Route element={<AppLayout />}>
-          <Route path={PATHS.character} element={<CharacterPage />} />
+          <Route path={PATHS.home} element={<ComingSoon />} />
+          <Route path={PATHS.sheet} element={<ComingSoon />} />
+          <Route path={PATHS.week} element={<ComingSoon />} />
+          <Route path={PATHS.training} element={<ComingSoon />} />
+          <Route path={PATHS.night} element={<ComingSoon />} />
+          <Route path={PATHS.checkin} element={<ComingSoon />} />
           <Route path={PATHS.account} element={<AccountPage />} />
         </Route>
       </Route>
-      <Route path="*" element={<Navigate to={PATHS.character} replace />} />
+      <Route path="*" element={<Navigate to={PATHS.home} replace />} />
     </Routes>
   );
 }

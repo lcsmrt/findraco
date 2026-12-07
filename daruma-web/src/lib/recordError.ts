@@ -24,8 +24,8 @@ function isDarumaRefusal(data: unknown): data is Problem & { detail: string } {
  */
 export function recordErrorMessage(error: unknown): string | null {
   if (error == null || error instanceof SessionExpiredError) return null;
-  if (!axios.isAxiosError(error) || !error.response) return copy.character.errors.offline;
+  if (!axios.isAxiosError(error) || !error.response) return copy.record.errors.offline;
   // Only a broken rule (422) speaks in the user's words; the detail of any other status is for developers.
   const { status, data } = error.response;
-  return status === 422 && isDarumaRefusal(data) ? data.detail : copy.character.errors.unknown;
+  return status === 422 && isDarumaRefusal(data) ? data.detail : copy.record.errors.unknown;
 }

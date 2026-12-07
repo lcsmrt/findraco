@@ -10,7 +10,7 @@ export function LoginPage() {
   const { mutate: login, isPending, error } = useLogin();
 
   // A resumed or fresh session leaves the sign-in behind without a navigation of its own.
-  if (status === "authenticated") return <Navigate to={PATHS.character} replace />;
+  if (status === "authenticated") return <Navigate to={PATHS.home} replace />;
 
   return (
     <LoginView
