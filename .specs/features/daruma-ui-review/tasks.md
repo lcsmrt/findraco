@@ -402,8 +402,8 @@ T29
 
 **Done when**:
 
-- [ ] C42, C43, C49 tests green; replay answers before = after (asserted in `SleepRecordIT#retryWithSameKeyStoresOneFact`)
-- [ ] Gate check passes: quick
+- [x] C42, C43, C49 tests green; replay answers before = after (asserted in `SleepRecordIT#retryWithSameKeyStoresOneFact`)
+- [x] Gate check passes: quick
 
 **Tests**: integration
 **Gate**: quick

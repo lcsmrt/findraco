@@ -109,8 +109,13 @@ class CheckinRecordIT extends AbstractDarumaIT {
     }
 
     private JsonNode postCheckin(int sleepQuality, LocalDate day, String key) throws Exception {
-        String body = "{\"day\":\"" + day + "\",\"sleepQuality\":" + sleepQuality
-                + ",\"stress\":2,\"fatigue\":3,\"soreness\":4,\"idempotencyKey\":\"" + key + "\"}";
+        return postCheckin(sleepQuality, day, key, 2, 3);
+    }
+
+    private JsonNode postCheckin(int sleepQuality, LocalDate day, String key, int stress, int fatigue)
+            throws Exception {
+        String body = "{\"day\":\"" + day + "\",\"sleepQuality\":" + sleepQuality + ",\"stress\":" + stress
+                + ",\"fatigue\":" + fatigue + ",\"soreness\":4,\"idempotencyKey\":\"" + key + "\"}";
         return objectMapper.readTree(mockMvc.perform(post(CheckinRoutes.CHECKIN)
                         .with(asPlayer(PLAYER))
                         .contentType(MediaType.APPLICATION_JSON)
@@ -182,6 +187,17 @@ class CheckinRecordIT extends AbstractDarumaIT {
         assertThat(storedSleepQualities()).containsExactly(2);
         assertThat(answer.path("sleepQuality").asInt()).isEqualTo(6);
         assertThat(replay.path("sleepQuality").asInt()).isEqualTo(6);
+    }
+
+    @Test
+    void answerCarriesFadigaAndEstresse() throws Exception {
+        // Estresse 3 maps to 33 (Início hides it under 50) and a reported fatigue of 4 to 50, half of it counting on
+        // the
+        // first day: 25 (Início hides it under 40).
+        JsonNode answer = postCheckin(5, gameToday(), "k-status", 3, 4);
+
+        assertThat(answer.path("estresse").asInt()).isEqualTo(33);
+        assertThat(answer.path("fadiga").asInt()).isEqualTo(25);
     }
 
     @Test

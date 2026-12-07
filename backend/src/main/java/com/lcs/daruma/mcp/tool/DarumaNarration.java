@@ -80,15 +80,18 @@ public final class DarumaNarration {
                 + sleep.points().total() + " de 3 pontos"
                 + (earned.isEmpty() ? "" : " (" + String.join(", ", earned) + ")") + ", "
                 + (sleep.good() ? "noite boa" : "noite fraca") + "; " + regularity + ".";
-        if (sleep.wakeDriftMinutes() == null) {
-            return text;
+        if (sleep.wakeDriftMinutes() != null) {
+            int drift = sleep.wakeDriftMinutes();
+            text += " Despertar "
+                    + (drift == 0
+                            ? "no horário da meta"
+                            : Math.abs(drift) + " min " + (drift > 0 ? "depois" : "antes") + " da meta")
+                    + ".";
         }
-        int drift = sleep.wakeDriftMinutes();
-        return text + " Despertar "
-                + (drift == 0
-                        ? "no horário da meta"
-                        : Math.abs(drift) + " min " + (drift > 0 ? "depois" : "antes") + " da meta")
-                + ".";
+        if (sleep.energiaBefore() != null && sleep.energiaAfter() != null) {
+            text += " Energia " + sleep.energiaBefore() + " → " + sleep.energiaAfter() + ".";
+        }
+        return text;
     }
 
     /** A check-in stored for its day. */

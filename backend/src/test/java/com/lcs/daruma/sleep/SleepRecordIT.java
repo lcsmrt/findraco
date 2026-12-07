@@ -16,6 +16,8 @@ import com.lcs.daruma.sleep.controller.SleepRoutes;
 import com.lcs.daruma.sleep.exception.SleepExceptions;
 import com.lcs.daruma.sleep.model.RecordSleepCommand;
 import com.lcs.daruma.sleep.response.SleepRecordedResponse;
+import com.lcs.daruma.sleep.response.SleepWeekResponse;
+import com.lcs.daruma.sleep.service.SleepFeedbackService;
 import com.lcs.daruma.sleep.service.SleepService;
 import com.lcs.daruma.support.AbstractDarumaIT;
 import java.time.DayOfWeek;
@@ -44,6 +46,9 @@ class SleepRecordIT extends AbstractDarumaIT {
 
     @Autowired
     private ProfileService profiles;
+
+    @Autowired
+    private SleepFeedbackService feedback;
 
     private static PlayerRef ref(String subject) {
         return new PlayerRef(ISSUER, subject);
@@ -227,6 +232,33 @@ class SleepRecordIT extends AbstractDarumaIT {
 
         assertThat(retry).isEqualTo(first);
         assertThat(count("sleep_facts")).isOne();
+
+        // The replay through the feedback service writes nothing and answers Energia before = after.
+        SleepRecordedResponse replayed =
+                feedback.recordNight(ref(PLAYER), command(night, "21:00", "04:00", "key-1", null), MORNING);
+        assertThat(count("sleep_facts")).isOne();
+        assertThat(replayed.energiaBefore()).isNotNull().isEqualTo(replayed.energiaAfter());
+        assertThat(replayed.durationMinutes()).isEqualTo(first.durationMinutes());
+    }
+
+    @Test
+    void answerCarriesEnergiaShortfallAndSleepWeek() {
+        // Six nights of 7 h 30 from Monday 11-30, then Sunday's night of 7 h 15.
+        for (int day = 0; day < 6; day++) {
+            sleep.record(ref(PLAYER), command(LocalDate.of(2026, 11, 30).plusDays(day), "23:00", "06:30"), MORNING);
+        }
+
+        SleepRecordedResponse answer =
+                feedback.recordNight(ref(PLAYER), command(LocalDate.of(2026, 12, 6), "23:00", "06:15"), MORNING);
+
+        assertThat(answer.energiaBefore()).isEqualTo(100);
+        assertThat(answer.energiaAfter()).isEqualTo(98);
+        assertThat(answer.shortfallMinutes()).isEqualTo(15);
+        assertThat(answer.sleepWeek()).isEqualTo(new SleepWeekResponse(LocalDate.of(2026, 11, 30), 7, 5, true));
+        // A full night has no shortfall.
+        assertThat(feedback.recordNight(ref(PLAYER), command(LocalDate.of(2026, 12, 6), "23:00", "06:30"), MORNING)
+                        .shortfallMinutes())
+                .isZero();
     }
 
     @Test

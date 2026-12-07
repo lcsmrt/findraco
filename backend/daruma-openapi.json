@@ -64,6 +64,14 @@
             "format" : "date",
             "type" : "string"
           },
+          "estresse" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "fadiga" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
           "fatigue" : {
             "format" : "int32",
             "type" : "integer"
@@ -875,6 +883,14 @@
             "format" : "int64",
             "type" : "integer"
           },
+          "energiaAfter" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "energiaBefore" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
           "good" : {
             "type" : "boolean"
           },
@@ -888,6 +904,13 @@
           "regularityNote" : {
             "type" : "string"
           },
+          "shortfallMinutes" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "sleepWeek" : {
+            "$ref" : "#/components/schemas/SleepWeekResponse"
+          },
           "sri" : {
             "format" : "double",
             "type" : "number"
@@ -895,6 +918,26 @@
           "wakeDriftMinutes" : {
             "format" : "int32",
             "type" : "integer"
+          }
+        },
+        "type" : "object"
+      },
+      "SleepWeekResponse" : {
+        "properties" : {
+          "done" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "good" : {
+            "type" : "boolean"
+          },
+          "target" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "weekStart" : {
+            "format" : "date",
+            "type" : "string"
           }
         },
         "type" : "object"

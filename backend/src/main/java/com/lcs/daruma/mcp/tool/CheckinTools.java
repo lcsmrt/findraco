@@ -5,7 +5,7 @@ import com.lcs.daruma.checkin.model.RecordCheckinCommand;
 import com.lcs.daruma.checkin.model.SleepQualityScale;
 import com.lcs.daruma.checkin.model.StillAnswer;
 import com.lcs.daruma.checkin.response.CheckinResponse;
-import com.lcs.daruma.checkin.service.CheckinService;
+import com.lcs.daruma.checkin.service.CheckinFeedbackService;
 import com.lcs.daruma.mcp.exception.DarumaMcpExceptions;
 import com.lcs.daruma.mcp.response.McpNarratedResponse;
 import com.lcs.daruma.mcp.service.DarumaToolRunner;
@@ -40,11 +40,11 @@ public class CheckinTools implements DarumaToolSet {
             + "\"required\":[\"qualidade_sono\",\"estresse\",\"fadiga\",\"dor\"],\"additionalProperties\":false}";
 
     private final DarumaToolRunner runner;
-    private final CheckinService checkins;
+    private final CheckinFeedbackService recordFeedback;
 
-    public CheckinTools(DarumaToolRunner runner, CheckinService checkins) {
+    public CheckinTools(DarumaToolRunner runner, CheckinFeedbackService recordFeedback) {
         this.runner = runner;
-        this.checkins = checkins;
+        this.recordFeedback = recordFeedback;
     }
 
     private static String groups() {
@@ -66,7 +66,7 @@ public class CheckinTools implements DarumaToolSet {
                 false,
                 CHECKIN_SCHEMA,
                 arguments -> runner.run("registrar_checkin", player -> {
-                    CheckinResponse recorded = checkins.record(
+                    CheckinResponse recorded = recordFeedback.recordCheckin(
                             player,
                             new RecordCheckinCommand(
                                     DarumaToolArguments.date(arguments, "dia"),

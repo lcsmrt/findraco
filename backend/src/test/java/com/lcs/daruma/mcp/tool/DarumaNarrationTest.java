@@ -19,7 +19,11 @@ class DarumaNarrationTest {
                 null,
                 SleepRecordedResponse.NO_REGULARITY_DATA,
                 true,
-                40);
+                40,
+                null,
+                null,
+                0,
+                null);
 
         assertThat(DarumaNarration.sleep(night))
                 .isEqualTo("Noite de 06/12 registrada: 7h30 de sono, 2 de 3 pontos (duração, horário), noite boa; "
@@ -35,10 +39,34 @@ class DarumaNarrationTest {
                 61.5,
                 null,
                 false,
+                null,
+                null,
+                null,
+                150,
                 null);
 
         assertThat(DarumaNarration.sleep(night))
                 .isEqualTo("Noite de 06/12 registrada: 5h00 de sono, 0 de 3 pontos, noite fraca; "
                         + "regularidade (SRI) 61,5.");
+    }
+
+    @Test
+    void sleepNarrationAddsTheEnergiaChange() {
+        SleepRecordedResponse night = new SleepRecordedResponse(
+                LocalDate.of(2026, 12, 6),
+                435,
+                new SleepPointsResponse(true, true, false, 2),
+                null,
+                SleepRecordedResponse.NO_REGULARITY_DATA,
+                true,
+                null,
+                83,
+                81,
+                15,
+                null);
+
+        assertThat(DarumaNarration.sleep(night))
+                .isEqualTo("Noite de 06/12 registrada: 7h15 de sono, 2 de 3 pontos (duração, horário), noite boa; "
+                        + "sem dados de regularidade. Energia 83 → 81.");
     }
 }

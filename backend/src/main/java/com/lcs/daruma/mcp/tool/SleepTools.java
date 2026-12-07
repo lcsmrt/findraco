@@ -5,7 +5,7 @@ import com.lcs.daruma.mcp.service.DarumaToolRunner;
 import com.lcs.daruma.night.model.NightSource;
 import com.lcs.daruma.sleep.model.RecordSleepCommand;
 import com.lcs.daruma.sleep.response.SleepRecordedResponse;
-import com.lcs.daruma.sleep.service.SleepService;
+import com.lcs.daruma.sleep.service.SleepFeedbackService;
 import java.util.List;
 import org.springframework.stereotype.Component;
 
@@ -30,11 +30,11 @@ public class SleepTools implements DarumaToolSet {
             + "\"required\":[\"dormiu\",\"acordou\",\"como_acordou\"],\"additionalProperties\":false}";
 
     private final DarumaToolRunner runner;
-    private final SleepService sleepService;
+    private final SleepFeedbackService recordFeedback;
 
-    public SleepTools(DarumaToolRunner runner, SleepService sleepService) {
+    public SleepTools(DarumaToolRunner runner, SleepFeedbackService recordFeedback) {
         this.runner = runner;
-        this.sleepService = sleepService;
+        this.recordFeedback = recordFeedback;
     }
 
     @Override
@@ -44,15 +44,15 @@ public class SleepTools implements DarumaToolSet {
                 DarumaTool.WRITE,
                 "Registrar noite",
                 "Registra uma noite de sono pelos horários: quando dormiu, quando acordou e como acordou (1 a 5). "
-                        + "Responde a duração, os pontos (duração, horário, regularidade), se a noite foi boa e o "
-                        + "desvio do despertar em relação à meta do dia. Sem a data vale a noite mais recente já "
+                        + "Responde a duração, os pontos (duração, horário, regularidade), se a noite foi boa, o "
+                        + "desvio do despertar em relação à meta do dia e a Energia antes e depois. Sem a data vale a noite mais recente já "
                         + "terminada. Qualquer noite passada pode ser registrada ou corrigida a qualquer tempo; só o "
                         + "futuro é recusado. Mande em 'chave' um UUID novo para cada pedido do usuário e reaproveite "
                         + "o mesmo se repetir a chamada.",
                 false,
                 RECORD_SCHEMA,
                 arguments -> runner.run("registrar_noite", player -> {
-                    SleepRecordedResponse recorded = sleepService.record(
+                    SleepRecordedResponse recorded = recordFeedback.recordNight(
                             player,
                             new RecordSleepCommand(
                                     DarumaToolArguments.date(arguments, "noite"),
