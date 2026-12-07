@@ -249,9 +249,9 @@ T6 → T7 → T8 → T9 → T10 → T11
 
 **Done when**:
 
-- [ ] C25-C26 pass
-- [ ] Gate check passes: the quick web gate
-- [ ] Test count: 10 tests in `ProfilePage.test.tsx`
+- [x] C25-C26 pass
+- [x] Gate check passes: the quick web gate
+- [x] Test count: 10 tests in `ProfilePage.test.tsx`
 
 **Tests**: flow
 **Gate**: quick

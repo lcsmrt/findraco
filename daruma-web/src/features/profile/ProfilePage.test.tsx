@@ -135,4 +135,52 @@ describe("ProfilePage", () => {
     expect((await screen.findByRole("status")).textContent).toBe("Dados salvos.");
     expect((screen.getByLabelText("Peso de hoje (kg)") as HTMLInputElement).value).toBe("90");
   });
+
+  it("saves the targets with the seven wake times and names the Monday", async () => {
+    server.use(profileHandlers.saveTargets({ effectiveFrom: "2026-12-07", trainingPerWeek: 5, readingDaysPerWeek: 3 }));
+    const user = await renderProfile();
+    const metas = screen.getByRole("region", { name: "Metas" });
+    const requests = recordRequests();
+
+    await user.clear(within(metas).getByLabelText("Treinos por semana"));
+    await user.type(within(metas).getByLabelText("Treinos por semana"), "5");
+    await user.clear(within(metas).getByLabelText("Segunda"));
+    await user.type(within(metas).getByLabelText("Terça"), "0715");
+    await user.click(within(metas).getByRole("button", { name: "Salvar metas" }));
+
+    expect((await within(metas).findByRole("status")).textContent).toBe("Metas salvas. Valem a partir de segunda, 07/12.");
+    const [request] = writes(requests);
+    expect(request.method).toBe("PUT");
+    expect(new URL(request.url).pathname).toBe("/api/daruma/profile/targets");
+    expect(await request.json()).toEqual({
+      trainingPerWeek: 5,
+      readingDaysPerWeek: 3,
+      wake: {
+        MONDAY: null,
+        TUESDAY: "07:15",
+        WEDNESDAY: null,
+        THURSDAY: null,
+        FRIDAY: null,
+        SATURDAY: null,
+        SUNDAY: "08:00",
+      },
+    });
+  });
+
+  it("refuses a target outside 1 to 7 before sending", async () => {
+    const user = await renderProfile();
+    const metas = screen.getByRole("region", { name: "Metas" });
+    const requests = recordRequests();
+    const field = within(metas).getByLabelText("Treinos por semana");
+    const submit = within(metas).getByRole("button", { name: "Salvar metas" });
+
+    for (const typed of ["", "0", "8"]) {
+      await user.clear(field);
+      if (typed) await user.type(field, typed);
+      await user.click(submit);
+      expect(await within(metas).findByText("Use de 1 a 7.")).toBeTruthy();
+    }
+
+    expect(writes(requests)).toHaveLength(0);
+  });
 });

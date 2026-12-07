@@ -1,6 +1,6 @@
 import type { DefaultValues } from "react-hook-form";
 import { z } from "zod";
-import type { ProfileDetailResponse, UpdateProfileRequest } from "@/api/dtos";
+import type { ProfileDetailResponse, UpdateProfileRequest, UpdateTargetsRequest, Weekday } from "@/api/dtos";
 import { copy } from "@/copy/pt-BR";
 import { parseDecimal } from "@/lib/numbers";
 
@@ -43,4 +43,73 @@ export const EMPTY_WEIGHT_FORM: DefaultValues<WeightFormValues> = { kg: "" };
 
 export function weightBody(values: WeightFormValues) {
   return { kg: parseDecimal(values.kg) };
+}
+
+/** Monday first: the order the targets screen lists the wake times in. */
+export const WEEKDAYS: Weekday[] = [
+  "MONDAY",
+  "TUESDAY",
+  "WEDNESDAY",
+  "THURSDAY",
+  "FRIDAY",
+  "SATURDAY",
+  "SUNDAY",
+];
+
+const target = z.string().refine((text) => {
+  const value = parseDecimal(text);
+  return Number.isInteger(value) && value >= 1 && value <= 7;
+}, copy.profile.targets.invalid);
+
+const wakeTime = z.string().regex(/^(\d{2}:\d{2})?$/, copy.profile.targets.timeInvalid);
+
+export const targetsFormSchema = z.object({
+  trainingPerWeek: target,
+  readingDaysPerWeek: target,
+  wake: z.object({
+    MONDAY: wakeTime,
+    TUESDAY: wakeTime,
+    WEDNESDAY: wakeTime,
+    THURSDAY: wakeTime,
+    FRIDAY: wakeTime,
+    SATURDAY: wakeTime,
+    SUNDAY: wakeTime,
+  }),
+});
+
+export type TargetsFormValues = z.input<typeof targetsFormSchema>;
+
+export function targetsDefaults(profile: ProfileDetailResponse): TargetsFormValues {
+  const { targets } = profile;
+  return {
+    trainingPerWeek: String(targets.trainingPerWeek),
+    readingDaysPerWeek: String(targets.readingDaysPerWeek),
+    wake: {
+      MONDAY: targets.wake.MONDAY ?? "",
+      TUESDAY: targets.wake.TUESDAY ?? "",
+      WEDNESDAY: targets.wake.WEDNESDAY ?? "",
+      THURSDAY: targets.wake.THURSDAY ?? "",
+      FRIDAY: targets.wake.FRIDAY ?? "",
+      SATURDAY: targets.wake.SATURDAY ?? "",
+      SUNDAY: targets.wake.SUNDAY ?? "",
+    },
+  };
+}
+
+/** All seven wake times travel: an empty one is null, which clears that weekday. */
+export function targetsBody(values: TargetsFormValues): UpdateTargetsRequest["body"] {
+  const { wake } = values;
+  return {
+    trainingPerWeek: parseDecimal(values.trainingPerWeek),
+    readingDaysPerWeek: parseDecimal(values.readingDaysPerWeek),
+    wake: {
+      MONDAY: wake.MONDAY || null,
+      TUESDAY: wake.TUESDAY || null,
+      WEDNESDAY: wake.WEDNESDAY || null,
+      THURSDAY: wake.THURSDAY || null,
+      FRIDAY: wake.FRIDAY || null,
+      SATURDAY: wake.SATURDAY || null,
+      SUNDAY: wake.SUNDAY || null,
+    },
+  };
 }
