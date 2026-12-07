@@ -240,8 +240,8 @@ T29
 
 **Done when**:
 
-- [ ] C20 test green
-- [ ] Gate check passes: quick
+- [x] C20 test green
+- [x] Gate check passes: quick
 
 **Tests**: unit
 **Gate**: quick

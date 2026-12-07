@@ -12,7 +12,6 @@ const WITHOUT_STORY = [
   "form/SelectField.tsx",
   "form/YesNoField.tsx",
   "habits/HabitList.tsx",
-  "meter/Meter.tsx",
 ];
 
 function componentFiles(dir: string): string[] {

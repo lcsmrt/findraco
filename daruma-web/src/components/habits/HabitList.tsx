@@ -18,6 +18,7 @@ export function HabitList({ habits }: HabitListProps) {
             caption={copy.habits.progress(habit.done, habit.target)}
             value={habit.done}
             max={habit.target}
+            tone="habit"
           />
           <Text variant="caption">
             {[

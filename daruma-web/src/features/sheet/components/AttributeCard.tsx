@@ -28,6 +28,7 @@ export function AttributeCard({ title, summary, attribute, children }: Attribute
             label={tier ? copy.sheet.tier(tier, attribute.nextTier ?? null) : copy.sheet.noTier}
             caption={attribute.progressPercent == null ? "" : `${Math.round(attribute.progressPercent)}%`}
             value={attribute.progressPercent}
+            tone="habit"
           />
           {attribute.change30d != null && (
             <Text variant="secondary">{copy.sheet.change30d(formatChange(attribute.change30d))}</Text>

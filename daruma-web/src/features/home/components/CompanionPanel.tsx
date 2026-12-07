@@ -21,14 +21,15 @@ export function CompanionPanel({ home }: CompanionPanelProps) {
         label={copy.home.energia}
         caption={energia.value == null ? copy.home.bands[energia.band] : copy.home.barValue(energia.value)}
         value={energia.value}
+        tone="energy"
       />
       <Text variant="secondary" as="p">
         {energia.reason}
       </Text>
-      <Meter label={copy.home.saude} caption={copy.home.barValue(saude.value)} value={saude.value} />
-      {fadiga && <Meter label={copy.home.fadiga} caption={copy.home.barValue(fadiga.value)} value={fadiga.value} />}
+      <Meter label={copy.home.saude} caption={copy.home.barValue(saude.value)} value={saude.value} tone="health" />
+      {fadiga && <Meter label={copy.home.fadiga} caption={copy.home.barValue(fadiga.value)} value={fadiga.value} tone="bad" />}
       {estresse && (
-        <Meter label={copy.home.estresse} caption={copy.home.barValue(estresse.value)} value={estresse.value} />
+        <Meter label={copy.home.estresse} caption={copy.home.barValue(estresse.value)} value={estresse.value} tone="bad" />
       )}
       {notice && (
         <Text variant="label" as="p">
