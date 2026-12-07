@@ -253,9 +253,9 @@ T21 → T22 → T23 → T24 → T25 → T26 → T27 → T28
 
 **Done when**:
 
-- [ ] `CharacterEngineTest`: C12, C61, C67, C90, plus one test per mood and per suggestion rule
-- [ ] `CharacterEngineGoldenTest#rulesVersionThreeGoldenSet` (C93)
-- [ ] Gate: phase 2 build - `cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B verify` green
+- [x] `CharacterEngineTest`: C12, C61, C67, C90, plus one test per mood and per suggestion rule
+- [x] `CharacterEngineGoldenTest#rulesVersionThreeGoldenSet` (C93)
+- [x] Gate: phase 2 build - `cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B verify` green
 
 **Tests**: unit
 **Gate**: build
@@ -995,7 +995,13 @@ Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -Dit
 
 The feature's live state, written as it happens - a compaction gives no warning.
 
-**Settled mid-build:** none
+**Settled mid-build** (taken on the user's behalf):
+- B1/T1: the v1 VO2max table column for the measurement origin is `source_kind` (lab|watch|cooper), because `source` is the common mcp|pwa column of every fact table. `DarumaMigrationsIT` timestamptz list and `DarumaIsolationIT` history list ("1","2","3") updated for V3.
+- B1/T6: strength standards kept as in design (the spec's supino example binds: 0.75 Novato, 1.25 Intermediario); the Strength Level page could not be read reliably, so no correction. Cooper bands 40-79 copied from the Garmin page; 20-39 matched. Força tiers have six names ("Sem nível" below the first standard) so the position scale is 0 to 5.
+- B1/T6: Força e1RM window is 60 days of sessions, else the last session day's best; decay counts whole weeks (floor) beyond the grace.
+- B1/T7: "second consecutive week without a workout" is applied to every week without a raw session whose previous judged week also had none; Treino folga does not count as a workout for that Saúde rule; a folga counts only on a day that does not already count and only while the balance funds it.
+- B1/T8: personal-record achievements (companion pride) cover best e1RM and most pages in a day; the longest good-night run is shown on Ficha but is not an achievement (it would grow nightly). Achievement window = today and yesterday. Mood and suggestions use full weekday names ("quinta-feira").
+- B1: the engine "last night known" for today is yesterday's night, or today's when a night dated today exists; for other days it is the day before.
 **Dispatched:** B1 (T1–T8, Sonnet) 2026-12-07
 **Walked:** none
 

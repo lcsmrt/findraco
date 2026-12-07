@@ -3,10 +3,12 @@ package com.lcs.daruma.character.model;
 import java.time.Duration;
 import java.time.LocalDate;
 import java.time.LocalTime;
+import java.time.ZonedDateTime;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
+import java.util.OptionalInt;
 import java.util.TreeMap;
 
 /**
@@ -58,5 +60,25 @@ public final class NightScoring {
         byNight.forEach((date, night) ->
                 scores.put(date, score(night, SleepRegularity.of(byNight, date, rules.sleep()), rules)));
         return scores;
+    }
+
+    /**
+     * Signed minutes between when the night ended and the wake time set for that weekday (positive: later than the
+     * target); empty when the weekday has none. The weekday and the target in force are those of the wake day.
+     */
+    public static OptionalInt wakeDrift(SleepNight night, SettingsHistory settings) {
+        ZonedDateTime woke = night.wokeAt().atZone(night.zone());
+        LocalTime target = settings.inForce(woke.toLocalDate()).wake().get(woke.getDayOfWeek());
+        if (target == null) {
+            return OptionalInt.empty();
+        }
+        long minutes = Duration.between(target, woke.toLocalTime()).toMinutes();
+        // The shortest way round the clock: 23:50 against 00:10 is 20 minutes early, not a day.
+        if (minutes > 720) {
+            minutes -= 1440;
+        } else if (minutes <= -720) {
+            minutes += 1440;
+        }
+        return OptionalInt.of((int) minutes);
     }
 }
