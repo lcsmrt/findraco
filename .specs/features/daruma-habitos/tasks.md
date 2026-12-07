@@ -111,9 +111,9 @@ T21 → T22 → T23 → T24 → T25 → T26 → T27 → T28
 
 **Done when**:
 
-- [ ] `LegacyNightsMigrationIT#v0NightsSurviveV3Unchanged` green (C89)
-- [ ] `DarumaMigrationsIT` green on the new tables
-- [ ] Gate check passes
+- [x] `LegacyNightsMigrationIT#v0NightsSurviveV3Unchanged` green (C89)
+- [x] `DarumaMigrationsIT` green on the new tables
+- [x] Gate check passes
 
 **Tests**: integration
 **Gate**: quick
@@ -996,7 +996,7 @@ Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -Dit
 The feature's live state, written as it happens - a compaction gives no warning.
 
 **Settled mid-build:** none
-**Dispatched:**
+**Dispatched:** B1 (T1–T8, Sonnet) 2026-12-07
 **Walked:** none
 
 ---
