@@ -78,4 +78,10 @@ describe("SheetPage", () => {
     expect(await put?.json()).toEqual({ companion: "dog" });
     expect(screen.getByRole("button", { name: "Cachorro" }).getAttribute("aria-pressed")).toBe("true");
   });
+
+  it("links the missing-profile notice to Perfil", async () => {
+    await renderSheet(buildSheet({ profileMissing: true }));
+
+    expect(screen.getByRole("link", { name: "Completar o perfil" }).getAttribute("href")).toBe("/perfil");
+  });
 });

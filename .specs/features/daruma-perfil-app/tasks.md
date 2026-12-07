@@ -291,9 +291,9 @@ T6 → T7 → T8 → T9 → T10 → T11
 
 **Done when**:
 
-- [ ] C33-C35 pass
-- [ ] Gate check passes: the build web gate
-- [ ] Test count: +1 in `AccountPage.test.tsx`, +1 in `SheetPage.test.tsx`, 1 in the new `AppRouter.test.tsx`
+- [x] C33-C35 pass
+- [x] Gate check passes: the build web gate
+- [x] Test count: +1 in `AccountPage.test.tsx`, +1 in `SheetPage.test.tsx`, 1 in the new `AppRouter.test.tsx`
 
 **Tests**: flow
 **Gate**: build

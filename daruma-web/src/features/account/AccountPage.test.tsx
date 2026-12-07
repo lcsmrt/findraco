@@ -22,6 +22,7 @@ function renderAccount() {
       <Routes>
         <Route path={PATHS.account} element={<AccountPage />} />
         <Route path={PATHS.login} element={<output>sign-in</output>} />
+        <Route path={PATHS.profile} element={<output>perfil</output>} />
       </Routes>
     </AuthProvider>,
     { route: PATHS.account },
@@ -96,5 +97,14 @@ describe("AccountPage", () => {
       "Não deu certo agora. Verifique a conexão e tente de novo.",
     );
     expect(screen.getByTestId("location").textContent).toBe(PATHS.account);
+  });
+
+  it("opens Perfil from the link", async () => {
+    renderAccount();
+
+    await userEvent.setup().click(screen.getByRole("link", { name: "Perfil" }));
+
+    await screen.findByText("perfil");
+    expect(screen.getByTestId("location").textContent).toBe(PATHS.profile);
   });
 });
