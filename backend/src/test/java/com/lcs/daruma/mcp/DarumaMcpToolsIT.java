@@ -4,6 +4,11 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import com.lcs.daruma.support.AbstractDarumaIT;
 import com.lcs.daruma.training.model.Exercise;
+import java.time.DayOfWeek;
+import java.time.LocalDate;
+import java.time.temporal.TemporalAdjusters;
+import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
 import tools.jackson.databind.JsonNode;
@@ -12,6 +17,232 @@ import tools.jackson.databind.JsonNode;
 class DarumaMcpToolsIT extends AbstractDarumaIT {
 
     private static final String PLAYER = "player-tools";
+
+    private static final List<String> WRITE_TOOLS = List.of(
+            "registrar_noite",
+            "registrar_checkin",
+            "registrar_treino",
+            "registrar_leitura",
+            "registrar_peso",
+            "registrar_vo2max",
+            "usar_folga",
+            "remover_registro",
+            "configurar_perfil",
+            "configurar_metas",
+            "cadastrar_academia",
+            "definir_rotina",
+            "planejar_semana",
+            "cadastrar_livro");
+
+    private static final List<String> READ_TOOLS =
+            List.of("ver_personagem", "ver_ficha", "ver_semana", "ver_treino", "ver_catalogo");
+
+    private JsonNode call(String tool, Map<String, Object> arguments) throws Exception {
+        return mcpClient(PLAYER, READ_WRITE).callJson(tool, arguments);
+    }
+
+    private JsonNode home() throws Exception {
+        return call("ver_personagem", Map.of()).path("result");
+    }
+
+    private void gym() throws Exception {
+        call(
+                "cadastrar_academia",
+                Map.of(
+                        "nome",
+                        "Bulk",
+                        "equipamentos",
+                        List.of(Map.of("exercicio", "Supino reto com barra", "peso_base_kg", 20))));
+    }
+
+    @Test
+    void toolListHoldsTheV1Tools() throws Exception {
+        JsonNode tools = mcpClient(PLAYER, READ_WRITE).listTools();
+
+        List<String> writes = tools.valueStream()
+                .filter(tool -> !tool.path("annotations").path("readOnlyHint").asBoolean())
+                .map(tool -> tool.path("name").asString())
+                .toList();
+        List<String> reads = tools.valueStream()
+                .filter(tool -> tool.path("annotations").path("readOnlyHint").asBoolean())
+                .map(tool -> tool.path("name").asString())
+                .toList();
+        assertThat(writes).containsExactlyInAnyOrderElementsOf(WRITE_TOOLS);
+        assertThat(reads).containsExactlyInAnyOrderElementsOf(READ_TOOLS);
+    }
+
+    @Test
+    void writeToolsReturnStructuredResultAndTemplateNarration() throws Exception {
+        LocalDate today = gameToday();
+        LocalDate monday = today.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY));
+        // A good Sono week two weeks back earns the folga that usar_folga spends.
+        for (int offset = 0; offset < 5; offset++) {
+            call(
+                    "registrar_noite",
+                    Map.of(
+                            "noite",
+                            monday.minusWeeks(2).plusDays(offset).toString(),
+                            "dormiu",
+                            "23:00",
+                            "acordou",
+                            "06:30",
+                            "como_acordou",
+                            4));
+        }
+        gym();
+        long book = call(
+                        "cadastrar_livro",
+                        Map.of(
+                                "titulo",
+                                "Meditações",
+                                "autor",
+                                "Marco Aurélio",
+                                "paginas",
+                                320,
+                                "area",
+                                "filosofia",
+                                "genero",
+                                "Estoicismo"))
+                .path("result")
+                .path("id")
+                .asLong();
+        Map<String, Map<String, Object>> calls = new LinkedHashMap<>();
+        calls.put(
+                "registrar_noite",
+                Map.of(
+                        "dormiu",
+                        "23:00",
+                        "acordou",
+                        "06:30",
+                        "como_acordou",
+                        4,
+                        "noite",
+                        today.minusDays(1).toString()));
+        calls.put("registrar_checkin", Map.of("qualidade_sono", 3, "estresse", 2, "fadiga", 3, "dor", 1));
+        calls.put(
+                "registrar_treino",
+                Map.of(
+                        "academia",
+                        "Bulk",
+                        "minutos",
+                        45,
+                        "esforco",
+                        7,
+                        "series",
+                        List.of(Map.of(
+                                "exercicio", "Supino reto com barra", "carga_kg", 10, "series", 3, "repeticoes", 8))));
+        calls.put("registrar_leitura", Map.of("livro", book, "paginas", 12));
+        calls.put("registrar_peso", Map.of("kg", 80));
+        calls.put("registrar_vo2max", Map.of("fonte", "relogio", "valor", 44.5));
+        calls.put("usar_folga", Map.of("habito", "sono", "dia", today.toString()));
+        calls.put("remover_registro", Map.of("tipo", "peso", "chave", today.toString()));
+        calls.put("configurar_perfil", Map.of("nascimento", "1990-05-03", "sexo", "M", "animal", "cachorro"));
+        calls.put("configurar_metas", Map.of("treinos_semana", 4));
+        calls.put(
+                "definir_rotina",
+                Map.of(
+                        "codigo",
+                        "A",
+                        "nome",
+                        "Peito",
+                        "exercicios",
+                        List.of(Map.of("exercicio", "Supino reto com barra", "series", 4, "repeticoes", 8))));
+        calls.put("planejar_semana", Map.of("dias", List.of(Map.of("dia", today.toString(), "rotina", "A"))));
+
+        Map<String, JsonNode> replies = new LinkedHashMap<>();
+        for (Map.Entry<String, Map<String, Object>> entry : calls.entrySet()) {
+            JsonNode reply = call(entry.getKey(), entry.getValue());
+
+            assertThat(reply.path("result").isObject())
+                    .as("result of %s", entry.getKey())
+                    .isTrue();
+            assertThat(reply.path("narracao").asString())
+                    .as("narration of %s", entry.getKey())
+                    .isNotBlank();
+            replies.put(entry.getKey(), reply);
+        }
+        String dayAndMonth = "%02d/%02d".formatted(today.getDayOfMonth(), today.getMonthValue());
+        assertThat(replies.get("registrar_peso").path("narracao").asString())
+                .isEqualTo("Peso de " + dayAndMonth + " registrado: 80,0 kg.");
+        assertThat(replies.get("usar_folga").path("narracao").asString())
+                .isEqualTo("Folga de sono usada em " + dayAndMonth
+                        + ": o dia conta para a meta de sono. Restam 0 folgas de sono.");
+        assertThat(replies.get("usar_folga").path("result").path("folgasLeft").asInt())
+                .isZero();
+        assertThat(replies.get("remover_registro").path("narracao").asString())
+                .isEqualTo("Registro removido: peso " + today
+                        + ". Nada foi apagado; registrar de novo com a mesma chave devolve o registro.");
+    }
+
+    @Test
+    void removalMakesRecordAbsentAndKeepsRows() throws Exception {
+        gym();
+        call(
+                "registrar_treino",
+                Map.of(
+                        "academia",
+                        "Bulk",
+                        "minutos",
+                        120,
+                        "esforco",
+                        10,
+                        "sessao",
+                        "s-1",
+                        "series",
+                        List.of(Map.of(
+                                "exercicio", "Supino reto com barra", "carga_kg", 10, "series", 3, "repeticoes", 8))));
+        JsonNode before = home();
+        // 120 min at effort 10 is a load of 1200: Fadiga 80, shown, and one session toward the habit.
+        assertThat(before.path("fadiga").path("value").asInt()).isEqualTo(80);
+        assertThat(before.path("today").path("workouts").asInt()).isEqualTo(1);
+        assertThat(before.path("habits").path(1).path("done").asInt()).isEqualTo(1);
+
+        JsonNode removed = call("remover_registro", Map.of("tipo", "treino", "chave", "s-1"));
+        JsonNode after = home();
+
+        assertThat(removed.path("result").path("key").asString()).isEqualTo("s-1");
+        assertThat(after.path("fadiga").isNull()).isTrue();
+        assertThat(after.path("today").path("workouts").asInt()).isZero();
+        assertThat(after.path("habits").path(1).path("done").asInt()).isZero();
+        assertThat(count("workout_sessions")).isEqualTo(1);
+        assertThat(count("workout_sets")).isEqualTo(1);
+        assertThat(count("record_removals")).isEqualTo(1);
+        JsonNode unknown =
+                mcpClient(PLAYER, READ_WRITE).callTool("remover_registro", Map.of("tipo", "treino", "chave", "nope"));
+        assertThat(errorText(unknown)).isEqualTo("Registro não encontrado.");
+        assertThat(count("record_removals")).isEqualTo(1);
+    }
+
+    @Test
+    void correctionAfterRemovalIsEffectiveAgain() throws Exception {
+        long book = call(
+                        "cadastrar_livro",
+                        Map.of(
+                                "titulo",
+                                "Meditações",
+                                "autor",
+                                "Marco Aurélio",
+                                "paginas",
+                                320,
+                                "area",
+                                "filosofia",
+                                "genero",
+                                "Estoicismo"))
+                .path("result")
+                .path("id")
+                .asLong();
+        Map<String, Object> reading = Map.of("livro", book, "paginas", 12, "chave", "r-1");
+        call("registrar_leitura", reading);
+        assertThat(home().path("today").path("pages").asInt()).isEqualTo(12);
+
+        call("remover_registro", Map.of("tipo", "leitura", "chave", "r-1"));
+        assertThat(home().path("today").path("pages").asInt()).isZero();
+        call("registrar_leitura", reading);
+
+        assertThat(home().path("today").path("pages").asInt()).isEqualTo(12);
+        assertThat(count("record_removals")).isEqualTo(1);
+        assertThat(count("reading_facts")).isEqualTo(2);
+    }
 
     @Test
     void catalogListsExercisesGroupsRulerLiftsAndAreas() throws Exception {

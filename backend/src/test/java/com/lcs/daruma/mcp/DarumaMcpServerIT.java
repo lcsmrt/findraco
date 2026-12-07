@@ -36,7 +36,9 @@ class DarumaMcpServerIT extends AbstractDarumaIT {
             "configurar_perfil",
             "configurar_metas",
             "registrar_peso",
-            "registrar_vo2max");
+            "registrar_vo2max",
+            "usar_folga",
+            "remover_registro");
 
     @Autowired
     private JWKSource<SecurityContext> jwkSource;

@@ -479,9 +479,9 @@ T21 → T22 → T23 → T24 → T25 → T26 → T27 → T28
 
 **Done when**:
 
-- [ ] `FolgaIT`: C64, C65
-- [ ] `DarumaMcpToolsIT`: C84, C85, C87, C102
-- [ ] Gate check passes
+- [x] `FolgaIT`: C64, C65
+- [x] `DarumaMcpToolsIT`: C84, C85, C87, C102
+- [x] Gate check passes
 
 **Tests**: integration
 **Gate**: quick
@@ -1012,6 +1012,7 @@ The feature's live state, written as it happens - a compaction gives no warning.
 - B3/T16: `GET /api/daruma/sheet` answers `SheetResponse` (`vigor`, `forca{overall, lifts[]}`, `resistencia`, `sabedoria{byArea: areas with pages only}`, `records[{kind, label, value, unit, date}]`, `series{months[12], vigor[12], forca[12], resistencia[12]}`, each attribute with `tier`, `nextTier`, `progressPercent`, `change30d`, null where it has no value); `ver_ficha` added to `DarumaCharacterTools`.
 - B3/T17: `GET /api/daruma/week?start=<any day>` answers `WeekResponse(rulesVersion, start (the Monday), isSunday, sundayNote?, days[7]{date, plannedRoutine?, wakeTarget? "HH:mm" (target of that weekday), night?{points, good, wakeDriftMinutes?} (the night starting that date), legacy?{result}, checkin, workouts, pages, folgas[habit codes]}, habits[], suggestions[], summary?)`. The summary is the week ending while the game day is a Sunday (`closed` false, `saudeChange` null) else the last closed week (`closed` true, `saudeChange` = what Saúde moved, 0 when clamped at 100); it is null when the player has no record up to that week. `isSunday` and `sundayNote` ("Segunda começa uma semana nova.") follow today's game day, not `start`. `WeekEngine.saudeChange(monday)` added. `ver_semana` takes `semana?` (any day).
 - B3/T18: `GET /api/daruma/training` answers `TrainingResponse(rulesVersion, gyms[{name, equipment[{exercise, baseKg}]}], routines[{code, name, items[{exercise, targetSets, targetReps}]}], sessions[{sessionKey, day, gym, routine?, minutes, effort, load, rendimentoPercent, sets[{exercise, baseKg, addedKg, totalKg, sets, reps}]}] (last 20, newest first), progression[{exercise, name, gym? (null for ruler lifts), points[{day, e1rm}]}])`. `ver_treino` and `ver_catalogo` (`CatalogResponse(exercises[{code, name, muscleGroup, muscleGroupLabel, equipment, equipmentLabel, rulerLift}], rulerLifts[], areas[{code, name}]`) are in `DarumaCharacterTools`. `DarumaMcpToolsIT` recreated (C88 here; T19 adds C84, C85, C87, C102); `DarumaMcpServerIT.DARUMA_TOOLS` lists the 17 tools now live.
+- B3/T19: `usar_folga` (`habito` sono|treino|leitura, `dia`) and `remover_registro` (`tipo` noite|checkin|treino|leitura|peso|vo2max, `chave`; night, check-in, weight and VO2max keys are the date) live in `RecordAdjustmentTools`; both are MCP-only (no REST route). The folga refusals keep the engine's slugs `no-folga-available`, `folga-outside-window`, `day-already-counts` (422); an unknown removal key is `not-found` (404, "Registro não encontrado."). Folgas enter `CharacterInput` through `FolgaUseRepository`. `DarumaMcpToolsIT` now holds C84, C85, C87, C88, C102.
 **Dispatched:** B1 (T1–T8) done; B2 (T9–T14) done; B3 (T15–T20, Sonnet) 2026-12-07
 **Walked:** none
 

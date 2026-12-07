@@ -1,9 +1,11 @@
 package com.lcs.daruma.mcp.tool;
 
 import com.lcs.daruma.character.response.EnergiaResponse;
+import com.lcs.daruma.character.response.FolgaUsedResponse;
 import com.lcs.daruma.character.response.ForcaResponse;
 import com.lcs.daruma.character.response.HabitResponse;
 import com.lcs.daruma.character.response.HomeResponse;
+import com.lcs.daruma.character.response.RemovedResponse;
 import com.lcs.daruma.character.response.ResistenciaResponse;
 import com.lcs.daruma.character.response.SheetResponse;
 import com.lcs.daruma.character.response.StillQuestionResponse;
@@ -370,5 +372,18 @@ public final class DarumaNarration {
                         .collect(Collectors.joining("; "))
                 + ". Régua de Força: " + String.join(", ", catalog.rulerLifts()) + ". Áreas do conhecimento: "
                 + catalog.areas().stream().map(CatalogAreaResponse::name).collect(Collectors.joining(", ")) + ".";
+    }
+
+    /** A folga spent. */
+    public static String folga(FolgaUsedResponse folga) {
+        return "Folga de " + folga.label() + " usada em " + dayAndMonth(folga.day()) + ": o dia conta para a meta de "
+                + folga.label() + ". Restam " + folga.folgasLeft() + (folga.folgasLeft() == 1 ? " folga" : " folgas")
+                + " de " + folga.label() + ".";
+    }
+
+    /** A record taken out of the counts. */
+    public static String removal(RemovedResponse removed) {
+        return "Registro removido: " + removed.kind() + " " + removed.key()
+                + ". Nada foi apagado; registrar de novo com a mesma chave devolve o registro.";
     }
 }

@@ -5,6 +5,7 @@ import com.lcs.daruma.character.model.CharacterInput;
 import com.lcs.daruma.character.model.CharacterView;
 import com.lcs.daruma.character.model.ProfileInput;
 import com.lcs.daruma.character.model.Rules;
+import com.lcs.daruma.character.repository.FolgaUseRepository;
 import com.lcs.daruma.character.response.HomeResponse;
 import com.lcs.daruma.character.response.SheetResponse;
 import com.lcs.daruma.character.response.WeekResponse;
@@ -52,6 +53,7 @@ public class CharacterService {
     private final ProfileService profiles;
     private final TrainingConfigService training;
     private final NightFactService legacyNights;
+    private final FolgaUseRepository folgas;
     private final Clock clock;
 
     public CharacterService(
@@ -64,6 +66,7 @@ public class CharacterService {
             ProfileService profiles,
             TrainingConfigService training,
             NightFactService legacyNights,
+            FolgaUseRepository folgas,
             Clock clock) {
         this.players = players;
         this.sleep = sleep;
@@ -74,6 +77,7 @@ public class CharacterService {
         this.profiles = profiles;
         this.training = training;
         this.legacyNights = legacyNights;
+        this.folgas = folgas;
         this.clock = clock;
     }
 
@@ -134,7 +138,7 @@ public class CharacterService {
                 readings.booksOf(playerId),
                 measurements.weightsOf(playerId),
                 measurements.vo2maxOf(playerId),
-                List.of(),
+                folgas.uses(playerId),
                 training.plansOf(playerId));
     }
 
