@@ -5,6 +5,8 @@ import com.lcs.daruma.profile.response.ProfileResponse;
 import com.lcs.daruma.profile.response.TargetsResponse;
 import com.lcs.daruma.profile.response.Vo2maxResponse;
 import com.lcs.daruma.profile.response.WeightResponse;
+import com.lcs.daruma.reading.response.BookResponse;
+import com.lcs.daruma.reading.response.ReadingRecordedResponse;
 import com.lcs.daruma.score.response.CharacterResponse;
 import com.lcs.daruma.score.response.OpenNightResponse;
 import com.lcs.daruma.sleep.response.SleepRecordedResponse;
@@ -119,6 +121,19 @@ public final class DarumaNarration {
                 + workout.minutes() + " min, esforço " + workout.effort() + ", carga " + workout.load() + ", "
                 + workout.sets().size() + (workout.sets().size() == 1 ? " exercício" : " exercícios")
                 + ". Para corrigir essa sessão, mande de novo com a sessão " + workout.sessionKey() + ".";
+    }
+
+    /** A book stored. */
+    public static String book(BookResponse book) {
+        return "Livro \"" + book.title() + "\" (" + book.author() + ", " + book.totalPages() + " páginas) salvo com o "
+                + "id " + book.id() + ".";
+    }
+
+    /** A reading stored: the day, the book, the pages and the key that corrects it. */
+    public static String reading(ReadingRecordedResponse reading) {
+        return "Leitura de " + dayAndMonth(reading.day()) + " registrada: " + reading.pages()
+                + (reading.pages() == 1 ? " página" : " páginas") + " de \"" + reading.title()
+                + "\". Para corrigir essa leitura, mande de novo com a chave " + reading.key() + ".";
     }
 
     /** The profile as stored. */

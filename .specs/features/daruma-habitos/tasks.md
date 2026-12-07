@@ -377,8 +377,8 @@ T21 → T22 → T23 → T24 → T25 → T26 → T27 → T28
 
 **Done when**:
 
-- [ ] `ReadingRecordIT`: C31, C32, C33, C101
-- [ ] Gate: phase 3 build - `cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B verify` green
+- [x] `ReadingRecordIT`: C31, C32, C33, C101
+- [x] Gate: phase 3 build - `cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B verify` green
 
 **Tests**: integration
 **Gate**: build
@@ -1002,6 +1002,12 @@ The feature's live state, written as it happens - a compaction gives no warning.
 - B1/T7: "second consecutive week without a workout" is applied to every week without a raw session whose previous judged week also had none; Treino folga does not count as a workout for that Saúde rule; a folga counts only on a day that does not already count and only while the balance funds it.
 - B1/T8: personal-record achievements (companion pride) cover best e1RM and most pages in a day; the longest good-night run is shown on Ficha but is not an achievement (it would grow nightly). Achievement window = today and yesterday. Mood and suggestions use full weekday names ("quinta-feira").
 - B1: the engine "last night known" for today is yesterday's night, or today's when a night dated today exists; for other days it is the day before.
+- B2/T9: the companion enum is `profile.model.Animal` (cat|dog; `character.model.Companion` already exists). Every write tool answers `McpNarratedResponse(result, narracao)`; every fact row is stamped by `night.model.FactStamp`; writes lock through `PlayerService.lockForWrite` (creates the player, adopts the request's zone). Day facts (check-in, workout, reading, weight, VO2max) default to the game day and refuse a later one with `future-day` ("Esse dia ainda não chegou.").
+- B2/T9-T14 read side for B3 (all effective-only, honouring `record_removals` by kind `night|checkin|workout|reading|weight|vo2max`): `SleepService.nightsOf`, `CheckinService.checkinsOf/answersOf`, `WorkoutService.sessionsOf` (returns `StoredWorkout(WorkoutInput, routineCode)`), `ReadingService.booksOf/readingsOf`, `MeasurementService.weightsOf/vo2maxOf`, `ProfileService.settingsOf`. `ProfileRepository.profile` exists but has no service method yet: T15 adds `ProfileService.profileOf`. Gyms, routines and `day_plans` have write methods only (`TrainingConfigRepository`): T15/T18 add the reads.
+- B2/T10: `SleepRecordedResponse` has no `home` yet (T15 adds it once `HomeResponse` exists). The v0 write path is gone; kept for T15 because the v0 score still reads them: `NightClock` window functions, `PlayerService.raiseMaxLevel`, `NightFactRepository.facts/all`. `DarumaMcpToolsIT` was deleted whole (its six cases were v0 night rules); T19/T20 recreate it for C84, C85, C87, C88, C102. `CharacterIT#scoreResponsesCarryRulesVersion` lost its POST to the retired route. The seven v0 night slugs left `DarumaProblemType`; the PWA's `recordError.test.ts` still names them (T23).
+- B2/T11: a "still?" answer is accepted only for Dor muscular and needs its muscle group (U13); any other condition is a 422 on `answers`.
+- B2/T12: `planejar_semana` does not check that a routine code exists (the spec is silent; the screen shows the code as given).
+- B2/T14: a reading's `chave` is its entry key and the reading carries no idempotency key: sending the same `chave` again corrects that reading (newest wins), and a retry with the same pages leaves the same effective reading.
 **Dispatched:** B1 (T1–T8) done; B2 (T9–T14, Sonnet) 2026-12-07
 **Walked:** none
 
