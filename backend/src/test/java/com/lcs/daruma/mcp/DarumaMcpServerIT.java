@@ -19,7 +19,14 @@ import tools.jackson.databind.JsonNode;
  */
 class DarumaMcpServerIT extends AbstractDarumaIT {
 
-    static final List<String> DARUMA_TOOLS = List.of("ver_personagem", "registrar_noite", "remover_folga");
+    static final List<String> DARUMA_TOOLS = List.of(
+            "ver_personagem",
+            "registrar_noite",
+            "remover_folga",
+            "configurar_perfil",
+            "configurar_metas",
+            "registrar_peso",
+            "registrar_vo2max");
 
     @Autowired
     private JWKSource<SecurityContext> jwkSource;

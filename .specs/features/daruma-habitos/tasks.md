@@ -274,9 +274,9 @@ T21 → T22 → T23 → T24 → T25 → T26 → T27 → T28
 
 **Done when**:
 
-- [ ] `MeasurementIT#vo2maxStoredWithSourceAndCooperConverted` (C54)
-- [ ] `ProfileIT`: targets stored as a new row from the given date; companion saved
-- [ ] Gate check passes
+- [x] `MeasurementIT#vo2maxStoredWithSourceAndCooperConverted` (C54)
+- [x] `ProfileIT`: targets stored as a new row from the given date; companion saved
+- [x] Gate check passes
 
 **Tests**: integration
 **Gate**: quick
@@ -1002,7 +1002,7 @@ The feature's live state, written as it happens - a compaction gives no warning.
 - B1/T7: "second consecutive week without a workout" is applied to every week without a raw session whose previous judged week also had none; Treino folga does not count as a workout for that Saúde rule; a folga counts only on a day that does not already count and only while the balance funds it.
 - B1/T8: personal-record achievements (companion pride) cover best e1RM and most pages in a day; the longest good-night run is shown on Ficha but is not an achievement (it would grow nightly). Achievement window = today and yesterday. Mood and suggestions use full weekday names ("quinta-feira").
 - B1: the engine "last night known" for today is yesterday's night, or today's when a night dated today exists; for other days it is the day before.
-**Dispatched:** B1 (T1–T8, Sonnet) 2026-12-07
+**Dispatched:** B1 (T1–T8) done; B2 (T9–T14, Sonnet) 2026-12-07
 **Walked:** none
 
 ---

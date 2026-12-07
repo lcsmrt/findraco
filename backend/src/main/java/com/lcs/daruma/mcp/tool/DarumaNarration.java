@@ -1,6 +1,10 @@
 package com.lcs.daruma.mcp.tool;
 
 import com.lcs.daruma.night.model.NightResult;
+import com.lcs.daruma.profile.response.ProfileResponse;
+import com.lcs.daruma.profile.response.TargetsResponse;
+import com.lcs.daruma.profile.response.Vo2maxResponse;
+import com.lcs.daruma.profile.response.WeightResponse;
 import com.lcs.daruma.score.response.CharacterResponse;
 import com.lcs.daruma.score.response.OpenNightResponse;
 import java.time.DayOfWeek;
@@ -57,8 +61,47 @@ public final class DarumaNarration {
         return (gained > 0 ? "+" : "") + gained + " XP";
     }
 
-    private static String dayAndMonth(LocalDate date) {
+    static String dayAndMonth(LocalDate date) {
         return "%02d/%02d".formatted(date.getDayOfMonth(), date.getMonthValue());
+    }
+
+    /** A number with one decimal and the Brazilian comma. */
+    static String decimal(double value) {
+        return "%.1f".formatted(value).replace('.', ',');
+    }
+
+    /** The profile as stored. */
+    public static String profile(ProfileResponse profile) {
+        return "Perfil atualizado: nascimento "
+                + (profile.birthDate() != null ? profile.birthDate() : "não informado") + ", sexo "
+                + (profile.sex() != null ? profile.sex() : "não informado") + ", companheiro "
+                + ("dog".equals(profile.companion()) ? "cachorro" : "gato") + ".";
+    }
+
+    /** The targets row stored: from when it holds and what it asks. */
+    public static String targets(TargetsResponse targets) {
+        String wake = targets.wake().isEmpty()
+                ? "sem horário de despertar"
+                : targets.wake().entrySet().stream()
+                        .map(entry -> DAYS.get(entry.getKey()) + " " + entry.getValue())
+                        .collect(Collectors.joining(", "));
+        return "Metas valendo desde " + dayAndMonth(targets.effectiveFrom()) + ": " + targets.trainingPerWeek()
+                + " treinos e " + targets.readingDaysPerWeek() + " dias de leitura por semana; despertar: " + wake
+                + ".";
+    }
+
+    /** A weight recorded. */
+    public static String weight(WeightResponse weight) {
+        return "Peso de " + dayAndMonth(weight.day()) + " registrado: " + decimal(weight.kg()) + " kg.";
+    }
+
+    /** A VO2max recorded. */
+    public static String vo2max(Vo2maxResponse vo2max) {
+        String origin = vo2max.cooperDistanceMeters() != null
+                ? "cooper, " + vo2max.cooperDistanceMeters() + " m"
+                : vo2max.source();
+        return "VO2max de " + dayAndMonth(vo2max.day()) + " registrado: " + decimal(vo2max.value()) + " ml/kg/min ("
+                + origin + ").";
     }
 
     /** The state of the character in one line, then the nights still waiting for a record. */

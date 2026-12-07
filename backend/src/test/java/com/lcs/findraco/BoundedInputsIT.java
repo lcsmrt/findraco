@@ -4,9 +4,11 @@ import static com.lcs.findraco.support.ProblemMatchers.problem;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 
 import com.lcs.daruma.night.controller.NightRoutes;
+import com.lcs.daruma.profile.controller.ProfileRoutes;
 import com.lcs.daruma.support.DarumaProblemMatchers;
 import com.lcs.daruma.support.DarumaTokens;
 import com.lcs.findraco.category.controller.CategoryRoutes;
@@ -73,6 +75,17 @@ class BoundedInputsIT extends AbstractIntegrationTest {
                 .andExpect(DarumaProblemMatchers.problem(HttpStatus.UNPROCESSABLE_CONTENT, "validation-failed"))
                 .andExpect(jsonPath("$.errors[0].field").value("idempotencyKey"))
                 .andExpect(jsonPath("$.errors[0].code").value("Size"));
+    }
+
+    @Test
+    void aDarumaCompanionLongerThanItsBoundIsRefused() throws Exception {
+        mockMvc.perform(put(ProfileRoutes.COMPANION)
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + DarumaTokens.api(jwkSource, "bounded-player"))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of("companion", "c".repeat(4)))))
+                .andExpect(DarumaProblemMatchers.problem(HttpStatus.UNPROCESSABLE_CONTENT, "validation-failed"))
+                .andExpect(jsonPath("$.errors[?(@.field=='companion' && @.code=='Size')]")
+                        .exists());
     }
 
     @Test

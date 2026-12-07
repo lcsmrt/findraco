@@ -181,6 +181,21 @@
         },
         "type" : "object"
       },
+      "ProfileResponse" : {
+        "properties" : {
+          "birthDate" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "companion" : {
+            "type" : "string"
+          },
+          "sex" : {
+            "$ref" : "#/components/schemas/Sex"
+          }
+        },
+        "type" : "object"
+      },
       "RecordNightRequest" : {
         "properties" : {
           "idempotencyKey" : {
@@ -216,6 +231,22 @@
             "type" : "integer"
           }
         },
+        "type" : "object"
+      },
+      "Sex" : {
+        "enum" : [ "M", "F" ],
+        "type" : "string"
+      },
+      "UpdateCompanionRequest" : {
+        "properties" : {
+          "companion" : {
+            "maxLength" : 3,
+            "minLength" : 0,
+            "pattern" : "cat|dog",
+            "type" : "string"
+          }
+        },
+        "required" : [ "companion" ],
         "type" : "object"
       },
       "WeekNightResponse" : {
@@ -459,6 +490,43 @@
         },
         "summary" : "Records a night (or corrects it) and answers the XP earned and the character",
         "tags" : [ "Nights" ]
+      }
+    },
+    "/api/daruma/profile/companion" : {
+      "put" : {
+        "operationId" : "chooseCompanion",
+        "parameters" : [ {
+          "in" : "header",
+          "name" : "Time-Zone",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/UpdateCompanionRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProfileResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Chooses the companion: cat or dog",
+        "tags" : [ "Profile" ]
       }
     }
   },

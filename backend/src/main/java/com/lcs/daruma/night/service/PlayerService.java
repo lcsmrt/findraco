@@ -1,12 +1,14 @@
 package com.lcs.daruma.night.service;
 
 import com.lcs.daruma.night.model.Player;
+import com.lcs.daruma.night.model.PlayerZones;
 import com.lcs.daruma.night.repository.PlayerRepository;
 import com.lcs.daruma.shared.config.DarumaTransactional;
 import com.lcs.daruma.shared.security.PlayerRef;
 import java.time.Instant;
 import java.time.ZoneId;
 import java.util.Optional;
+import org.jspecify.annotations.Nullable;
 import org.springframework.stereotype.Service;
 
 /** Who plays: a player exists once something was written for them, and reads never create one. */
@@ -28,6 +30,20 @@ public class PlayerService {
     @DarumaTransactional
     public Player lockOrCreate(PlayerRef ref, ZoneId zone, Instant now) {
         return players.lockOrCreate(ref, zone, now);
+    }
+
+    /**
+     * The player's row for a write, created on the first one and locked until the surrounding transaction ends. The
+     * zone of the request, when it names one, becomes the player's zone and the one the write is judged in.
+     */
+    @DarumaTransactional
+    public Player lockForWrite(PlayerRef ref, @Nullable ZoneId requested, Instant now) {
+        Player player = players.lockOrCreate(ref, requested != null ? requested : PlayerZones.DEFAULT, now);
+        if (requested == null || requested.equals(player.zone())) {
+            return player;
+        }
+        players.updateZone(player.id(), requested);
+        return new Player(player.id(), player.issuer(), player.subject(), requested, player.maxLevel());
     }
 
     /** The existing player's row, locked until the surrounding write transaction ends. */
