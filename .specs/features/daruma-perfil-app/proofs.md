@@ -1,9 +1,9 @@
 # daruma-perfil-app proofs
 
-**HEAD**: fa1c628f
+**HEAD**: 0d60eef9
 **Tree**: clean
 **Shell**: /bin/sh
-**Result**: 39 pass, 0 fail
+**Result**: 40 pass, 0 fail
 
 | Check | Proof | Result |
 | --- | --- | --- |
@@ -42,6 +42,7 @@
 | C33 | `run daruma / ✓ src/features/account/AccountPage.test.tsx > AccountPage > opens Perfil from the link` | pass |
 | C34 | `run daruma / ✓ src/features/sheet/SheetPage.test.tsx > SheetPage > links the missing-profile notice to Perfil` | pass |
 | C35 | `run daruma / ✓ src/app/routing/AppRouter.test.tsx > AppRouter > keeps Perfil behind the session` | pass |
+| C37 | `run daruma / ✓ src/app/routing/AppRouter.test.tsx > AppRouter > opens Perfil at its address for a player with ` | pass |
 | C36 | `walk - Perfil opened in a 390 px window shows four stacked panels, buttons and fields tall enough for a thumb ` | pass (Walked) |
 | Build | `cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -DskipITs -Dsurefire.skip=true` | pass |
 | Build | `pnpm --filter daruma-web run lint` | pass |
@@ -55,16 +56,16 @@
  ✓ |tooling| eslint/rules/componentLogicCap.test.ts > local/component-logic-cap (STD-12 AC 3, 5) > invalid > a component returning JSX conditionally, counted to its last top-level return 4ms
  ✓ |tooling| eslint/rules/componentLogicCap.test.ts > local/component-logic-cap (STD-12 AC 3, 5) > invalid > without a final return, counting runs to the end of the body 4ms
  ✓ |tooling| eslint/rules/componentLogicCap.test.ts > local/component-logic-cap (STD-12 AC 3, 5) > invalid > a multi-line statement counts each of its lines 4ms
- ✓ |unit| src/features/profile/ProfilePage.test.tsx > ProfilePage > saves the targets with the seven wake times and names the Monday 94ms
- ✓ |unit| src/features/profile/ProfilePage.test.tsx > ProfilePage > refuses a target outside 1 to 7 before sending 76ms
+ ✓ |unit| src/features/profile/ProfilePage.test.tsx > ProfilePage > saves the targets with the seven wake times and names the Monday 99ms
+ ✓ |unit| src/features/profile/ProfilePage.test.tsx > ProfilePage > refuses a target outside 1 to 7 before sending 75ms
  ✓ |unit| src/features/profile/ProfilePage.test.tsx > ProfilePage > fills every section and shows the latest weight and VO2max 20ms
- ✓ |unit| src/features/profile/ProfilePage.test.tsx > ProfilePage > shows four sections with their own buttons 23ms
- ✓ |unit| src/features/profile/ProfilePage.test.tsx > ProfilePage > records a VO2max from the watch 60ms
- ✓ |unit| src/features/profile/ProfilePage.test.tsx > ProfilePage > asks for the Cooper distance and shows the converted value 58ms
- ✓ |unit| src/features/profile/ProfilePage.test.tsx > ProfilePage > refuses a VO2max or a distance out of range before sending 128ms
+ ✓ |unit| src/features/profile/ProfilePage.test.tsx > ProfilePage > shows four sections with their own buttons 21ms
+ ✓ |unit| src/features/profile/ProfilePage.test.tsx > ProfilePage > records a VO2max from the watch 59ms
+ ✓ |unit| src/features/profile/ProfilePage.test.tsx > ProfilePage > asks for the Cooper distance and shows the converted value 59ms
+ ✓ |unit| src/features/profile/ProfilePage.test.tsx > ProfilePage > refuses a VO2max or a distance out of range before sending 130ms
 
  Test Files  31 passed (31)
-      Tests  131 passed (131)
-   Start at  13:49:57
-   Duration  6.03s (transform 3.59s, setup 12.80s, collect 15.33s, tests 16.42s, environment 39.99s, prepare 4.27s)
+      Tests  132 passed (132)
+   Start at  13:56:09
+   Duration  6.47s (transform 3.70s, setup 16.11s, collect 15.93s, tests 17.67s, environment 41.39s, prepare 4.60s)
 ```
