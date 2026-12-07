@@ -228,9 +228,9 @@ T6 → T7 → T8 → T9 → T10 → T11
 
 **Done when**:
 
-- [ ] C18-C24 pass
-- [ ] Gate check passes: the quick web gate
-- [ ] Test count: 7 tests in `ProfilePage.test.tsx`
+- [x] C19-C23 and C30-C32 pass (the refusal, offline and independence checks run on the Peso and Dados panels, the two that exist now)
+- [x] Gate check passes: the quick web gate
+- [x] Test count: 8 tests in `ProfilePage.test.tsx`
 
 **Tests**: flow
 **Gate**: quick
@@ -251,7 +251,7 @@ T6 → T7 → T8 → T9 → T10 → T11
 
 - [ ] C25-C26 pass
 - [ ] Gate check passes: the quick web gate
-- [ ] Test count: 9 tests in `ProfilePage.test.tsx`
+- [ ] Test count: 10 tests in `ProfilePage.test.tsx`
 
 **Tests**: flow
 **Gate**: quick
@@ -262,7 +262,7 @@ T6 → T7 → T8 → T9 → T10 → T11
 
 ### T10: VO2max, errors and independence
 
-**What**: `Vo2maxPanel` (source select; value or Cooper distance by source) and its schema/mapper, mounted in `ProfileView`; the refusal, offline and independence tests.
+**What**: `Vo2maxPanel` (source select; value or Cooper distance by source) and its schema/mapper, mounted in `ProfileView`; the prefill and four-sections tests.
 **Where**: `daruma-web/src/features/profile/components/Vo2maxPanel.tsx`
 **Depends on**: T9
 **Reuses**: `PesoPanel` pattern, `SelectField`
@@ -270,9 +270,9 @@ T6 → T7 → T8 → T9 → T10 → T11
 
 **Done when**:
 
-- [ ] C27-C32 pass
+- [ ] C18, C24 and C27-C29 pass (C18 and C24 need all four panels)
 - [ ] Gate check passes: the quick web gate
-- [ ] Test count: 15 tests in `ProfilePage.test.tsx`
+- [ ] Test count: 14 tests in `ProfilePage.test.tsx`
 
 **Tests**: flow
 **Gate**: quick
