@@ -1,4 +1,6 @@
-import { LinkButton } from "@/components/button/LinkButton";
+import { Link } from "react-router-dom";
+import { buttonVariants } from "@/components/button/buttonVariants";
+import { Icon } from "@/components/icon/Icon";
 import { Heading } from "@/components/typography/Heading";
 import { PATHS } from "@/app/routing/paths";
 import { copy } from "@/copy/pt-BR";
@@ -12,15 +14,23 @@ type WeekNavProps = {
 export function WeekNav({ start }: WeekNavProps) {
   return (
     <div className="flex items-center justify-between gap-2">
-      <LinkButton to={{ pathname: PATHS.week, search: `?start=${shiftDays(start, -7)}` }} aria-label={copy.week.previous}>
-        {"<"}
-      </LinkButton>
+      <Link
+        to={{ pathname: PATHS.week, search: `?start=${shiftDays(start, -7)}` }}
+        aria-label={copy.week.previous}
+        className={buttonVariants({ variant: "outline" })}
+      >
+        <Icon name="chevron-left" size={24} />
+      </Link>
       <Heading level={2} variant="headline">
         {copy.week.range(dayMonth(start), dayMonth(shiftDays(start, 6)))}
       </Heading>
-      <LinkButton to={{ pathname: PATHS.week, search: `?start=${shiftDays(start, 7)}` }} aria-label={copy.week.next}>
-        {">"}
-      </LinkButton>
+      <Link
+        to={{ pathname: PATHS.week, search: `?start=${shiftDays(start, 7)}` }}
+        aria-label={copy.week.next}
+        className={buttonVariants({ variant: "outline" })}
+      >
+        <Icon name="chevron-right" size={24} />
+      </Link>
     </div>
   );
 }

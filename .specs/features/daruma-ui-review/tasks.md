@@ -180,8 +180,8 @@ T29
 
 **Done when**:
 
-- [ ] C9 test green
-- [ ] Gate check passes: quick
+- [x] C9 test green
+- [x] Gate check passes: quick
 
 **Tests**: unit
 **Gate**: quick
