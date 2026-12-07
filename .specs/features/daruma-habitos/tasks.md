@@ -661,8 +661,8 @@ T21 → T22 → T23 → T24 → T25 → T26 → T27 → T28
 
 **Done when**:
 
-- [ ] Phase 5 build gate green: `cd daruma-web && pnpm lint && pnpm build && pnpm test`
-- [ ] Walk logged (C82, C83)
+- [x] Phase 5 build gate green: `cd daruma-web && pnpm lint && pnpm build && pnpm test`
+- [x] Walk logged (C82, C83)
 
 **Tests**: none
 **Gate**: build
@@ -1016,7 +1016,7 @@ The feature's live state, written as it happens - a compaction gives no warning.
 - B3/T20: `GET /api/daruma/export` answers `ExportResponse(facts[] (v0 nights, unchanged), records{<table>: [row as stored, snake_case columns]})` for the 18 v1 tables (fact rows carry `rules_version` and `time_zone`; `condition_answers` and `record_removals` carry `time_zone` only, they have no rules version column). Delete needed no code: the cascade covers every table, asserted by `DarumaAccountIT#deleteErasesV1RowsOnly`. `WeekEngine` now counts per week from precomputed maps (it was O(weeks x days) and cost ~70 ms at ten years); `CharacterPerformanceIT` runs `ANALYZE` after seeding. On the dev host (swap-thrashing) p95 spiked above 300 ms in three runs and passed when memory was free: steady state is ~80-100 ms per call.
 - B3: the Proof names of ~45 B1 unit checks (`AttributeEngineTest`, `CharacterEngineTest`, `ConditionEngineTest`, `NightScoringTest`, `SleepRegularityTest`, `StatusEngineTest`, `WeekEngineTest`) do not match the method names B1 wrote; they need aligning before `check_proofs.py`.
 **Dispatched:** B1 (T1–T8) done; B2 (T9–T14) done; B3 (T15–T20) done; B4 (T21–T28, Sonnet) 2026-12-08
-**Walked:** none
+**Walked:** B4 walked C82 and C83 on 2026-12-08 in headless Chromium at 390x844 against `vite preview` of the built PWA (port 4180) with the API answered by Playwright route fixtures (no Docker or Postgres on the build host, so not against the real backend). Início (cansado cat, Energia baixa, Fadiga, notice, Privado de sono, today, habits, achievement), Ficha (four attributes, charts, records) and Semana (Sunday with the ending-week summary first) rendered; computed fonts: headings, numbers and tab labels Pixelify Sans, body Nunito Variable; the companion sits on a plain parchment panel with no scenery. C83: every number, label and list in `daruma-web/src/features/**` is a response field; the browser only formats (dd/mm, pt-BR numbers, plural words, week arrows step the start by 7 days). States: sign-in is skipped by `localStorage daruma-has-session=1` plus a `POST /api/account/session/daruma/refresh` answer; the forms open at `/noite` and `/checkin`. Not walked: a real-backend pass and a phone, left to the Verifier/screens agent and M3.
 
 ---
 
