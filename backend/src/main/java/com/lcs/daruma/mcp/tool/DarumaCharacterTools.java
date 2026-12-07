@@ -2,15 +2,20 @@ package com.lcs.daruma.mcp.tool;
 
 import com.lcs.daruma.character.response.HomeResponse;
 import com.lcs.daruma.character.response.SheetResponse;
+import com.lcs.daruma.character.response.WeekResponse;
 import com.lcs.daruma.character.service.CharacterService;
 import com.lcs.daruma.mcp.response.McpNarratedResponse;
 import com.lcs.daruma.mcp.service.DarumaToolRunner;
 import java.util.List;
 import org.springframework.stereotype.Component;
 
-/** The read tools of the character: {@code ver_personagem} and {@code ver_ficha}, each with a narration. */
+/** The read tools of the character: {@code ver_personagem}, {@code ver_ficha} and {@code ver_semana}, each with a narration. */
 @Component
 public class DarumaCharacterTools implements DarumaToolSet {
+
+    private static final String WEEK_SCHEMA = "{\"type\":\"object\",\"properties\":{\"semana\":{\"type\":\"string\","
+            + "\"format\":\"date\",\"description\":\"Qualquer dia da semana desejada, AAAA-MM-DD. Sem ele vale a "
+            + "semana de hoje.\"}},\"additionalProperties\":false}";
 
     private final DarumaToolRunner runner;
     private final CharacterService characterService;
@@ -48,6 +53,21 @@ public class DarumaCharacterTools implements DarumaToolSet {
                         arguments -> runner.run("ver_ficha", player -> {
                             SheetResponse sheet = characterService.sheet(player, null);
                             return new McpNarratedResponse<>(sheet, DarumaNarration.sheet(sheet));
+                        })),
+                new DarumaTool(
+                        "ver_semana",
+                        DarumaTool.READ,
+                        "Ver semana",
+                        "Mostra uma semana: os sete dias (rotina planejada, horário de acordar da meta, noite, "
+                                + "check-in, treinos, páginas e folgas), cada hábito contra a meta, as sugestões e o "
+                                + "resumo da semana passada (no domingo, o da semana que termina). Sem 'semana' vale "
+                                + "a semana de hoje.",
+                        true,
+                        WEEK_SCHEMA,
+                        arguments -> runner.run("ver_semana", player -> {
+                            WeekResponse week =
+                                    characterService.week(player, null, DarumaToolArguments.date(arguments, "semana"));
+                            return new McpNarratedResponse<>(week, DarumaNarration.week(week));
                         })));
     }
 }

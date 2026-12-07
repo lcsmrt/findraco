@@ -7,6 +7,7 @@ import com.lcs.daruma.character.model.ProfileInput;
 import com.lcs.daruma.character.model.Rules;
 import com.lcs.daruma.character.response.HomeResponse;
 import com.lcs.daruma.character.response.SheetResponse;
+import com.lcs.daruma.character.response.WeekResponse;
 import com.lcs.daruma.checkin.service.CheckinService;
 import com.lcs.daruma.night.model.NightClock;
 import com.lcs.daruma.night.model.Player;
@@ -86,6 +87,17 @@ public class CharacterService {
     @DarumaTransactional(readOnly = true)
     public SheetResponse sheet(PlayerRef ref, @Nullable String zoneHeader) {
         return SheetResponse.of(view(ref, zoneHeader));
+    }
+
+    /** Semana: the week of {@code start} (the current one when absent). */
+    @DarumaTransactional(readOnly = true)
+    public WeekResponse week(PlayerRef ref, @Nullable String zoneHeader, @Nullable LocalDate start) {
+        return week(ref, zoneHeader, start, clock.instant());
+    }
+
+    @DarumaTransactional(readOnly = true)
+    public WeekResponse week(PlayerRef ref, @Nullable String zoneHeader, @Nullable LocalDate start, Instant now) {
+        return WeekResponse.of(view(ref, zoneHeader, now), start);
     }
 
     /** The engine's state over every effective fact of the player, as of the game day in the request's zone. */

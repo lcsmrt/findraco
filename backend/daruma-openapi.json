@@ -132,6 +132,22 @@
         },
         "type" : "object"
       },
+      "DayNightResponse" : {
+        "properties" : {
+          "good" : {
+            "type" : "boolean"
+          },
+          "points" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "wakeDriftMinutes" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "type" : "object"
+      },
       "DeleteDataRequest" : {
         "properties" : {
           "confirmation" : {
@@ -324,6 +340,14 @@
         "enum" : [ "FILOSOFIA", "HISTORIA", "CIENCIA", "TECNOLOGIA", "PSICOLOGIA", "ECONOMIA_NEGOCIOS", "SAUDE", "ARTE", "LITERATURA", "ESPIRITUALIDADE", "POLITICA_SOCIEDADE", "OUTRA" ],
         "type" : "string"
       },
+      "LegacyNightResponse" : {
+        "properties" : {
+          "result" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
       "LiftResponse" : {
         "properties" : {
           "e1rm" : {
@@ -371,6 +395,21 @@
           }
         },
         "required" : [ "email", "password" ],
+        "type" : "object"
+      },
+      "MilestoneResponse" : {
+        "properties" : {
+          "goodWeeks" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "habit" : {
+            "type" : "string"
+          },
+          "label" : {
+            "type" : "string"
+          }
+        },
         "type" : "object"
       },
       "MuscleGroup" : {
@@ -788,6 +827,118 @@
           }
         },
         "type" : "object"
+      },
+      "WeekDayResponse" : {
+        "properties" : {
+          "checkin" : {
+            "type" : "boolean"
+          },
+          "date" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "folgas" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "legacy" : {
+            "$ref" : "#/components/schemas/LegacyNightResponse"
+          },
+          "night" : {
+            "$ref" : "#/components/schemas/DayNightResponse"
+          },
+          "pages" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "plannedRoutine" : {
+            "type" : "string"
+          },
+          "wakeTarget" : {
+            "type" : "string"
+          },
+          "workouts" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "type" : "object"
+      },
+      "WeekResponse" : {
+        "properties" : {
+          "days" : {
+            "items" : {
+              "$ref" : "#/components/schemas/WeekDayResponse"
+            },
+            "type" : "array"
+          },
+          "habits" : {
+            "items" : {
+              "$ref" : "#/components/schemas/HabitResponse"
+            },
+            "type" : "array"
+          },
+          "isSunday" : {
+            "type" : "boolean"
+          },
+          "rulesVersion" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "start" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "suggestions" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "summary" : {
+            "$ref" : "#/components/schemas/WeekSummaryResponse"
+          },
+          "sundayNote" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "WeekSummaryResponse" : {
+        "properties" : {
+          "closed" : {
+            "type" : "boolean"
+          },
+          "habits" : {
+            "items" : {
+              "$ref" : "#/components/schemas/HabitResponse"
+            },
+            "type" : "array"
+          },
+          "milestones" : {
+            "items" : {
+              "$ref" : "#/components/schemas/MilestoneResponse"
+            },
+            "type" : "array"
+          },
+          "records" : {
+            "items" : {
+              "$ref" : "#/components/schemas/RecordResponse"
+            },
+            "type" : "array"
+          },
+          "saudeChange" : {
+            "format" : "double",
+            "type" : "number"
+          },
+          "weekStart" : {
+            "format" : "date",
+            "type" : "string"
+          }
+        },
+        "type" : "object"
       }
     },
     "securitySchemes" : {
@@ -1096,6 +1247,41 @@
         },
         "summary" : "Records a night (or corrects it) and answers its points",
         "tags" : [ "Sleep" ]
+      }
+    },
+    "/api/daruma/week" : {
+      "get" : {
+        "operationId" : "getWeek",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "start",
+          "required" : false,
+          "schema" : {
+            "format" : "date",
+            "type" : "string"
+          }
+        }, {
+          "in" : "header",
+          "name" : "Time-Zone",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/WeekResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Reads Semana: the agenda, the habits against their targets, suggestions and the summary",
+        "tags" : [ "Character" ]
       }
     }
   },

@@ -7,8 +7,6 @@ import com.lcs.daruma.character.model.CharacterView;
 import com.lcs.daruma.character.model.Forca;
 import com.lcs.daruma.character.model.LiftResult;
 import com.lcs.daruma.character.model.MonthlySeries;
-import com.lcs.daruma.character.model.PersonalRecord;
-import com.lcs.daruma.character.model.RecordKind;
 import com.lcs.daruma.character.model.Resistencia;
 import com.lcs.daruma.character.model.Sabedoria;
 import com.lcs.daruma.character.model.Tier;
@@ -59,7 +57,7 @@ public record SheetResponse(
                         forca.lifts().stream().map(SheetResponse::lift).toList()),
                 resistencia(state.resistencia(), changes),
                 sabedoria(state.sabedoria()),
-                state.records().stream().map(SheetResponse::record).toList(),
+                state.records().stream().map(RecordResponse::of).toList(),
                 series(input.today(), state.series()));
     }
 
@@ -123,21 +121,6 @@ public record SheetResponse(
                 .sorted(Comparator.comparingInt(AreaPagesResponse::pages).reversed())
                 .toList();
         return new SabediriaResponse(sabedoria.totalPages(), byArea, sabedoria.booksFinished());
-    }
-
-    private static RecordResponse record(PersonalRecord record) {
-        if (record.kind() == RecordKind.E1RM) {
-            String gym = record.gym() == null ? "" : " (" + record.gym() + ")";
-            return new RecordResponse(
-                    record.kind(), record.exercise().displayName() + gym, record.value(), "kg", record.date());
-        }
-        boolean run = record.kind() == RecordKind.GOOD_NIGHT_RUN;
-        return new RecordResponse(
-                record.kind(),
-                run ? "Boas noites seguidas" : "Páginas em um dia",
-                record.value(),
-                run ? "noites" : "páginas",
-                record.date());
     }
 
     private static SeriesResponse series(LocalDate today, MonthlySeries series) {

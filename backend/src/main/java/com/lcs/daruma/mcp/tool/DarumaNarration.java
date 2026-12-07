@@ -2,11 +2,14 @@ package com.lcs.daruma.mcp.tool;
 
 import com.lcs.daruma.character.response.EnergiaResponse;
 import com.lcs.daruma.character.response.ForcaResponse;
+import com.lcs.daruma.character.response.HabitResponse;
 import com.lcs.daruma.character.response.HomeResponse;
 import com.lcs.daruma.character.response.ResistenciaResponse;
 import com.lcs.daruma.character.response.SheetResponse;
 import com.lcs.daruma.character.response.StillQuestionResponse;
 import com.lcs.daruma.character.response.VigorResponse;
+import com.lcs.daruma.character.response.WeekResponse;
+import com.lcs.daruma.character.response.WeekSummaryResponse;
 import com.lcs.daruma.checkin.response.CheckinResponse;
 import com.lcs.daruma.profile.response.ProfileResponse;
 import com.lcs.daruma.profile.response.TargetsResponse;
@@ -286,5 +289,38 @@ public final class DarumaNarration {
                         ? ""
                         : " (" + tier + (next == null ? "" : ", " + Math.round(progress) + "% para " + next) + ")");
         return change == null ? text : text + ", " + (change >= 0 ? "+" : "") + decimal(change) + " em 30 dias";
+    }
+
+    /** Semana in words: the habits against their targets, the suggestions and the summary of the week in review. */
+    public static String week(WeekResponse week) {
+        String text = "Semana de " + dayAndMonth(week.start()) + ": " + habitsLine(week.habits()) + ".";
+        if (!week.suggestions().isEmpty()) {
+            text += " Sugestões: " + String.join(" ", week.suggestions());
+        }
+        WeekSummaryResponse summary = week.summary();
+        if (summary != null) {
+            text += (week.isSunday() ? " Resumo da semana que termina" : " Resumo da semana passada") + " ("
+                    + dayAndMonth(summary.weekStart()) + "): " + habitsLine(summary.habits());
+            if (summary.saudeChange() != null) {
+                text += "; Saúde " + (summary.saudeChange() >= 0 ? "+" : "") + decimal(summary.saudeChange());
+            }
+            if (!summary.milestones().isEmpty()) {
+                text += "; "
+                        + summary.milestones().stream()
+                                .map(m -> m.goodWeeks() + " semanas boas seguidas de " + m.label())
+                                .collect(Collectors.joining(", "));
+            }
+            text += ".";
+        }
+        if (week.sundayNote() != null) {
+            text += " " + week.sundayNote();
+        }
+        return text;
+    }
+
+    private static String habitsLine(List<HabitResponse> habits) {
+        return habits.stream()
+                .map(h -> h.label() + " " + h.done() + "/" + h.target() + (h.good() ? " (boa)" : ""))
+                .collect(Collectors.joining(", "));
     }
 }

@@ -11,6 +11,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.NavigableSet;
 import java.util.Optional;
+import java.util.OptionalDouble;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
@@ -35,6 +36,7 @@ public final class WeekEngine {
     private final List<Milestone> milestones = new ArrayList<>();
     private final Map<Habit, Set<LocalDate>> countingDays = new EnumMap<>(Habit.class);
     private final Map<LocalDate, Integer> readingPages = new HashMap<>();
+    private final Map<LocalDate, Double> saudeChange = new HashMap<>();
     private double saude;
 
     public WeekEngine(
@@ -187,7 +189,9 @@ public final class WeekEngine {
             if (weeks.get(Habit.TRAINING).get(monday).good()) {
                 delta += r.goodWeek();
             }
-            value = Math.max(0, Math.min(100, value + delta));
+            double after = Math.max(0, Math.min(100, value + delta));
+            saudeChange.put(monday, after - value);
+            value = after;
         }
         return value;
     }
@@ -228,6 +232,12 @@ public final class WeekEngine {
 
     public List<Milestone> milestones() {
         return List.copyOf(milestones);
+    }
+
+    /** What Saúde moved when the week of {@code monday} closed; empty while it is open or before the first record. */
+    public OptionalDouble saudeChange(LocalDate monday) {
+        Double change = saudeChange.get(monday);
+        return change == null ? OptionalDouble.empty() : OptionalDouble.of(change);
     }
 
     public double saude() {
