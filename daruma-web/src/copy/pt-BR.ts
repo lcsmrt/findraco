@@ -185,7 +185,7 @@ export const copy = {
       milestone: (label: string, weeks: number) => `${label}: ${weeks} semanas boas seguidas`,
     },
   },
-  chart: { point: (label: string, value: string) => `${label}: ${value}` },
+  chart: { point: (label: string, value: string) => `${label}: ${value}`, range: (first: string, last: string) => `${first} → ${last}`, kg: (value: string) => `${value} kg` },
   companion: {
     alt: (animal: string, mood: string) => `${animal === "dog" ? "Cachorro" : "Gatinho"}, ${mood}`,
   },

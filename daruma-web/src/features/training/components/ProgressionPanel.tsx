@@ -1,9 +1,11 @@
 import type { TrainingResponse } from "@/api/dtos";
-import { AreaChart } from "@/components/chart/AreaChart";
+import { Sparkline } from "@/components/chart/Sparkline";
+import { trimSeries } from "@/components/chart/trimSeries";
 import { Panel } from "@/components/panel/Panel";
 import { Heading } from "@/components/typography/Heading";
 import { copy } from "@/copy/pt-BR";
 import { dayMonth } from "@/lib/dates";
+import { formatNumber } from "@/lib/numbers";
 
 type ProgressionPanelProps = {
   progression: TrainingResponse["progression"];
@@ -19,10 +21,13 @@ export function ProgressionPanel({ progression }: ProgressionPanelProps) {
           <Heading level={3} variant="label">
             {text.heading(line.name, line.gym ?? null)}
           </Heading>
-          <AreaChart
+          <Sparkline
             label={text.chart(line.name)}
-            labels={line.points.map((point) => dayMonth(point.day))}
-            values={line.points.map((point) => point.e1rm)}
+            points={trimSeries(
+              line.points.map((point) => dayMonth(point.day)),
+              line.points.map((point) => point.e1rm),
+            )}
+            format={(value) => copy.chart.kg(formatNumber(value))}
           />
         </div>
       ))}

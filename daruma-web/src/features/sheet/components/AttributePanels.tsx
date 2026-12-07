@@ -3,7 +3,8 @@ import { Text } from "@/components/typography/Text";
 import { copy } from "@/copy/pt-BR";
 import { fullDate, monthName } from "@/lib/dates";
 import { formatNumber } from "@/lib/numbers";
-import { AreaChart } from "@/components/chart/AreaChart";
+import { Sparkline } from "@/components/chart/Sparkline";
+import { trimSeries } from "@/components/chart/trimSeries";
 import { AttributeCard } from "./AttributeCard";
 
 type SheetPart = { sheet: SheetResponse };
@@ -16,7 +17,7 @@ export function VigorCard({ sheet }: SheetPart) {
       summary={vigor.value == null ? copy.sheet.noTier : copy.sheet.vigor.value(formatNumber(vigor.value), vigor.nights)}
       attribute={vigor}
     >
-      <AreaChart label={copy.sheet.chart.label(copy.sheet.attributes.vigor)} labels={series.months.map(monthName)} values={series.vigor} />
+      <Sparkline label={copy.sheet.chart.label(copy.sheet.attributes.vigor)} points={trimSeries(series.months.map(monthName), series.vigor)} format={formatNumber} />
     </AttributeCard>
   );
 }
@@ -44,7 +45,7 @@ export function ForcaCard({ sheet }: SheetPart) {
           </li>
         ))}
       </ul>
-      <AreaChart label={copy.sheet.chart.label(copy.sheet.attributes.forca)} labels={series.months.map(monthName)} values={series.forca} />
+      <Sparkline label={copy.sheet.chart.label(copy.sheet.attributes.forca)} points={trimSeries(series.months.map(monthName), series.forca)} format={formatNumber} />
     </AttributeCard>
   );
 }
@@ -67,7 +68,7 @@ export function ResistenciaCard({ sheet }: SheetPart) {
           {stale ? ` · ${copy.sheet.resistencia.stale}` : ""}
         </Text>
       )}
-      <AreaChart label={copy.sheet.chart.label(copy.sheet.attributes.resistencia)} labels={series.months.map(monthName)} values={series.resistencia} />
+      <Sparkline label={copy.sheet.chart.label(copy.sheet.attributes.resistencia)} points={trimSeries(series.months.map(monthName), series.resistencia)} format={formatNumber} />
     </AttributeCard>
   );
 }

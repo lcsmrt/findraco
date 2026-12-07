@@ -320,9 +320,9 @@ T29
 
 **Done when**:
 
-- [ ] C27, C28 tests green
-- [ ] `AreaChart.tsx` removed
-- [ ] Gate check passes: quick
+- [x] C27, C28 tests green
+- [x] `AreaChart.tsx` removed
+- [x] Gate check passes: quick
 
 **Tests**: unit
 **Gate**: quick
