@@ -1,5 +1,6 @@
 import { Navigate, Route, Routes } from "react-router-dom";
 import { AccountPage } from "@/features/account/AccountPage";
+import { HomePage } from "@/features/home/HomePage";
 import { LoginPage } from "@/features/auth/LoginPage";
 import { AppLayout } from "../layout/AppLayout";
 import { AuthLayout } from "../layout/AuthLayout";
@@ -15,7 +16,7 @@ export function AppRouter() {
       </Route>
       <Route element={<RequireSession />}>
         <Route element={<AppLayout />}>
-          <Route path={PATHS.home} element={<ComingSoon />} />
+          <Route path={PATHS.home} element={<HomePage />} />
           <Route path={PATHS.sheet} element={<ComingSoon />} />
           <Route path={PATHS.week} element={<ComingSoon />} />
           <Route path={PATHS.training} element={<ComingSoon />} />

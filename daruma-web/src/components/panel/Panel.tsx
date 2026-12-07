@@ -1,17 +1,24 @@
-import type { ReactNode } from "react";
+import { useId, type ReactNode } from "react";
+import { Heading } from "@/components/typography/Heading";
 import { cn } from "@/lib/mergeClasses";
 
 type PanelProps = {
-  /** The accessible name of the section, when the panel has a heading. */
-  labelledBy?: string;
+  /** The panel's heading; it also names the section. */
+  title?: string;
   className?: string;
   children: ReactNode;
 };
 
 /** A parchment panel with a pixel border: where every block of content sits. */
-export function Panel({ labelledBy, className, children }: PanelProps) {
+export function Panel({ title, className, children }: PanelProps) {
+  const titleId = useId();
   return (
-    <section aria-labelledby={labelledBy} className={cn("pixel-panel flex flex-col gap-3 p-4", className)}>
+    <section aria-labelledby={title ? titleId : undefined} className={cn("pixel-panel flex flex-col gap-3 p-4", className)}>
+      {title && (
+        <Heading level={2} variant="title" id={titleId}>
+          {title}
+        </Heading>
+      )}
       {children}
     </section>
   );

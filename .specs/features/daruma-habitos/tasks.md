@@ -541,8 +541,8 @@ T21 → T22 → T23 → T24 → T25 → T26 → T27 → T28
 
 **Done when**:
 
-- [ ] `HomePage.test.tsx` (C71); `useHomeService.test.ts`
-- [ ] Gate check passes
+- [x] `HomePage.test.tsx` (C71); `useHomeService.test.ts`
+- [x] Gate check passes
 
 **Tests**: unit, flow
 **Gate**: quick
