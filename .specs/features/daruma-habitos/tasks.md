@@ -621,8 +621,8 @@ T21 → T22 → T23 → T24 → T25 → T26 → T27 → T28
 
 **Done when**:
 
-- [ ] `TrainingPage.test.tsx` (C77); `useTrainingService.test.ts`
-- [ ] Gate check passes
+- [x] `TrainingPage.test.tsx` (C77); `useTrainingService.test.ts`
+- [x] Gate check passes
 
 **Tests**: unit, flow
 **Gate**: quick

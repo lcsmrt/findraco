@@ -1,9 +1,9 @@
 import type { SheetResponse } from "@/api/dtos";
 import { Text } from "@/components/typography/Text";
 import { copy } from "@/copy/pt-BR";
-import { fullDate } from "@/lib/dates";
+import { fullDate, monthName } from "@/lib/dates";
 import { formatNumber } from "@/lib/numbers";
-import { AreaChart } from "./AreaChart";
+import { AreaChart } from "@/components/chart/AreaChart";
 import { AttributeCard } from "./AttributeCard";
 
 type SheetPart = { sheet: SheetResponse };
@@ -16,7 +16,7 @@ export function VigorCard({ sheet }: SheetPart) {
       summary={vigor.value == null ? copy.sheet.noTier : copy.sheet.vigor.value(formatNumber(vigor.value), vigor.nights)}
       attribute={vigor}
     >
-      <AreaChart name={copy.sheet.attributes.vigor} months={series.months} values={series.vigor} />
+      <AreaChart label={copy.sheet.chart.label(copy.sheet.attributes.vigor)} labels={series.months.map(monthName)} values={series.vigor} />
     </AttributeCard>
   );
 }
@@ -40,7 +40,7 @@ export function ForcaCard({ sheet }: SheetPart) {
           </li>
         ))}
       </ul>
-      <AreaChart name={copy.sheet.attributes.forca} months={series.months} values={series.forca} />
+      <AreaChart label={copy.sheet.chart.label(copy.sheet.attributes.forca)} labels={series.months.map(monthName)} values={series.forca} />
     </AttributeCard>
   );
 }
@@ -63,7 +63,7 @@ export function ResistenciaCard({ sheet }: SheetPart) {
           {stale ? ` · ${copy.sheet.resistencia.stale}` : ""}
         </Text>
       )}
-      <AreaChart name={copy.sheet.attributes.resistencia} months={series.months} values={series.resistencia} />
+      <AreaChart label={copy.sheet.chart.label(copy.sheet.attributes.resistencia)} labels={series.months.map(monthName)} values={series.resistencia} />
     </AttributeCard>
   );
 }
