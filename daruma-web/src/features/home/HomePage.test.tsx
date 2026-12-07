@@ -7,9 +7,9 @@ import { renderWithProviders } from "@/test/renderWithProviders";
 import { server } from "@/test/server";
 import { HomePage } from "./HomePage";
 
-async function renderHome(overrides: Parameters<typeof buildHome>[0] = {}) {
+async function renderHome(overrides: Parameters<typeof buildHome>[0] = {}, recorded?: string) {
   server.use(homeHandlers.get(buildHome(overrides)));
-  const view = renderWithProviders(<HomePage />);
+  const view = renderWithProviders(<HomePage />, { route: { pathname: "/", state: recorded ? { recorded } : null } });
   await screen.findByRole("img");
   return view;
 }
@@ -99,6 +99,18 @@ describe("HomePage", () => {
     await renderHome({ achievements: [{ date: "2026-12-06", kind: "GOOD_WEEK", text: "Semana boa de treino." }] });
 
     expect(within(screen.getByRole("region", { name: "Conquistas" })).getByText("Semana boa de treino.")).toBeTruthy();
+  });
+
+  it("confirms what the form that sent the player back recorded", async () => {
+    await renderHome({}, "Check-in registrado");
+
+    expect(screen.getByRole("status").textContent).toBe("Check-in registrado");
+  });
+
+  it("shows no confirmation when Início is opened any other way", async () => {
+    await renderHome();
+
+    expect(screen.queryByRole("status")).toBeNull();
   });
 
   it("offers a retry when Início cannot be loaded", async () => {

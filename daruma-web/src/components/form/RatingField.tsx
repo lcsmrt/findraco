@@ -1,0 +1,58 @@
+import { Controller, type Control, type FieldValues, type Path } from "react-hook-form";
+import { Text } from "../typography/Text";
+
+type RatingFieldProps<TValues extends FieldValues> = {
+  control: Control<TValues>;
+  name: Path<TValues>;
+  label: string;
+  /** The values to pick from, 1 to `max`. */
+  max: number;
+  /** What the lowest and the highest value mean. */
+  anchors: { min: string; max: string };
+};
+
+/** A row of numbered choices, with what the two ends mean written under them. */
+export function RatingField<TValues extends FieldValues>({ control, name, label, max, anchors }: RatingFieldProps<TValues>) {
+  return (
+    <Controller
+      control={control}
+      name={name}
+      render={({ field, fieldState }) => (
+        <fieldset className="flex flex-col gap-1.5">
+          <Text as="legend" variant="label">
+            {label}
+          </Text>
+          <div className="flex gap-1.5">
+            {Array.from({ length: max }, (_, index) => index + 1).map((value) => (
+              <label key={value} className="flex-1">
+                <input
+                  type="radio"
+                  name={field.name}
+                  value={value}
+                  checked={field.value === value}
+                  onChange={() => field.onChange(value)}
+                  onBlur={field.onBlur}
+                  className="peer sr-only"
+                />
+                <span className="pixel-border flex min-h-11 items-center justify-center bg-card text-card-foreground peer-checked:bg-accent peer-checked:text-accent-foreground peer-focus-visible:outline-2 peer-focus-visible:outline-offset-4 peer-focus-visible:outline-ring">
+                  <Text variant="label" numeric>
+                    {String(value)}
+                  </Text>
+                </span>
+              </label>
+            ))}
+          </div>
+          <div className="flex justify-between">
+            <Text variant="caption">{anchors.min}</Text>
+            <Text variant="caption">{anchors.max}</Text>
+          </div>
+          {fieldState.error?.message && (
+            <Text variant="caption" className="text-destructive">
+              {fieldState.error.message}
+            </Text>
+          )}
+        </fieldset>
+      )}
+    />
+  );
+}

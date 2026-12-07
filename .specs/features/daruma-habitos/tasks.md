@@ -561,8 +561,8 @@ T21 → T22 → T23 → T24 → T25 → T26 → T27 → T28
 
 **Done when**:
 
-- [ ] `NightFormPage.test.tsx`: C74, C81; `useSleepService.test.ts`
-- [ ] Gate check passes
+- [x] `NightFormPage.test.tsx`: C74, C81; `useSleepService.test.ts`
+- [x] Gate check passes
 
 **Tests**: unit, flow
 **Gate**: quick

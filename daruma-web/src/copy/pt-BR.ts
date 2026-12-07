@@ -69,6 +69,23 @@ export const copy = {
     },
     achievements: { title: "Conquistas" },
   },
+  sleep: {
+    title: "Registrar a noite",
+    night: "Noite (vazio: a última)",
+    slept: "Dormiu",
+    woke: "Acordou",
+    wakeFeeling: "Como acordou",
+    wakeAnchors: { min: "péssimo", max: "ótimo" },
+    submit: "Registrar",
+    submitting: "Registrando…",
+    back: "Voltar",
+    validation: {
+      timeRequired: "Informe a hora.",
+      timeInvalid: "Use o formato hh:mm.",
+      wakeFeelingRequired: "Diga como acordou.",
+    },
+    recorded: (date: string, points: number) => `Noite de ${date} registrada · ${points} pontos`,
+  },
   companion: {
     alt: (animal: string, mood: string) => `${animal === "dog" ? "Cachorro" : "Gatinho"}, ${mood}`,
   },
