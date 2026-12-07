@@ -12,7 +12,7 @@ Implement these tasks with the `tlc-lcs-sdd` skill: **activate it by name and fo
 
 **Spec**: `.specs/features/daruma-perfil-app/spec.md` (approved 2026-12-07, unattended run)
 **Design**: none (Medium: the design is inline in the spec's decisions U1-U17 and in the task `What` lines)
-**Status**: In Progress
+**Status**: Done
 **Build**: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -DskipITs -Dsurefire.skip=true; pnpm --filter daruma-web run lint; pnpm --filter daruma-web run build
 **Run daruma**: cd daruma-web && pnpm exec vitest run --reporter=verbose
 
@@ -418,7 +418,7 @@ Proof: walk - Perfil opened in a 390 px window shows four stacked panels, button
 
 **Settled mid-build:** none yet
 **Dispatched:** none (no sub-agents: the orchestrator executes inline by the user's instruction)
-**Walked:** not yet
+**Walked:** Perfil in a 390 px mobile window against a stand-in API (the real routes are proven by the ITs): Conta, tap Perfil, `/perfil` shows Dados, Peso, Metas and VO2max stacked in one column; scrollWidth 390 = viewport, no input, select or button under 44 px. Dados (nascimento + sexo) saved with "Dados salvos."; Peso "82,5" posted 82.5 and the Último line read "82,5 kg · 07/12"; Metas (4/semana, segunda 06:30) saved with the Monday sentence and the other six days sent as null; VO2max Teste de Cooper 2800 posted and showed "VO2max de 51,3 registrado (teste de Cooper, 2800 m)."; reload prefilled birth date, targets and Monday. Reach: sign-in (session hint + refresh) then Conta > Perfil, or the Ficha notice when the profile is missing.
 
 ---
 
