@@ -18,9 +18,6 @@ type AccountViewProps = {
 export function AccountView({ isExporting, isDeleting, errorMessage, onExport, onDelete }: AccountViewProps) {
   return (
     <div className="flex flex-col gap-6">
-      <Heading level={2} variant="headline">
-        {copy.account.title}
-      </Heading>
       <LinkButton to={PATHS.profile} block>
         {copy.account.profile}
       </LinkButton>

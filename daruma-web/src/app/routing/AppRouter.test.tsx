@@ -1,7 +1,15 @@
 import { screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
+import { homeHandlers } from "@/api/services/home.handlers";
 import { profileHandlers } from "@/api/services/profile.handlers";
+import { sheetHandlers } from "@/api/services/sheet.handlers";
+import { trainingHandlers } from "@/api/services/training.handlers";
+import { weekHandlers } from "@/api/services/week.handlers";
+import { buildHome } from "@/test/homeFixture";
 import { buildProfile } from "@/test/profileFixture";
+import { buildSheet } from "@/test/sheetFixture";
+import { buildTraining } from "@/test/trainingFixture";
+import { buildWeek } from "@/test/weekFixture";
 import { recordRequests } from "@/test/recordRequests";
 import { renderWithProviders } from "@/test/renderWithProviders";
 import { server } from "@/test/server";
@@ -11,6 +19,16 @@ import { PATHS } from "./paths";
 
 const anonymous: AuthContextValue = { status: "anonymous", signIn: () => {}, signOut: async () => {}, retry: () => {} };
 const signedIn: AuthContextValue = { ...anonymous, status: "authenticated" };
+
+function serveEveryScreen() {
+  server.use(
+    homeHandlers.get(buildHome()),
+    sheetHandlers.get(buildSheet()),
+    weekHandlers.get(buildWeek()),
+    trainingHandlers.get(buildTraining()),
+    profileHandlers.get(buildProfile()),
+  );
+}
 
 describe("AppRouter", () => {
   it("keeps Perfil behind the session", async () => {
@@ -29,5 +47,59 @@ describe("AppRouter", () => {
     renderWithProviders(<AppRouter />, { auth: signedIn, route: PATHS.profile });
 
     expect(await screen.findByRole("region", { name: "Dados" })).toBeTruthy();
+  });
+
+  it("shows each screen's title in its header", async () => {
+    const titles = [
+      [PATHS.home, "Início"],
+      [PATHS.sheet, "Ficha"],
+      [PATHS.week, "Semana"],
+      [PATHS.account, "Conta"],
+      [PATHS.training, "Treino"],
+      [PATHS.profile, "Perfil"],
+      [PATHS.night, "Registrar a noite"],
+      [PATHS.checkin, "Check-in"],
+    ];
+    for (const [route, title] of titles) {
+      serveEveryScreen();
+      const { unmount } = renderWithProviders(<AppRouter />, { auth: signedIn, route });
+
+      expect(await screen.findByRole("heading", { level: 1, name: title })).toBeTruthy();
+      expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
+      unmount();
+    }
+  });
+
+  it("links secondary screens back to their parent", async () => {
+    const backs = [
+      [PATHS.night, "Voltar para Início", PATHS.home],
+      [PATHS.checkin, "Voltar para Início", PATHS.home],
+      [PATHS.training, "Voltar para Ficha", PATHS.sheet],
+      [PATHS.profile, "Voltar para Conta", PATHS.account],
+    ];
+    for (const [route, name, parent] of backs) {
+      serveEveryScreen();
+      const { unmount } = renderWithProviders(<AppRouter />, { auth: signedIn, route });
+
+      expect((await screen.findByRole("link", { name })).getAttribute("href")).toBe(parent);
+      unmount();
+    }
+
+    serveEveryScreen();
+    renderWithProviders(<AppRouter />, { auth: signedIn, route: PATHS.sheet });
+    await screen.findByRole("heading", { level: 1, name: "Ficha" });
+    expect(screen.queryByRole("link", { name: /^Voltar/ })).toBeNull();
+  });
+
+  it("shows the Daruma brand only on the login screen", async () => {
+    const login = renderWithProviders(<AppRouter />, { auth: anonymous, route: PATHS.login });
+    const brand = await screen.findByRole("heading", { level: 1, name: "Daruma" });
+    expect(brand.classList.contains("text-display")).toBe(true);
+    login.unmount();
+
+    serveEveryScreen();
+    renderWithProviders(<AppRouter />, { auth: signedIn, route: PATHS.home });
+    await screen.findByRole("heading", { level: 1, name: "Início" });
+    expect(screen.queryByText("Daruma")).toBeNull();
   });
 });
