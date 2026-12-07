@@ -194,6 +194,18 @@ class WeekEngineTest {
     }
 
     @Test
+    void streaksRecordTheLongMilestonesAtTwentySixAndFiftyTwoWeeks() {
+        List<SleepNight> nights = new ArrayList<>();
+        for (int w = 1; w <= 52; w++) {
+            nights.addAll(goodNights(week(w), 5));
+        }
+        WeekEngine engine = sleepOnly(week(53), nights, List.of());
+
+        assertThat(engine.milestones()).extracting(Milestone::goodWeeks).containsExactly(2, 4, 8, 12, 26, 52);
+        assertThat(engine.streak(Habit.SLEEP)).isEqualTo(52);
+    }
+
+    @Test
     void raisingTheTrainingTargetKeepsEarlierWeeksJudgedByTheOldOne() {
         SettingsInput raised = new SettingsInput(week(2), Instant.parse("2026-11-09T09:00:00Z"), 4, 5, Map.of());
         List<WorkoutInput> sessions = new ArrayList<>();

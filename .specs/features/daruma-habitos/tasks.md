@@ -703,19 +703,22 @@ Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -Dit
 Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q test -Dtest='NightScoringTest#durationPointFromSevenToNineHoursInclusive' -Dsurefire.failIfNoSpecifiedTests=true
 
 **C8** - The timing point is given for a midpoint from 02:00 to 04:00 inclusive in the fact's zone, not at 01:59 or 04:01 (HAB-01, AC 8)
-Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q test -Dtest='NightScoringTest#timingPointWhenMidpointFromTwoToFour' -Dsurefire.failIfNoSpecifiedTests=true
+Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q test -Dtest='NightScoringTest#timingPointForAMidpointFromTwoToFourInclusive' -Dsurefire.failIfNoSpecifiedTests=true
 
 **C9** - SRI over the 7-night window equals −100 + 200 × the same-state fraction on the minute grid, and the point is given at 86, not at 85.9 (HAB-01, AC 9)
-Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q test -Dtest='SleepRegularityTest#sriOnMinuteGridAndPointAtEightySix' -Dsurefire.failIfNoSpecifiedTests=true
+Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q test -Dtest='SleepRegularityTest#sriMatchesTheFormulaOnAKnownFixture' -Dsurefire.failIfNoSpecifiedTests=true
+Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q test -Dtest='SleepRegularityTest#pointAtEightySixAndNotAtEightyFiveNine' -Dsurefire.failIfNoSpecifiedTests=true
+Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q test -Dtest='SleepRegularityTest#intervalOverlapEqualsTheMinuteGridOnEveryFixture' -Dsurefire.failIfNoSpecifiedTests=true
 
 **C10** - With 2 pairs of consecutive recorded nights there is no regularity point and the regularity reads "sem dados de regularidade" (HAB-01, AC 10)
-Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q test -Dtest='SleepRegularityTest#fewerThanThreePairsGivesNoRegularity' -Dsurefire.failIfNoSpecifiedTests=true
+Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q test -Dtest='SleepRegularityTest#twoPairsGiveNoIndexAndNoPoint' -Dsurefire.failIfNoSpecifiedTests=true
 
 **C11** - A night with 2 or 3 points is good and one with 0 or 1 is not (HAB-01, AC 11)
-Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q test -Dtest='NightScoringTest#goodNightAtTwoOrThreePoints' -Dsurefire.failIfNoSpecifiedTests=true
+Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q test -Dtest='NightScoringTest#goodWithTwoOrThreePointsAndNotWithOneOrZero' -Dsurefire.failIfNoSpecifiedTests=true
 
 **C12** - Changing only "como acordou" from 1 to 5 leaves every point, status, condition and attribute equal (HAB-01, AC 12)
-Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q test -Dtest='CharacterEngineTest#wakeFeelingChangesNothing' -Dsurefire.failIfNoSpecifiedTests=true
+Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q test -Dtest='CharacterEngineTest#howYouWokeChangesNothingInTheDerivedState' -Dsurefire.failIfNoSpecifiedTests=true
+Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q test -Dtest='NightScoringTest#howYouWokeNeverChangesAPoint' -Dsurefire.failIfNoSpecifiedTests=true
 
 **C13** - With a wake target of 07:00 for that weekday, waking at 07:40 replies a drift of +40 min; with no target, no drift (HAB-01, AC 13)
 Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -Dit.test='SleepRecordIT#replyCarriesWakeDriftAgainstTheWeekdayTarget' -Dsurefire.skip=true
@@ -730,16 +733,17 @@ Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -Dit
 Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -Dit.test='CheckinRecordIT#ratingOutOfRangeIsRefusedWithField' -Dsurefire.skip=true
 
 **C17** - A "não" answer for Dor muscular in a group ends it that day; other groups stay (HAB-02, AC 3)
-Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q test -Dtest='ConditionEngineTest#stillNoEndsDorMuscular' -Dsurefire.failIfNoSpecifiedTests=true
+Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q test -Dtest='ConditionEngineTest#aNoAnswerEndsDorThatDayAndOtherGroupsStay' -Dsurefire.failIfNoSpecifiedTests=true
 
 **C18** - An active Dor muscular yields one "Ainda com dor em <grupo>?" question until answered that day; Privado de sono yields none (HAB-02, AC 4)
-Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q test -Dtest='ConditionEngineTest#stillQuestionDueOncePerDayForBodyConditions' -Dsurefire.failIfNoSpecifiedTests=true
+Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q test -Dtest='ConditionEngineTest#anActiveDorAsksStillOnceUntilAnsweredThatDay' -Dsurefire.failIfNoSpecifiedTests=true
+Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q test -Dtest='ConditionEngineTest#privadoDeSonoAsksNothing' -Dsurefire.failIfNoSpecifiedTests=true
 
 **C19** - Energia is the same with and without any check-in (HAB-02, AC 5)
-Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q test -Dtest='StatusEngineTest#checkinNeverChangesEnergia' -Dsurefire.failIfNoSpecifiedTests=true
+Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q test -Dtest='StatusEngineTest#energiaIsTheSameWithAndWithoutAnyCheckin' -Dsurefire.failIfNoSpecifiedTests=true
 
 **C20** - Sleep quality 6 with Energia ≥ 70, or 2 with Energia < 40, shows the divergence notice; 4 shows none (HAB-02, AC 6)
-Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q test -Dtest='StatusEngineTest#divergentSleepQualityShowsNotice' -Dsurefire.failIfNoSpecifiedTests=true
+Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q test -Dtest='StatusEngineTest#divergenceNoticeForGoodReportOnLowSleepOrBadReportOnGoodSleep' -Dsurefire.failIfNoSpecifiedTests=true
 
 **C21** - `cadastrar_academia` stores the gym and a second call replaces its base weights (HAB-03, AC 1)
 Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -Dit.test='TrainingConfigIT#gymReplacesItsBaseWeights' -Dsurefire.skip=true
@@ -760,13 +764,13 @@ Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -Dit
 Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q test -Dtest='StatusEngineTest#sessionLoadIsEffortTimesMinutes' -Dsurefire.failIfNoSpecifiedTests=true
 
 **C27** - A set with base 20 kg and added 10 kg has a total load of 30 kg (HAB-03, AC 7)
-Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q test -Dtest='AttributeEngineTest#totalLoadIsBasePlusAdded' -Dsurefire.failIfNoSpecifiedTests=true
+Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q test -Dtest='AttributeEngineTest#aSetTotalLoadIsBasePlusAdded' -Dsurefire.failIfNoSpecifiedTests=true
 
 **C28** - Recording with an existing session key makes the new version effective and keeps the old rows (HAB-03, AC 8)
 Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -Dit.test='WorkoutRecordIT#sameSessionKeyMakesNewVersionAndKeepsOld' -Dsurefire.skip=true
 
 **C29** - Leg press progression lists only sets of one gym; supino reto com barra compares total load across gyms (HAB-03, AC 9)
-Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q test -Dtest='AttributeEngineTest#progressionComparesSameGymExceptRulerLifts' -Dsurefire.failIfNoSpecifiedTests=true
+Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q test -Dtest='AttributeEngineTest#progressionIsPerGymExceptForRulerLiftsWhichCompareTotalLoadAcrossGyms' -Dsurefire.failIfNoSpecifiedTests=true
 
 **C30** - `planejar_semana` stores the named days and a second call replaces those days only (HAB-03, AC 10)
 Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -Dit.test='TrainingConfigIT#weekPlanReplacesDays' -Dsurefire.skip=true
@@ -781,61 +785,70 @@ Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -Dit
 Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -Dit.test='ReadingRecordIT#readingStoredForTheGameDay' -Dsurefire.skip=true
 
 **C34** - A day with 1 page is a reading day; a day whose only reading was removed is not (HAB-04, AC 4)
-Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q test -Dtest='WeekEngineTest#readingDayNeedsAtLeastOnePage' -Dsurefire.failIfNoSpecifiedTests=true
+Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q test -Dtest='WeekEngineTest#aDayWithOnePageIsAReadingDayAndADayWithoutReadingIsNot' -Dsurefire.failIfNoSpecifiedTests=true
+Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -Dit.test='DarumaMcpToolsIT#correctionAfterRemovalIsEffectiveAgain' -Dsurefire.skip=true
 
 **C35** - Seven 6 h nights give Energia 16, and an older debt above 5 h lowers it by 4 per hour beyond (HAB-05, AC 1)
-Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q test -Dtest='StatusEngineTest#energiaFromSevenNightDebtAndLargeOlderDebt' -Dsurefire.failIfNoSpecifiedTests=true
+Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q test -Dtest='StatusEngineTest#sevenSixHourNightsGiveEnergiaSixteenAndAnEightHourNightRaisesItToTwentyEight' -Dsurefire.failIfNoSpecifiedTests=true
+Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q test -Dtest='StatusEngineTest#anOlderDebtAboveFiveHoursLowersEnergiaByFourPerHourBeyond' -Dsurefire.failIfNoSpecifiedTests=true
 
 **C36** - With no v1 night among the last 7, Energia is "sem dados" (HAB-05, AC 2)
-Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q test -Dtest='StatusEngineTest#energiaWithoutRecentNightsIsSemDados' -Dsurefire.failIfNoSpecifiedTests=true
+Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q test -Dtest='StatusEngineTest#energiaIsSemDadosWithoutAV1NightAmongTheLastSeven' -Dsurefire.failIfNoSpecifiedTests=true
 
 **C37** - Fadiga follows yesterday × the night's recovery factor (rest-day bonus included) + load / 15 (HAB-05, AC 3)
-Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q test -Dtest='StatusEngineTest#fadigaAccumulatesLoadAndRecoversBySleep' -Dsurefire.failIfNoSpecifiedTests=true
+Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q test -Dtest='StatusEngineTest#fadigaFollowsYesterdayTimesTheNightsRecoveryFactorAndTheRestDayBonus' -Dsurefire.failIfNoSpecifiedTests=true
+Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q test -Dtest='StatusEngineTest#recoveryFactorsForNotGoodLongNightShortNightAndUnrecordedNight' -Dsurefire.failIfNoSpecifiedTests=true
 
 **C38** - A check-in averages Fadiga with the reported fatigue before the day's sessions and the next day continues from it (HAB-05, AC 4)
-Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q test -Dtest='StatusEngineTest#checkinAveragesFadigaAndContinuesFromIt' -Dsurefire.failIfNoSpecifiedTests=true
+Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q test -Dtest='StatusEngineTest#aCheckinAveragesFadigaWithTheReportedValueBeforeTheDaysSessionsAndTheNextDayContinues' -Dsurefire.failIfNoSpecifiedTests=true
 
 **C39** - Estresse is the mean of the last 3 game days' stress ratings mapped to 0–100, and none without a check-in in them (HAB-05, AC 5)
-Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q test -Dtest='StatusEngineTest#estresseFromLastThreeDaysOfCheckins' -Dsurefire.failIfNoSpecifiedTests=true
+Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q test -Dtest='StatusEngineTest#estresseIsTheMeanOfTheLastThreeDaysAndNoneWithoutACheckin' -Dsurefire.failIfNoSpecifiedTests=true
 
 **C40** - Saúde moves −8, −6 and +3 per closed week by the U11 rules and stays within 0–100 (HAB-05, AC 6)
-Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q test -Dtest='WeekEngineTest#saudeMovesPerClosedWeek' -Dsurefire.failIfNoSpecifiedTests=true
+Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q test -Dtest='WeekEngineTest#saudeMovesMinusEightMinusSixAndPlusThreePerClosedWeek' -Dsurefire.failIfNoSpecifiedTests=true
+Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q test -Dtest='WeekEngineTest#saudeStaysWithinZeroAndOneHundredAndStartsAtOneHundred' -Dsurefire.failIfNoSpecifiedTests=true
 
 **C41** - `GET /home` always carries Energia and Saúde (HAB-05, AC 7)
 Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -Dit.test='HomeIT#homeAlwaysCarriesEnergiaAndSaude' -Dsurefire.skip=true
 
 **C42** - Fadiga is shown at 40 (or reported fatigue 5) and hidden at 39; Estresse shown at 50 and hidden at 49 (HAB-05, AC 8)
-Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q test -Dtest='StatusEngineTest#fadigaAndEstresseVisibleOnlyAboveThresholds' -Dsurefire.failIfNoSpecifiedTests=true
+Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q test -Dtest='StatusEngineTest#fadigaIsShownFromFortyOrReportedFiveAndEstresseFromFifty' -Dsurefire.failIfNoSpecifiedTests=true
 
 **C43** - Rendimento multiplies the Energia and Fadiga bands, Privado de sono and Descansado, capped at 110% (HAB-05, AC 9)
-Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q test -Dtest='StatusEngineTest#rendimentoFromEnergiaFadigaAndConditions' -Dsurefire.failIfNoSpecifiedTests=true
+Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q test -Dtest='StatusEngineTest#rendimentoMultipliesTheBandsAndCapsAtOneHundredTen' -Dsurefire.failIfNoSpecifiedTests=true
 
 **C44** - Effort 7 with 4 chest sets sets Dor muscular in PEITO through day +2; effort 6 or 3 sets does not (HAB-06, AC 1)
-Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q test -Dtest='ConditionEngineTest#hardSessionSetsDorMuscularPerGroupThroughDayTwo' -Dsurefire.failIfNoSpecifiedTests=true
+Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q test -Dtest='ConditionEngineTest#effortSevenWithFourChestSetsSetsDorMuscularThroughDayPlusTwo' -Dsurefire.failIfNoSpecifiedTests=true
+Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q test -Dtest='ConditionEngineTest#effortSixOrThreeSetsDoNotSetDorMuscular' -Dsurefire.failIfNoSpecifiedTests=true
 
 **C45** - Soreness 5 on the last day extends Dor muscular by one day; 4 does not (HAB-06, AC 2)
-Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q test -Dtest='ConditionEngineTest#highSorenessOnLastDayExtendsByOne' -Dsurefire.failIfNoSpecifiedTests=true
+Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q test -Dtest='ConditionEngineTest#sorenessFiveOnTheLastDayExtendsDorByOneDayAndFourDoesNot' -Dsurefire.failIfNoSpecifiedTests=true
 
 **C46** - Two consecutive recorded nights under 6 h set Privado de sono, which ends after 2 consecutive good nights (HAB-06, AC 3)
-Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q test -Dtest='ConditionEngineTest#privadoDeSonoAfterTwoShortNightsEndsAfterTwoGood' -Dsurefire.failIfNoSpecifiedTests=true
+Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q test -Dtest='ConditionEngineTest#twoConsecutiveShortNightsSetPrivadoAndTwoGoodOnesEndIt' -Dsurefire.failIfNoSpecifiedTests=true
+Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q test -Dtest='ConditionEngineTest#oneShortNightOrTwoWithAGapDoNotSetPrivado' -Dsurefire.failIfNoSpecifiedTests=true
 
 **C47** - Fadiga ≥ 70 on 10 of 14 days sets Sobrecarregado (9 does not), ended by 3 days in a row under 50 (HAB-06, AC 4)
-Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q test -Dtest='ConditionEngineTest#sobrecarregadoTenOfFourteenEndsAfterThreeUnderFifty' -Dsurefire.failIfNoSpecifiedTests=true
+Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q test -Dtest='ConditionEngineTest#fadigaAtSeventyOnTenOfFourteenDaysSetsSobrecarregadoAndNineDoNot' -Dsurefire.failIfNoSpecifiedTests=true
+Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q test -Dtest='ConditionEngineTest#threeDaysUnderFiftyEndSobrecarregado' -Dsurefire.failIfNoSpecifiedTests=true
 
 **C48** - 6 good nights of 7 set Descansado, which lasts 2 days after it stops holding (HAB-06, AC 5)
-Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q test -Dtest='ConditionEngineTest#descansadoSixOfSevenWithTwoDaysGrace' -Dsurefire.failIfNoSpecifiedTests=true
+Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q test -Dtest='ConditionEngineTest#sixGoodNightsOfSevenSetDescansadoThatLastsTwoDaysAfterItStopsHolding' -Dsurefire.failIfNoSpecifiedTests=true
 
 **C49** - Every condition carries origin, effect, end and its pt-BR exit sentence (HAB-06, AC 6)
-Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q test -Dtest='ConditionEngineTest#everyConditionCarriesOriginEffectEndAndExit' -Dsurefire.failIfNoSpecifiedTests=true
+Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q test -Dtest='ConditionEngineTest#everyConditionCarriesOriginEffectEndAndAnExitSentence' -Dsurefire.failIfNoSpecifiedTests=true
 
 **C50** - Vigor is the mean night points × 100 / 3 over 90 days with its tier, and "dados insuficientes" under 7 nights (HAB-07, AC 1)
-Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q test -Dtest='AttributeEngineTest#vigorMeanPointsOverNinetyDaysWithTiers' -Dsurefire.failIfNoSpecifiedTests=true
+Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q test -Dtest='AttributeEngineTest#vigorIsMeanPointsTimesOneHundredOverThreeWithItsTier' -Dsurefire.failIfNoSpecifiedTests=true
+Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q test -Dtest='AttributeEngineTest#vigorHasNoValueUnderSevenNights' -Dsurefire.failIfNoSpecifiedTests=true
 
 **C51** - Epley gives 70 kg for 60 kg × 5, the load itself for 1 rep, and ignores 13 reps (HAB-07, AC 2)
-Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q test -Dtest='AttributeEngineTest#epleyForOneToTwelveReps' -Dsurefire.failIfNoSpecifiedTests=true
+Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q test -Dtest='AttributeEngineTest#epleyGivesSeventyForSixtyByFiveTheLoadForOneRepAndNothingAboveTwelve' -Dsurefire.failIfNoSpecifiedTests=true
 
 **C52** - Força ranks only the four ruler lifts by e1RM / bodyweight for the sex, +1%/year above 40; a heavy leg press changes no tier (HAB-07, AC 3)
-Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q test -Dtest='AttributeEngineTest#forcaRanksOnlyRulerLiftsByBodyweightSexAndAge' -Dsurefire.failIfNoSpecifiedTests=true
+Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q test -Dtest='AttributeEngineTest#benchSixtyByFiveAtEightyKgIsNovatoAndAQuarterWayToIntermediario' -Dsurefire.failIfNoSpecifiedTests=true
+Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q test -Dtest='AttributeEngineTest#aHeavyLegPressChangesNoForcaTierAndAboveFortyAddsOnePercentPerYear' -Dsurefire.failIfNoSpecifiedTests=true
 
 **C53** - Without bodyweight, birth date or sex, `/sheet` carries e1RMs with no tier and `profileMissing` (HAB-07, AC 4)
 Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -Dit.test='SheetIT#missingProfileShowsE1rmWithoutTier' -Dsurefire.skip=true
@@ -844,31 +857,33 @@ Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -Dit
 Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -Dit.test='MeasurementIT#vo2maxStoredWithSourceAndCooperConverted' -Dsurefire.skip=true
 
 **C55** - Resistência ranks by the Cooper Institute band of the player's age and sex (HAB-07, AC 6)
-Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q test -Dtest='AttributeEngineTest#resistenciaByCooperRatingsForAgeAndSex' -Dsurefire.failIfNoSpecifiedTests=true
+Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q test -Dtest='AttributeEngineTest#resistenciaRanksByTheCooperBandOfAgeAndSex' -Dsurefire.failIfNoSpecifiedTests=true
 
 **C56** - Força decays 1.5%/week after 3 weeks without the lift down to 75%, Resistência after 2 weeks without a session down to 80% (HAB-07, AC 7)
-Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q test -Dtest='AttributeEngineTest#detrainingDecaysForcaAndResistenciaToTheirFloors' -Dsurefire.failIfNoSpecifiedTests=true
+Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q test -Dtest='AttributeEngineTest#forcaDecaysAfterThreeWeeksDownToSeventyFivePercent' -Dsurefire.failIfNoSpecifiedTests=true
+Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q test -Dtest='AttributeEngineTest#resistenciaDecaysAfterTwoWeeksWithoutASessionDownToEightyPercent' -Dsurefire.failIfNoSpecifiedTests=true
 
 **C57** - Sabedoria carries total pages, pages per area and books finished, and no score or tier (HAB-07, AC 8)
-Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q test -Dtest='AttributeEngineTest#sabedoriaIsDataOnly' -Dsurefire.failIfNoSpecifiedTests=true
+Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q test -Dtest='AttributeEngineTest#sabeoriaCarriesTotalPagesPagesPerAreaAndBooksFinished' -Dsurefire.failIfNoSpecifiedTests=true
 
 **C58** - Each tiered attribute carries its next tier, the progress percent toward it and the change against 30 days before (HAB-07, AC 9)
-Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q test -Dtest='AttributeEngineTest#tierProgressAndThirtyDayChange' -Dsurefire.failIfNoSpecifiedTests=true
+Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q test -Dtest='AttributeEngineTest#everyTieredAttributeCarriesTheNextTierProgressAndTheChangeAgainstThirtyDaysBefore' -Dsurefire.failIfNoSpecifiedTests=true
 
 **C59** - Records hold the best e1RM per exercise (per gym for non-ruler), the longest good-night run and the most pages in a day, each with its date (HAB-07, AC 10)
-Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q test -Dtest='AttributeEngineTest#personalRecordsWithDates' -Dsurefire.failIfNoSpecifiedTests=true
+Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q test -Dtest='AttributeEngineTest#recordsHoldTheBestE1rmPerExerciseAndPerGymOffTheRulerTheLongestGoodRunAndTheMostPages' -Dsurefire.failIfNoSpecifiedTests=true
 
 **C60** - Each attribute has 12 month-end values for the last 12 months (HAB-07, AC 11)
-Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q test -Dtest='AttributeEngineTest#monthEndSeriesOfTwelveMonths' -Dsurefire.failIfNoSpecifiedTests=true
+Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q test -Dtest='AttributeEngineTest#theMonthlySeriesHasTwelveMonthEndValuesPerAttribute' -Dsurefire.failIfNoSpecifiedTests=true
 
 **C61** - e1RMs, VO2max and durations are equal under Energia 10 and 100, Sobrecarregado and Descansado (HAB-07, AC 12)
-Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q test -Dtest='CharacterEngineTest#measuredValuesNeverChangeWithStatus' -Dsurefire.failIfNoSpecifiedTests=true
+Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q test -Dtest='CharacterEngineTest#measuredValuesAreTheSameUnderAnyEnergiaOrConditionAndAV0NightScoresNothing' -Dsurefire.failIfNoSpecifiedTests=true
 
 **C62** - A week is good at 5 good nights, N sessions and N reading days, N being the target on its Monday (HAB-08, AC 1)
-Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q test -Dtest='WeekEngineTest#goodWeekPerHabitAgainstTargetInForce' -Dsurefire.failIfNoSpecifiedTests=true
+Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q test -Dtest='WeekEngineTest#aWeekIsGoodAtFiveGoodNightsTargetSessionsAndTargetReadingDays' -Dsurefire.failIfNoSpecifiedTests=true
 
 **C63** - A good week without a folga earns one, a fourth is lost at 3 held, and a week made good by a folga earns none (HAB-08, AC 2)
-Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q test -Dtest='WeekEngineTest#goodWeekWithoutFolgaEarnsOneUpToThree' -Dsurefire.failIfNoSpecifiedTests=true
+Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q test -Dtest='WeekEngineTest#aGoodWeekWithoutAFolgaEarnsOneAndAFourthIsLostAtThreeHeld' -Dsurefire.failIfNoSpecifiedTests=true
+Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q test -Dtest='WeekEngineTest#aWeekMadeGoodByAFolgaEarnsNone' -Dsurefire.failIfNoSpecifiedTests=true
 
 **C64** - `usar_folga` on a Sono day spends one Sono folga and the day counts for Sono's goal only (HAB-08, AC 3)
 Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -Dit.test='FolgaIT#folgaSpentCountsForItsHabitOnly' -Dsurefire.skip=true
@@ -877,16 +892,17 @@ Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -Dit
 Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -Dit.test='FolgaIT#folgaRefusals' -Dsurefire.skip=true
 
 **C66** - A Sono folga changes no Treino or Leitura count, no Energia, Fadiga, Saúde sleep rule or attribute (HAB-08, AC 5)
-Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q test -Dtest='WeekEngineTest#folgaNeverCrossesHabitsOrTouchesStatus' -Dsurefire.failIfNoSpecifiedTests=true
+Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q test -Dtest='WeekEngineTest#aSonoFolgaChangesNoOtherHabitAndNotSaudesSleepRule' -Dsurefire.failIfNoSpecifiedTests=true
 
 **C67** - Removing every record of a day changes no debt, bad night or missed reading day (HAB-08, AC 6)
-Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q test -Dtest='CharacterEngineTest#dayWithoutRecordIsNeutral' -Dsurefire.failIfNoSpecifiedTests=true
+Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q test -Dtest='CharacterEngineTest#aDayWithNoRecordIsNeutralForDebtConditionsAndReading' -Dsurefire.failIfNoSpecifiedTests=true
 
 **C68** - Milestones are recorded at 2, 4, 8, 12, 26 and 52 good weeks in a row, and the run restarts after a week that is not good (HAB-08, AC 7)
-Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q test -Dtest='WeekEngineTest#streakMilestones' -Dsurefire.failIfNoSpecifiedTests=true
+Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q test -Dtest='WeekEngineTest#streaksRecordMilestonesAtTwoFourEightAndTwelveAndRestartAfterAWeekThatIsNotGood' -Dsurefire.failIfNoSpecifiedTests=true
+Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q test -Dtest='WeekEngineTest#streaksRecordTheLongMilestonesAtTwentySixAndFiftyTwoWeeks' -Dsurefire.failIfNoSpecifiedTests=true
 
 **C69** - Raising Treino's target from 3 to 4 keeps an earlier week with 3 sessions good (HAB-08, AC 8)
-Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q test -Dtest='WeekEngineTest#targetChangeKeepsOldWeeks' -Dsurefire.failIfNoSpecifiedTests=true
+Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q test -Dtest='WeekEngineTest#raisingTheTrainingTargetKeepsEarlierWeeksJudgedByTheOldOne' -Dsurefire.failIfNoSpecifiedTests=true
 
 **C70** - The PWA shows the tabs Início, Ficha and Semana and a link to Conta (HAB-09, AC 1)
 Proof: run daruma | ✓ AppNav > shows the Início, Ficha and Semana tabs and the Conta link
@@ -950,7 +966,7 @@ Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -Dit
 Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -Dit.test='LegacyNightsMigrationIT#v0NightsSurviveV3Unchanged' -Dsurefire.skip=true
 
 **C90** - A v0 night counts as no record for every v1 rule, and a v1 night of the same date replaces it (HAB-11, AC 2)
-Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q test -Dtest='CharacterEngineTest#legacyNightIsNoRecordAndV1NightReplacesIt' -Dsurefire.failIfNoSpecifiedTests=true
+Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q test -Dtest='CharacterEngineTest#aV0NightCountsAsNoRecordAndAV1NightOfTheSameDateReplacesIt' -Dsurefire.failIfNoSpecifiedTests=true
 
 **C91** - Export returns every fact and configuration row, v0 nights included, each fact with rules version and zone (HAB-11, AC 3)
 Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -Dit.test='DarumaAccountIT#exportCarriesEveryFactAndConfiguration' -Dsurefire.skip=true
