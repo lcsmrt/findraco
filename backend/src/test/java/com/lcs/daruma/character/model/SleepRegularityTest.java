@@ -80,6 +80,32 @@ class SleepRegularityTest {
         assertThat(below.reaches(86)).isFalse();
     }
 
+    /** Seven nights alternating 04:00-15:00 and 04:00-12:00 of the next morning, from the night of 2026-12-01. */
+    private static Map<LocalDate, SleepNight> alternatingPastNoon() {
+        SleepNight[] nights = new SleepNight[7];
+        for (int i = 0; i < 7; i++) {
+            LocalDate date = LocalDate.parse("2026-12-01").plusDays(i);
+            nights[i] = night(date.toString(), "04:00", i % 2 == 0 ? "15:00" : "12:00");
+        }
+        return byDate(nights);
+    }
+
+    @Test
+    void aSleepRunningPastNoonCountsInTheNextDay() {
+        // Each night starts at 04:00 the next morning. Even nights run on to 15:00, so for every pair the three hours
+        // after noon are asleep in one day and awake in the other: 180 of 1440 minutes differ, 1260 are alike.
+        // 6 pairs x 1260 = 7560 of 8640 -> -100 + 200 * 0.875 = 75: no point (the clipped reading gave 100).
+        Regularity regularity = SleepRegularity.of(alternatingPastNoon(), LocalDate.parse("2026-12-07"), RULES)
+                .orElseThrow();
+
+        assertThat(regularity.pairs()).isEqualTo(6);
+        assertThat(regularity.sameMinutes()).isEqualTo(7560);
+        assertThat(regularity.sri()).isCloseTo(75.0, within(1e-9));
+        assertThat(regularity.reaches(86)).isFalse();
+        assertThat(SleepRegularity.ofMinuteGrid(alternatingPastNoon(), LocalDate.parse("2026-12-07"), RULES))
+                .contains(regularity);
+    }
+
     @Test
     void twoPairsGiveNoIndexAndNoPoint() {
         Map<LocalDate, SleepNight> nights = byDate(
@@ -116,7 +142,11 @@ class SleepRegularityTest {
                 night("2026-12-05", "22:05", "06:55"),
                 night("2026-12-06", "23:59", "00:30"));
         for (Map<LocalDate, SleepNight> fixture : java.util.List.of(
-                clipped, sixNightsWithOneShifted(126), sixNightsWithOneShifted(127), sixNightsWithOneShifted(300))) {
+                clipped,
+                alternatingPastNoon(),
+                sixNightsWithOneShifted(126),
+                sixNightsWithOneShifted(127),
+                sixNightsWithOneShifted(300))) {
             for (LocalDate night : fixture.keySet()) {
                 assertThat(SleepRegularity.of(fixture, night, RULES))
                         .isEqualTo(SleepRegularity.ofMinuteGrid(fixture, night, RULES));
