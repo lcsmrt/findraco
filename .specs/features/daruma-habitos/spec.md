@@ -67,13 +67,13 @@ Lucas, 2026-12-07: "Quero que crie as specs, design, tasks e execute tudo até o
 - **U8 — Fadiga.** Daily accumulator: yesterday's Fadiga × recovery factor + today's session load / 15, clamped 0–100. Recovery factor from last night: good night 0.70, recorded not good with ≥ 6 h 0.78, under 6 h 0.85, unrecorded 0.75; 0.05 less after a rest day. A check-in averages the model with the reported fatigue mapped to 0–100, and the accumulator continues from that value.
 - **U9 — Estresse** = mean of the check-in stress ratings of the last 3 game days, mapped 1–7 → 0–100; no check-in → no value.
 - **U10 — Visibility thresholds.** Fadiga shows at ≥ 40 (or today's reported fatigue ≥ 5); Estresse at ≥ 50.
-- **U11 — Saúde** starts at 100 in the first week with a v1 record and moves once per closed week: −8 for a very bad sleep week (≥ 4 recorded nights, ≤ 2 good), −6 for the second consecutive week with no workout, +3 for each good Sono or Treino week; clamped 0–100. Reading does not move Saúde.
+- **U11 — Saúde** starts at 100 in the first week with a v1 record and moves once per closed week: −8 for a very bad sleep week (≥ 4 recorded nights, ≤ 2 good), −6 for the second consecutive week with no workout, +3 for each good Sono or Treino week judged on the real records, without folgas (U26); clamped 0–100. Reading does not move Saúde.
 - **U12 — Conditions.** Dor muscular: a session with effort ≥ 7 creates it for each muscle group with ≥ 4 sets, through the end of day +2; a check-in soreness ≥ 5 on its last day extends it one day; "não" to "still?" ends it. Privado de sono: 2 consecutive recorded nights under 6 h; leaves after 2 consecutive good nights. Sobrecarregado: Fadiga ≥ 70 on ≥ 10 of the last 14 days; leaves after 3 days in a row under 50. Descansado: ≥ 6 good nights in the last 7; lasts 2 days after it stops holding.
 - **U13 — The "still?" question** is asked only for conditions that come from the body (Dor muscular). Conditions computed from measured sleep or load follow the data and show their exit instead (H51: what he reports wins only for Fadiga, Estresse and Dor muscular).
 - **U14 — Gains that scale are shown as "rendimento".** Measured attributes (e1RM, VO2max) are never altered by the game (H49 "o app não pode mentir"). Each session shows a rendimento from Energia, Fadiga and conditions (100% × 1.0/0.85/0.7 by Energia band × 1.0/0.85/0.7 by Fadiga band × 0.9 when Privado de sono × 1.1 when Descansado, capped at 110%).
 - **U15 — Detraining.** Força per lift: best e1RM of the last 60 days (else the last ever), × (1 − 1.5% per week beyond 3 weeks since that lift's last set), never below 75% (the physiological plateau, not a mercy floor). Resistência: the latest VO2max × (1 − 1.5% per week beyond 2 weeks without any session after it), never below 80%. Vigor averages the last 90 days; Sabedoria does not decay.
 - **U16 — Rulers.** Força: Epley 1RM on sets of 1–12 reps of the four free-barbell lifts (agachamento livre, supino reto com barra, levantamento terra, desenvolvimento com barra) vs bodyweight-ratio standards by sex (Strength Level tiers), with an age factor of +1% per year above 40. Resistência: Cooper Institute percentile ratings by age and sex; Cooper test VO2max = (distance − 504.9) / 44.73. Vigor: mean night points × 100 / 3 over 90 days (≥ 7 nights), tiers Fraco < 35 ≤ Regular < 55 ≤ Bom < 75 ≤ Ótimo < 90 ≤ Excelente.
-- **U17 — Folga.** Earned at the close of a good week reached without any folga; held up to 3 per habit (a fourth is lost); spent through Claude on a day of the current week, or of the previous week while today is Monday; a Sono folga counts the night as good for the week's goal only, a Treino folga as one workout, a Leitura folga as one reading day. Starting balance 0; v0 folgas do not carry over.
+- **U17 — Folga.** Earned at the close of a good week reached without any folga; held up to 3 per habit (a fourth is lost); spent through Claude on a day of the current week, or of the previous week while today is Monday; a Sono folga counts the night as good for the week's goal only (and for earning folgas, never for Saúde, U26), a Treino folga as one workout, a Leitura folga as one reading day. Starting balance 0; v0 folgas do not carry over.
 - **U18 — Default targets** until Lucas sets his: Treino 3 per week, Leitura 5 days per week, no wake time. Targets are versioned by the date they take effect, so changing one never rewrites past weeks.
 - **U19 — No PSS-10 in v1.** The daily stress rating already feeds Estresse; a monthly 10-item form is one more ritual on a v1 that already asks for a lot (council concern on logging load). Kept as an idea.
 - **U20 — Companion mood**, first match wins: orgulhoso (an achievement in the last 2 days: good week, streak milestone, personal record), cansado (Energia < 40 or Privado de sono), estressado (Estresse ≥ 60), descansado (Descansado), feliz (Energia ≥ 70 and no debuff), else normal. New sprites feliz, orgulhoso and descansado are drawn by the same generator.
@@ -81,6 +81,10 @@ Lucas, 2026-12-07: "Quero que crie as specs, design, tasks e execute tudo até o
 - **U22 — Fonts.** Pixelify Sans for titles and numbers, Nunito for body text (both open-licence, self-hosted through Fontsource).
 - **U23 — Performance budget** of the Início and Ficha endpoints: p95 under 300 ms with ten years of data (v0's 200 ms covered one habit).
 - **U24 — Loads.** A set stores the added load (plates, both sides summed) and snapshots the gym's base weight for that exercise (bar or machine); total load = base + added, so a later change to the gym's base never rewrites history and progression compares like with like.
+- **U25 — Força overall is a tier, not a number.** The mean tier position (0 to 5) is an internal value for ranking and the 12-month chart. The Ficha shows Força as the tier of that mean position, rounded down ("Nível geral Intermediário"), plus each lift's ratio to bodyweight ("×1,7 do peso"); it never shows the bare position as "Razão geral".
+- **U26 — A folga never moves Saúde.** A folga counts for the habit's weekly goal and for the habit's folga earning only. Saúde's +3 for a good Sono or Treino week is judged on the real records (good nights, sessions), the same way its −8 already is.
+- **U27 — Duration is the floor of a good night.** A night is good only with the duration point (7 h to 9 h, AASM/SRS minimum for adults) and at least 2 points in all. Timing plus regularity alone (a steady 5 h night) is not good, so constant short nights never end Privado de sono nor make a good Sono week.
+- **U28 — Regularity on a continuous timeline.** The asleep state of a day's minutes is read across neighbouring nights, so a sleep that ends after noon counts in the next day's first minutes (clarifies HAB-01 AC 9; no new value).
 
 ---
 
@@ -120,12 +124,13 @@ Lucas, 2026-12-07: "Quero que crie as specs, design, tasks e execute tudo até o
 6. WHEN a night of any past date is recorded THEN the system SHALL accept it and score it exactly as if recorded the next morning.
 7. The system SHALL give a night the duration point when it lasts from 7 h to 9 h inclusive.
 8. The system SHALL give a night the timing point when the midpoint between sleep and wake falls from 02:00 to 04:00 inclusive in the fact's zone.
-9. The system SHALL compute the Sleep Regularity Index of a night over the 7 nights ending at it on a minute grid (SRI = −100 + 200 × fraction of minutes in the same state 24 h apart, over pairs of consecutive recorded nights) and give the regularity point when SRI ≥ 86.
+9. The system SHALL compute the Sleep Regularity Index of a night over the 7 nights ending at it on a continuous minute grid (SRI = −100 + 200 × fraction of minutes in the same state 24 h apart, over pairs of consecutive recorded nights; a sleep running past noon is asleep in the next day's first minutes too, U28) and give the regularity point when SRI ≥ 86.
 10. WHILE the 7-night window holds fewer than 3 pairs of consecutive recorded nights the system SHALL give no regularity point and report the regularity as "sem dados de regularidade".
-11. The system SHALL call a night good when it has 2 or 3 points.
+11. The system SHALL call a night good when it has the duration point and 2 or 3 points in all (U27); a night without the duration point is never good.
 12. The system SHALL never let "como acordou" change a night's points, a status, a condition or an attribute.
 13. WHERE a wake time is set for that weekday the system SHALL report the night's wake drift in signed minutes against it.
 14. IF the same write is retried with the same idempotency key THEN the system SHALL store one fact and return the same result.
+15. WHEN two facts of the same night were recorded at the same instant THEN the system SHALL score the one with the higher id.
 
 **Independent Test**: In Claude, "dormi 23h40, acordei 7h10, acordei bem (4)" → one fact for last night, 7 h 30, midpoint 03:25, reply shows 2–3 points and "noite boa".
 
@@ -254,7 +259,7 @@ Lucas, 2026-12-07: "Quero que crie as specs, design, tasks e execute tudo até o
 2. WHEN a week closes good for a habit without any folga used in it THEN the system SHALL give that habit one folga, up to 3 held.
 3. WHEN `usar_folga` names a habit and a day of the current week (or of the previous week while today is Monday) THEN the system SHALL spend one folga of that habit and count that day toward that habit's goal only.
 4. IF the habit has no folga, the day is outside that window, or the day already counts toward the goal THEN the system SHALL refuse with "Sem folga de <hábito> disponível.", "Folga só vale para esta semana (ou a anterior, até segunda)." or "Esse dia já conta para a meta." and spend nothing.
-5. The system SHALL never let a folga of one habit count for another, nor change Energia, Fadiga, Saúde's sleep rule or an attribute.
+5. The system SHALL never let a folga of one habit count for another, nor change Energia, Fadiga, Saúde (a good week reached only through a folga earns no +3, U26) or an attribute.
 6. WHILE a day has no record the system SHALL treat it as neutral: no debt, no bad night, no missed reading day.
 7. WHEN a habit reaches 2, 4, 8, 12, 26 or 52 good weeks in a row THEN the system SHALL record a streak milestone for it.
 8. WHEN a target is changed THEN the system SHALL judge weeks that started before the change by the old target.
@@ -275,7 +280,7 @@ Lucas, 2026-12-07: "Quero que crie as specs, design, tasks e execute tudo até o
 4. WHEN Lucas picks gato or cachorro on the Ficha THEN the system SHALL save the choice and show that animal everywhere.
 5. WHEN Lucas submits the night form (night, dormiu, acordou, como acordou) THEN the system SHALL record it and return to Início showing "Noite de <dd/mm> registrada" with its points.
 6. WHEN Lucas submits the check-in form (four 1–7 ratings and an answer to each "still?" question) THEN the system SHALL record it and return to Início showing "Check-in registrado".
-7. WHEN Lucas opens Ficha THEN the system SHALL show Vigor, Força, Resistência and Sabedoria with tier, progress bar, 30-day change, records and the 12-month chart.
+7. WHEN Lucas opens Ficha THEN the system SHALL show Vigor, Força, Resistência and Sabedoria with tier, progress bar, 30-day change, records and the 12-month chart; Força shows its tier and each lift's ratio to bodyweight, never the bare tier position (U25).
 8. WHEN Lucas opens Treino from Ficha or Início THEN the system SHALL show the routines with their exercises and targets, the recent sessions with load, effort, rendimento and sets, and per-exercise progression in the same gym.
 9. WHEN Lucas opens Semana THEN the system SHALL show the current week's agenda (planned routine and wake time per day, what was done), each habit's progress against its target, the suggestions, and the weekly summary of the last closed week.
 10. WHILE the game day is a Sunday the Semana SHALL lead with the summary of the week that is ending and the text "Segunda começa uma semana nova."
@@ -299,6 +304,7 @@ Lucas, 2026-12-07: "Quero que crie as specs, design, tasks e execute tudo até o
 3. IF a write tool is called with a token without `daruma.write` THEN the system SHALL answer 403 `insufficient_scope` and store nothing.
 4. WHEN `remover_registro` names the kind and key of a night, check-in, workout, reading, weight or VO2max fact THEN the system SHALL record a removal fact, after which the record counts as absent, and keep every row.
 5. WHEN `ver_catalogo` is called THEN it SHALL list every exercise with its muscle group and equipment, the ruler lifts, and every area of knowledge.
+6. IF a read route (`/home`, `/sheet`, `/week`, `/training`, `/export`) is called without a token, with a token for another audience or without `daruma.read` THEN the system SHALL answer 401 `unauthenticated` or 403 respectively and return nothing.
 
 **Independent Test**: In Claude: "treinei na Bulk, rotina A, 60 min, esforço 8: supino 10 kg 3×8, ..." → one session; "como está meu personagem?" → status, conditions and narration.
 

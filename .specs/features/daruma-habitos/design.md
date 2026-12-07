@@ -137,7 +137,7 @@ One entry point, `CharacterEngine.compute(CharacterInput, Rules) → CharacterSt
 | --- | --- | --- |
 | `Rules` | Every number of U6–U18, U21; `version = 3`; `Rules.CURRENT` | HAB-11 AC5 |
 | `NightScoring` | Duration, midpoint, timing point, duration point, good night | HAB-01 AC7, AC8, AC11, AC12 |
-| `SleepRegularity` | SRI per night on a minute grid over the 7-night window (noon-to-noon days; a pair counts when both nights are recorded; ≥ 3 pairs) | HAB-01 AC9, AC10 |
+| `SleepRegularity` | SRI per night on a minute grid over the 7-night window (noon-to-noon days read on a continuous timeline, so a sleep past noon counts in the next day too (U28); a pair counts when both nights are recorded; ≥ 3 pairs) | HAB-01 AC9, AC10 |
 | `StatusEngine` | Energia, Fadiga series (daily from the first v1 day of the last 120 days), Estresse, visibility flags, divergence notice, rendimento per session | HAB-05, HAB-02 AC5–AC6 |
 | `ConditionEngine` | Dor muscular, Privado de sono, Sobrecarregado, Descansado with origin, effect, end, exit and whether a "still?" question is due | HAB-06, HAB-02 AC3–AC4 |
 | `WeekEngine` | Per habit per week: count, target in force, good, folgas used/earned, balance (cap 3), streaks and milestones; Saúde from closed weeks; folga validation | HAB-08, HAB-05 AC6 |
@@ -159,7 +159,7 @@ Suggestions (Semana), each emitted once when its condition holds, in this order:
 
 ### Rule constants (Rules v3)
 
-Sleep: duration 7–9 h; midpoint 02:00–04:00; SRI window 7, min pairs 3, threshold 86; good ≥ 2 points; valid 30 min–16 h. Energia: need 450 min, k7 = 8/h, older window nights 8–14, threshold 5 h, kOld = 4/h. Fadiga: divisor 15; recovery 0.70 / 0.78 / 0.85 / 0.75; rest bonus 0.05; check-in weight 0.5. Visibility: Fadiga 40 (or reported ≥ 5), Estresse 50. Saúde: start 100, very bad sleep −8 (≥ 4 recorded, ≤ 2 good), second week without workout −6, good week +3. Conditions: Dor (effort ≥ 7, ≥ 4 sets, 2 extra days, extend at soreness ≥ 5), Privado (< 360 min twice, exit 2 good), Sobrecarregado (≥ 70 on 10 of 14, exit 3 days < 50), Descansado (6 of 7, 2 days grace). Rendimento bands 1.0/0.85/0.7, Privado 0.9, Descansado 1.1, cap 1.1. Weeks: Sono 5 good nights; default targets Treino 3, Leitura 5; folga cap 3; milestones 2, 4, 8, 12, 26, 52. Attributes: Vigor 90 days, min 7 nights, tiers 35/55/75/90; Epley reps 1–12; e1RM window 60 days; Força decay 1.5%/week after 3, floor 0.75; age factor +1%/year above 40; Resistência decay 1.5%/week after 2, floor 0.80; Cooper (d − 504.9) / 44.73; stale VO2max after 120 days.
+Sleep: duration 7–9 h; midpoint 02:00–04:00; SRI window 7, min pairs 3, threshold 86; good = duration point and ≥ 2 points (U27); valid 30 min–16 h. Energia: need 450 min, k7 = 8/h, older window nights 8–14, threshold 5 h, kOld = 4/h. Fadiga: divisor 15; recovery 0.70 / 0.78 / 0.85 / 0.75; rest bonus 0.05; check-in weight 0.5. Visibility: Fadiga 40 (or reported ≥ 5), Estresse 50. Saúde: start 100, very bad sleep −8 (≥ 4 recorded, ≤ 2 good), second week without workout −6, good week +3. Conditions: Dor (effort ≥ 7, ≥ 4 sets, 2 extra days, extend at soreness ≥ 5), Privado (< 360 min twice, exit 2 good), Sobrecarregado (≥ 70 on 10 of 14, exit 3 days < 50), Descansado (6 of 7, 2 days grace). Rendimento bands 1.0/0.85/0.7, Privado 0.9, Descansado 1.1, cap 1.1. Weeks: Sono 5 good nights; default targets Treino 3, Leitura 5; folga cap 3; milestones 2, 4, 8, 12, 26, 52. Attributes: Vigor 90 days, min 7 nights, tiers 35/55/75/90; Epley reps 1–12; e1RM window 60 days; Força decay 1.5%/week after 3, floor 0.75; age factor +1%/year above 40; Resistência decay 1.5%/week after 2, floor 0.80; Cooper (d − 504.9) / 44.73; stale VO2max after 120 days.
 
 **Strength standards** (bodyweight multiples of e1RM; tiers Iniciante, Novato, Intermediário, Avançado, Elite). Provisional values from Strength Level's published ratio standards; the T4 worker checks them against https://strengthlevel.com and corrects them before the golden set is written (a correction is a value, not a design change):
 
@@ -170,7 +170,7 @@ Sleep: duration 7–9 h; midpoint 02:00–04:00; SRI window 7, min pairs 3, thre
 | Levantamento terra | 1.00 / 1.50 / 2.00 / 2.50 / 3.00 | 0.50 / 1.00 / 1.25 / 1.75 / 2.50 |
 | Desenvolvimento com barra | 0.40 / 0.55 / 0.80 / 1.05 / 1.35 | 0.20 / 0.35 / 0.50 / 0.75 / 1.00 |
 
-Força overall = mean over lifts with data of the continuous tier position (tier index + fraction to the next threshold).
+Força overall = mean over lifts with data of the continuous tier position (tier index + fraction to the next threshold). It ranks Força and feeds the chart; the Ficha shows the tier of that position (rounded down) and each lift's ratio to bodyweight, never the bare position (U25).
 
 **VO2max ratings** (Cooper Institute, ml/kg/min; thresholds for Regular (40th) / Bom (60th) / Excelente (80th) / Superior (95th); below Regular = Fraco). From the Cooper Institute table as reprinted by Garmin (spec Sources). 20–29 and 30–39 are given here; the T4 worker copies the other age bands (40–79) from the same page:
 
@@ -281,7 +281,7 @@ Exact DDL follows v0's conventions (named `pk_`, `fk_`, `ck_`, `uk_`, `idx_` con
 | --- | --- |
 | HAB-01 AC2–AC4 (resolution, refusals) | `SleepTimesTest` (unit) |
 | HAB-01 AC7–AC12 | `NightScoringTest`, `SleepRegularityTest` (unit) |
-| HAB-01 AC1, AC5, AC6, AC13, AC14 | `SleepRecordIT` |
+| HAB-01 AC1, AC5, AC6, AC13, AC14, AC15 | `SleepRecordIT` |
 | HAB-02 | `CheckinRecordIT`; `StatusEngineTest`; `ConditionEngineTest` |
 | HAB-03 | `TrainingConfigIT`, `WorkoutRecordIT`; `AttributeEngineTest` for progression rules |
 | HAB-04 | `ReadingRecordIT`; `WeekEngineTest` for reading days |
@@ -290,7 +290,7 @@ Exact DDL follows v0's conventions (named `pk_`, `fk_`, `ck_`, `uk_`, `idx_` con
 | HAB-07 | `AttributeEngineTest`, `MeasurementIT` (VO2max), `SheetIT` (profile missing) |
 | HAB-08 | `WeekEngineTest`, `FolgaIT` |
 | HAB-09 | daruma-web flow tests per page (`HomePage`, `NightFormPage`, `CheckinFormPage`, `SheetPage`, `TrainingPage`, `WeekPage`), `CompanionTest` for the sprite path; visual look by walk |
-| HAB-10 | `DarumaMcpToolsIT` (tool list, narration, removal, catalog), `DarumaToolScopeIT` |
+| HAB-10 | `DarumaMcpToolsIT` (tool list, narration, removal, catalog), `DarumaToolScopeIT`, `ReadRoutesAuthIT` (read routes) |
 | HAB-11 | `LegacyNightsMigrationIT`, `DarumaAccountIT`, `CharacterEngineGoldenTest`, `ArchitectureTest`, `CharacterPerformanceIT`, `LogHygieneIT` |
 
 ---

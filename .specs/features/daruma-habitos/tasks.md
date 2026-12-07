@@ -709,12 +709,15 @@ Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q test -Dtest
 Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q test -Dtest='SleepRegularityTest#sriMatchesTheFormulaOnAKnownFixture' -Dsurefire.failIfNoSpecifiedTests=true
 Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q test -Dtest='SleepRegularityTest#pointAtEightySixAndNotAtEightyFiveNine' -Dsurefire.failIfNoSpecifiedTests=true
 Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q test -Dtest='SleepRegularityTest#intervalOverlapEqualsTheMinuteGridOnEveryFixture' -Dsurefire.failIfNoSpecifiedTests=true
+Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q test -Dtest='SleepRegularityTest#aSleepRunningPastNoonCountsInTheNextDay' -Dsurefire.failIfNoSpecifiedTests=true
 
 **C10** - With 2 pairs of consecutive recorded nights there is no regularity point and the regularity reads "sem dados de regularidade" (HAB-01, AC 10)
 Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q test -Dtest='SleepRegularityTest#twoPairsGiveNoIndexAndNoPoint' -Dsurefire.failIfNoSpecifiedTests=true
 
-**C11** - A night with 2 or 3 points is good and one with 0 or 1 is not (HAB-01, AC 11)
+**C11** - A night with the duration point and 2 or 3 points is good; one with 0 or 1 points, or without the duration point, is not - constant 5 h nights are never good and Privado de sono stays (HAB-01, AC 11)
 Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q test -Dtest='NightScoringTest#goodWithTwoOrThreePointsAndNotWithOneOrZero' -Dsurefire.failIfNoSpecifiedTests=true
+Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q test -Dtest='NightScoringTest#durationIsTheFloorOfAGoodNight' -Dsurefire.failIfNoSpecifiedTests=true
+Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q test -Dtest='ConditionEngineTest#constantFiveHourNightsNeverEndPrivadoDeSono' -Dsurefire.failIfNoSpecifiedTests=true
 
 **C12** - Changing only "como acordou" from 1 to 5 leaves every point, status, condition and attribute equal (HAB-01, AC 12)
 Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q test -Dtest='CharacterEngineTest#howYouWokeChangesNothingInTheDerivedState' -Dsurefire.failIfNoSpecifiedTests=true
@@ -808,6 +811,8 @@ Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q test -Dtest
 **C40** - Saúde moves −8, −6 and +3 per closed week by the U11 rules and stays within 0–100 (HAB-05, AC 6)
 Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q test -Dtest='WeekEngineTest#saudeMovesMinusEightMinusSixAndPlusThreePerClosedWeek' -Dsurefire.failIfNoSpecifiedTests=true
 Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q test -Dtest='WeekEngineTest#saudeStaysWithinZeroAndOneHundredAndStartsAtOneHundred' -Dsurefire.failIfNoSpecifiedTests=true
+Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q test -Dtest='WeekEngineTest#saudeStaysWithinZeroAndOneHundredAndStartsAtOneHundred' -Dsurefire.failIfNoSpecifiedTests=true
+Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q test -Dtest='WeekEngineTest#saudeStopsAtZeroWhenWeeksKeepFallingBelowIt' -Dsurefire.failIfNoSpecifiedTests=true
 
 **C41** - `GET /home` always carries Energia and Saúde (HAB-05, AC 7)
 Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -Dit.test='HomeIT#homeAlwaysCarriesEnergiaAndSaude' -Dsurefire.skip=true
@@ -868,6 +873,7 @@ Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q test -Dtest
 
 **C58** - Each tiered attribute carries its next tier, the progress percent toward it and the change against 30 days before (HAB-07, AC 9)
 Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q test -Dtest='AttributeEngineTest#everyTieredAttributeCarriesTheNextTierProgressAndTheChangeAgainstThirtyDaysBefore' -Dsurefire.failIfNoSpecifiedTests=true
+Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q test -Dtest='AttributeEngineTest#vigorAndResistenciaChangeAgainstThirtyDaysBefore' -Dsurefire.failIfNoSpecifiedTests=true
 
 **C59** - Records hold the best e1RM per exercise (per gym for non-ruler), the longest good-night run and the most pages in a day, each with its date (HAB-07, AC 10)
 Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q test -Dtest='AttributeEngineTest#recordsHoldTheBestE1rmPerExerciseAndPerGymOffTheRulerTheLongestGoodRunAndTheMostPages' -Dsurefire.failIfNoSpecifiedTests=true
@@ -891,8 +897,9 @@ Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -Dit
 **C65** - `usar_folga` refuses with no balance, outside the window and on a day that already counts, with the three messages, spending nothing (HAB-08, AC 4)
 Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -Dit.test='FolgaIT#folgaRefusals' -Dsurefire.skip=true
 
-**C66** - A Sono folga changes no Treino or Leitura count, no Energia, Fadiga, Saúde sleep rule or attribute (HAB-08, AC 5)
+**C66** - A Sono folga changes no Treino or Leitura count, no Energia, Fadiga, Saúde (a Sono week made good only by a folga earns no +3) or attribute (HAB-08, AC 5)
 Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q test -Dtest='WeekEngineTest#aSonoFolgaChangesNoOtherHabitAndNotSaudesSleepRule' -Dsurefire.failIfNoSpecifiedTests=true
+Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q test -Dtest='WeekEngineTest#aSonoFolgaThatMakesTheWeekGoodAddsNoSaude' -Dsurefire.failIfNoSpecifiedTests=true
 
 **C67** - Removing every record of a day changes no debt, bad night or missed reading day (HAB-08, AC 6)
 Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q test -Dtest='CharacterEngineTest#aDayWithNoRecordIsNeutralForDebtConditionsAndReading' -Dsurefire.failIfNoSpecifiedTests=true
@@ -922,7 +929,7 @@ Proof: run daruma | ✓ NightFormPage > records the night and returns to Início
 **C75** - Submitting the check-in with its still answers records it and Início shows "Check-in registrado" (HAB-09, AC 6)
 Proof: run daruma | ✓ CheckinFormPage > records the check-in with the still answers
 
-**C76** - The Ficha shows Vigor, Força, Resistência and Sabedoria with tier, bar, 30-day change, records and the 12-month chart (HAB-09, AC 7)
+**C76** - The Ficha shows Vigor, Força, Resistência and Sabedoria with tier, bar, 30-day change, records and the 12-month chart; Força shows its tier and each lift's ratio to bodyweight, never the bare tier position (HAB-09, AC 7)
 Proof: run daruma | ✓ SheetPage > shows the four attributes with tier, bar, change, records and chart
 
 **C77** - Treino shows routines with targets, recent sessions with load, effort, rendimento and sets, and progression per exercise (HAB-09, AC 8)
@@ -986,6 +993,7 @@ Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -Dit
 
 **C96** - Recording a night logs route, status, duration and user id, and no time, rating or narration (HAB-11, AC 8)
 Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -Dit.test='LogHygieneIT#darumaRecordLogsNoFactContent' -Dsurefire.skip=true
+Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -Dit.test='LogHygieneIT#darumaWorkoutAndReadingLogNoFactContent' -Dsurefire.skip=true
 
 **C97** - A v1 night hides the legacy night of the same date in Semana (edge "v1 wins over legacy")
 Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -Dit.test='WeekIT#v1NightHidesLegacyOfSameDate' -Dsurefire.skip=true
@@ -1004,6 +1012,15 @@ Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -Dit
 
 **C102** - A record removed and then recorded again with the same key is effective again (edge "removed then corrected")
 Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -Dit.test='DarumaMcpToolsIT#correctionAfterRemovalIsEffectiveAgain' -Dsurefire.skip=true
+
+**C103** - Two facts of the same night recorded at the same instant score the one with the higher id (HAB-01, AC 15)
+Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -Dit.test='SleepRecordIT#twoFactsOfTheSameNightAtTheSameInstantFallToTheHigherId' -Dsurefire.skip=true
+
+**C104** - Início, Ficha, Semana, Treino and the export answer 401 without a token or with a token for another audience, 403 without `daruma.read`, and 200 with it (HAB-10, AC 6)
+Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -Dit.test='ReadRoutesAuthIT#withoutATokenTheAnswerIsAnUnauthenticatedDarumaProblem' -Dsurefire.skip=true
+Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -Dit.test='ReadRoutesAuthIT#aTokenForAnotherAudienceIsUnauthenticated' -Dsurefire.skip=true
+Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -Dit.test='ReadRoutesAuthIT#readingNeedsTheReadScope' -Dsurefire.skip=true
+Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -Dit.test='ReadRoutesAuthIT#aReadScopeTokenReadsEveryRoute' -Dsurefire.skip=true
 
 ---
 
@@ -1033,7 +1050,7 @@ The feature's live state, written as it happens - a compaction gives no warning.
 - B3: the Proof names of ~45 B1 unit checks (`AttributeEngineTest`, `CharacterEngineTest`, `ConditionEngineTest`, `NightScoringTest`, `SleepRegularityTest`, `StatusEngineTest`, `WeekEngineTest`) do not match the method names B1 wrote; they need aligning before `check_proofs.py`.
 - B4 deviations (reported by the worker, written by the orchestrator): the six new sprites come from `generate.py` into the assets folder and `daruma-web/public/sprites`; Ficha shows the companion in `normal` (the sheet response carries no mood); `recordError` and the date helpers moved to `src/lib`; "Como acordou" is required in the night form; the night confirmation reaches Início through router state; `ExportResponse.records` is optional in the DTO type; quick gates ran touched test files directly because `vitest related` crashes with EISDIR on the eslint tooling project; the PWA manifest theme colour and icon still use the old `#1b1412`.
 
-**Dispatched:** B1–B4 (T1–T28) done 2026-12-08; Verifier pending
+**Dispatched:** B1–B4 (T1–T28) done 2026-12-08; Verifier (Opus) dispatched 2026-12-08 at c2156ecd
 **Walked:** B4 walked C82 and C83 on 2026-12-08 in headless Chromium at 390x844 against `vite preview` of the built PWA (port 4180) with the API answered by Playwright route fixtures (no Docker or Postgres on the build host, so not against the real backend). Início (cansado cat, Energia baixa, Fadiga, notice, Privado de sono, today, habits, achievement), Ficha (four attributes, charts, records) and Semana (Sunday with the ending-week summary first) rendered; computed fonts: headings, numbers and tab labels Pixelify Sans, body Nunito Variable; the companion sits on a plain parchment panel with no scenery. C83: every number, label and list in `daruma-web/src/features/**` is a response field; the browser only formats (dd/mm, pt-BR numbers, plural words, week arrows step the start by 7 days). States: sign-in is skipped by `localStorage daruma-has-session=1` plus a `POST /api/account/session/daruma/refresh` answer; the forms open at `/noite` and `/checkin`. Not walked: a real-backend pass and a phone, left to the Verifier/screens agent and M3.
 
 ---
