@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { dayMonth, fullDate, monthName, shiftDays, weekdayDay } from "./dates";
+import { dayMonth, fullDate, monthName, shiftDays, weekdayDay, weekdayDayMonth } from "./dates";
 
 describe("dates", () => {
   it("writes a day as dd/mm", () => {
@@ -9,6 +9,13 @@ describe("dates", () => {
   it("writes a day as weekday and day, read from the API's text and not shifted by the device's zone", () => {
     expect(weekdayDay("2026-12-11")).toBe("sex 11");
     expect(weekdayDay("2026-12-12")).toBe("sáb 12");
+  });
+});
+
+describe("dates, weekday and date", () => {
+  it("writes a day as weekday and dd/mm", () => {
+    expect(weekdayDayMonth("2026-12-06")).toBe("dom 06/12");
+    expect(weekdayDayMonth("2026-12-07")).toBe("seg 07/12");
   });
 });
 

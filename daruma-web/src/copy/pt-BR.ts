@@ -73,14 +73,18 @@ export const copy = {
   },
   sleep: {
     title: "Registrar a noite",
-    night: "Noite (vazio: a última)",
+    night: "Noite",
+    named: (from: string, to: string) => `Noite de ${from} → ${to}`,
+    otherNight: "outra noite",
+    alreadyRecorded: (date: string, slept: string, woke: string) =>
+      `Noite de ${date} já registrada (${slept}–${woke}). Registrar de novo substitui.`,
+    correct: "Corrigir a noite",
     slept: "Dormiu",
     woke: "Acordou",
     wakeFeeling: "Como acordou",
     wakeAnchors: { min: "péssimo", max: "ótimo" },
     submit: "Registrar",
     submitting: "Registrando…",
-    back: "Voltar",
     validation: {
       timeRequired: "Informe a hora.",
       timeInvalid: "Use o formato hh:mm.",
