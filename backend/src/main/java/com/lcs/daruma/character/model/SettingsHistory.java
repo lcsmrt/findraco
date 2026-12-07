@@ -1,0 +1,34 @@
+package com.lcs.daruma.character.model;
+
+import java.time.Instant;
+import java.time.LocalDate;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * The targets over time. Changing a target never rewrites a past week: a day is judged by the row in force on it, the
+ * newest recorded among those effective by then, or the defaults when none is.
+ */
+public record SettingsHistory(List<SettingsInput> rows, Rules rules) {
+
+    public SettingsInput inForce(LocalDate day) {
+        return rows.stream()
+                .filter(row -> !row.effectiveFrom().isAfter(day))
+                .max(Comparator.comparing(SettingsInput::effectiveFrom).thenComparing(SettingsInput::recordedAt))
+                .orElseGet(() -> new SettingsInput(
+                        LocalDate.MIN,
+                        Instant.EPOCH,
+                        rules.weeks().defaultTraining(),
+                        rules.weeks().defaultReading(),
+                        Map.of()));
+    }
+
+    public int target(Habit habit, LocalDate monday) {
+        return switch (habit) {
+            case SLEEP -> rules.weeks().sleepGoodNights();
+            case TRAINING -> inForce(monday).trainingPerWeek();
+            case READING -> inForce(monday).readingDaysPerWeek();
+        };
+    }
+}
