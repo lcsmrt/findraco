@@ -20,6 +20,21 @@
         },
         "type" : "object"
       },
+      "AreaPagesResponse" : {
+        "properties" : {
+          "area" : {
+            "$ref" : "#/components/schemas/KnowledgeArea"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "pages" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "type" : "object"
+      },
       "AuthenticationResponse" : {
         "properties" : {
           "token" : {
@@ -143,6 +158,10 @@
         },
         "type" : "object"
       },
+      "Exercise" : {
+        "enum" : [ "AGACHAMENTO_LIVRE", "SUPINO_RETO_BARRA", "LEVANTAMENTO_TERRA", "DESENVOLVIMENTO_BARRA", "REMADA_CURVADA_BARRA", "SUPINO_INCLINADO_HALTERES", "SUPINO_RETO_HALTERES", "CRUCIFIXO_MAQUINA", "PUXADA_FRONTAL", "REMADA_BAIXA", "REMADA_UNILATERAL_HALTER", "BARRA_FIXA", "ELEVACAO_LATERAL", "DESENVOLVIMENTO_HALTERES", "ROSCA_DIRETA", "ROSCA_ALTERNADA", "TRICEPS_CORDA", "TRICEPS_TESTA", "MERGULHO", "LEG_PRESS", "CADEIRA_EXTENSORA", "CADEIRA_FLEXORA", "MESA_FLEXORA", "STIFF", "ELEVACAO_PELVICA", "AFUNDO", "PANTURRILHA_EM_PE", "ABDOMINAL_SUPRA", "PRANCHA" ],
+        "type" : "string"
+      },
       "ExportFactResponse" : {
         "properties" : {
           "night" : {
@@ -180,6 +199,35 @@
               "$ref" : "#/components/schemas/ExportFactResponse"
             },
             "type" : "array"
+          }
+        },
+        "type" : "object"
+      },
+      "ForcaResponse" : {
+        "properties" : {
+          "change30d" : {
+            "format" : "double",
+            "type" : "number"
+          },
+          "lifts" : {
+            "items" : {
+              "$ref" : "#/components/schemas/LiftResponse"
+            },
+            "type" : "array"
+          },
+          "nextTier" : {
+            "type" : "string"
+          },
+          "overall" : {
+            "format" : "double",
+            "type" : "number"
+          },
+          "progressPercent" : {
+            "format" : "double",
+            "type" : "number"
+          },
+          "tier" : {
+            "type" : "string"
           }
         },
         "type" : "object"
@@ -268,6 +316,43 @@
           },
           "today" : {
             "$ref" : "#/components/schemas/TodayResponse"
+          }
+        },
+        "type" : "object"
+      },
+      "KnowledgeArea" : {
+        "enum" : [ "FILOSOFIA", "HISTORIA", "CIENCIA", "TECNOLOGIA", "PSICOLOGIA", "ECONOMIA_NEGOCIOS", "SAUDE", "ARTE", "LITERATURA", "ESPIRITUALIDADE", "POLITICA_SOCIEDADE", "OUTRA" ],
+        "type" : "string"
+      },
+      "LiftResponse" : {
+        "properties" : {
+          "e1rm" : {
+            "format" : "double",
+            "type" : "number"
+          },
+          "exercise" : {
+            "$ref" : "#/components/schemas/Exercise"
+          },
+          "lastSetOn" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "nextTier" : {
+            "type" : "string"
+          },
+          "progressPercent" : {
+            "format" : "double",
+            "type" : "number"
+          },
+          "ratio" : {
+            "format" : "double",
+            "type" : "number"
+          },
+          "tier" : {
+            "type" : "string"
           }
         },
         "type" : "object"
@@ -361,6 +446,32 @@
         },
         "type" : "object"
       },
+      "RecordKind" : {
+        "enum" : [ "E1RM", "GOOD_NIGHT_RUN", "PAGES_IN_A_DAY" ],
+        "type" : "string"
+      },
+      "RecordResponse" : {
+        "properties" : {
+          "date" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "kind" : {
+            "$ref" : "#/components/schemas/RecordKind"
+          },
+          "label" : {
+            "type" : "string"
+          },
+          "unit" : {
+            "type" : "string"
+          },
+          "value" : {
+            "format" : "double",
+            "type" : "number"
+          }
+        },
+        "type" : "object"
+      },
       "RecordSleepRequest" : {
         "properties" : {
           "idempotencyKey" : {
@@ -390,9 +501,148 @@
         "required" : [ "slept", "woke" ],
         "type" : "object"
       },
+      "ResistenciaResponse" : {
+        "properties" : {
+          "change30d" : {
+            "format" : "double",
+            "type" : "number"
+          },
+          "measuredOn" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "nextTier" : {
+            "type" : "string"
+          },
+          "progressPercent" : {
+            "format" : "double",
+            "type" : "number"
+          },
+          "source" : {
+            "type" : "string"
+          },
+          "stale" : {
+            "type" : "boolean"
+          },
+          "tier" : {
+            "type" : "string"
+          },
+          "vo2max" : {
+            "format" : "double",
+            "type" : "number"
+          }
+        },
+        "type" : "object"
+      },
+      "SabediriaResponse" : {
+        "properties" : {
+          "booksFinished" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "byArea" : {
+            "items" : {
+              "$ref" : "#/components/schemas/AreaPagesResponse"
+            },
+            "type" : "array"
+          },
+          "totalPages" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "type" : "object"
+      },
+      "SeriesResponse" : {
+        "properties" : {
+          "forca" : {
+            "items" : {
+              "format" : "double",
+              "type" : "number"
+            },
+            "type" : "array"
+          },
+          "months" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "resistencia" : {
+            "items" : {
+              "format" : "double",
+              "type" : "number"
+            },
+            "type" : "array"
+          },
+          "vigor" : {
+            "items" : {
+              "format" : "double",
+              "type" : "number"
+            },
+            "type" : "array"
+          }
+        },
+        "type" : "object"
+      },
       "Sex" : {
         "enum" : [ "M", "F" ],
         "type" : "string"
+      },
+      "SheetProfileResponse" : {
+        "properties" : {
+          "age" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "animal" : {
+            "type" : "string"
+          },
+          "bodyweight" : {
+            "format" : "double",
+            "type" : "number"
+          },
+          "sex" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "SheetResponse" : {
+        "properties" : {
+          "forca" : {
+            "$ref" : "#/components/schemas/ForcaResponse"
+          },
+          "profile" : {
+            "$ref" : "#/components/schemas/SheetProfileResponse"
+          },
+          "profileMissing" : {
+            "type" : "boolean"
+          },
+          "records" : {
+            "items" : {
+              "$ref" : "#/components/schemas/RecordResponse"
+            },
+            "type" : "array"
+          },
+          "resistencia" : {
+            "$ref" : "#/components/schemas/ResistenciaResponse"
+          },
+          "rulesVersion" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "sabedoria" : {
+            "$ref" : "#/components/schemas/SabediriaResponse"
+          },
+          "series" : {
+            "$ref" : "#/components/schemas/SeriesResponse"
+          },
+          "vigor" : {
+            "$ref" : "#/components/schemas/VigorResponse"
+          }
+        },
+        "type" : "object"
       },
       "SleepPointsResponse" : {
         "properties" : {
@@ -508,6 +758,33 @@
           "value" : {
             "format" : "int32",
             "type" : "integer"
+          }
+        },
+        "type" : "object"
+      },
+      "VigorResponse" : {
+        "properties" : {
+          "change30d" : {
+            "format" : "double",
+            "type" : "number"
+          },
+          "nextTier" : {
+            "type" : "string"
+          },
+          "nights" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "progressPercent" : {
+            "format" : "double",
+            "type" : "number"
+          },
+          "tier" : {
+            "type" : "string"
+          },
+          "value" : {
+            "format" : "double",
+            "type" : "number"
           }
         },
         "type" : "object"
@@ -755,6 +1032,33 @@
         },
         "summary" : "Chooses the companion: cat or dog",
         "tags" : [ "Profile" ]
+      }
+    },
+    "/api/daruma/sheet" : {
+      "get" : {
+        "operationId" : "getSheet",
+        "parameters" : [ {
+          "in" : "header",
+          "name" : "Time-Zone",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SheetResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Reads Ficha: the attributes with tier and progress, the records and the 12-month series",
+        "tags" : [ "Character" ]
       }
     },
     "/api/daruma/sleep" : {

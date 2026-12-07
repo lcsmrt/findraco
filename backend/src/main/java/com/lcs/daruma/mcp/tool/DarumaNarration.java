@@ -1,8 +1,12 @@
 package com.lcs.daruma.mcp.tool;
 
 import com.lcs.daruma.character.response.EnergiaResponse;
+import com.lcs.daruma.character.response.ForcaResponse;
 import com.lcs.daruma.character.response.HomeResponse;
+import com.lcs.daruma.character.response.ResistenciaResponse;
+import com.lcs.daruma.character.response.SheetResponse;
 import com.lcs.daruma.character.response.StillQuestionResponse;
+import com.lcs.daruma.character.response.VigorResponse;
 import com.lcs.daruma.checkin.response.CheckinResponse;
 import com.lcs.daruma.profile.response.ProfileResponse;
 import com.lcs.daruma.profile.response.TargetsResponse;
@@ -214,5 +218,73 @@ public final class DarumaNarration {
                                         : ""))
                         .collect(Collectors.joining(", "))
                 + ".";
+    }
+
+    /** Ficha in words: each attribute with its tier, the way to the next one and the 30-day change, then the records. */
+    public static String sheet(SheetResponse sheet) {
+        List<String> parts = new ArrayList<>();
+        VigorResponse vigor = sheet.vigor();
+        parts.add("Vigor "
+                + attribute(
+                        vigor.value(),
+                        vigor.tier(),
+                        vigor.nextTier(),
+                        vigor.progressPercent(),
+                        vigor.change30d(),
+                        "dados insuficientes"));
+        ForcaResponse forca = sheet.forca();
+        parts.add("Força "
+                + attribute(
+                        forca.overall(),
+                        forca.tier(),
+                        forca.nextTier(),
+                        forca.progressPercent(),
+                        forca.change30d(),
+                        "sem levantamento de régua"));
+        ResistenciaResponse resistencia = sheet.resistencia();
+        parts.add("Resistência "
+                + attribute(
+                        resistencia.vo2max(),
+                        resistencia.tier(),
+                        resistencia.nextTier(),
+                        resistencia.progressPercent(),
+                        resistencia.change30d(),
+                        "sem VO2max"));
+        parts.add("Sabedoria " + sheet.sabedoria().totalPages() + " páginas, "
+                + sheet.sabedoria().booksFinished()
+                + (sheet.sabedoria().booksFinished() == 1 ? " livro terminado" : " livros terminados"));
+        String text = String.join("; ", parts) + ".";
+        if (sheet.profileMissing()) {
+            text += " Faltam peso, nascimento ou sexo para ranquear a Força.";
+        }
+        if (!sheet.forca().lifts().isEmpty()) {
+            text += " Levantamentos: "
+                    + sheet.forca().lifts().stream()
+                            .map(lift -> lift.name() + " " + decimal(lift.e1rm()) + " kg"
+                                    + (lift.tier() == null ? "" : " (" + lift.tier() + ")"))
+                            .collect(Collectors.joining(", "))
+                    + ".";
+        }
+        if (!sheet.records().isEmpty()) {
+            text += " Recordes: "
+                    + sheet.records().stream()
+                            .map(record -> record.label() + " " + decimal(record.value()) + " " + record.unit() + " em "
+                                    + dayAndMonth(record.date()))
+                            .collect(Collectors.joining(", "))
+                    + ".";
+        }
+        return text;
+    }
+
+    private static String attribute(
+            Double value, String tier, String next, Double progress, Double change, String missing) {
+        if (value == null) {
+            return missing;
+        }
+        String text = decimal(value)
+                + (tier == null
+                        ? ""
+                        : " (" + tier + (next == null ? "" : ", " + Math.round(progress) + "% para " + next) + ")");
+        return change == null ? text : text + ", " + (change >= 0 ? "+" : "") + decimal(change) + " em 30 dias";
     }
 }

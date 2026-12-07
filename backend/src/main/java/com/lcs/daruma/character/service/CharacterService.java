@@ -6,6 +6,7 @@ import com.lcs.daruma.character.model.CharacterView;
 import com.lcs.daruma.character.model.ProfileInput;
 import com.lcs.daruma.character.model.Rules;
 import com.lcs.daruma.character.response.HomeResponse;
+import com.lcs.daruma.character.response.SheetResponse;
 import com.lcs.daruma.checkin.service.CheckinService;
 import com.lcs.daruma.night.model.NightClock;
 import com.lcs.daruma.night.model.Player;
@@ -79,6 +80,12 @@ public class CharacterService {
     @DarumaTransactional(readOnly = true)
     public HomeResponse home(PlayerRef ref, @Nullable String zoneHeader) {
         return HomeResponse.of(view(ref, zoneHeader));
+    }
+
+    /** Ficha. */
+    @DarumaTransactional(readOnly = true)
+    public SheetResponse sheet(PlayerRef ref, @Nullable String zoneHeader) {
+        return SheetResponse.of(view(ref, zoneHeader));
     }
 
     /** The engine's state over every effective fact of the player, as of the game day in the request's zone. */

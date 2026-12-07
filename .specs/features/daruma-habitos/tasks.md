@@ -417,8 +417,8 @@ T21 → T22 → T23 → T24 → T25 → T26 → T27 → T28
 
 **Done when**:
 
-- [ ] `SheetIT#missingProfileShowsE1rmWithoutTier` (C53) and one happy-path response test
-- [ ] Gate check passes
+- [x] `SheetIT#missingProfileShowsE1rmWithoutTier` (C53) and one happy-path response test
+- [x] Gate check passes
 
 **Tests**: integration
 **Gate**: quick
@@ -1009,6 +1009,7 @@ The feature's live state, written as it happens - a compaction gives no warning.
 - B2/T12: `planejar_semana` does not check that a routine code exists (the spec is silent; the screen shows the code as given).
 - B2/T14: a reading's `chave` is its entry key and the reading carries no idempotency key: sending the same `chave` again corrects that reading (newest wins), and a retry with the same pages leaves the same effective reading.
 - B3/T15: `GET /api/daruma/home` answers `HomeResponse`; `CharacterService.view(ref, zoneHeader)` returns a `CharacterView(input, state, animal, zone)` that T16-T18 map. `SleepRecordedResponse` gets no `home` (T15's Done-when does not ask for it; the PWA navigates to Início, which refetches). Enums travel by name (`condition` DOR_MUSCULAR, `muscleGroup` PEITO, `kind` BUFF), mood, band and habit as lowercase codes (`cansado`, `sem_dados`, `sleep|training|reading`). `ver_personagem` replies `McpNarratedResponse(home, narracao)`. v0 `NightFactRepository` is now `LegacyNightRepository` (read-only); folgas enter `CharacterInput` in T19 (empty until then). `raiseMaxLevel` removed; `NightClock` stays for the write paths. `AbstractDarumaIT.gameToday()` added for ITs under the real clock.
+- B3/T16: `GET /api/daruma/sheet` answers `SheetResponse` (`vigor`, `forca{overall, lifts[]}`, `resistencia`, `sabedoria{byArea: areas with pages only}`, `records[{kind, label, value, unit, date}]`, `series{months[12], vigor[12], forca[12], resistencia[12]}`, each attribute with `tier`, `nextTier`, `progressPercent`, `change30d`, null where it has no value); `ver_ficha` added to `DarumaCharacterTools`.
 **Dispatched:** B1 (T1–T8) done; B2 (T9–T14) done; B3 (T15–T20, Sonnet) 2026-12-07
 **Walked:** none
 
