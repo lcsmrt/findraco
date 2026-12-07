@@ -7,8 +7,6 @@ const COMPONENTS_DIR = path.resolve(__dirname);
 // Components that still have no story, until T12 gives each one and empties this list.
 const WITHOUT_STORY = [
   "chart/AreaChart.tsx",
-  "form/FormField.tsx",
-  "form/SelectField.tsx",
   "habits/HabitList.tsx",
 ];
 

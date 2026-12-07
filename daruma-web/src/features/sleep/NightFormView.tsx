@@ -2,6 +2,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { Button } from "@/components/button/Button";
 import { FormField } from "@/components/form/FormField";
+import { TimeField } from "@/components/form/TimeField";
 import { RatingField } from "@/components/form/RatingField";
 import { Panel } from "@/components/panel/Panel";
 import { Text } from "@/components/typography/Text";
@@ -25,8 +26,8 @@ export function NightFormView({ onSubmit, isSubmitting, errorMessage }: NightFor
     <Panel title={copy.sleep.title}>
       <form onSubmit={handleSubmit(onSubmit)} noValidate className="flex flex-col gap-4">
         <FormField control={control} name="night" label={copy.sleep.night} type="date" />
-        <FormField control={control} name="slept" label={copy.sleep.slept} type="time" />
-        <FormField control={control} name="woke" label={copy.sleep.woke} type="time" />
+        <TimeField control={control} name="slept" label={copy.sleep.slept} />
+        <TimeField control={control} name="woke" label={copy.sleep.woke} />
         <RatingField
           control={control}
           name="wakeFeeling"
