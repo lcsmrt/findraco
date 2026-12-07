@@ -291,6 +291,28 @@ class WeekEngineTest {
     }
 
     @Test
+    void saudeStopsAtZeroWhenWeeksKeepFallingBelowIt() {
+        // Every week: 4 recorded nights, none good (-8), and no workout (-6 from the second week on).
+        // 100 - 8 = 92, then -14 a week: 78, 64, 50, 36, 22, 8 after week 7; week 8 would reach -6 and stops at 0.
+        List<SleepNight> nights = new ArrayList<>();
+        for (int w = 1; w <= 9; w++) {
+            for (int i = 0; i < 4; i++) {
+                nights.add(badNight(week(w).plusDays(i)));
+            }
+        }
+
+        assertThat(engine(week(8), nights, List.of(), List.of(), List.of(), defaults())
+                        .saude())
+                .isEqualTo(8.0);
+        assertThat(engine(week(9), nights, List.of(), List.of(), List.of(), defaults())
+                        .saude())
+                .isEqualTo(0.0);
+        assertThat(engine(week(10), nights, List.of(), List.of(), List.of(), defaults())
+                        .saude())
+                .isEqualTo(0.0);
+    }
+
+    @Test
     void folgaRefusalsFollowTheRulesInOrder() {
         List<SleepNight> nights = new ArrayList<>(goodNights(week(1), 5));
         LocalDate monday = week(2);

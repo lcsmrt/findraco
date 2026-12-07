@@ -255,6 +255,13 @@ class ConditionEngineTest {
                 .isFalse(); // five good nights in the window
     }
 
+    /** The origin, effect and exit sentence of the one active condition with this code. */
+    private static List<String> texts(List<Condition> conditions, ConditionCode code) {
+        Condition condition =
+                conditions.stream().filter(c -> c.code() == code).findFirst().orElseThrow();
+        return List.of(condition.origin(), condition.effect(), condition.exit());
+    }
+
     @Test
     void everyConditionCarriesOriginEffectEndAndAnExitSentence() {
         List<Condition> all = new ArrayList<>();
@@ -292,10 +299,27 @@ class ConditionEngineTest {
                         ConditionCode.SOBRECARREGADO);
         assertThat(all).allSatisfy(c -> {
             assertThat(c.name()).isEqualTo(c.code().label());
-            assertThat(c.origin()).isNotBlank();
-            assertThat(c.effect()).isNotBlank();
-            assertThat(c.exit()).isNotBlank();
         });
+        assertThat(texts(all, ConditionCode.DOR_MUSCULAR))
+                .containsExactly(
+                        "Treino de 02/12 com esforço 8 e 4 séries de peito.",
+                        "Evite treinar peito pesado até 04/12.",
+                        "Passa em 04/12, ou quando você disser no check-in que a dor passou.");
+        assertThat(texts(all, ConditionCode.PRIVADO_DE_SONO))
+                .containsExactly(
+                        "Duas noites seguidas com menos de 6 h de sono.",
+                        "O treino rende 10% menos.",
+                        "Sai com 2 boas noites seguidas.");
+        assertThat(texts(all, ConditionCode.SOBRECARREGADO))
+                .containsExactly(
+                        "Fadiga em 70 ou mais em 10 dos últimos 14 dias.",
+                        "A Fadiga alta faz o treino render menos.",
+                        "Sai com 3 dias seguidos com Fadiga abaixo de 50.");
+        assertThat(texts(all, ConditionCode.DESCANSADO))
+                .containsExactly(
+                        "6 das últimas 7 noites foram boas.",
+                        "O treino rende 10% mais.",
+                        "Dura enquanto 6 de 7 noites forem boas, e mais 2 dias.");
         assertThat(all.stream()
                         .filter(c -> c.code() == ConditionCode.DOR_MUSCULAR)
                         .findFirst()

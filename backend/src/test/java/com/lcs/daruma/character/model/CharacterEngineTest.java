@@ -141,6 +141,10 @@ class CharacterEngineTest {
         assertThat(worn.status().energia().value().getAsDouble()).isCloseTo(16.0, within(1e-9));
         assertThat(rested.conditions()).extracting(Condition::code).contains(ConditionCode.DESCANSADO);
         assertThat(overloaded.conditions()).extracting(Condition::code).contains(ConditionCode.SOBRECARREGADO);
+        // Durations are what was slept, however worn or rested the character is.
+        assertThat(worn.nights().values()).hasSize(7).allMatch(night -> night.durationMinutes() == 360);
+        assertThat(rested.nights().values()).hasSize(7).allMatch(night -> night.durationMinutes() == 480);
+        assertThat(overloaded.nights()).isEmpty();
         for (CharacterState state : List.of(worn, rested, overloaded)) {
             assertThat(state.forca().lifts().getFirst().e1rm()).isCloseTo(60 * (1 + 5 / 30.0), within(1e-9));
             assertThat(state.resistencia().vo2max().getAsDouble()).isCloseTo(46.0, within(1e-9));

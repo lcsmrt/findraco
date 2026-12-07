@@ -255,12 +255,36 @@ class AttributeEngineTest {
         Tier now = engine.forca(TODAY).tier().orElseThrow();
         AttributeChanges changes = engine.changes(TODAY);
 
-        assertThat(now.nextName()).isNotNull();
-        assertThat(now.progressPercent()).isBetween(0.0, 100.0);
+        // Ratio 70 * (1 + 5/30) / 80 = 1.0208 sits 54.17% of the way from Novato (0.75) to Intermediário (1.25).
+        assertThat(now.name()).isEqualTo("Novato");
+        assertThat(now.nextName()).isEqualTo("Intermediário");
+        assertThat(now.progressPercent()).isCloseTo((70 * (1 + 5 / 30.0) / 80 - 0.75) / 0.5 * 100, within(1e-9));
         // Position = tier index + fraction: 2.25 a month ago (ratio .875), now e1RM 81.67 (ratio 1.0208) -> 2.5417.
         assertThat(changes.forca().getAsDouble()).isCloseTo((70 * (1 + 5 / 30.0) / 80 - 0.875) / 0.5, within(1e-9));
         assertThat(changes.vigor()).isEmpty();
         assertThat(changes.resistencia()).isEmpty();
+    }
+
+    @Test
+    void vigorAndResistenciaChangeAgainstThirtyDaysBefore() {
+        // Vigor: week A (7 good-timed 8 h nights, 18 points) before 11-07; week B of 5 h nights (11 points) after.
+        List<SleepNight> nights = new ArrayList<>();
+        for (int i = 0; i < 7; i++) {
+            nights.add(NightFixtures.nightAround(d("2026-10-31").plusDays(i).toString(), "03:00", 480));
+            nights.add(NightFixtures.nightAround(d("2026-11-30").plusDays(i).toString(), "03:00", 300));
+        }
+        AttributeChanges vigorChange = withNights(nights).changes(TODAY);
+
+        assertThat(vigorChange.vigor().getAsDouble())
+                .isCloseTo((18 + 11) / 14.0 * 100 / 3 - 18 / 7.0 * 100 / 3, within(1e-9));
+        // Resistência: 50 measured 10-01 decays 1.5% a week after 2 grace weeks: 0.955 on 11-07, 0.895 on 12-07.
+        List<Vo2Input> vo2 = List.of(new Vo2Input(d("2026-10-01"), 50, "lab"));
+
+        assertThat(engine(MAN_OF_30, List.of(), List.of(), vo2)
+                        .changes(TODAY)
+                        .resistencia()
+                        .getAsDouble())
+                .isCloseTo(50 * (0.895 - 0.955), within(1e-9));
     }
 
     @Test
@@ -355,9 +379,14 @@ class AttributeEngineTest {
         assertThat(series.vigor()).hasSize(12);
         assertThat(series.forca()).hasSize(12);
         assertThat(series.resistencia()).hasSize(12);
-        // January to May 2026 have no measurement yet; June (ends 06-30) onward do. The window is Jan..Dec 2026.
-        assertThat(series.resistencia().get(4)).isEqualTo(OptionalDouble.empty());
-        assertThat(series.resistencia().get(5).getAsDouble()).isGreaterThan(0);
-        assertThat(series.resistencia().get(11).getAsDouble()).isGreaterThan(0);
+        assertThat(series.vigor()).containsOnly(OptionalDouble.empty());
+        assertThat(series.forca()).containsOnly(OptionalDouble.empty());
+        // The window is Jan..Dec 2026. January to May have no measurement yet; June ends 15 days after it (inside the
+        // 2 grace weeks): 46. July 31 is 6 whole weeks on, 4 beyond the grace: x 0.94. December 7 is 25 weeks on:
+        // the 0.80 floor.
+        assertThat(series.resistencia().subList(0, 5)).containsOnly(OptionalDouble.empty());
+        assertThat(series.resistencia().get(5).getAsDouble()).isCloseTo(46.0, within(1e-9));
+        assertThat(series.resistencia().get(6).getAsDouble()).isCloseTo(46 * 0.94, within(1e-9));
+        assertThat(series.resistencia().get(11).getAsDouble()).isCloseTo(46 * 0.80, within(1e-9));
     }
 }
