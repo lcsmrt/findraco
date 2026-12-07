@@ -151,7 +151,7 @@ class ArchitectureTest {
     /** A class of a product's feature: group 1 is the product root and feature, group 2 the layer. */
     private static final Pattern FEATURE_LAYER = Pattern.compile("(" + Pattern.quote(ROOT)
             + "\\.(?:auth|user|plan|category|transaction|dashboard|mcp)|" + Pattern.quote(DARUMA_ROOT)
-            + "\\.(?:night|score|account|mcp))\\.([a-z]+)(\\..*)?");
+            + "\\.(?:night|sleep|checkin|training|reading|profile|character|account|mcp))\\.([a-z]+)(\\..*)?");
 
     @ArchTest
     static final ArchRule packagesFollowTheFeatureLayout = classes()
@@ -164,7 +164,7 @@ class ArchitectureTest {
                     ROOT + ".transaction.importer",
                     ROOT + ".mcp.tool",
                     DARUMA_ROOT + ".shared.[config|error|security]",
-                    DARUMA_ROOT + ".[night|score|account|mcp]"
+                    DARUMA_ROOT + ".[night|sleep|checkin|training|reading|profile|character|account|mcp]"
                             + ".[controller|service|repository|model|request|response|exception|config]",
                     DARUMA_ROOT + ".mcp.tool")
             .because("every feature uses the same layer sub-packages, and only the ones it needs");
@@ -174,7 +174,7 @@ class ArchitectureTest {
             .that()
             .resideInAnyPackage(
                     ROOT + ".[auth|user|plan|category|transaction|dashboard|mcp]..",
-                    DARUMA_ROOT + ".[night|score|account|mcp]..")
+                    DARUMA_ROOT + ".[night|sleep|checkin|training|reading|profile|character|account|mcp]..")
             .should(onlyReachOtherFeaturesThrough(CROSS_FEATURE_LAYERS))
             .because("a feature's controllers, requests, exceptions and configuration are its own, and its "
                     + "responses are embedded only by other responses");
@@ -187,7 +187,7 @@ class ArchitectureTest {
             .dependOnClassesThat()
             .resideInAnyPackage(
                     ROOT + ".[auth|user|plan|category|transaction|dashboard|mcp]..",
-                    DARUMA_ROOT + ".[night|score|account|mcp]..")
+                    DARUMA_ROOT + ".[night|sleep|checkin|training|reading|profile|character|account|mcp]..")
             .because("every feature builds on shared, so shared cannot know any of them");
 
     @ArchTest

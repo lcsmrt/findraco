@@ -21,7 +21,7 @@ function renderApp() {
       <LocationProbe />
       <Routes>
         <Route path={PATHS.login} element={<LoginPage />} />
-        <Route path={PATHS.character} element={<output>character</output>} />
+        <Route path={PATHS.home} element={<output>character</output>} />
       </Routes>
     </AuthProvider>,
     { route: PATHS.login },
@@ -44,7 +44,7 @@ describe("LoginPage", () => {
     await fillAndSubmit("segredo");
 
     await screen.findByText("character");
-    expect(screen.getByTestId("location").textContent).toBe(PATHS.character);
+    expect(screen.getByTestId("location").textContent).toBe(PATHS.home);
     const login = requests.find((request) => request.url.endsWith("/api/account/session/daruma/login"));
     expect(await login?.json()).toEqual({ email: "lucas@example.com", password: "segredo" });
   });

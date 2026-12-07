@@ -1,6 +1,11 @@
 import { Navigate, Route, Routes } from "react-router-dom";
 import { AccountPage } from "@/features/account/AccountPage";
-import { CharacterPage } from "@/features/character/CharacterPage";
+import { CheckinFormPage } from "@/features/checkin/CheckinFormPage";
+import { SheetPage } from "@/features/sheet/SheetPage";
+import { TrainingPage } from "@/features/training/TrainingPage";
+import { WeekPage } from "@/features/week/WeekPage";
+import { HomePage } from "@/features/home/HomePage";
+import { NightFormPage } from "@/features/sleep/NightFormPage";
 import { LoginPage } from "@/features/auth/LoginPage";
 import { AppLayout } from "../layout/AppLayout";
 import { AuthLayout } from "../layout/AuthLayout";
@@ -15,11 +20,16 @@ export function AppRouter() {
       </Route>
       <Route element={<RequireSession />}>
         <Route element={<AppLayout />}>
-          <Route path={PATHS.character} element={<CharacterPage />} />
+          <Route path={PATHS.home} element={<HomePage />} />
+          <Route path={PATHS.sheet} element={<SheetPage />} />
+          <Route path={PATHS.week} element={<WeekPage />} />
+          <Route path={PATHS.training} element={<TrainingPage />} />
+          <Route path={PATHS.night} element={<NightFormPage />} />
+          <Route path={PATHS.checkin} element={<CheckinFormPage />} />
           <Route path={PATHS.account} element={<AccountPage />} />
         </Route>
       </Route>
-      <Route path="*" element={<Navigate to={PATHS.character} replace />} />
+      <Route path="*" element={<Navigate to={PATHS.home} replace />} />
     </Routes>
   );
 }

@@ -70,14 +70,6 @@ public class PlayerRepository {
                 .update();
     }
 
-    /** Raises the highest level reached; it never lowers it. */
-    public void raiseMaxLevel(long id, int level) {
-        jdbc.sql("UPDATE players SET max_level = greatest(max_level, :level) WHERE id = :id")
-                .param("level", level)
-                .param("id", id)
-                .update();
-    }
-
     /** Deletes the player; the foreign keys of facts cascade. */
     public void delete(PlayerRef ref) {
         jdbc.sql("DELETE FROM players WHERE issuer = :issuer AND subject = :subject")

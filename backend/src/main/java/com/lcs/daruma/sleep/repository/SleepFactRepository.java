@@ -1,0 +1,79 @@
+package com.lcs.daruma.sleep.repository;
+
+import com.lcs.daruma.character.model.SleepNight;
+import com.lcs.daruma.night.model.FactStamp;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.OffsetDateTime;
+import java.time.ZoneId;
+import java.time.ZoneOffset;
+import java.util.List;
+import java.util.Optional;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.context.annotation.DependsOn;
+import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.stereotype.Repository;
+
+/** The nights of the player: insert only; a correction is a newer row of the same night. */
+@Repository
+@DependsOn("darumaMigrations")
+public class SleepFactRepository {
+
+    private static final String COLUMNS = "f.night, f.slept_at, f.woke_at, f.wake_feeling, f.time_zone";
+
+    private final JdbcClient jdbc;
+
+    public SleepFactRepository(@Qualifier("daruma") JdbcClient jdbc) {
+        this.jdbc = jdbc;
+    }
+
+    public void insert(FactStamp stamp, LocalDate night, Instant sleptAt, Instant wokeAt, int wakeFeeling) {
+        jdbc.sql("INSERT INTO sleep_facts (player_id, entry_key, recorded_at, time_zone, schema_version, "
+                        + "rules_version, source, idempotency_key, night, slept_at, woke_at, wake_feeling) VALUES "
+                        + "(:playerId, :entryKey, :recordedAt, :zone, :schemaVersion, :rulesVersion, :source, "
+                        + ":idempotencyKey, :night, :sleptAt, :wokeAt, :wakeFeeling)")
+                .params(stamp.parameters())
+                .param("night", night)
+                .param("sleptAt", sleptAt.atOffset(ZoneOffset.UTC))
+                .param("wokeAt", wokeAt.atOffset(ZoneOffset.UTC))
+                .param("wakeFeeling", wakeFeeling)
+                .update();
+    }
+
+    /** The effective night of each date (the newest fact not removed since), oldest first. */
+    public List<SleepNight> effective(long playerId) {
+        return jdbc
+                .sql("SELECT DISTINCT ON (f.entry_key) " + COLUMNS + " FROM sleep_facts f "
+                        + "WHERE f.player_id = :player AND NOT EXISTS (SELECT 1 FROM record_removals r "
+                        + "WHERE r.player_id = f.player_id AND r.kind = 'night' AND r.entry_key = f.entry_key "
+                        + "AND r.recorded_at > f.recorded_at) "
+                        + "ORDER BY f.entry_key, f.recorded_at DESC, f.id DESC")
+                .param("player", playerId)
+                .query(SleepFactRepository::night)
+                .list()
+                .stream()
+                .sorted(java.util.Comparator.comparing(SleepNight::night))
+                .toList();
+    }
+
+    /** The night stored under an idempotency key, as that fact recorded it. */
+    public Optional<SleepNight> findByKey(long playerId, String key) {
+        return jdbc.sql("SELECT " + COLUMNS + " FROM sleep_facts f WHERE f.player_id = :player "
+                        + "AND f.idempotency_key = :key")
+                .param("player", playerId)
+                .param("key", key)
+                .query(SleepFactRepository::night)
+                .optional();
+    }
+
+    private static SleepNight night(ResultSet rs, int row) throws SQLException {
+        return new SleepNight(
+                rs.getObject("night", LocalDate.class),
+                rs.getObject("slept_at", OffsetDateTime.class).toInstant(),
+                rs.getObject("woke_at", OffsetDateTime.class).toInstant(),
+                rs.getInt("wake_feeling"),
+                ZoneId.of(rs.getString("time_zone")));
+    }
+}

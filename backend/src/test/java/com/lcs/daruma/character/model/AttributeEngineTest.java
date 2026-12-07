@@ -1,0 +1,392 @@
+package com.lcs.daruma.character.model;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.within;
+
+import com.lcs.daruma.profile.model.Sex;
+import com.lcs.daruma.reading.model.KnowledgeArea;
+import com.lcs.daruma.training.model.Exercise;
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.OptionalDouble;
+import org.junit.jupiter.api.Test;
+
+class AttributeEngineTest {
+
+    private static final Rules RULES = Rules.CURRENT;
+    private static final LocalDate TODAY = LocalDate.parse("2026-12-07");
+    private static final ProfileInput MAN_OF_30 = new ProfileInput(LocalDate.parse("1996-01-01"), Sex.M);
+
+    private static LocalDate d(String date) {
+        return LocalDate.parse(date);
+    }
+
+    private static WorkoutInput session(String day, String gym, SetInput... sets) {
+        return new WorkoutInput("w-" + day + gym, d(day), gym, 60, 7, List.of(sets));
+    }
+
+    private static SetInput set(Exercise exercise, double base, double added, int sets, int reps) {
+        return new SetInput(exercise, base, added, sets, reps);
+    }
+
+    private static AttributeEngine engine(
+            ProfileInput profile, List<WorkoutInput> sessions, List<WeightInput> weights, List<Vo2Input> vo2) {
+        return new AttributeEngine(Map.of(), sessions, List.of(), List.of(), weights, vo2, profile, RULES);
+    }
+
+    private static AttributeEngine withNights(List<SleepNight> nights) {
+        return new AttributeEngine(
+                NightScoring.scoreAll(nights, RULES),
+                List.of(),
+                List.of(),
+                List.of(),
+                List.of(),
+                List.of(),
+                MAN_OF_30,
+                RULES);
+    }
+
+    private static List<SleepNight> identicalNights(int count) {
+        List<SleepNight> nights = new ArrayList<>();
+        for (int i = 0; i < count; i++) {
+            nights.add(NightFixtures.nightAround(TODAY.minusDays(count - i).toString(), "03:00", 480));
+        }
+        return nights;
+    }
+
+    @Test
+    void aSetTotalLoadIsBasePlusAdded() {
+        assertThat(set(Exercise.SUPINO_RETO_BARRA, 20, 10, 3, 8).totalKg()).isEqualTo(30.0);
+    }
+
+    @Test
+    void vigorIsMeanPointsTimesOneHundredOverThreeWithItsTier() {
+        // 7 identical 8 h nights at 03:00: the first three have no regularity data (2 points), the last four have it
+        // (3).
+        Vigor vigor = withNights(identicalNights(7)).vigor(TODAY);
+
+        assertThat(vigor.nights()).isEqualTo(7);
+        assertThat(vigor.value().getAsDouble()).isCloseTo(18.0 / 7 * 100 / 3, within(1e-9));
+        assertThat(vigor.tier().orElseThrow().name()).isEqualTo("Ótimo");
+        assertThat(vigor.tier().orElseThrow().nextName()).isEqualTo("Excelente");
+        assertThat(vigor.tier().orElseThrow().progressPercent())
+                .isCloseTo((18.0 / 7 * 100 / 3 - 75) / 15 * 100, within(1e-9));
+    }
+
+    @Test
+    void vigorHasNoValueUnderSevenNights() {
+        Vigor vigor = withNights(identicalNights(6)).vigor(TODAY);
+
+        assertThat(vigor.value()).isEmpty();
+        assertThat(vigor.tier()).isEmpty();
+    }
+
+    @Test
+    void epleyGivesSeventyForSixtyByFiveTheLoadForOneRepAndNothingAboveTwelve() {
+        assertThat(AttributeEngine.epley(60, 5, 12).getAsDouble()).isCloseTo(70.0, within(1e-9));
+        assertThat(AttributeEngine.epley(100, 1, 12).getAsDouble()).isEqualTo(100.0);
+        assertThat(AttributeEngine.epley(40, 13, 12)).isEmpty();
+        assertThat(AttributeEngine.epley(40, 12, 12)).isPresent();
+    }
+
+    @Test
+    void benchSixtyByFiveAtEightyKgIsNovatoAndAQuarterWayToIntermediario() {
+        AttributeEngine engine = engine(
+                MAN_OF_30,
+                List.of(session("2026-12-05", "Bulk", set(Exercise.SUPINO_RETO_BARRA, 20, 40, 3, 5))),
+                List.of(new WeightInput(d("2026-11-01"), 80)),
+                List.of());
+
+        Forca forca = engine.forca(TODAY);
+
+        LiftResult bench = forca.lifts().getFirst();
+        assertThat(bench.e1rm()).isCloseTo(70.0, within(1e-9));
+        assertThat(bench.ratio().getAsDouble()).isCloseTo(0.875, within(1e-9));
+        assertThat(bench.tier().orElseThrow().name()).isEqualTo("Novato");
+        assertThat(bench.tier().orElseThrow().nextName()).isEqualTo("Intermediário");
+        assertThat(bench.tier().orElseThrow().progressPercent()).isCloseTo(25.0, within(1e-9));
+    }
+
+    @Test
+    void aHeavyLegPressChangesNoForcaTierAndAboveFortyAddsOnePercentPerYear() {
+        List<WorkoutInput> sessions = List.of(
+                session("2026-12-05", "Bulk", set(Exercise.SUPINO_RETO_BARRA, 20, 40, 3, 5)),
+                session("2026-12-05", "Bulk", set(Exercise.LEG_PRESS, 0, 300, 4, 10)));
+        List<WeightInput> weight = List.of(new WeightInput(d("2026-11-01"), 80));
+        ProfileInput man50 = new ProfileInput(d("1976-01-01"), Sex.M);
+
+        Forca young =
+                engine(MAN_OF_30, sessions.subList(0, 1), weight, List.of()).forca(TODAY);
+        Forca withLegPress = engine(MAN_OF_30, sessions, weight, List.of()).forca(TODAY);
+        Forca older = engine(man50, sessions, weight, List.of()).forca(TODAY);
+
+        assertThat(withLegPress.lifts()).extracting(LiftResult::exercise).containsExactly(Exercise.SUPINO_RETO_BARRA);
+        assertThat(withLegPress.overall()).isEqualTo(young.overall());
+        assertThat(older.lifts().getFirst().ratio().getAsDouble()).isCloseTo(0.875 * 1.10, within(1e-9));
+    }
+
+    @Test
+    void withoutBodyweightBirthDateOrSexForcaShowsE1rmWithoutTier() {
+        List<WorkoutInput> sessions =
+                List.of(session("2026-12-05", "Bulk", set(Exercise.SUPINO_RETO_BARRA, 20, 40, 3, 5)));
+
+        Forca noWeight = engine(MAN_OF_30, sessions, List.of(), List.of()).forca(TODAY);
+        Forca noSex = engine(
+                        new ProfileInput(d("1996-01-01"), null),
+                        sessions,
+                        List.of(new WeightInput(d("2026-11-01"), 80)),
+                        List.of())
+                .forca(TODAY);
+
+        for (Forca forca : List.of(noWeight, noSex)) {
+            assertThat(forca.profileMissing()).isTrue();
+            assertThat(forca.lifts().getFirst().e1rm()).isCloseTo(70.0, within(1e-9));
+            assertThat(forca.lifts().getFirst().tier()).isEmpty();
+            assertThat(forca.overall()).isEmpty();
+        }
+    }
+
+    @Test
+    void resistenciaRanksByTheCooperBandOfAgeAndSex() {
+        // Man of 30 (band 30-39: 40.5 / 44.0 / 48.3 / 54.0): 46 is Bom.
+        Resistencia man = engine(MAN_OF_30, List.of(), List.of(), List.of(new Vo2Input(TODAY, 46, "lab")))
+                .resistencia(TODAY);
+        // Woman of 25 (band 20-29: 36.1 / 39.5 / 43.9 / 49.6): 40 is Bom, 36 is Fraco.
+        ProfileInput woman = new ProfileInput(d("2001-06-01"), Sex.F);
+        Resistencia bom = engine(woman, List.of(), List.of(), List.of(new Vo2Input(TODAY, 40, "watch")))
+                .resistencia(TODAY);
+        Resistencia fraco = engine(woman, List.of(), List.of(), List.of(new Vo2Input(TODAY, 36, "watch")))
+                .resistencia(TODAY);
+        // Man of 45 (band 40-49: 38.5 / 42.4 / 46.4 / 52.5): 46 is Bom, one tier up from the 30s' band of 48.3.
+        Resistencia older = engine(
+                        new ProfileInput(d("1981-01-01"), Sex.M),
+                        List.of(),
+                        List.of(),
+                        List.of(new Vo2Input(TODAY, 47, "lab")))
+                .resistencia(TODAY);
+
+        assertThat(man.tier().orElseThrow().name()).isEqualTo("Bom");
+        assertThat(man.source()).isEqualTo("lab");
+        assertThat(bom.tier().orElseThrow().name()).isEqualTo("Bom");
+        assertThat(fraco.tier().orElseThrow().name()).isEqualTo("Fraco");
+        assertThat(older.tier().orElseThrow().name()).isEqualTo("Excelente");
+    }
+
+    @Test
+    void forcaDecaysAfterThreeWeeksDownToSeventyFivePercent() {
+        List<WorkoutInput> sessions =
+                List.of(session("2026-09-28", "Bulk", set(Exercise.SUPINO_RETO_BARRA, 20, 40, 3, 5)));
+        List<WeightInput> weight = List.of(new WeightInput(d("2026-01-01"), 80));
+
+        // 70 days later: 10 whole weeks, 7 beyond the 3 of grace -> x 0.895 (the last session ever, out of the 60
+        // days).
+        assertThat(engine(MAN_OF_30, sessions, weight, List.of())
+                        .forca(d("2026-12-07"))
+                        .lifts()
+                        .getFirst()
+                        .e1rm())
+                .isCloseTo(70 * 0.895, within(1e-9));
+        // Within the grace nothing decays.
+        assertThat(engine(MAN_OF_30, sessions, weight, List.of())
+                        .forca(d("2026-10-18"))
+                        .lifts()
+                        .getFirst()
+                        .e1rm())
+                .isCloseTo(70.0, within(1e-9));
+        // A year later it stops at 75%.
+        assertThat(engine(MAN_OF_30, sessions, weight, List.of())
+                        .forca(d("2027-09-28"))
+                        .lifts()
+                        .getFirst()
+                        .e1rm())
+                .isCloseTo(70 * 0.75, within(1e-9));
+    }
+
+    @Test
+    void resistenciaDecaysAfterTwoWeeksWithoutASessionDownToEightyPercent() {
+        List<Vo2Input> vo2 = List.of(new Vo2Input(d("2026-10-01"), 50, "lab"));
+
+        // 8 whole weeks, 6 beyond 2 -> x 0.91; the stale flag follows the measurement's age (> 120 days).
+        Resistencia decayed = engine(MAN_OF_30, List.of(), List.of(), vo2).resistencia(d("2026-11-26"));
+        assertThat(decayed.vo2max().getAsDouble()).isCloseTo(50 * 0.91, within(1e-9));
+        assertThat(decayed.stale()).isFalse();
+        // A session after the measurement restarts the count.
+        List<WorkoutInput> trained = List.of(session("2026-11-20", "Bulk"));
+        assertThat(engine(MAN_OF_30, trained, List.of(), vo2)
+                        .resistencia(d("2026-11-26"))
+                        .vo2max()
+                        .getAsDouble())
+                .isCloseTo(50.0, within(1e-9));
+        Resistencia old = engine(MAN_OF_30, List.of(), List.of(), vo2).resistencia(d("2027-06-01"));
+        assertThat(old.vo2max().getAsDouble()).isCloseTo(50 * 0.80, within(1e-9));
+        assertThat(old.stale()).isTrue();
+    }
+
+    @Test
+    void sabeoriaCarriesTotalPagesPagesPerAreaAndBooksFinished() {
+        BookInput short1 = new BookInput(1, "Meditações", KnowledgeArea.FILOSOFIA, 100);
+        BookInput long1 = new BookInput(2, "Sapiens", KnowledgeArea.HISTORIA, 500);
+        List<ReadingInput> readings = List.of(
+                new ReadingInput("a", d("2026-12-01"), 1, 60),
+                new ReadingInput("b", d("2026-12-02"), 1, 40),
+                new ReadingInput("c", d("2026-12-02"), 2, 30));
+        AttributeEngine engine = new AttributeEngine(
+                Map.of(), List.of(), readings, List.of(short1, long1), List.of(), List.of(), MAN_OF_30, RULES);
+
+        Sabedoria sabedoria = engine.sabedoria(TODAY);
+
+        assertThat(sabedoria.totalPages()).isEqualTo(130);
+        assertThat(sabedoria.pagesByArea())
+                .containsEntry(KnowledgeArea.FILOSOFIA, 100)
+                .containsEntry(KnowledgeArea.HISTORIA, 30);
+        assertThat(sabedoria.booksFinished()).isEqualTo(1);
+    }
+
+    @Test
+    void everyTieredAttributeCarriesTheNextTierProgressAndTheChangeAgainstThirtyDaysBefore() {
+        List<WeightInput> weight = List.of(new WeightInput(d("2026-01-01"), 80));
+        List<WorkoutInput> sessions = List.of(
+                session("2026-11-01", "Bulk", set(Exercise.SUPINO_RETO_BARRA, 20, 40, 3, 5)),
+                session("2026-12-05", "Bulk", set(Exercise.SUPINO_RETO_BARRA, 20, 50, 3, 5)));
+        AttributeEngine engine = engine(MAN_OF_30, sessions, weight, List.of());
+
+        Tier now = engine.forca(TODAY).tier().orElseThrow();
+        AttributeChanges changes = engine.changes(TODAY);
+
+        // Ratio 70 * (1 + 5/30) / 80 = 1.0208 sits 54.17% of the way from Novato (0.75) to Intermediário (1.25).
+        assertThat(now.name()).isEqualTo("Novato");
+        assertThat(now.nextName()).isEqualTo("Intermediário");
+        assertThat(now.progressPercent()).isCloseTo((70 * (1 + 5 / 30.0) / 80 - 0.75) / 0.5 * 100, within(1e-9));
+        // Position = tier index + fraction: 2.25 a month ago (ratio .875), now e1RM 81.67 (ratio 1.0208) -> 2.5417.
+        assertThat(changes.forca().getAsDouble()).isCloseTo((70 * (1 + 5 / 30.0) / 80 - 0.875) / 0.5, within(1e-9));
+        assertThat(changes.vigor()).isEmpty();
+        assertThat(changes.resistencia()).isEmpty();
+    }
+
+    @Test
+    void vigorAndResistenciaChangeAgainstThirtyDaysBefore() {
+        // Vigor: week A (7 good-timed 8 h nights, 18 points) before 11-07; week B of 5 h nights (11 points) after.
+        List<SleepNight> nights = new ArrayList<>();
+        for (int i = 0; i < 7; i++) {
+            nights.add(NightFixtures.nightAround(d("2026-10-31").plusDays(i).toString(), "03:00", 480));
+            nights.add(NightFixtures.nightAround(d("2026-11-30").plusDays(i).toString(), "03:00", 300));
+        }
+        AttributeChanges vigorChange = withNights(nights).changes(TODAY);
+
+        assertThat(vigorChange.vigor().getAsDouble())
+                .isCloseTo((18 + 11) / 14.0 * 100 / 3 - 18 / 7.0 * 100 / 3, within(1e-9));
+        // Resistência: 50 measured 10-01 decays 1.5% a week after 2 grace weeks: 0.955 on 11-07, 0.895 on 12-07.
+        List<Vo2Input> vo2 = List.of(new Vo2Input(d("2026-10-01"), 50, "lab"));
+
+        assertThat(engine(MAN_OF_30, List.of(), List.of(), vo2)
+                        .changes(TODAY)
+                        .resistencia()
+                        .getAsDouble())
+                .isCloseTo(50 * (0.895 - 0.955), within(1e-9));
+    }
+
+    @Test
+    void recordsHoldTheBestE1rmPerExerciseAndPerGymOffTheRulerTheLongestGoodRunAndTheMostPages() {
+        List<WorkoutInput> sessions = List.of(
+                session("2026-11-01", "Bulk", set(Exercise.SUPINO_RETO_BARRA, 20, 40, 3, 5)),
+                session("2026-11-20", "Bernal", set(Exercise.SUPINO_RETO_BARRA, 10, 60, 3, 5)),
+                session("2026-11-10", "Bulk", set(Exercise.LEG_PRESS, 0, 100, 3, 10)),
+                session("2026-11-12", "Bernal", set(Exercise.LEG_PRESS, 0, 80, 3, 10)),
+                session("2026-11-30", "Bulk", set(Exercise.LEG_PRESS, 0, 120, 3, 10)));
+        List<ReadingInput> readings = List.of(
+                new ReadingInput("a", d("2026-12-01"), 1, 20),
+                new ReadingInput("b", d("2026-12-01"), 1, 15),
+                new ReadingInput("c", d("2026-12-03"), 1, 30));
+        AttributeEngine engine = new AttributeEngine(
+                NightScoring.scoreAll(identicalNights(5), RULES),
+                sessions,
+                readings,
+                List.of(new BookInput(1, "x", KnowledgeArea.OUTRA, 900)),
+                List.of(),
+                List.of(),
+                MAN_OF_30,
+                RULES);
+
+        List<PersonalRecord> records = engine.records(TODAY);
+
+        assertThat(records)
+                .filteredOn(r -> r.exercise() == Exercise.SUPINO_RETO_BARRA)
+                .singleElement()
+                .satisfies(r -> {
+                    assertThat(r.gym()).isNull();
+                    assertThat(r.value()).isCloseTo(70 * (1 + 5 / 30.0), within(1e-9));
+                    assertThat(r.date()).isEqualTo(d("2026-11-20"));
+                });
+        assertThat(records).filteredOn(r -> r.exercise() == Exercise.LEG_PRESS).hasSize(2);
+        assertThat(records)
+                .filteredOn(r -> r.exercise() == Exercise.LEG_PRESS && "Bulk".equals(r.gym()))
+                .singleElement()
+                .satisfies(r -> assertThat(r.date()).isEqualTo(d("2026-11-30")));
+        assertThat(records)
+                .filteredOn(r -> r.kind() == RecordKind.GOOD_NIGHT_RUN)
+                .singleElement()
+                .satisfies(r -> {
+                    assertThat(r.value()).isEqualTo(5.0);
+                    assertThat(r.date()).isEqualTo(TODAY.minusDays(1));
+                });
+        assertThat(records)
+                .filteredOn(r -> r.kind() == RecordKind.PAGES_IN_A_DAY)
+                .singleElement()
+                .satisfies(r -> {
+                    assertThat(r.value()).isEqualTo(35.0);
+                    assertThat(r.date()).isEqualTo(d("2026-12-01"));
+                });
+    }
+
+    @Test
+    void progressionIsPerGymExceptForRulerLiftsWhichCompareTotalLoadAcrossGyms() {
+        List<WorkoutInput> sessions = List.of(
+                session("2026-11-01", "Bulk", set(Exercise.SUPINO_RETO_BARRA, 20, 10, 3, 5)),
+                session("2026-11-08", "Bernal", set(Exercise.SUPINO_RETO_BARRA, 10, 20, 3, 5)),
+                session("2026-11-01", "Bulk", set(Exercise.LEG_PRESS, 0, 100, 3, 10)),
+                session("2026-11-08", "Bernal", set(Exercise.LEG_PRESS, 0, 200, 3, 10)));
+
+        List<ExerciseProgression> progression =
+                engine(MAN_OF_30, sessions, List.of(), List.of()).progression();
+
+        assertThat(progression)
+                .filteredOn(p -> p.exercise() == Exercise.SUPINO_RETO_BARRA)
+                .singleElement()
+                .satisfies(p -> {
+                    assertThat(p.gym()).isNull();
+                    assertThat(p.points())
+                            .extracting(ProgressPoint::e1rm)
+                            .containsExactly(30 * (1 + 5 / 30.0), 30 * (1 + 5 / 30.0));
+                });
+        assertThat(progression)
+                .filteredOn(p -> p.exercise() == Exercise.LEG_PRESS)
+                .hasSize(2)
+                .allSatisfy(p -> {
+                    assertThat(p.gym()).isNotNull();
+                    assertThat(p.points()).hasSize(1);
+                });
+    }
+
+    @Test
+    void theMonthlySeriesHasTwelveMonthEndValuesPerAttribute() {
+        List<Vo2Input> vo2 = List.of(new Vo2Input(d("2026-06-15"), 46, "lab"));
+        AttributeEngine engine = engine(MAN_OF_30, List.of(), List.of(), vo2);
+
+        MonthlySeries series = engine.monthlySeries(TODAY);
+
+        assertThat(series.vigor()).hasSize(12);
+        assertThat(series.forca()).hasSize(12);
+        assertThat(series.resistencia()).hasSize(12);
+        assertThat(series.vigor()).containsOnly(OptionalDouble.empty());
+        assertThat(series.forca()).containsOnly(OptionalDouble.empty());
+        // The window is Jan..Dec 2026. January to May have no measurement yet; June ends 15 days after it (inside the
+        // 2 grace weeks): 46. July 31 is 6 whole weeks on, 4 beyond the grace: x 0.94. December 7 is 25 weeks on:
+        // the 0.80 floor.
+        assertThat(series.resistencia().subList(0, 5)).containsOnly(OptionalDouble.empty());
+        assertThat(series.resistencia().get(5).getAsDouble()).isCloseTo(46.0, within(1e-9));
+        assertThat(series.resistencia().get(6).getAsDouble()).isCloseTo(46 * 0.94, within(1e-9));
+        assertThat(series.resistencia().get(11).getAsDouble()).isCloseTo(46 * 0.80, within(1e-9));
+    }
+}

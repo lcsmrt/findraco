@@ -6,16 +6,18 @@ import { VersionFooter } from "./VersionFooter";
 
 export function AppLayout() {
   return (
-    <div className="mx-auto flex min-h-dvh max-w-md flex-col px-4 pt-[max(1rem,env(safe-area-inset-top))] pb-[max(1rem,env(safe-area-inset-bottom))]">
-      <header className="flex items-center justify-between pb-4">
+    <div className="mx-auto flex min-h-dvh max-w-md flex-col gap-4 px-4 pt-[max(1rem,env(safe-area-inset-top))] pb-[max(1rem,env(safe-area-inset-bottom))]">
+      <header>
         <Heading level={1} variant="title" className="text-accent">
           {copy.app.name}
         </Heading>
-        <AppNav />
       </header>
       <main className="flex-1">
         <Outlet />
       </main>
+      <div className="sticky bottom-[max(0.5rem,env(safe-area-inset-bottom))]">
+        <AppNav />
+      </div>
       <VersionFooter />
     </div>
   );

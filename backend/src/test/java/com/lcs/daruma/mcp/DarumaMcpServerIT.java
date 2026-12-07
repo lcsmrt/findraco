@@ -19,7 +19,26 @@ import tools.jackson.databind.JsonNode;
  */
 class DarumaMcpServerIT extends AbstractDarumaIT {
 
-    static final List<String> DARUMA_TOOLS = List.of("ver_personagem", "registrar_noite", "remover_folga");
+    static final List<String> DARUMA_TOOLS = List.of(
+            "ver_personagem",
+            "ver_ficha",
+            "ver_semana",
+            "ver_treino",
+            "ver_catalogo",
+            "registrar_noite",
+            "registrar_checkin",
+            "cadastrar_academia",
+            "definir_rotina",
+            "planejar_semana",
+            "registrar_treino",
+            "cadastrar_livro",
+            "registrar_leitura",
+            "configurar_perfil",
+            "configurar_metas",
+            "registrar_peso",
+            "registrar_vo2max",
+            "usar_folga",
+            "remover_registro");
 
     @Autowired
     private JWKSource<SecurityContext> jwkSource;
@@ -64,14 +83,15 @@ class DarumaMcpServerIT extends AbstractDarumaIT {
     }
 
     @Test
-    void verPersonagemReturnsTheCharacterAndATemplateNarration() throws Exception {
+    void verPersonagemReturnsTheHomeAndATemplateNarration() throws Exception {
         JsonNode reply = mcpClient("player-empty", READ_WRITE).callJson("ver_personagem", Map.of());
 
-        assertThat(reply.path("character").path("level").asInt()).isEqualTo(1);
-        assertThat(reply.path("character").path("hp").asInt()).isEqualTo(100);
-        assertThat(reply.path("character").path("week").path("goal").asInt()).isEqualTo(5);
+        assertThat(reply.path("result").path("rulesVersion").asInt()).isEqualTo(3);
+        assertThat(reply.path("result").path("saude").path("value").asInt()).isEqualTo(100);
         assertThat(reply.path("narracao").asString())
-                .startsWith("Nível 1 · 0 XP (0/50 para o próximo nível) · HP 100 · 0/5 nesta semana.");
+                .startsWith("Energia sem dados (Nenhuma noite registrada nos últimos 7 dias.), Saúde 100.")
+                .contains("Sem condições ativas.")
+                .endsWith("Semana: sono 0/5, treino 0/3, leitura 0/5.");
         assertThat(count("players")).isZero();
     }
 }

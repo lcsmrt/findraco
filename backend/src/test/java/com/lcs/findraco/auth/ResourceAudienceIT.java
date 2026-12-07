@@ -13,7 +13,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import com.lcs.daruma.score.controller.ScoreRoutes;
+import com.lcs.daruma.character.controller.CharacterRoutes;
 import com.lcs.daruma.support.DarumaTokens;
 import com.lcs.findraco.shared.web.ApiRoutes;
 import com.lcs.findraco.support.AbstractIntegrationTest;
@@ -162,7 +162,7 @@ class ResourceAudienceIT extends AbstractIntegrationTest {
         String mcpToken = "Bearer " + McpClient.token(jwkSource, user);
 
         for (String bearer : List.of(sessionToken, mcpToken)) {
-            mockMvc.perform(get(ScoreRoutes.CHARACTER).header(HttpHeaders.AUTHORIZATION, bearer))
+            mockMvc.perform(get(CharacterRoutes.HOME).header(HttpHeaders.AUTHORIZATION, bearer))
                     .andExpect(status().isUnauthorized());
             mockMvc.perform(post("/daruma/mcp")
                             .header(HttpHeaders.AUTHORIZATION, bearer)
@@ -182,7 +182,7 @@ class ResourceAudienceIT extends AbstractIntegrationTest {
                         .contentType("application/json")
                         .content("{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"initialize\",\"params\":{}}"))
                 .andExpect(status().isUnauthorized());
-        mockMvc.perform(get(ScoreRoutes.CHARACTER).header(HttpHeaders.AUTHORIZATION, "Bearer " + mcpToken))
+        mockMvc.perform(get(CharacterRoutes.HOME).header(HttpHeaders.AUTHORIZATION, "Bearer " + mcpToken))
                 .andExpect(status().isUnauthorized());
     }
 }

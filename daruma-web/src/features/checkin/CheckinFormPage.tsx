@@ -1,0 +1,40 @@
+import { useNavigate } from "react-router-dom";
+import { useRecordCheckin } from "@/api/services/useCheckinService";
+import { useGetHome } from "@/api/services/useHomeService";
+import { PATHS } from "@/app/routing/paths";
+import { LoadFailedView, LoadingView } from "@/components/feedback/LoadStates";
+import { copy } from "@/copy/pt-BR";
+import { recordErrorMessage } from "@/lib/recordError";
+import { recordedNoticeState } from "@/lib/recordedNotice";
+import { CheckinFormView } from "./CheckinFormView";
+
+export function CheckinFormPage() {
+  const navigate = useNavigate();
+  const { data: home, isPending, refetch } = useGetHome();
+  const { mutate: record, isPending: isRecording, error } = useRecordCheckin();
+
+  if (isPending) return <LoadingView />;
+  if (!home) return <LoadFailedView onRetry={() => void refetch()} />;
+
+  const { stillQuestions } = home;
+  return (
+    <CheckinFormView
+      questions={stillQuestions}
+      isSubmitting={isRecording}
+      errorMessage={recordErrorMessage(error)}
+      onSubmit={({ answers, ...ratings }) =>
+        record(
+          {
+            ...ratings,
+            answers: stillQuestions.map((question, index) => ({
+              condition: question.condition,
+              muscleGroup: question.muscleGroup ?? undefined,
+              still: answers[index].still,
+            })),
+          },
+          { onSuccess: () => navigate(PATHS.home, { state: recordedNoticeState(copy.checkin.recorded) }) },
+        )
+      }
+    />
+  );
+}

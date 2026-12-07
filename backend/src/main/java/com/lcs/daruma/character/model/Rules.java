@@ -1,0 +1,186 @@
+package com.lcs.daruma.character.model;
+
+import com.lcs.daruma.profile.model.Sex;
+import com.lcs.daruma.training.model.Exercise;
+import java.time.LocalTime;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * The game's rules, global and versioned: they change for balance and realism, never per player. A change of any
+ * value ships with a new {@code version}, and every status and attribute is recomputed from the facts under the rules
+ * in force (the golden test fails on a change without a bump).
+ */
+public record Rules(
+        int version,
+        Sleep sleep,
+        Energia energia,
+        Fadiga fadiga,
+        Visibility visibility,
+        Saude saude,
+        Conditions conditions,
+        Rendimento rendimento,
+        Weeks weeks,
+        Attributes attributes,
+        Standards standards) {
+
+    public static final Rules CURRENT = new Rules(
+            3,
+            new Sleep(420, 540, LocalTime.of(2, 0), LocalTime.of(4, 0), 7, 3, 86, 2, 30, 960),
+            new Energia(450, 8, 8, 14, 5, 4),
+            new Fadiga(15, 0.70, 0.78, 0.85, 0.75, 0.05, 360, 0.5),
+            new Visibility(40, 5, 50),
+            new Saude(100, -8, 4, 2, -6, 3),
+            new Conditions(7, 4, 2, 5, 360, 2, 70, 10, 14, 50, 3, 6, 7, 2),
+            new Rendimento(70, 40, 50, 70, 0.85, 0.7, 0.9, 1.1, 1.1),
+            new Weeks(5, 3, 5, 3, List.of(2, 4, 8, 12, 26, 52)),
+            new Attributes(
+                    90,
+                    7,
+                    List.of(35.0, 55.0, 75.0, 90.0),
+                    12,
+                    60,
+                    3,
+                    0.015,
+                    0.75,
+                    40,
+                    0.01,
+                    2,
+                    0.015,
+                    0.80,
+                    504.9,
+                    44.73,
+                    120),
+            new Standards(
+                    Map.of(
+                            Exercise.AGACHAMENTO_LIVRE,
+                            Map.of(
+                                    Sex.M, List.of(0.75, 1.25, 1.50, 2.25, 2.75),
+                                    Sex.F, List.of(0.50, 0.75, 1.25, 1.50, 2.00)),
+                            Exercise.SUPINO_RETO_BARRA,
+                            Map.of(
+                                    Sex.M, List.of(0.50, 0.75, 1.25, 1.75, 2.00),
+                                    Sex.F, List.of(0.25, 0.50, 0.75, 1.00, 1.50)),
+                            Exercise.LEVANTAMENTO_TERRA,
+                            Map.of(
+                                    Sex.M, List.of(1.00, 1.50, 2.00, 2.50, 3.00),
+                                    Sex.F, List.of(0.50, 1.00, 1.25, 1.75, 2.50)),
+                            Exercise.DESENVOLVIMENTO_BARRA,
+                            Map.of(
+                                    Sex.M, List.of(0.40, 0.55, 0.80, 1.05, 1.35),
+                                    Sex.F, List.of(0.20, 0.35, 0.50, 0.75, 1.00))),
+                    Map.of(
+                            Sex.M,
+                            Map.of(
+                                    20, List.of(41.7, 45.4, 51.1, 55.4),
+                                    30, List.of(40.5, 44.0, 48.3, 54.0),
+                                    40, List.of(38.5, 42.4, 46.4, 52.5),
+                                    50, List.of(35.6, 39.2, 43.4, 48.9),
+                                    60, List.of(32.3, 35.5, 39.5, 45.7),
+                                    70, List.of(29.4, 32.3, 36.7, 42.1)),
+                            Sex.F,
+                            Map.of(
+                                    20, List.of(36.1, 39.5, 43.9, 49.6),
+                                    30, List.of(34.4, 37.8, 42.4, 47.4),
+                                    40, List.of(33.0, 36.3, 39.7, 45.3),
+                                    50, List.of(30.1, 33.0, 36.7, 41.1),
+                                    60, List.of(27.5, 30.0, 33.0, 37.8),
+                                    70, List.of(25.9, 28.1, 30.9, 36.7)))));
+
+    /** A night is good with {@code goodPoints}; a sleep is valid between the two bounds, in minutes. */
+    public record Sleep(
+            int durationFromMinutes,
+            int durationToMinutes,
+            LocalTime timingFrom,
+            LocalTime timingTo,
+            int sriWindowNights,
+            int sriMinPairs,
+            int sriThreshold,
+            int goodPoints,
+            int minValidMinutes,
+            int maxValidMinutes) {}
+
+    public record Energia(
+            int needMinutes,
+            double perHourOfDebt,
+            int olderFromNight,
+            int olderToNight,
+            double olderThresholdHours,
+            double perHourOfOlderDebt) {}
+
+    public record Fadiga(
+            double loadDivisor,
+            double recoveryGood,
+            double recoveryNotGood,
+            double recoveryShort,
+            double recoveryUnrecorded,
+            double restDayBonus,
+            int shortNightMinutes,
+            double checkinWeight) {}
+
+    public record Visibility(double fadigaShownFrom, int reportedFatigueShownFrom, double estresseShownFrom) {}
+
+    public record Saude(
+            double start,
+            double veryBadSleepWeek,
+            int veryBadMinRecorded,
+            int veryBadMaxGood,
+            double noWorkoutSecondWeek,
+            double goodWeek) {}
+
+    public record Conditions(
+            int dorMinEffort,
+            int dorMinSets,
+            int dorExtraDays,
+            int dorExtendSoreness,
+            int privadoMinutes,
+            int privadoExitGoodNights,
+            double sobrecarregadoFadiga,
+            int sobrecarregadoDays,
+            int sobrecarregadoWindow,
+            double sobrecarregadoExitBelow,
+            int sobrecarregadoExitDays,
+            int descansadoGoodNights,
+            int descansadoWindow,
+            int descansadoGraceDays) {}
+
+    public record Rendimento(
+            double energiaHighFrom,
+            double energiaMidFrom,
+            double fadigaMidFrom,
+            double fadigaLowFrom,
+            double midBand,
+            double lowBand,
+            double privado,
+            double descansado,
+            double cap) {}
+
+    public record Weeks(
+            int sleepGoodNights, int defaultTraining, int defaultReading, int folgaCap, List<Integer> milestones) {}
+
+    public record Attributes(
+            int vigorDays,
+            int vigorMinNights,
+            List<Double> vigorTiers,
+            int epleyMaxReps,
+            int e1rmWindowDays,
+            int forcaGraceWeeks,
+            double forcaDecayPerWeek,
+            double forcaFloor,
+            int ageFactorFromYears,
+            double ageFactorPerYear,
+            int resistenciaGraceWeeks,
+            double resistenciaDecayPerWeek,
+            double resistenciaFloor,
+            double cooperOffset,
+            double cooperDivisor,
+            int staleVo2maxDays) {}
+
+    /**
+     * External rulers. Strength: bodyweight multiples of e1RM at which each tier (Iniciante to Elite) is reached, per
+     * ruler lift and sex (Strength Level). Endurance: Cooper Institute VO2max (ml/kg/min) at the 40th, 60th, 80th and
+     * 95th percentile (Regular, Bom, Excelente, Superior) per sex and age band.
+     */
+    public record Standards(
+            Map<Exercise, Map<Sex, List<Double>>> strength, Map<Sex, Map<Integer, List<Double>>> vo2max) {}
+}

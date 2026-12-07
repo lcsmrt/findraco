@@ -2,10 +2,13 @@ package com.lcs.daruma.support;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.lcs.daruma.night.model.NightClock;
+import com.lcs.daruma.night.model.PlayerZones;
 import com.lcs.findraco.support.AbstractIntegrationTest;
 import com.lcs.findraco.support.McpClient;
 import com.nimbusds.jose.jwk.source.JWKSource;
 import com.nimbusds.jose.proc.SecurityContext;
+import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
@@ -33,8 +36,16 @@ public abstract class AbstractDarumaIT extends AbstractIntegrationTest {
     private JWKSource<SecurityContext> jwkSource;
 
     @Autowired
+    private Clock clock;
+
+    @Autowired
     @Qualifier("daruma")
     protected JdbcClient darumaJdbc;
+
+    /** The game day now, in the default zone: what a request without a zone header is judged by. */
+    protected LocalDate gameToday() {
+        return new NightClock(clock.instant(), PlayerZones.DEFAULT).gameToday();
+    }
 
     /** A bearer token for the Daruma API of {@code subject}, with the given scopes. */
     protected String apiToken(String subject, List<String> scopes) {

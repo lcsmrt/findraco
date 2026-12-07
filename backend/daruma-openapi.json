@@ -1,16 +1,36 @@
 {
   "components" : {
     "schemas" : {
-      "AreaResponse" : {
+      "AchievementKind" : {
+        "enum" : [ "GOOD_WEEK", "STREAK_MILESTONE", "RECORD" ],
+        "type" : "string"
+      },
+      "AchievementResponse" : {
+        "properties" : {
+          "date" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "kind" : {
+            "$ref" : "#/components/schemas/AchievementKind"
+          },
+          "text" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "AreaPagesResponse" : {
         "properties" : {
           "area" : {
+            "$ref" : "#/components/schemas/KnowledgeArea"
+          },
+          "name" : {
             "type" : "string"
           },
-          "label" : {
-            "type" : "string"
-          },
-          "scored" : {
-            "type" : "boolean"
+          "pages" : {
+            "format" : "int32",
+            "type" : "integer"
           }
         },
         "type" : "object"
@@ -23,54 +43,105 @@
         },
         "type" : "object"
       },
-      "CharacterResponse" : {
+      "CheckinAnswerRequest" : {
         "properties" : {
-          "areas" : {
-            "items" : {
-              "$ref" : "#/components/schemas/AreaResponse"
-            },
-            "type" : "array"
+          "condition" : {
+            "$ref" : "#/components/schemas/ConditionCode"
           },
-          "defaultNight" : {
+          "muscleGroup" : {
+            "$ref" : "#/components/schemas/MuscleGroup"
+          },
+          "still" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "condition" ],
+        "type" : "object"
+      },
+      "CheckinResponse" : {
+        "properties" : {
+          "day" : {
             "format" : "date",
             "type" : "string"
           },
-          "defaultNightResult" : {
-            "$ref" : "#/components/schemas/NightResult"
-          },
-          "focus" : {
-            "$ref" : "#/components/schemas/FocusResponse"
-          },
-          "hp" : {
+          "fatigue" : {
             "format" : "int32",
             "type" : "integer"
           },
-          "level" : {
+          "sleepQuality" : {
             "format" : "int32",
             "type" : "integer"
           },
-          "openNights" : {
-            "items" : {
-              "$ref" : "#/components/schemas/OpenNightResponse"
-            },
-            "type" : "array"
-          },
-          "rulesVersion" : {
+          "soreness" : {
             "format" : "int32",
             "type" : "integer"
           },
-          "week" : {
-            "$ref" : "#/components/schemas/WeekResponse"
+          "stress" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "type" : "object"
+      },
+      "CompanionResponse" : {
+        "properties" : {
+          "animal" : {
+            "type" : "string"
           },
-          "xp" : {
+          "mood" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "ConditionCode" : {
+        "enum" : [ "DOR_MUSCULAR", "PRIVADO_DE_SONO", "SOBRECARREGADO", "DESCANSADO" ],
+        "type" : "string"
+      },
+      "ConditionKind" : {
+        "enum" : [ "BUFF", "DEBUFF" ],
+        "type" : "string"
+      },
+      "ConditionResponse" : {
+        "properties" : {
+          "code" : {
+            "$ref" : "#/components/schemas/ConditionCode"
+          },
+          "effect" : {
+            "type" : "string"
+          },
+          "endsOn" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "exit" : {
+            "type" : "string"
+          },
+          "kind" : {
+            "$ref" : "#/components/schemas/ConditionKind"
+          },
+          "muscleGroup" : {
+            "$ref" : "#/components/schemas/MuscleGroup"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "origin" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "DayNightResponse" : {
+        "properties" : {
+          "good" : {
+            "type" : "boolean"
+          },
+          "points" : {
             "format" : "int32",
             "type" : "integer"
           },
-          "xpForNextLevel" : {
-            "format" : "int32",
-            "type" : "integer"
-          },
-          "xpIntoLevel" : {
+          "wakeDriftMinutes" : {
             "format" : "int32",
             "type" : "integer"
           }
@@ -87,6 +158,25 @@
         },
         "required" : [ "confirmation" ],
         "type" : "object"
+      },
+      "EnergiaResponse" : {
+        "properties" : {
+          "band" : {
+            "type" : "string"
+          },
+          "reason" : {
+            "type" : "string"
+          },
+          "value" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "type" : "object"
+      },
+      "Exercise" : {
+        "enum" : [ "AGACHAMENTO_LIVRE", "SUPINO_RETO_BARRA", "LEVANTAMENTO_TERRA", "DESENVOLVIMENTO_BARRA", "REMADA_CURVADA_BARRA", "SUPINO_INCLINADO_HALTERES", "SUPINO_RETO_HALTERES", "CRUCIFIXO_MAQUINA", "PUXADA_FRONTAL", "REMADA_BAIXA", "REMADA_UNILATERAL_HALTER", "BARRA_FIXA", "ELEVACAO_LATERAL", "DESENVOLVIMENTO_HALTERES", "ROSCA_DIRETA", "ROSCA_ALTERNADA", "TRICEPS_CORDA", "TRICEPS_TESTA", "MERGULHO", "LEG_PRESS", "CADEIRA_EXTENSORA", "CADEIRA_FLEXORA", "MESA_FLEXORA", "STIFF", "ELEVACAO_PELVICA", "AFUNDO", "PANTURRILHA_EM_PE", "ABDOMINAL_SUPRA", "PRANCHA" ],
+        "type" : "string"
       },
       "ExportFactResponse" : {
         "properties" : {
@@ -125,16 +215,203 @@
               "$ref" : "#/components/schemas/ExportFactResponse"
             },
             "type" : "array"
+          },
+          "records" : {
+            "additionalProperties" : {
+              "items" : {
+                "additionalProperties" : { },
+                "type" : "object"
+              },
+              "type" : "array"
+            },
+            "type" : "object"
           }
         },
         "type" : "object"
       },
-      "FocusResponse" : {
+      "ForcaResponse" : {
         "properties" : {
-          "area" : {
+          "change30d" : {
+            "format" : "double",
+            "type" : "number"
+          },
+          "lifts" : {
+            "items" : {
+              "$ref" : "#/components/schemas/LiftResponse"
+            },
+            "type" : "array"
+          },
+          "nextTier" : {
             "type" : "string"
           },
+          "overall" : {
+            "format" : "double",
+            "type" : "number"
+          },
+          "progressPercent" : {
+            "format" : "double",
+            "type" : "number"
+          },
+          "tier" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "GymEquipmentResponse" : {
+        "properties" : {
+          "baseKg" : {
+            "format" : "double",
+            "type" : "number"
+          },
+          "exercise" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "GymResponse" : {
+        "properties" : {
+          "equipment" : {
+            "items" : {
+              "$ref" : "#/components/schemas/GymEquipmentResponse"
+            },
+            "type" : "array"
+          },
+          "name" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "HabitResponse" : {
+        "properties" : {
+          "done" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "folgaEarned" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "folgaUsed" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "folgas" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "good" : {
+            "type" : "boolean"
+          },
           "habit" : {
+            "type" : "string"
+          },
+          "label" : {
+            "type" : "string"
+          },
+          "target" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "type" : "object"
+      },
+      "HomeResponse" : {
+        "properties" : {
+          "achievements" : {
+            "items" : {
+              "$ref" : "#/components/schemas/AchievementResponse"
+            },
+            "type" : "array"
+          },
+          "companion" : {
+            "$ref" : "#/components/schemas/CompanionResponse"
+          },
+          "conditions" : {
+            "items" : {
+              "$ref" : "#/components/schemas/ConditionResponse"
+            },
+            "type" : "array"
+          },
+          "energia" : {
+            "$ref" : "#/components/schemas/EnergiaResponse"
+          },
+          "estresse" : {
+            "$ref" : "#/components/schemas/ValueResponse"
+          },
+          "fadiga" : {
+            "$ref" : "#/components/schemas/ValueResponse"
+          },
+          "habits" : {
+            "items" : {
+              "$ref" : "#/components/schemas/HabitResponse"
+            },
+            "type" : "array"
+          },
+          "notice" : {
+            "type" : "string"
+          },
+          "rulesVersion" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "saude" : {
+            "$ref" : "#/components/schemas/ValueResponse"
+          },
+          "stillQuestions" : {
+            "items" : {
+              "$ref" : "#/components/schemas/StillQuestionResponse"
+            },
+            "type" : "array"
+          },
+          "today" : {
+            "$ref" : "#/components/schemas/TodayResponse"
+          }
+        },
+        "type" : "object"
+      },
+      "KnowledgeArea" : {
+        "enum" : [ "FILOSOFIA", "HISTORIA", "CIENCIA", "TECNOLOGIA", "PSICOLOGIA", "ECONOMIA_NEGOCIOS", "SAUDE", "ARTE", "LITERATURA", "ESPIRITUALIDADE", "POLITICA_SOCIEDADE", "OUTRA" ],
+        "type" : "string"
+      },
+      "LegacyNightResponse" : {
+        "properties" : {
+          "result" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "LiftResponse" : {
+        "properties" : {
+          "e1rm" : {
+            "format" : "double",
+            "type" : "number"
+          },
+          "exercise" : {
+            "$ref" : "#/components/schemas/Exercise"
+          },
+          "lastSetOn" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "nextTier" : {
+            "type" : "string"
+          },
+          "progressPercent" : {
+            "format" : "double",
+            "type" : "number"
+          },
+          "ratio" : {
+            "format" : "double",
+            "type" : "number"
+          },
+          "tier" : {
             "type" : "string"
           }
         },
@@ -156,6 +433,25 @@
         "required" : [ "email", "password" ],
         "type" : "object"
       },
+      "MilestoneResponse" : {
+        "properties" : {
+          "goodWeeks" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "habit" : {
+            "type" : "string"
+          },
+          "label" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "MuscleGroup" : {
+        "enum" : [ "PEITO", "COSTAS", "OMBROS", "BICEPS", "TRICEPS", "QUADRICEPS", "POSTERIORES", "GLUTEOS", "PANTURRILHAS", "ABDOMEN" ],
+        "type" : "string"
+      },
       "NightResult" : {
         "enum" : [ "FIZ", "FALHEI", "FOLGA", "REMOVIDA" ],
         "type" : "string"
@@ -164,24 +460,127 @@
         "enum" : [ "MCP", "PWA" ],
         "type" : "string"
       },
-      "NightState" : {
-        "enum" : [ "FIZ", "FALHEI", "FOLGA", "SEM_REGISTRO" ],
-        "type" : "string"
-      },
-      "OpenNightResponse" : {
+      "ProfileResponse" : {
         "properties" : {
-          "deadline" : {
-            "format" : "date-time",
-            "type" : "string"
-          },
-          "night" : {
+          "birthDate" : {
             "format" : "date",
             "type" : "string"
+          },
+          "companion" : {
+            "type" : "string"
+          },
+          "sex" : {
+            "$ref" : "#/components/schemas/Sex"
           }
         },
         "type" : "object"
       },
-      "RecordNightRequest" : {
+      "ProgressPointResponse" : {
+        "properties" : {
+          "day" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "e1rm" : {
+            "format" : "double",
+            "type" : "number"
+          }
+        },
+        "type" : "object"
+      },
+      "ProgressionResponse" : {
+        "properties" : {
+          "exercise" : {
+            "$ref" : "#/components/schemas/Exercise"
+          },
+          "gym" : {
+            "type" : "string"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "points" : {
+            "items" : {
+              "$ref" : "#/components/schemas/ProgressPointResponse"
+            },
+            "type" : "array"
+          }
+        },
+        "type" : "object"
+      },
+      "RecordCheckinRequest" : {
+        "properties" : {
+          "answers" : {
+            "items" : {
+              "$ref" : "#/components/schemas/CheckinAnswerRequest"
+            },
+            "maxItems" : 10,
+            "minItems" : 0,
+            "type" : "array"
+          },
+          "day" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "fatigue" : {
+            "format" : "int32",
+            "maximum" : 7,
+            "minimum" : 1,
+            "type" : "integer"
+          },
+          "idempotencyKey" : {
+            "maxLength" : 64,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "sleepQuality" : {
+            "format" : "int32",
+            "maximum" : 7,
+            "minimum" : 1,
+            "type" : "integer"
+          },
+          "soreness" : {
+            "format" : "int32",
+            "maximum" : 7,
+            "minimum" : 1,
+            "type" : "integer"
+          },
+          "stress" : {
+            "format" : "int32",
+            "maximum" : 7,
+            "minimum" : 1,
+            "type" : "integer"
+          }
+        },
+        "type" : "object"
+      },
+      "RecordKind" : {
+        "enum" : [ "E1RM", "GOOD_NIGHT_RUN", "PAGES_IN_A_DAY" ],
+        "type" : "string"
+      },
+      "RecordResponse" : {
+        "properties" : {
+          "date" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "kind" : {
+            "$ref" : "#/components/schemas/RecordKind"
+          },
+          "label" : {
+            "type" : "string"
+          },
+          "unit" : {
+            "type" : "string"
+          },
+          "value" : {
+            "format" : "double",
+            "type" : "number"
+          }
+        },
+        "type" : "object"
+      },
+      "RecordSleepRequest" : {
         "properties" : {
           "idempotencyKey" : {
             "maxLength" : 64,
@@ -192,63 +591,554 @@
             "format" : "date",
             "type" : "string"
           },
-          "result" : {
-            "$ref" : "#/components/schemas/NightResult"
+          "slept" : {
+            "format" : "time-local",
+            "type" : "string"
+          },
+          "wakeFeeling" : {
+            "format" : "int32",
+            "maximum" : 5,
+            "minimum" : 1,
+            "type" : "integer"
+          },
+          "woke" : {
+            "format" : "time-local",
+            "type" : "string"
           }
         },
-        "required" : [ "result" ],
+        "required" : [ "slept", "woke" ],
         "type" : "object"
       },
-      "RecordNightResponse" : {
+      "ResistenciaResponse" : {
         "properties" : {
-          "character" : {
-            "$ref" : "#/components/schemas/CharacterResponse"
+          "change30d" : {
+            "format" : "double",
+            "type" : "number"
           },
-          "night" : {
+          "measuredOn" : {
             "format" : "date",
             "type" : "string"
           },
-          "result" : {
-            "$ref" : "#/components/schemas/NightResult"
+          "nextTier" : {
+            "type" : "string"
           },
-          "xpGained" : {
+          "progressPercent" : {
+            "format" : "double",
+            "type" : "number"
+          },
+          "source" : {
+            "type" : "string"
+          },
+          "stale" : {
+            "type" : "boolean"
+          },
+          "tier" : {
+            "type" : "string"
+          },
+          "vo2max" : {
+            "format" : "double",
+            "type" : "number"
+          }
+        },
+        "type" : "object"
+      },
+      "RoutineItemResponse" : {
+        "properties" : {
+          "exercise" : {
+            "type" : "string"
+          },
+          "targetReps" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "targetSets" : {
             "format" : "int32",
             "type" : "integer"
           }
         },
         "type" : "object"
       },
-      "WeekNightResponse" : {
+      "RoutineResponse" : {
         "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "items" : {
+            "items" : {
+              "$ref" : "#/components/schemas/RoutineItemResponse"
+            },
+            "type" : "array"
+          },
+          "name" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "SabediriaResponse" : {
+        "properties" : {
+          "booksFinished" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "byArea" : {
+            "items" : {
+              "$ref" : "#/components/schemas/AreaPagesResponse"
+            },
+            "type" : "array"
+          },
+          "totalPages" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "type" : "object"
+      },
+      "SeriesResponse" : {
+        "properties" : {
+          "forca" : {
+            "items" : {
+              "format" : "double",
+              "type" : "number"
+            },
+            "type" : "array"
+          },
+          "months" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "resistencia" : {
+            "items" : {
+              "format" : "double",
+              "type" : "number"
+            },
+            "type" : "array"
+          },
+          "vigor" : {
+            "items" : {
+              "format" : "double",
+              "type" : "number"
+            },
+            "type" : "array"
+          }
+        },
+        "type" : "object"
+      },
+      "Sex" : {
+        "enum" : [ "M", "F" ],
+        "type" : "string"
+      },
+      "SheetProfileResponse" : {
+        "properties" : {
+          "age" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "animal" : {
+            "type" : "string"
+          },
+          "bodyweight" : {
+            "format" : "double",
+            "type" : "number"
+          },
+          "sex" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "SheetResponse" : {
+        "properties" : {
+          "forca" : {
+            "$ref" : "#/components/schemas/ForcaResponse"
+          },
+          "profile" : {
+            "$ref" : "#/components/schemas/SheetProfileResponse"
+          },
+          "profileMissing" : {
+            "type" : "boolean"
+          },
+          "records" : {
+            "items" : {
+              "$ref" : "#/components/schemas/RecordResponse"
+            },
+            "type" : "array"
+          },
+          "resistencia" : {
+            "$ref" : "#/components/schemas/ResistenciaResponse"
+          },
+          "rulesVersion" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "sabedoria" : {
+            "$ref" : "#/components/schemas/SabediriaResponse"
+          },
+          "series" : {
+            "$ref" : "#/components/schemas/SeriesResponse"
+          },
+          "vigor" : {
+            "$ref" : "#/components/schemas/VigorResponse"
+          }
+        },
+        "type" : "object"
+      },
+      "SleepPointsResponse" : {
+        "properties" : {
+          "duration" : {
+            "type" : "boolean"
+          },
+          "regularity" : {
+            "type" : "boolean"
+          },
+          "timing" : {
+            "type" : "boolean"
+          },
+          "total" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "type" : "object"
+      },
+      "SleepRecordedResponse" : {
+        "properties" : {
+          "durationMinutes" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "good" : {
+            "type" : "boolean"
+          },
           "night" : {
             "format" : "date",
             "type" : "string"
           },
-          "state" : {
-            "$ref" : "#/components/schemas/NightState"
+          "points" : {
+            "$ref" : "#/components/schemas/SleepPointsResponse"
+          },
+          "regularityNote" : {
+            "type" : "string"
+          },
+          "sri" : {
+            "format" : "double",
+            "type" : "number"
+          },
+          "wakeDriftMinutes" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "type" : "object"
+      },
+      "StillQuestionResponse" : {
+        "properties" : {
+          "condition" : {
+            "$ref" : "#/components/schemas/ConditionCode"
+          },
+          "muscleGroup" : {
+            "$ref" : "#/components/schemas/MuscleGroup"
+          },
+          "text" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "TodayNightResponse" : {
+        "properties" : {
+          "good" : {
+            "type" : "boolean"
+          },
+          "night" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "points" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "type" : "object"
+      },
+      "TodayResponse" : {
+        "properties" : {
+          "checkin" : {
+            "type" : "boolean"
+          },
+          "night" : {
+            "$ref" : "#/components/schemas/TodayNightResponse"
+          },
+          "pages" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "workouts" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "type" : "object"
+      },
+      "TrainingResponse" : {
+        "properties" : {
+          "gyms" : {
+            "items" : {
+              "$ref" : "#/components/schemas/GymResponse"
+            },
+            "type" : "array"
+          },
+          "progression" : {
+            "items" : {
+              "$ref" : "#/components/schemas/ProgressionResponse"
+            },
+            "type" : "array"
+          },
+          "routines" : {
+            "items" : {
+              "$ref" : "#/components/schemas/RoutineResponse"
+            },
+            "type" : "array"
+          },
+          "rulesVersion" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "sessions" : {
+            "items" : {
+              "$ref" : "#/components/schemas/TrainingSessionResponse"
+            },
+            "type" : "array"
+          }
+        },
+        "type" : "object"
+      },
+      "TrainingSessionResponse" : {
+        "properties" : {
+          "day" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "effort" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "gym" : {
+            "type" : "string"
+          },
+          "load" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "minutes" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "rendimentoPercent" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "routine" : {
+            "type" : "string"
+          },
+          "sessionKey" : {
+            "type" : "string"
+          },
+          "sets" : {
+            "items" : {
+              "$ref" : "#/components/schemas/WorkoutSetResponse"
+            },
+            "type" : "array"
+          }
+        },
+        "type" : "object"
+      },
+      "UpdateCompanionRequest" : {
+        "properties" : {
+          "companion" : {
+            "maxLength" : 3,
+            "minLength" : 0,
+            "pattern" : "cat|dog",
+            "type" : "string"
+          }
+        },
+        "required" : [ "companion" ],
+        "type" : "object"
+      },
+      "ValueResponse" : {
+        "properties" : {
+          "value" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "type" : "object"
+      },
+      "VigorResponse" : {
+        "properties" : {
+          "change30d" : {
+            "format" : "double",
+            "type" : "number"
+          },
+          "nextTier" : {
+            "type" : "string"
+          },
+          "nights" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "progressPercent" : {
+            "format" : "double",
+            "type" : "number"
+          },
+          "tier" : {
+            "type" : "string"
+          },
+          "value" : {
+            "format" : "double",
+            "type" : "number"
+          }
+        },
+        "type" : "object"
+      },
+      "WeekDayResponse" : {
+        "properties" : {
+          "checkin" : {
+            "type" : "boolean"
+          },
+          "date" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "folgas" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "legacy" : {
+            "$ref" : "#/components/schemas/LegacyNightResponse"
+          },
+          "night" : {
+            "$ref" : "#/components/schemas/DayNightResponse"
+          },
+          "pages" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "plannedRoutine" : {
+            "type" : "string"
+          },
+          "wakeTarget" : {
+            "type" : "string"
+          },
+          "workouts" : {
+            "format" : "int32",
+            "type" : "integer"
           }
         },
         "type" : "object"
       },
       "WeekResponse" : {
         "properties" : {
-          "done" : {
-            "format" : "int32",
-            "type" : "integer"
-          },
-          "goal" : {
-            "format" : "int32",
-            "type" : "integer"
-          },
-          "nights" : {
+          "days" : {
             "items" : {
-              "$ref" : "#/components/schemas/WeekNightResponse"
+              "$ref" : "#/components/schemas/WeekDayResponse"
             },
             "type" : "array"
+          },
+          "habits" : {
+            "items" : {
+              "$ref" : "#/components/schemas/HabitResponse"
+            },
+            "type" : "array"
+          },
+          "isSunday" : {
+            "type" : "boolean"
+          },
+          "rulesVersion" : {
+            "format" : "int32",
+            "type" : "integer"
           },
           "start" : {
             "format" : "date",
             "type" : "string"
+          },
+          "suggestions" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "summary" : {
+            "$ref" : "#/components/schemas/WeekSummaryResponse"
+          },
+          "sundayNote" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "WeekSummaryResponse" : {
+        "properties" : {
+          "closed" : {
+            "type" : "boolean"
+          },
+          "habits" : {
+            "items" : {
+              "$ref" : "#/components/schemas/HabitResponse"
+            },
+            "type" : "array"
+          },
+          "milestones" : {
+            "items" : {
+              "$ref" : "#/components/schemas/MilestoneResponse"
+            },
+            "type" : "array"
+          },
+          "records" : {
+            "items" : {
+              "$ref" : "#/components/schemas/RecordResponse"
+            },
+            "type" : "array"
+          },
+          "saudeChange" : {
+            "format" : "double",
+            "type" : "number"
+          },
+          "weekStart" : {
+            "format" : "date",
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "WorkoutSetResponse" : {
+        "properties" : {
+          "addedKg" : {
+            "format" : "double",
+            "type" : "number"
+          },
+          "baseKg" : {
+            "format" : "double",
+            "type" : "number"
+          },
+          "exercise" : {
+            "type" : "string"
+          },
+          "reps" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "sets" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "totalKg" : {
+            "format" : "double",
+            "type" : "number"
           }
         },
         "type" : "object"
@@ -356,9 +1246,9 @@
         "tags" : [ "Account sessions" ]
       }
     },
-    "/api/daruma/character" : {
-      "get" : {
-        "operationId" : "getCharacter",
+    "/api/daruma/checkin" : {
+      "post" : {
+        "operationId" : "recordCheckin",
         "parameters" : [ {
           "in" : "header",
           "name" : "Time-Zone",
@@ -367,20 +1257,30 @@
             "type" : "string"
           }
         } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/RecordCheckinRequest"
+              }
+            }
+          },
+          "required" : true
+        },
         "responses" : {
           "200" : {
             "content" : {
               "application/json" : {
                 "schema" : {
-                  "$ref" : "#/components/schemas/CharacterResponse"
+                  "$ref" : "#/components/schemas/CheckinResponse"
                 }
               }
             },
             "description" : "OK"
           }
         },
-        "summary" : "Reads the character and the current week",
-        "tags" : [ "Character" ]
+        "summary" : "Records the morning check-in for the game day; a later one the same day supersedes it",
+        "tags" : [ "Check-in" ]
       }
     },
     "/api/daruma/data" : {
@@ -424,9 +1324,36 @@
         "tags" : [ "Account" ]
       }
     },
-    "/api/daruma/nights" : {
-      "post" : {
-        "operationId" : "recordNight",
+    "/api/daruma/home" : {
+      "get" : {
+        "operationId" : "getHome",
+        "parameters" : [ {
+          "in" : "header",
+          "name" : "Time-Zone",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/HomeResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Reads Início: the companion, status, conditions, today and the habits' week",
+        "tags" : [ "Character" ]
+      }
+    },
+    "/api/daruma/profile/companion" : {
+      "put" : {
+        "operationId" : "chooseCompanion",
         "parameters" : [ {
           "in" : "header",
           "name" : "Time-Zone",
@@ -439,7 +1366,7 @@
           "content" : {
             "application/json" : {
               "schema" : {
-                "$ref" : "#/components/schemas/RecordNightRequest"
+                "$ref" : "#/components/schemas/UpdateCompanionRequest"
               }
             }
           },
@@ -450,15 +1377,141 @@
             "content" : {
               "application/json" : {
                 "schema" : {
-                  "$ref" : "#/components/schemas/RecordNightResponse"
+                  "$ref" : "#/components/schemas/ProfileResponse"
                 }
               }
             },
             "description" : "OK"
           }
         },
-        "summary" : "Records a night (or corrects it) and answers the XP earned and the character",
-        "tags" : [ "Nights" ]
+        "summary" : "Chooses the companion: cat or dog",
+        "tags" : [ "Profile" ]
+      }
+    },
+    "/api/daruma/sheet" : {
+      "get" : {
+        "operationId" : "getSheet",
+        "parameters" : [ {
+          "in" : "header",
+          "name" : "Time-Zone",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SheetResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Reads Ficha: the attributes with tier and progress, the records and the 12-month series",
+        "tags" : [ "Character" ]
+      }
+    },
+    "/api/daruma/sleep" : {
+      "post" : {
+        "operationId" : "recordSleep",
+        "parameters" : [ {
+          "in" : "header",
+          "name" : "Time-Zone",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/RecordSleepRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SleepRecordedResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Records a night (or corrects it) and answers its points",
+        "tags" : [ "Sleep" ]
+      }
+    },
+    "/api/daruma/training" : {
+      "get" : {
+        "operationId" : "getTraining",
+        "parameters" : [ {
+          "in" : "header",
+          "name" : "Time-Zone",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TrainingResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Reads Treino: gyms, routines, the last sessions with rendimento and the progression",
+        "tags" : [ "Training" ]
+      }
+    },
+    "/api/daruma/week" : {
+      "get" : {
+        "operationId" : "getWeek",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "start",
+          "required" : false,
+          "schema" : {
+            "format" : "date",
+            "type" : "string"
+          }
+        }, {
+          "in" : "header",
+          "name" : "Time-Zone",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/WeekResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Reads Semana: the agenda, the habits against their targets, suggestions and the summary",
+        "tags" : [ "Character" ]
       }
     }
   },

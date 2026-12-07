@@ -1,37 +1,104 @@
 package com.lcs.daruma.mcp.tool;
 
-import com.lcs.daruma.mcp.response.McpCharacterResponse;
+import com.lcs.daruma.character.response.HomeResponse;
+import com.lcs.daruma.character.response.SheetResponse;
+import com.lcs.daruma.character.response.WeekResponse;
+import com.lcs.daruma.character.service.CharacterService;
+import com.lcs.daruma.mcp.response.McpNarratedResponse;
 import com.lcs.daruma.mcp.service.DarumaToolRunner;
-import com.lcs.daruma.score.response.CharacterResponse;
-import com.lcs.daruma.score.service.ScoreService;
+import com.lcs.daruma.training.response.CatalogResponse;
+import com.lcs.daruma.training.response.TrainingResponse;
+import com.lcs.daruma.training.service.TrainingReadService;
 import java.util.List;
 import org.springframework.stereotype.Component;
 
-/** {@code ver_personagem}: the character and the week, read-only. */
+/** The read tools of the character: {@code ver_personagem}, {@code ver_ficha}, {@code ver_semana}, {@code ver_treino} and {@code ver_catalogo}, each with a narration. */
 @Component
 public class DarumaCharacterTools implements DarumaToolSet {
 
-    private final DarumaToolRunner runner;
-    private final ScoreService scoreService;
+    private static final String WEEK_SCHEMA = "{\"type\":\"object\",\"properties\":{\"semana\":{\"type\":\"string\","
+            + "\"format\":\"date\",\"description\":\"Qualquer dia da semana desejada, AAAA-MM-DD. Sem ele vale a "
+            + "semana de hoje.\"}},\"additionalProperties\":false}";
 
-    public DarumaCharacterTools(DarumaToolRunner runner, ScoreService scoreService) {
+    private final DarumaToolRunner runner;
+    private final CharacterService characterService;
+    private final TrainingReadService trainingReadService;
+
+    public DarumaCharacterTools(
+            DarumaToolRunner runner, CharacterService characterService, TrainingReadService trainingReadService) {
         this.runner = runner;
-        this.scoreService = scoreService;
+        this.characterService = characterService;
+        this.trainingReadService = trainingReadService;
     }
 
     @Override
     public List<DarumaTool> tools() {
-        return List.of(new DarumaTool(
-                "ver_personagem",
-                DarumaTool.READ,
-                "Ver personagem",
-                "Mostra o personagem do Daruma: nível, XP, HP, a semana (as sete noites e o progresso N/5) e as noites "
-                        + "ainda sem registro com o prazo para registrá-las.",
-                true,
-                DarumaTool.NO_ARGUMENTS,
-                arguments -> runner.run("ver_personagem", player -> {
-                    CharacterResponse character = scoreService.character(player, null);
-                    return new McpCharacterResponse(character, DarumaNarration.character(character));
-                })));
+        return List.of(
+                new DarumaTool(
+                        "ver_personagem",
+                        DarumaTool.READ,
+                        "Ver personagem",
+                        "Mostra o personagem do Daruma hoje: o companheiro e seu humor, Energia e Saúde, Fadiga e "
+                                + "Estresse quando aparecem, as condições ativas com o jeito de sair delas, as "
+                                + "perguntas do dia e o progresso de cada hábito na semana.",
+                        true,
+                        DarumaTool.NO_ARGUMENTS,
+                        arguments -> runner.run("ver_personagem", player -> {
+                            HomeResponse home = characterService.home(player, null);
+                            return new McpNarratedResponse<>(home, DarumaNarration.home(home));
+                        })),
+                new DarumaTool(
+                        "ver_ficha",
+                        DarumaTool.READ,
+                        "Ver ficha",
+                        "Mostra a ficha: Vigor, Força, Resistência e Sabedoria, cada um com nível, progresso até o "
+                                + "próximo e variação em 30 dias, os recordes e a série de 12 meses. Sem peso, "
+                                + "nascimento ou sexo a Força mostra só o 1RM estimado, sem nível.",
+                        true,
+                        DarumaTool.NO_ARGUMENTS,
+                        arguments -> runner.run("ver_ficha", player -> {
+                            SheetResponse sheet = characterService.sheet(player, null);
+                            return new McpNarratedResponse<>(sheet, DarumaNarration.sheet(sheet));
+                        })),
+                new DarumaTool(
+                        "ver_semana",
+                        DarumaTool.READ,
+                        "Ver semana",
+                        "Mostra uma semana: os sete dias (rotina planejada, horário de acordar da meta, noite, "
+                                + "check-in, treinos, páginas e folgas), cada hábito contra a meta, as sugestões e o "
+                                + "resumo da semana passada (no domingo, o da semana que termina). Sem 'semana' vale "
+                                + "a semana de hoje.",
+                        true,
+                        WEEK_SCHEMA,
+                        arguments -> runner.run("ver_semana", player -> {
+                            WeekResponse week =
+                                    characterService.week(player, null, DarumaToolArguments.date(arguments, "semana"));
+                            return new McpNarratedResponse<>(week, DarumaNarration.week(week));
+                        })),
+                new DarumaTool(
+                        "ver_treino",
+                        DarumaTool.READ,
+                        "Ver treino",
+                        "Mostra o Treino: as academias com o peso base de cada equipamento, as rotinas com seus "
+                                + "exercícios, as últimas 20 sessões (carga, esforço, rendimento e séries) e a "
+                                + "progressão de cada exercício na mesma academia.",
+                        true,
+                        DarumaTool.NO_ARGUMENTS,
+                        arguments -> runner.run("ver_treino", player -> {
+                            TrainingResponse training = trainingReadService.training(player, null);
+                            return new McpNarratedResponse<>(training, DarumaNarration.training(training));
+                        })),
+                new DarumaTool(
+                        "ver_catalogo",
+                        DarumaTool.READ,
+                        "Ver catálogo",
+                        "Lista o que pode ser citado: todos os exercícios com grupo muscular e equipamento, os "
+                                + "quatro levantamentos da régua de Força e as áreas do conhecimento dos livros.",
+                        true,
+                        DarumaTool.NO_ARGUMENTS,
+                        arguments -> runner.run("ver_catalogo", player -> {
+                            CatalogResponse catalog = CatalogResponse.of();
+                            return new McpNarratedResponse<>(catalog, DarumaNarration.catalog(catalog));
+                        })));
     }
 }

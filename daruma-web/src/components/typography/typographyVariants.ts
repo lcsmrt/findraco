@@ -1,19 +1,23 @@
 import { cva } from "class-variance-authority";
 
-/** One scale of roles: a variant names what the text is for, never a screen. */
+/**
+ * One scale of roles: a variant names what the text is for, never a screen. Titles and numbers use the
+ * pixel font, running text the rounded one.
+ */
 export const typographyVariants = cva("", {
   variants: {
     variant: {
-      display: "text-5xl font-semibold tracking-tight",
-      headline: "text-2xl font-semibold",
-      title: "text-lg font-semibold",
-      label: "text-sm font-medium",
+      display: "font-pixel text-5xl font-normal tracking-tight",
+      headline: "font-pixel text-2xl font-bold",
+      title: "font-pixel text-lg font-bold",
+      label: "text-sm font-bold",
+      tab: "font-pixel text-sm font-normal",
       body: "text-base font-normal",
       secondary: "text-sm font-normal text-muted-foreground",
       caption: "text-xs font-normal text-muted-foreground",
     },
     numeric: {
-      true: "tabular-nums",
+      true: "font-pixel tabular-nums",
       false: "",
     },
   },

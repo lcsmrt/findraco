@@ -1,6 +1,7 @@
 package com.lcs.daruma.account.service;
 
 import com.lcs.daruma.account.exception.DarumaAccountExceptions;
+import com.lcs.daruma.account.repository.AccountExportRepository;
 import com.lcs.daruma.account.request.DeleteDataRequest;
 import com.lcs.daruma.account.response.ExportFactResponse;
 import com.lcs.daruma.account.response.ExportResponse;
@@ -10,6 +11,7 @@ import com.lcs.daruma.night.service.PlayerService;
 import com.lcs.daruma.shared.config.DarumaTransactional;
 import com.lcs.daruma.shared.security.PlayerRef;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import org.springframework.stereotype.Service;
 
@@ -21,22 +23,26 @@ public class DarumaAccountService {
 
     private final PlayerService players;
     private final NightFactService facts;
+    private final AccountExportRepository exports;
 
-    public DarumaAccountService(PlayerService players, NightFactService facts) {
+    public DarumaAccountService(PlayerService players, NightFactService facts, AccountExportRepository exports) {
         this.players = players;
         this.facts = facts;
+        this.exports = exports;
     }
 
-    /** Every fact of the player; a player nobody wrote for yet exports nothing. */
+    /** Every fact and configuration row of the player; a player nobody wrote for yet exports nothing. */
     @DarumaTransactional(readOnly = true)
     public ExportResponse export(PlayerRef ref) {
         Optional<Player> player = players.find(ref);
         if (player.isEmpty()) {
-            return new ExportResponse(List.of());
+            return new ExportResponse(List.of(), Map.of());
         }
-        return new ExportResponse(facts.storedFactsOf(player.get().id()).stream()
-                .map(ExportFactResponse::from)
-                .toList());
+        return new ExportResponse(
+                facts.storedFactsOf(player.get().id()).stream()
+                        .map(ExportFactResponse::from)
+                        .toList(),
+                exports.rowsOf(player.get().id()));
     }
 
     /**
