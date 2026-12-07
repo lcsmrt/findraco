@@ -8,6 +8,9 @@ import com.lcs.daruma.profile.response.WeightResponse;
 import com.lcs.daruma.score.response.CharacterResponse;
 import com.lcs.daruma.score.response.OpenNightResponse;
 import com.lcs.daruma.sleep.response.SleepRecordedResponse;
+import com.lcs.daruma.training.response.GymResponse;
+import com.lcs.daruma.training.response.RoutineResponse;
+import com.lcs.daruma.training.response.WeekPlanResponse;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
@@ -78,6 +81,35 @@ public final class DarumaNarration {
         return "Check-in de " + dayAndMonth(checkin.day()) + " registrado: sono " + checkin.sleepQuality()
                 + ", estresse " + checkin.stress() + ", fadiga " + checkin.fatigue() + ", dor " + checkin.soreness()
                 + " (1 é muito bem, 7 é péssimo).";
+    }
+
+    /** A gym stored with its base weights. */
+    public static String gym(GymResponse gym) {
+        String equipment = gym.equipment().isEmpty()
+                ? "sem equipamentos"
+                : gym.equipment().stream()
+                        .map(item -> item.exercise() + " " + decimal(item.baseKg()) + " kg")
+                        .collect(Collectors.joining(", "));
+        return "Academia " + gym.name() + " salva: " + equipment + ".";
+    }
+
+    /** A routine stored. */
+    public static String routine(RoutineResponse routine) {
+        return "Rotina " + routine.code() + " (" + routine.name() + ") salva: "
+                + routine.items().stream()
+                        .map(item -> item.exercise() + " " + item.targetSets() + "x" + item.targetReps())
+                        .collect(Collectors.joining(", "))
+                + ".";
+    }
+
+    /** The days a plan call named. */
+    public static String weekPlan(WeekPlanResponse plan) {
+        return "Plano salvo: "
+                + plan.days().stream()
+                        .map(day -> DAYS.get(day.day().getDayOfWeek()) + " " + dayAndMonth(day.day()) + " "
+                                + (day.routine() == null ? "sem rotina" : "rotina " + day.routine()))
+                        .collect(Collectors.joining(", "))
+                + ".";
     }
 
     /** The profile as stored. */

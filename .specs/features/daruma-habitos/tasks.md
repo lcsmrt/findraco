@@ -337,8 +337,8 @@ T21 → T22 → T23 → T24 → T25 → T26 → T27 → T28
 
 **Done when**:
 
-- [ ] `TrainingConfigIT`: C21, C22, C23, C30
-- [ ] Gate check passes
+- [x] `TrainingConfigIT`: C21, C22, C23, C30
+- [x] Gate check passes
 
 **Tests**: integration
 **Gate**: quick
