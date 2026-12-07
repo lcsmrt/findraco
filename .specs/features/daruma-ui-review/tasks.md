@@ -159,9 +159,9 @@ T29
 
 **Done when**:
 
-- [ ] C3, C4, C5, C6 tests green
-- [ ] No `font-pixel` class outside the typography folder and `index.css`
-- [ ] Gate check passes: quick
+- [x] C3, C4, C5, C6 tests green
+- [x] No `font-pixel` class outside the typography folder and `index.css`
+- [x] Gate check passes: quick
 
 **Tests**: unit
 **Gate**: quick
