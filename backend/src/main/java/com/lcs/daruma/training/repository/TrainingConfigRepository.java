@@ -1,9 +1,15 @@
 package com.lcs.daruma.training.repository;
 
 import com.lcs.daruma.training.model.Exercise;
+import com.lcs.daruma.training.response.GymEquipmentResponse;
+import com.lcs.daruma.training.response.GymResponse;
+import com.lcs.daruma.training.response.RoutineItemResponse;
+import com.lcs.daruma.training.response.RoutineResponse;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -117,5 +123,55 @@ public class TrainingConfigRepository {
                 .query((rs, row) -> plans.put(rs.getObject("day", LocalDate.class), rs.getString("routine_code")))
                 .list();
         return plans;
+    }
+
+    /** The gyms with their base weights, by name. */
+    public List<GymResponse> gyms(long playerId) {
+        Map<String, List<GymEquipmentResponse>> byGym = new LinkedHashMap<>();
+        jdbc.sql("SELECT g.name, e.exercise, e.base_kg FROM gyms g LEFT JOIN gym_equipment e ON e.gym_id = g.id "
+                        + "WHERE g.player_id = :player ORDER BY lower(g.name), e.exercise")
+                .param("player", playerId)
+                .query((rs, row) -> {
+                    List<GymEquipmentResponse> equipment =
+                            byGym.computeIfAbsent(rs.getString("name"), name -> new ArrayList<>());
+                    String exercise = rs.getString("exercise");
+                    if (exercise != null) {
+                        equipment.add(new GymEquipmentResponse(
+                                Exercise.valueOf(exercise).displayName(),
+                                rs.getBigDecimal("base_kg").doubleValue()));
+                    }
+                    return exercise;
+                })
+                .list();
+        return byGym.entrySet().stream()
+                .map(gym -> new GymResponse(gym.getKey(), gym.getValue()))
+                .toList();
+    }
+
+    /** The routines with their exercises in order, by code. */
+    public List<RoutineResponse> routines(long playerId) {
+        Map<String, List<RoutineItemResponse>> items = new LinkedHashMap<>();
+        Map<String, String> names = new LinkedHashMap<>();
+        jdbc.sql("SELECT r.code, r.name, i.exercise, i.target_sets, i.target_reps FROM routines r "
+                        + "LEFT JOIN routine_items i ON i.routine_id = r.id WHERE r.player_id = :player "
+                        + "ORDER BY r.code, i.position")
+                .param("player", playerId)
+                .query((rs, row) -> {
+                    String code = rs.getString("code");
+                    names.put(code, rs.getString("name"));
+                    List<RoutineItemResponse> routine = items.computeIfAbsent(code, c -> new ArrayList<>());
+                    String exercise = rs.getString("exercise");
+                    if (exercise != null) {
+                        routine.add(new RoutineItemResponse(
+                                Exercise.valueOf(exercise).displayName(),
+                                rs.getInt("target_sets"),
+                                rs.getInt("target_reps")));
+                    }
+                    return code;
+                })
+                .list();
+        return names.entrySet().stream()
+                .map(routine -> new RoutineResponse(routine.getKey(), routine.getValue(), items.get(routine.getKey())))
+                .toList();
     }
 }

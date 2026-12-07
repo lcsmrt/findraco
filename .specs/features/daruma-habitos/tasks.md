@@ -457,10 +457,10 @@ T21 → T22 → T23 → T24 → T25 → T26 → T27 → T28
 
 **Done when**:
 
-- [ ] `TrainingReadIT`: one response test (sessions carry rendimento; progression keeps gyms apart)
-- [ ] `CharacterReadsIT#responsesCarryRulesVersionThree` over `/home`, `/sheet`, `/week` and `/training` (C93)
-- [ ] `DarumaMcpToolsIT#catalogListsExercisesGroupsRulerLiftsAndAreas` (C88)
-- [ ] Gate check passes
+- [x] `TrainingReadIT`: one response test (sessions carry rendimento; progression keeps gyms apart)
+- [x] `CharacterReadsIT#responsesCarryRulesVersionThree` over `/home`, `/sheet`, `/week` and `/training` (C93)
+- [x] `DarumaMcpToolsIT#catalogListsExercisesGroupsRulerLiftsAndAreas` (C88)
+- [x] Gate check passes
 
 **Tests**: integration
 **Gate**: quick
@@ -1011,6 +1011,7 @@ The feature's live state, written as it happens - a compaction gives no warning.
 - B3/T15: `GET /api/daruma/home` answers `HomeResponse`; `CharacterService.view(ref, zoneHeader)` returns a `CharacterView(input, state, animal, zone)` that T16-T18 map. `SleepRecordedResponse` gets no `home` (T15's Done-when does not ask for it; the PWA navigates to Início, which refetches). Enums travel by name (`condition` DOR_MUSCULAR, `muscleGroup` PEITO, `kind` BUFF), mood, band and habit as lowercase codes (`cansado`, `sem_dados`, `sleep|training|reading`). `ver_personagem` replies `McpNarratedResponse(home, narracao)`. v0 `NightFactRepository` is now `LegacyNightRepository` (read-only); folgas enter `CharacterInput` in T19 (empty until then). `raiseMaxLevel` removed; `NightClock` stays for the write paths. `AbstractDarumaIT.gameToday()` added for ITs under the real clock.
 - B3/T16: `GET /api/daruma/sheet` answers `SheetResponse` (`vigor`, `forca{overall, lifts[]}`, `resistencia`, `sabedoria{byArea: areas with pages only}`, `records[{kind, label, value, unit, date}]`, `series{months[12], vigor[12], forca[12], resistencia[12]}`, each attribute with `tier`, `nextTier`, `progressPercent`, `change30d`, null where it has no value); `ver_ficha` added to `DarumaCharacterTools`.
 - B3/T17: `GET /api/daruma/week?start=<any day>` answers `WeekResponse(rulesVersion, start (the Monday), isSunday, sundayNote?, days[7]{date, plannedRoutine?, wakeTarget? "HH:mm" (target of that weekday), night?{points, good, wakeDriftMinutes?} (the night starting that date), legacy?{result}, checkin, workouts, pages, folgas[habit codes]}, habits[], suggestions[], summary?)`. The summary is the week ending while the game day is a Sunday (`closed` false, `saudeChange` null) else the last closed week (`closed` true, `saudeChange` = what Saúde moved, 0 when clamped at 100); it is null when the player has no record up to that week. `isSunday` and `sundayNote` ("Segunda começa uma semana nova.") follow today's game day, not `start`. `WeekEngine.saudeChange(monday)` added. `ver_semana` takes `semana?` (any day).
+- B3/T18: `GET /api/daruma/training` answers `TrainingResponse(rulesVersion, gyms[{name, equipment[{exercise, baseKg}]}], routines[{code, name, items[{exercise, targetSets, targetReps}]}], sessions[{sessionKey, day, gym, routine?, minutes, effort, load, rendimentoPercent, sets[{exercise, baseKg, addedKg, totalKg, sets, reps}]}] (last 20, newest first), progression[{exercise, name, gym? (null for ruler lifts), points[{day, e1rm}]}])`. `ver_treino` and `ver_catalogo` (`CatalogResponse(exercises[{code, name, muscleGroup, muscleGroupLabel, equipment, equipmentLabel, rulerLift}], rulerLifts[], areas[{code, name}]`) are in `DarumaCharacterTools`. `DarumaMcpToolsIT` recreated (C88 here; T19 adds C84, C85, C87, C102); `DarumaMcpServerIT.DARUMA_TOOLS` lists the 17 tools now live.
 **Dispatched:** B1 (T1–T8) done; B2 (T9–T14) done; B3 (T15–T20, Sonnet) 2026-12-07
 **Walked:** none
 

@@ -248,6 +248,32 @@
         },
         "type" : "object"
       },
+      "GymEquipmentResponse" : {
+        "properties" : {
+          "baseKg" : {
+            "format" : "double",
+            "type" : "number"
+          },
+          "exercise" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "GymResponse" : {
+        "properties" : {
+          "equipment" : {
+            "items" : {
+              "$ref" : "#/components/schemas/GymEquipmentResponse"
+            },
+            "type" : "array"
+          },
+          "name" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
       "HabitResponse" : {
         "properties" : {
           "done" : {
@@ -439,6 +465,39 @@
         },
         "type" : "object"
       },
+      "ProgressPointResponse" : {
+        "properties" : {
+          "day" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "e1rm" : {
+            "format" : "double",
+            "type" : "number"
+          }
+        },
+        "type" : "object"
+      },
+      "ProgressionResponse" : {
+        "properties" : {
+          "exercise" : {
+            "$ref" : "#/components/schemas/Exercise"
+          },
+          "gym" : {
+            "type" : "string"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "points" : {
+            "items" : {
+              "$ref" : "#/components/schemas/ProgressPointResponse"
+            },
+            "type" : "array"
+          }
+        },
+        "type" : "object"
+      },
       "RecordCheckinRequest" : {
         "properties" : {
           "answers" : {
@@ -569,6 +628,39 @@
           "vo2max" : {
             "format" : "double",
             "type" : "number"
+          }
+        },
+        "type" : "object"
+      },
+      "RoutineItemResponse" : {
+        "properties" : {
+          "exercise" : {
+            "type" : "string"
+          },
+          "targetReps" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "targetSets" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "type" : "object"
+      },
+      "RoutineResponse" : {
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "items" : {
+            "items" : {
+              "$ref" : "#/components/schemas/RoutineItemResponse"
+            },
+            "type" : "array"
+          },
+          "name" : {
+            "type" : "string"
           }
         },
         "type" : "object"
@@ -780,6 +872,79 @@
         },
         "type" : "object"
       },
+      "TrainingResponse" : {
+        "properties" : {
+          "gyms" : {
+            "items" : {
+              "$ref" : "#/components/schemas/GymResponse"
+            },
+            "type" : "array"
+          },
+          "progression" : {
+            "items" : {
+              "$ref" : "#/components/schemas/ProgressionResponse"
+            },
+            "type" : "array"
+          },
+          "routines" : {
+            "items" : {
+              "$ref" : "#/components/schemas/RoutineResponse"
+            },
+            "type" : "array"
+          },
+          "rulesVersion" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "sessions" : {
+            "items" : {
+              "$ref" : "#/components/schemas/TrainingSessionResponse"
+            },
+            "type" : "array"
+          }
+        },
+        "type" : "object"
+      },
+      "TrainingSessionResponse" : {
+        "properties" : {
+          "day" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "effort" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "gym" : {
+            "type" : "string"
+          },
+          "load" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "minutes" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "rendimentoPercent" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "routine" : {
+            "type" : "string"
+          },
+          "sessionKey" : {
+            "type" : "string"
+          },
+          "sets" : {
+            "items" : {
+              "$ref" : "#/components/schemas/WorkoutSetResponse"
+            },
+            "type" : "array"
+          }
+        },
+        "type" : "object"
+      },
       "UpdateCompanionRequest" : {
         "properties" : {
           "companion" : {
@@ -936,6 +1101,34 @@
           "weekStart" : {
             "format" : "date",
             "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "WorkoutSetResponse" : {
+        "properties" : {
+          "addedKg" : {
+            "format" : "double",
+            "type" : "number"
+          },
+          "baseKg" : {
+            "format" : "double",
+            "type" : "number"
+          },
+          "exercise" : {
+            "type" : "string"
+          },
+          "reps" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "sets" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "totalKg" : {
+            "format" : "double",
+            "type" : "number"
           }
         },
         "type" : "object"
@@ -1247,6 +1440,33 @@
         },
         "summary" : "Records a night (or corrects it) and answers its points",
         "tags" : [ "Sleep" ]
+      }
+    },
+    "/api/daruma/training" : {
+      "get" : {
+        "operationId" : "getTraining",
+        "parameters" : [ {
+          "in" : "header",
+          "name" : "Time-Zone",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TrainingResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Reads Treino: gyms, routines, the last sessions with rendimento and the progression",
+        "tags" : [ "Training" ]
       }
     },
     "/api/daruma/week" : {

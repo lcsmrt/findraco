@@ -18,13 +18,17 @@ import com.lcs.daruma.profile.response.WeightResponse;
 import com.lcs.daruma.reading.response.BookResponse;
 import com.lcs.daruma.reading.response.ReadingRecordedResponse;
 import com.lcs.daruma.sleep.response.SleepRecordedResponse;
+import com.lcs.daruma.training.response.CatalogAreaResponse;
+import com.lcs.daruma.training.response.CatalogResponse;
 import com.lcs.daruma.training.response.GymResponse;
 import com.lcs.daruma.training.response.RoutineResponse;
+import com.lcs.daruma.training.response.TrainingResponse;
 import com.lcs.daruma.training.response.WeekPlanResponse;
 import com.lcs.daruma.training.response.WorkoutRecordedResponse;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -322,5 +326,49 @@ public final class DarumaNarration {
         return habits.stream()
                 .map(h -> h.label() + " " + h.done() + "/" + h.target() + (h.good() ? " (boa)" : ""))
                 .collect(Collectors.joining(", "));
+    }
+
+    /** Treino in words: the routines, the gyms and the latest sessions with their rendimento. */
+    public static String training(TrainingResponse training) {
+        List<String> parts = new ArrayList<>();
+        parts.add(
+                training.routines().isEmpty()
+                        ? "Nenhuma rotina cadastrada"
+                        : "Rotinas: "
+                                + training.routines().stream()
+                                        .map(r -> r.code() + " (" + r.name() + ")")
+                                        .collect(Collectors.joining(", ")));
+        parts.add(
+                training.gyms().isEmpty()
+                        ? "nenhuma academia cadastrada"
+                        : "academias: "
+                                + training.gyms().stream()
+                                        .map(GymResponse::name)
+                                        .collect(Collectors.joining(", ")));
+        String text = String.join("; ", parts) + ".";
+        if (training.sessions().isEmpty()) {
+            return text + " Nenhuma sessão registrada.";
+        }
+        return text + " Últimas sessões: "
+                + training.sessions().stream()
+                        .limit(5)
+                        .map(s -> dayAndMonth(s.day()) + " em " + s.gym() + ", carga " + s.load() + ", rendimento "
+                                + s.rendimentoPercent() + "%")
+                        .collect(Collectors.joining("; "))
+                + ".";
+    }
+
+    /** The catalog in words: exercises by muscle group, the ruler lifts and the areas. */
+    public static String catalog(CatalogResponse catalog) {
+        Map<String, List<String>> byGroup = new LinkedHashMap<>();
+        catalog.exercises()
+                .forEach(e -> byGroup.computeIfAbsent(e.muscleGroupLabel(), group -> new ArrayList<>())
+                        .add(e.name() + " (" + e.equipmentLabel() + ")"));
+        return "Exercícios por grupo: "
+                + byGroup.entrySet().stream()
+                        .map(group -> group.getKey() + ": " + String.join(", ", group.getValue()))
+                        .collect(Collectors.joining("; "))
+                + ". Régua de Força: " + String.join(", ", catalog.rulerLifts()) + ". Áreas do conhecimento: "
+                + catalog.areas().stream().map(CatalogAreaResponse::name).collect(Collectors.joining(", ")) + ".";
     }
 }

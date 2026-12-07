@@ -1,0 +1,9 @@
+package com.lcs.daruma.training.controller;
+
+/** The route of Treino. */
+public final class TrainingRoutes {
+
+    public static final String TRAINING = "/api/daruma/training";
+
+    private TrainingRoutes() {}
+}

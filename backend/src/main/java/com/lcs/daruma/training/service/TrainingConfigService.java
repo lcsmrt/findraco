@@ -54,6 +54,18 @@ public class TrainingConfigService {
         return config.plans(playerId);
     }
 
+    /** The player's gyms with their base weights. */
+    @DarumaTransactional(readOnly = true)
+    public List<GymResponse> gymsOf(long playerId) {
+        return config.gyms(playerId);
+    }
+
+    /** The player's routines with their exercises. */
+    @DarumaTransactional(readOnly = true)
+    public List<RoutineResponse> routinesOf(long playerId) {
+        return config.routines(playerId);
+    }
+
     /** Stores the gym and replaces the base weights it had. */
     @DarumaTransactional
     public GymResponse saveGym(PlayerRef ref, String name, List<EquipmentEntry> equipment) {
