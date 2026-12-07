@@ -14,7 +14,9 @@ import java.util.TreeMap;
 /**
  * Scores a night on three points: duration (7 h to 9 h inclusive), timing (midpoint of the sleep from 02:00 to 04:00
  * inclusive, in the zone the fact was recorded in) and regularity (SRI of the 7-night window at 86 or more, only with
- * enough data). A night is good with two points. "Como acordou" never enters: it is insight only.
+ * enough data). A night is good with the duration point and at least two points in all: duration is the floor
+ * (7 h is the AASM/SRS minimum for adults), so a regular, well-timed short night is never a good one. "Como acordou"
+ * never enters: it is insight only.
  */
 public final class NightScoring {
 
@@ -49,7 +51,7 @@ public final class NightScoring {
                 regularity,
                 regularityPoint,
                 points,
-                points >= sleep.goodPoints());
+                durationPoint && points >= sleep.goodPoints());
     }
 
     /** Scores every effective night, each against the 7 nights ending at it. */

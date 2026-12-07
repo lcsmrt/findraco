@@ -88,7 +88,8 @@ class HomeIT extends AbstractDarumaIT {
         assertThat(quiet.path("energia").path("value").asInt()).isEqualTo(16);
         assertThat(quiet.path("energia").path("band").asString()).isEqualTo("baixa");
         assertThat(quiet.path("energia").path("reason").asString()).isNotBlank();
-        assertThat(quiet.path("saude").path("value").asInt()).isEqualTo(100);
+        // No 6 h night is good (duration is the floor): the closed week of 11-30 holds 7 recorded, 0 good -> -8.
+        assertThat(quiet.path("saude").path("value").asInt()).isEqualTo(92);
         assertThat(quiet.path("companion").path("animal").asString()).isEqualTo("cat");
         assertThat(quiet.path("companion").path("mood").asString()).isEqualTo("cansado");
         assertThat(quiet.path("fadiga").isNull()).isTrue();
@@ -100,7 +101,7 @@ class HomeIT extends AbstractDarumaIT {
         JsonNode reported = home(PLAYER);
 
         assertThat(reported.path("energia").path("value").asInt()).isEqualTo(16);
-        assertThat(reported.path("saude").path("value").asInt()).isEqualTo(100);
+        assertThat(reported.path("saude").path("value").asInt()).isEqualTo(92);
         assertThat(reported.path("fadiga").path("value").isInt()).isTrue();
         assertThat(reported.path("estresse").path("value").asInt()).isEqualTo(100);
         assertThat(reported.path("today").path("checkin").asBoolean()).isTrue();

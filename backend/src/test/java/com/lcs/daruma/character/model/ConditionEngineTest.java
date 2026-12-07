@@ -185,6 +185,22 @@ class ConditionEngineTest {
     }
 
     @Test
+    void constantFiveHourNightsNeverEndPrivadoDeSono() {
+        // Regular and well timed, but 5 h: two points without the duration floor, so no night is good.
+        List<SleepNight> nights = new ArrayList<>();
+        for (int day = 1; day <= 7; day++) {
+            nights.add(NightFixtures.nightAround("2026-12-0" + day, "03:00", 300));
+        }
+
+        for (int day = 3; day <= 8; day++) {
+            assertThat(engine("2026-12-0" + day, nights, List.of(), List.of(), List.of())
+                            .privadoOn(d("2026-12-0" + day)))
+                    .as("Privado de sono on 2026-12-0%d", day)
+                    .isTrue();
+        }
+    }
+
+    @Test
     void oneShortNightOrTwoWithAGapDoNotSetPrivado() {
         assertThat(engine("2026-12-04", List.of(shortNight("2026-12-02")), List.of(), List.of(), List.of())
                         .privadoOn(d("2026-12-04")))

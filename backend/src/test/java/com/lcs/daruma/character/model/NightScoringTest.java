@@ -76,6 +76,29 @@ class NightScoringTest {
     }
 
     @Test
+    void durationIsTheFloorOfAGoodNight() {
+        // Seven constant 5 h nights centred on 03:00: timing from the first, regularity from the fourth, never
+        // duration.
+        List<SleepNight> nights = List.of(
+                nightAround("2026-12-01", "03:00", 300),
+                nightAround("2026-12-02", "03:00", 300),
+                nightAround("2026-12-03", "03:00", 300),
+                nightAround("2026-12-04", "03:00", 300),
+                nightAround("2026-12-05", "03:00", 300),
+                nightAround("2026-12-06", "03:00", 300),
+                nightAround("2026-12-07", "03:00", 300));
+
+        Map<LocalDate, NightScore> scores = NightScoring.scoreAll(nights, RULES);
+
+        NightScore fourth = scores.get(LocalDate.parse("2026-12-04"));
+        assertThat(fourth.durationPoint()).isFalse();
+        assertThat(fourth.timingPoint()).isTrue();
+        assertThat(fourth.regularityPoint()).isTrue();
+        assertThat(fourth.points()).isEqualTo(2);
+        assertThat(scores.values()).noneMatch(NightScore::good);
+    }
+
+    @Test
     void regularityAddsTheThirdPointWhenTheWindowHoldsEnoughPairs() {
         List<SleepNight> nights = List.of(
                 night("2026-12-01", "23:00", "07:00"),
