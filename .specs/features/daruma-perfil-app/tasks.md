@@ -186,9 +186,9 @@ T6 → T7 → T8 → T9 → T10 → T11
 
 **Done when**:
 
-- [ ] `useProfileService.test.ts` has one test per route (GET, PUT profile, PUT targets, POST weight, POST vo2max): method, path, body, and the invalidation of the `daruma` queries after a write
-- [ ] Gate check passes: the quick web gate
-- [ ] Test count: 6 tests in `useProfileService.test.ts` (the companion test stays)
+- [x] `useProfileService.test.ts` has one test per route (GET, PUT profile, PUT targets, POST weight, POST vo2max): method, path, body, and the invalidation of the `daruma` queries after a write
+- [x] Gate check passes: the quick web gate
+- [x] Test count: 6 tests in `useProfileService.test.ts` (the companion test stays)
 
 **Tests**: unit
 **Gate**: quick

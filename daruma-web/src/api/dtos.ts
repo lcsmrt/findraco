@@ -269,3 +269,44 @@ export type Problem = {
   status: number;
   detail?: string;
 };
+
+export type Sex = "M" | "F";
+
+export type Weekday = "MONDAY" | "TUESDAY" | "WEDNESDAY" | "THURSDAY" | "FRIDAY" | "SATURDAY" | "SUNDAY";
+
+export type Vo2Source = "lab" | "watch" | "cooper";
+
+export type WeightResponse = { day: string; kg: number };
+
+export type Vo2maxResponse = { day: string; value: number; source: Vo2Source; cooperDistanceMeters?: number | null };
+
+/** The targets in force; `effectiveFrom` is null while the defaults apply, a weekday without a time is absent. */
+export type ProfileTargetsResponse = {
+  effectiveFrom?: string | null;
+  trainingPerWeek: number;
+  readingDaysPerWeek: number;
+  wake: Partial<Record<Weekday, string>>;
+};
+
+export type ProfileDetailResponse = {
+  birthDate?: string | null;
+  sex?: Sex | null;
+  companion: Animal;
+  targets: ProfileTargetsResponse;
+  weight?: WeightResponse | null;
+  vo2max?: Vo2maxResponse | null;
+};
+
+export type UpdateProfileRequest = { body: { birthDate?: string; sex?: Sex } };
+
+/** A weekday sent as null clears its wake time. */
+export type UpdateTargetsRequest = {
+  body: { trainingPerWeek: number; readingDaysPerWeek: number; wake: Record<Weekday, string | null> };
+};
+
+/** The row the targets write stored: `effectiveFrom` is the Monday the targets start applying. */
+export type TargetsResponse = { effectiveFrom: string; trainingPerWeek: number; readingDaysPerWeek: number };
+
+export type RecordWeightRequest = { body: { kg: number } };
+
+export type RecordVo2maxRequest = { body: { source: Vo2Source; value?: number; cooperDistanceMeters?: number } };
