@@ -14,7 +14,7 @@ export function ConditionsPanel({ conditions }: ConditionsPanelProps) {
     <Panel title={copy.home.conditions.title}>
       <ul className="flex flex-col gap-3">
         {conditions.map((condition) => (
-          <li key={`${condition.code}-${condition.muscleGroup ?? ""}`} className="flex flex-col gap-0.5">
+          <li key={`${condition.code}-${condition.muscleGroup ?? ""}`} className="flex flex-col gap-1">
             <Text variant="label">
               {condition.endsOn
                 ? `${condition.name} · ${copy.home.conditions.until(dayMonth(condition.endsOn))}`

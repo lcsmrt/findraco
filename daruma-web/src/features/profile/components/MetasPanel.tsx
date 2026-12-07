@@ -29,7 +29,7 @@ export function MetasPanel({ profile, onSubmit, isSubmitting, successMessage, er
           inputMode="numeric"
         />
         <fieldset className="flex flex-col gap-3">
-          <legend className="mb-1.5">
+          <legend className="mb-2">
             <Text variant="label">{copy.profile.targets.wake}</Text>
           </legend>
           <div className="grid grid-cols-2 gap-3">

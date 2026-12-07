@@ -13,8 +13,8 @@ export const typographyVariants = cva("", {
       label: "text-sm font-bold",
       tab: "font-pixel text-sm font-normal",
       body: "text-base font-normal",
-      secondary: "text-sm font-normal text-muted-foreground",
-      caption: "text-xs font-normal text-muted-foreground",
+      secondary: "text-sm font-normal text-muted",
+      caption: "text-xs font-normal text-muted",
     },
     numeric: {
       true: "font-pixel tabular-nums",

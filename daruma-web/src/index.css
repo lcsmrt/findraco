@@ -6,19 +6,25 @@
 
 @theme inline {
   --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-surface-sunken: var(--surface-sunken);
   --color-foreground: var(--foreground);
-  --color-card: var(--card);
-  --color-card-foreground: var(--card-foreground);
-  --color-primary: var(--primary);
-  --color-primary-foreground: var(--primary-foreground);
+  --color-foreground-muted: var(--foreground-muted);
+  --color-ink: var(--ink);
+  --color-ink-muted: var(--ink-muted);
+  --color-muted: var(--muted);
+  --color-border: var(--border);
+  --color-border-on-night: var(--border-on-night);
+  --color-ring: var(--ring);
+  --color-action: var(--action);
+  --color-action-foreground: var(--action-foreground);
+  --color-danger: var(--danger);
+  --color-danger-foreground: var(--danger-foreground);
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
-  --color-muted: var(--muted);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-destructive: var(--destructive);
-  --color-destructive-foreground: var(--destructive-foreground);
-  --color-border: var(--border);
-  --color-ring: var(--ring);
+  --color-health: var(--health);
+  --color-energy: var(--energy);
+  --color-habit: var(--habit);
   --color-good: var(--good);
   --color-bad: var(--bad);
 
@@ -29,25 +35,60 @@
   --font-pixel: "Pixelify Sans", ui-monospace, monospace;
 }
 
-/* One theme, cozy fantasy: a deep night behind warm parchment panels with gold trim. Daruma is opened at
+/* Two layers of colour. The --pal-* primitives are the only raw values and no component reads them; the
+   semantic tokens below each carry one meaning and are what Tailwind exposes as bg-action, text-ink-muted...
+   One theme, cozy fantasy: a deep night behind warm parchment panels with gold trim. Daruma is opened at
    bedtime, so the page itself is always the night one. */
 :root {
-  --background: #1c1626;
-  --foreground: #f6ead8;
-  --card: #f1e1bf;
-  --card-foreground: #3a2a2a;
-  --primary: #b8402a;
-  --primary-foreground: #fff7ea;
-  --accent: #e0b04a;
-  --accent-foreground: #2a1f1f;
-  --muted: #dcc796;
-  --muted-foreground: #b9a9c9;
-  --destructive: #ef7a68;
-  --destructive-foreground: #1c1626;
-  --border: #3a2a2a;
-  --ring: #e0b04a;
-  --good: #5f8f3a;
-  --bad: #b8402a;
+  --pal-night: #1c1626;
+  --pal-cream: #f6ead8;
+  --pal-lilac: #b9a9c9;
+  --pal-parchment: #f1e1bf;
+  --pal-parchment-dark: #d9c08c;
+  --pal-bark: #3a2a2a;
+  --pal-bark-soft: #5a4432;
+  --pal-bark-deep: #2a1f1f;
+  --pal-outline: #30211f;
+  --pal-cream-light: #fff9ee;
+  --pal-gold: #e0b04a;
+  --pal-gold-dim: #c99a3a;
+  --pal-ember: #b8402a;
+  --pal-ember-light: #fff7ea;
+  --pal-blood: #7f1d16;
+  --pal-blood-light: #fff1ea;
+  --pal-moss: #2f6b4a;
+  --pal-leaf: #356c10;
+  --pal-copper: #a04e0b;
+  --pal-sky: #2f5f9a;
+  --pal-plum: #7a3d8a;
+
+  --background: var(--pal-night);
+  --surface: var(--pal-parchment);
+  --surface-sunken: var(--pal-parchment-dark);
+  --foreground: var(--pal-cream);
+  --foreground-muted: var(--pal-lilac);
+  --ink: var(--pal-bark);
+  --ink-muted: var(--pal-bark-soft);
+  --border: var(--pal-outline);
+  --border-on-night: var(--pal-gold-dim);
+  --ring: var(--pal-cream-light);
+  --action: var(--pal-ember);
+  --action-foreground: var(--pal-ember-light);
+  --danger: var(--pal-blood);
+  --danger-foreground: var(--pal-blood-light);
+  --accent: var(--pal-gold);
+  --accent-foreground: var(--pal-bark-deep);
+  --health: var(--pal-moss);
+  --energy: var(--pal-copper);
+  --habit: var(--pal-sky);
+  --good: var(--pal-leaf);
+  --bad: var(--pal-plum);
+
+  /* The one context token: secondary text reads right on the night page and inside a parchment panel. */
+  --muted: var(--foreground-muted);
+
+  /* The pixel unit: borders are one, the raised foot is two. */
+  --px: 2px;
 }
 
 html {
@@ -61,28 +102,48 @@ body {
   margin: 0;
 }
 
-/* A pixel-style border: 2 px, square, with notched corners and a hard drop, no blur. */
+/* A pixel-style border: one --px, square, notched corners, solid, no blur. */
 @utility pixel-border {
   box-shadow:
-    0 -2px 0 0 var(--border),
-    0 2px 0 0 var(--border),
-    -2px 0 0 0 var(--border),
-    2px 0 0 0 var(--border),
-    0 6px 0 0 rgb(0 0 0 / 0.35);
+    0 calc(-1 * var(--px)) 0 0 var(--border),
+    0 var(--px) 0 0 var(--border),
+    calc(-1 * var(--px)) 0 0 0 var(--border),
+    var(--px) 0 0 0 var(--border);
 }
 
-/* The parchment panel: the tokens below it read dark on light, whatever the night page around it says. */
-@utility pixel-panel {
-  --foreground: #3a2a2a;
-  --muted-foreground: #6b5442;
-  --destructive: #a8261c;
-  background: var(--card);
-  color: var(--card-foreground);
+/* The border plus a hard foot of two --px: the control stands on the page. */
+@utility pixel-raised {
   box-shadow:
-    0 -2px 0 0 var(--border),
-    0 2px 0 0 var(--border),
-    -2px 0 0 0 var(--border),
-    2px 0 0 0 var(--border),
-    inset 0 0 0 2px var(--accent),
-    0 6px 0 0 rgb(0 0 0 / 0.35);
+    0 calc(-1 * var(--px)) 0 0 var(--border),
+    0 var(--px) 0 0 var(--border),
+    calc(-1 * var(--px)) 0 0 0 var(--border),
+    var(--px) 0 0 0 var(--border),
+    0 calc(2 * var(--px)) 0 0 var(--border);
+}
+
+/* Pressed: the foot is gone, the control sinks two --px and its top edge is inset. */
+@utility pixel-pressed {
+  box-shadow:
+    0 calc(-1 * var(--px)) 0 0 var(--border),
+    0 var(--px) 0 0 var(--border),
+    calc(-1 * var(--px)) 0 0 0 var(--border),
+    var(--px) 0 0 0 var(--border),
+    inset var(--px) var(--px) 0 0 var(--border);
+  translate: 0 calc(2 * var(--px));
+}
+
+/* The parchment panel: text reads dark on light whatever the night page around it says, native form
+   glyphs follow, and the secondary text colour switches to the dark one. */
+@utility pixel-panel {
+  --muted: var(--ink-muted);
+  color-scheme: light;
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow:
+    0 calc(-1 * var(--px)) 0 0 var(--border),
+    0 var(--px) 0 0 var(--border),
+    calc(-1 * var(--px)) 0 0 0 var(--border),
+    var(--px) 0 0 0 var(--border),
+    inset 0 0 0 var(--px) var(--accent),
+    0 calc(2 * var(--px)) 0 0 var(--border);
 }

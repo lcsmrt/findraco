@@ -32,7 +32,7 @@ export function CompanionPicker({ chosen, isSaving, failed, onChoose }: Companio
       </div>
       {failed && (
         <div role="alert">
-          <Text variant="label" as="p" className="text-destructive">
+          <Text variant="label" as="p" className="text-danger">
             {copy.sheet.companion.failed}
           </Text>
         </div>

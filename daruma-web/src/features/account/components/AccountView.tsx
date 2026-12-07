@@ -17,7 +17,7 @@ type AccountViewProps = {
 
 export function AccountView({ isExporting, isDeleting, errorMessage, onExport, onDelete }: AccountViewProps) {
   return (
-    <div className="flex flex-col gap-8">
+    <div className="flex flex-col gap-6">
       <Heading level={2} variant="headline">
         {copy.account.title}
       </Heading>
@@ -38,7 +38,7 @@ export function AccountView({ isExporting, isDeleting, errorMessage, onExport, o
       <DeleteDataForm isDeleting={isDeleting} onConfirm={onDelete} />
       {errorMessage && (
         <div role="alert">
-          <Text variant="label" as="p" className="text-destructive">
+          <Text variant="label" as="p" className="text-danger">
             {errorMessage}
           </Text>
         </div>

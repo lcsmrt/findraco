@@ -18,11 +18,11 @@ export function RatingField<TValues extends FieldValues>({ control, name, label,
       control={control}
       name={name}
       render={({ field, fieldState }) => (
-        <fieldset className="flex flex-col gap-1.5">
+        <fieldset className="flex flex-col gap-2">
           <Text as="legend" variant="label">
             {label}
           </Text>
-          <div className="flex gap-1.5">
+          <div className="flex gap-2">
             {Array.from({ length: max }, (_, index) => index + 1).map((value) => (
               <label key={value} className="flex-1">
                 <input
@@ -34,7 +34,7 @@ export function RatingField<TValues extends FieldValues>({ control, name, label,
                   onBlur={field.onBlur}
                   className="peer sr-only"
                 />
-                <span className="pixel-border flex min-h-11 items-center justify-center bg-card text-card-foreground peer-checked:bg-accent peer-checked:text-accent-foreground peer-focus-visible:outline-2 peer-focus-visible:outline-offset-4 peer-focus-visible:outline-ring">
+                <span className="pixel-border flex min-h-11 items-center justify-center bg-surface text-ink peer-checked:bg-accent peer-checked:text-accent-foreground peer-focus-visible:outline-2 peer-focus-visible:outline-offset-4 peer-focus-visible:outline-ring">
                   <Text variant="label" numeric>
                     {String(value)}
                   </Text>
@@ -47,7 +47,7 @@ export function RatingField<TValues extends FieldValues>({ control, name, label,
             <Text variant="caption">{anchors.max}</Text>
           </div>
           {fieldState.error?.message && (
-            <Text variant="caption" className="text-destructive">
+            <Text variant="caption" className="text-danger">
               {fieldState.error.message}
             </Text>
           )}

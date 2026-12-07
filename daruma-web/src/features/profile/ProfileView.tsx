@@ -18,7 +18,7 @@ type ProfileViewProps = {
 
 export function ProfileView({ profile, data, weight, targets, vo2max }: ProfileViewProps) {
   return (
-    <div className="flex flex-col gap-5">
+    <div className="flex flex-col gap-6">
       <Heading level={2} variant="headline">
         {copy.profile.title}
       </Heading>

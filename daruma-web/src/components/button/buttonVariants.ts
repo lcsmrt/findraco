@@ -6,9 +6,9 @@ export const buttonVariants = cva(
   {
     variants: {
       variant: {
-        primary: "bg-primary text-primary-foreground",
-        outline: "bg-card text-card-foreground",
-        destructive: "bg-destructive text-destructive-foreground",
+        primary: "bg-action text-action-foreground",
+        outline: "bg-surface text-ink",
+        destructive: "bg-danger text-danger-foreground",
       },
       block: {
         true: "w-full",

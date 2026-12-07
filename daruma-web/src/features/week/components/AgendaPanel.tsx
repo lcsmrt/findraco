@@ -37,7 +37,7 @@ export function AgendaPanel({ days }: AgendaPanelProps) {
         {days.map((day) => {
           const parts = dayParts(day);
           return (
-            <li key={day.date} className="flex flex-col gap-0.5">
+            <li key={day.date} className="flex flex-col gap-1">
               <Heading level={3} variant="label">
                 {weekdayDay(day.date)}
               </Heading>

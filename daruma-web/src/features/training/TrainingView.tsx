@@ -15,7 +15,7 @@ export function TrainingView({ training }: TrainingViewProps) {
   const { routines, sessions, progression } = training;
   const isEmpty = routines.length === 0 && sessions.length === 0;
   return (
-    <div className="flex flex-col gap-5">
+    <div className="flex flex-col gap-6">
       <Heading level={2} variant="headline">
         {copy.training.title}
       </Heading>

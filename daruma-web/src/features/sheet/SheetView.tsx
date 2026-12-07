@@ -18,7 +18,7 @@ type SheetViewProps = {
 
 export function SheetView({ sheet, isSaving, saveFailed, onChooseCompanion }: SheetViewProps) {
   return (
-    <div className="flex flex-col gap-5">
+    <div className="flex flex-col gap-6">
       <Panel>
         <div className="flex justify-center">
           <Companion animal={sheet.profile.animal} mood="normal" />

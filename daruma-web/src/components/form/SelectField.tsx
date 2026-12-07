@@ -17,12 +17,12 @@ export function SelectField<TValues extends FieldValues>({ control, name, label,
       control={control}
       name={name}
       render={({ field, fieldState }) => (
-        <label className="flex flex-col gap-1.5">
+        <label className="flex flex-col gap-2">
           <Text variant="label">{label}</Text>
           <select
             {...field}
             aria-invalid={fieldState.invalid}
-            className="pixel-border min-h-11 bg-card px-3 text-card-foreground focus-visible:outline-2 focus-visible:outline-ring aria-invalid:outline-2 aria-invalid:outline-destructive"
+            className="pixel-border min-h-11 bg-surface px-3 text-ink focus-visible:outline-2 focus-visible:outline-ring aria-invalid:outline-2 aria-invalid:outline-danger"
           >
             {options.map((option) => (
               <option key={option.value} value={option.value}>
@@ -31,7 +31,7 @@ export function SelectField<TValues extends FieldValues>({ control, name, label,
             ))}
           </select>
           {fieldState.error?.message && (
-            <Text variant="caption" className="text-destructive">
+            <Text variant="caption" className="text-danger">
               {fieldState.error.message}
             </Text>
           )}

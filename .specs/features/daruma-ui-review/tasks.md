@@ -138,9 +138,9 @@ T29
 
 **Done when**:
 
-- [ ] C1, C2, C7, C8 tests green
-- [ ] `pnpm lint` green with the new ban
-- [ ] Gate check passes: quick
+- [x] C1, C2, C7, C8 tests green
+- [x] `pnpm lint` green with the new ban
+- [x] Gate check passes: quick
 
 **Tests**: unit
 **Gate**: quick

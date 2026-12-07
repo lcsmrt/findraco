@@ -19,7 +19,7 @@ export function LoadFailedView({ onRetry }: LoadFailedViewProps) {
   return (
     <Panel>
       <div role="alert">
-        <Text variant="label" as="p" className="text-destructive">
+        <Text variant="label" as="p" className="text-danger">
           {copy.app.loadFailed}
         </Text>
       </div>

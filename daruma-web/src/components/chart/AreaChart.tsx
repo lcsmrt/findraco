@@ -38,10 +38,10 @@ export function AreaChart({ label, labels, values }: AreaChartProps) {
   return (
     <figure className="flex flex-col gap-1">
       <svg viewBox={`0 0 ${WIDTH} ${HEIGHT}`} role="img" aria-label={label} className="w-full">
-        <polygon points={area} className="fill-muted" />
-        <polyline points={line} fill="none" strokeWidth={1.5} className="stroke-primary" />
+        <polygon points={area} className="fill-surface-sunken" />
+        <polyline points={line} fill="none" strokeWidth={1.5} className="stroke-action" />
         {points.map(({ x, y, label: pointLabel, value }) => (
-          <rect key={pointLabel + x} x={x - 1.5} y={y - 1.5} width={3} height={3} className="fill-card-foreground">
+          <rect key={pointLabel + x} x={x - 1.5} y={y - 1.5} width={3} height={3} className="fill-ink">
             <title>{copy.chart.point(pointLabel, formatNumber(value))}</title>
           </rect>
         ))}

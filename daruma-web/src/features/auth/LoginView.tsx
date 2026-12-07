@@ -35,7 +35,7 @@ export function LoginView({ onSubmit, isSubmitting, errorMessage }: LoginViewPro
       />
       {errorMessage && (
         <div role="alert">
-          <Text as="p" variant="label" className="text-destructive">
+          <Text as="p" variant="label" className="text-danger">
             {errorMessage}
           </Text>
         </div>

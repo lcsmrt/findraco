@@ -15,7 +15,7 @@ type HomeViewProps = {
 
 export function HomeView({ home, recorded }: HomeViewProps) {
   return (
-    <div className="flex flex-col gap-5">
+    <div className="flex flex-col gap-6">
       {recorded && <RecordedPanel message={recorded} />}
       <CompanionPanel home={home} />
       <ConditionsPanel conditions={home.conditions} />

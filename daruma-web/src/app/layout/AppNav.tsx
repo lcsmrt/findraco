@@ -7,7 +7,7 @@ import { PATHS } from "../routing/paths";
 function navClass({ isActive }: { isActive: boolean }) {
   return cn(
     "flex min-h-12 flex-1 items-center justify-center px-2 text-center",
-    isActive ? "bg-accent text-accent-foreground" : "text-card-foreground",
+    isActive ? "bg-accent text-accent-foreground" : "text-ink",
   );
 }
 

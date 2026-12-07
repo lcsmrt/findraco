@@ -15,7 +15,7 @@ export function WeekView({ week }: WeekViewProps) {
   const { summary, isSunday, sundayNote } = week;
   const summaryPanel = summary && <SummaryPanel summary={summary} />;
   return (
-    <div className="flex flex-col gap-5">
+    <div className="flex flex-col gap-6">
       <WeekNav start={week.start} />
       {isSunday && summaryPanel}
       {isSunday && sundayNote && (

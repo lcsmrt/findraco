@@ -28,7 +28,7 @@ export function SessionsPanel({ sessions }: SessionsPanelProps) {
               text.rendimento(session.rendimentoPercent),
             ].join(" · ")}
           </Text>
-          <ul className="flex flex-col gap-0.5">
+          <ul className="flex flex-col gap-1">
             {session.sets.map((set) => (
               <li key={set.exercise}>
                 <Text variant="body">{text.set(set.exercise, set.sets, set.reps, formatNumber(set.totalKg))}</Text>

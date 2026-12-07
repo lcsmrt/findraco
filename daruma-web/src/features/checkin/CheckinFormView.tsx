@@ -43,7 +43,7 @@ export function CheckinFormView({ questions, onSubmit, isSubmitting, errorMessag
         ))}
         {errorMessage && (
           <div role="alert">
-            <Text as="p" variant="label" className="text-destructive">
+            <Text as="p" variant="label" className="text-danger">
               {errorMessage}
             </Text>
           </div>
