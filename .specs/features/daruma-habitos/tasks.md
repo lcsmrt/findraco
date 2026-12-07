@@ -581,8 +581,8 @@ T21 → T22 → T23 → T24 → T25 → T26 → T27 → T28
 
 **Done when**:
 
-- [ ] `CheckinFormPage.test.tsx` (C75); `useCheckinService.test.ts`
-- [ ] Gate check passes
+- [x] `CheckinFormPage.test.tsx` (C75); `useCheckinService.test.ts`
+- [x] Gate check passes
 
 **Tests**: unit, flow
 **Gate**: quick
