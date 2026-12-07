@@ -1,6 +1,7 @@
 import { Navigate, Route, Routes } from "react-router-dom";
 import { AccountPage } from "@/features/account/AccountPage";
 import { CheckinFormPage } from "@/features/checkin/CheckinFormPage";
+import { SheetPage } from "@/features/sheet/SheetPage";
 import { HomePage } from "@/features/home/HomePage";
 import { NightFormPage } from "@/features/sleep/NightFormPage";
 import { LoginPage } from "@/features/auth/LoginPage";
@@ -19,7 +20,7 @@ export function AppRouter() {
       <Route element={<RequireSession />}>
         <Route element={<AppLayout />}>
           <Route path={PATHS.home} element={<HomePage />} />
-          <Route path={PATHS.sheet} element={<ComingSoon />} />
+          <Route path={PATHS.sheet} element={<SheetPage />} />
           <Route path={PATHS.week} element={<ComingSoon />} />
           <Route path={PATHS.training} element={<ComingSoon />} />
           <Route path={PATHS.night} element={<NightFormPage />} />

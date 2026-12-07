@@ -601,8 +601,8 @@ T21 → T22 → T23 → T24 → T25 → T26 → T27 → T28
 
 **Done when**:
 
-- [ ] `SheetPage.test.tsx`: C73, C76; `useSheetService.test.ts`, `useProfileService.test.ts`
-- [ ] Gate check passes
+- [x] `SheetPage.test.tsx`: C73, C76; `useSheetService.test.ts`, `useProfileService.test.ts`
+- [x] Gate check passes
 
 **Tests**: unit, flow
 **Gate**: quick

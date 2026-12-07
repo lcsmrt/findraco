@@ -19,3 +19,16 @@ export function weekdayDay(isoDate: string): string {
   const weekday = new Date(Date.UTC(Number(year), Number(month) - 1, Number(day))).getUTCDay();
   return `${WEEKDAYS[weekday]} ${day}`;
 }
+
+const MONTHS = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
+
+/** "2026-12-02" as "02/12/2026". */
+export function fullDate(isoDate: string): string {
+  const { year, month, day } = parts(isoDate);
+  return `${day}/${month}/${year}`;
+}
+
+/** "2026-12" as "dez". */
+export function monthName(yearMonth: string): string {
+  return MONTHS[Number(yearMonth.split("-")[1]) - 1];
+}
