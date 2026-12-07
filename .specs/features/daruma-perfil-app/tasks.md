@@ -409,6 +409,9 @@ Proof: run daruma | ✓ src/features/sheet/SheetPage.test.tsx > SheetPage > link
 **C35** - A visitor without a session at `/perfil` is sent to sign-in (PERF-05, AC 3)
 Proof: run daruma | ✓ src/app/routing/AppRouter.test.tsx > AppRouter > keeps Perfil behind the session
 
+**C37** - A player with a session who opens `/perfil` sees the Perfil page (PERF-05, AC 3)
+Proof: run daruma | ✓ src/app/routing/AppRouter.test.tsx > AppRouter > opens Perfil at its address for a player with a session
+
 **C36** - Perfil at 390 px is one column of panels, every control at least 44 px tall, no horizontal scroll (PERF-04, AC 14)
 Proof: walk - Perfil opened in a 390 px window shows four stacked panels, buttons and fields tall enough for a thumb and the page does not scroll sideways
 
