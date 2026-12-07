@@ -363,7 +363,10 @@ class ProfileAppIT extends AbstractDarumaIT {
                 ProfileRoutes.VO2MAX, "{\"source\":\"lab\",\"value\":48}");
 
         for (Map.Entry<String, String> write : writes.entrySet()) {
-            var request = write.getKey().equals(ProfileRoutes.WEIGHT) ? post(write.getKey()) : put(write.getKey());
+            var request = write.getKey().equals(ProfileRoutes.WEIGHT)
+                            || write.getKey().equals(ProfileRoutes.VO2MAX)
+                    ? post(write.getKey())
+                    : put(write.getKey());
             mockMvc.perform(request.header(HttpHeaders.AUTHORIZATION, readOnly)
                             .contentType(MediaType.APPLICATION_JSON)
                             .content(write.getValue()))
