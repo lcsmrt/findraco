@@ -341,7 +341,8 @@ class ProfileAppIT extends AbstractDarumaIT {
         Map<String, String> writes = Map.of(
                 ProfileRoutes.PROFILE, "{\"sex\":\"M\"}",
                 ProfileRoutes.TARGETS, "{\"trainingPerWeek\":4}",
-                ProfileRoutes.WEIGHT, "{\"kg\":80}");
+                ProfileRoutes.WEIGHT, "{\"kg\":80}",
+                ProfileRoutes.VO2MAX, "{\"source\":\"lab\",\"value\":48}");
 
         for (Map.Entry<String, String> write : writes.entrySet()) {
             var request = write.getKey().equals(ProfileRoutes.WEIGHT) ? post(write.getKey()) : put(write.getKey());
@@ -351,7 +352,68 @@ class ProfileAppIT extends AbstractDarumaIT {
                     .andExpect(status().isForbidden());
         }
 
-        assertThat(count("player_profile") + count("player_settings") + count("bodyweight_facts"))
+        assertThat(count("player_profile")
+                        + count("player_settings")
+                        + count("bodyweight_facts")
+                        + count("vo2max_facts"))
                 .isZero();
+    }
+
+    private ResultActions postVo2max(String json) throws Exception {
+        return mockMvc.perform(post(ProfileRoutes.VO2MAX)
+                .with(asPlayer(PLAYER))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(json));
+    }
+
+    @Test
+    void vo2maxLabStoresTheValue() throws Exception {
+        postVo2max("{\"source\":\"lab\",\"value\":48.2}")
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.day").value(gameToday().toString()))
+                .andExpect(jsonPath("$.value").value(48.2))
+                .andExpect(jsonPath("$.source").value("lab"));
+
+        assertThat(darumaJdbc
+                        .sql("SELECT value::text AS value, source_kind, source, cooper_distance_m::text AS distance "
+                                + "FROM vo2max_facts")
+                        .query()
+                        .singleRow())
+                .containsEntry("value", "48.2")
+                .containsEntry("source_kind", "lab")
+                .containsEntry("source", "pwa")
+                .containsEntry("distance", null);
+    }
+
+    @Test
+    void cooperDistanceIsConverted() throws Exception {
+        postVo2max("{\"source\":\"cooper\",\"cooperDistanceMeters\":2800}")
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.value").value(51.3))
+                .andExpect(jsonPath("$.source").value("cooper"))
+                .andExpect(jsonPath("$.cooperDistanceMeters").value(2800));
+
+        assertThat(darumaJdbc
+                        .sql("SELECT value::text AS value, cooper_distance_m::text AS distance FROM vo2max_facts")
+                        .query()
+                        .singleRow())
+                .containsEntry("value", "51.3")
+                .containsEntry("distance", "2800");
+    }
+
+    @Test
+    void vo2maxRefusalsStoreNothing() throws Exception {
+        for (String body : List.of(
+                "{\"source\":\"cooper\"}",
+                "{\"source\":\"cooper\",\"cooperDistanceMeters\":499}",
+                "{\"source\":\"cooper\",\"cooperDistanceMeters\":5001}",
+                "{\"source\":\"lab\"}",
+                "{\"source\":\"lab\",\"value\":9}",
+                "{\"source\":\"watch\",\"value\":91}",
+                "{\"source\":\"treadmill\",\"value\":48}")) {
+            postVo2max(body).andExpect(problem(HttpStatus.UNPROCESSABLE_CONTENT, "validation-failed"));
+        }
+
+        assertThat(count("vo2max_facts")).isZero();
     }
 }

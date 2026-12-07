@@ -633,6 +633,32 @@
         "required" : [ "slept", "woke" ],
         "type" : "object"
       },
+      "RecordVo2maxRequest" : {
+        "properties" : {
+          "cooperDistanceMeters" : {
+            "format" : "int32",
+            "maximum" : 5000,
+            "minimum" : 500,
+            "type" : "integer"
+          },
+          "day" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "source" : {
+            "maxLength" : 6,
+            "minLength" : 0,
+            "pattern" : "lab|watch|cooper",
+            "type" : "string"
+          },
+          "value" : {
+            "format" : "double",
+            "type" : "number"
+          }
+        },
+        "required" : [ "source" ],
+        "type" : "object"
+      },
       "RecordWeightRequest" : {
         "properties" : {
           "day" : {
@@ -1638,6 +1664,43 @@
           }
         },
         "summary" : "Saves the targets from this week's Monday; only what is sent changes",
+        "tags" : [ "Profile" ]
+      }
+    },
+    "/api/daruma/profile/vo2max" : {
+      "post" : {
+        "operationId" : "recordVo2max",
+        "parameters" : [ {
+          "in" : "header",
+          "name" : "Time-Zone",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/RecordVo2maxRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Vo2maxResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Records a VO2max of a day (default: today): a value, or a Cooper distance to convert",
         "tags" : [ "Profile" ]
       }
     },

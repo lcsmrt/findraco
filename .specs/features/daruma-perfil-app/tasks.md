@@ -164,10 +164,10 @@ T6 → T7 → T8 → T9 → T10 → T11
 
 **Done when**:
 
-- [ ] C14-C16 pass
-- [ ] `daruma-openapi.json` regenerated
-- [ ] Gate check passes: the build backend gate (`./mvnw -B verify`)
-- [ ] Test count: 17 tests in `ProfileAppIT`
+- [x] C14-C16 pass
+- [x] `daruma-openapi.json` regenerated
+- [x] Gate check passes: the build backend gate (`./mvnw -B verify`)
+- [x] Test count: 17 tests in `ProfileAppIT`
 
 **Tests**: integration
 **Gate**: build

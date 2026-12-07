@@ -4,6 +4,8 @@ import com.lcs.daruma.night.model.NightSource;
 import com.lcs.daruma.night.model.PlayerZones;
 import com.lcs.daruma.profile.model.Animal;
 import com.lcs.daruma.profile.model.TargetsCommand;
+import com.lcs.daruma.profile.model.Vo2Source;
+import com.lcs.daruma.profile.request.RecordVo2maxRequest;
 import com.lcs.daruma.profile.request.RecordWeightRequest;
 import com.lcs.daruma.profile.request.UpdateCompanionRequest;
 import com.lcs.daruma.profile.request.UpdateProfileRequest;
@@ -11,6 +13,7 @@ import com.lcs.daruma.profile.request.UpdateTargetsRequest;
 import com.lcs.daruma.profile.response.ProfileDetailResponse;
 import com.lcs.daruma.profile.response.ProfileResponse;
 import com.lcs.daruma.profile.response.TargetsResponse;
+import com.lcs.daruma.profile.response.Vo2maxResponse;
 import com.lcs.daruma.profile.response.WeightResponse;
 import com.lcs.daruma.profile.service.MeasurementService;
 import com.lcs.daruma.profile.service.ProfileReadService;
@@ -104,6 +107,23 @@ public class ProfileController {
                 player,
                 request.day(),
                 request.kg(),
+                PlayerZones.parse(timeZone).orElse(null),
+                NightSource.PWA,
+                clock.instant()));
+    }
+
+    @Operation(summary = "Records a VO2max of a day (default: today): a value, or a Cooper distance to convert")
+    @PostMapping(ProfileRoutes.VO2MAX)
+    public ResponseEntity<Vo2maxResponse> recordVo2max(
+            @RequestBody @Valid RecordVo2maxRequest request,
+            @RequestHeader(name = PlayerZones.HEADER, required = false) String timeZone,
+            @CurrentPlayer PlayerRef player) {
+        return ResponseEntity.ok(measurementService.recordVo2max(
+                player,
+                request.day(),
+                Vo2Source.parse(request.source()).orElseThrow(),
+                request.value(),
+                request.cooperDistanceMeters(),
                 PlayerZones.parse(timeZone).orElse(null),
                 NightSource.PWA,
                 clock.instant()));
