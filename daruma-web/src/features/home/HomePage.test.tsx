@@ -37,7 +37,12 @@ describe("HomePage", () => {
           endsOn: "2026-12-09",
         },
       ],
-      today: { night: { night: "2026-12-06", points: 3, good: true }, checkin: true, workouts: 2, pages: 30 },
+      today: {
+        ...buildHome().today,
+        checkin: { day: "2026-12-07", sleepQuality: 5, stress: 2, fatigue: 3, soreness: 2 },
+        workouts: 2,
+        pages: 30,
+      },
     });
 
     expect(screen.getByRole("img").getAttribute("src")).toBe("/sprites/dog-cansado.svg");
@@ -76,7 +81,7 @@ describe("HomePage", () => {
   it("says Energia has no data and offers the night form when nothing was recorded", async () => {
     await renderHome({
       energia: { value: null, band: "sem_dados", reason: "Nenhuma noite registrada nos últimos 7 dias." },
-      today: { night: null, checkin: false, workouts: 0, pages: 0 },
+      today: { ...buildHome().today, night: null, anyNight: false, lastSleptAt: null, checkin: null },
     });
 
     expect(screen.getByText("sem dados")).toBeTruthy();

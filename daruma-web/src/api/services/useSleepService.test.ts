@@ -16,6 +16,7 @@ function recorded(): SleepRecordedResponse {
     durationMinutes: 460,
     points: { duration: true, timing: true, regularity: false, total: 2 },
     good: true,
+    shortfallMinutes: 0,
   };
 }
 

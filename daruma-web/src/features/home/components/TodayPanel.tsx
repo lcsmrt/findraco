@@ -11,7 +11,8 @@ type TodayPanelProps = {
 };
 
 export function TodayPanel({ today }: TodayPanelProps) {
-  const { night, checkin, workouts, pages } = today;
+  const { night, workouts, pages } = today;
+  const checkin = today.checkin != null;
   return (
     <Panel title={copy.home.today.title}>
       <Text variant="body" as="p">

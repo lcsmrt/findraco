@@ -23,7 +23,7 @@ export function HabitList({ habits }: HabitListProps) {
           <Text variant="caption">
             {[
               habit.good ? copy.habits.good : null,
-              habit.folgas > 0 ? copy.habits.folgas(habit.folgas) : null,
+              habit.folgas != null && habit.folgas > 0 ? copy.habits.folgas(habit.folgas) : null,
               habit.folgaEarned > 0 ? copy.habits.folgaEarned : null,
             ]
               .filter(Boolean)

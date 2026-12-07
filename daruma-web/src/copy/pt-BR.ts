@@ -88,7 +88,7 @@ export const copy = {
     fatigue: "Fadiga",
     soreness: "Dor muscular",
     anchors: {
-      sleepQuality: { min: "muito bem", max: "péssima" },
+      sleepQuality: { min: "péssima", max: "muito bem" },
       stress: { min: "nenhum", max: "máximo" },
       fatigue: { min: "nenhuma", max: "máxima" },
       soreness: { min: "nenhuma", max: "máxima" },
