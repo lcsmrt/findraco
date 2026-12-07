@@ -77,6 +77,50 @@
         },
         "type" : "object"
       },
+      "CheckinAnswerRequest" : {
+        "properties" : {
+          "condition" : {
+            "$ref" : "#/components/schemas/ConditionCode"
+          },
+          "muscleGroup" : {
+            "$ref" : "#/components/schemas/MuscleGroup"
+          },
+          "still" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "condition" ],
+        "type" : "object"
+      },
+      "CheckinResponse" : {
+        "properties" : {
+          "day" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "fatigue" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "sleepQuality" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "soreness" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "stress" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "type" : "object"
+      },
+      "ConditionCode" : {
+        "enum" : [ "DOR_MUSCULAR", "PRIVADO_DE_SONO", "SOBRECARREGADO", "DESCANSADO" ],
+        "type" : "string"
+      },
       "DeleteDataRequest" : {
         "properties" : {
           "confirmation" : {
@@ -156,6 +200,10 @@
         "required" : [ "email", "password" ],
         "type" : "object"
       },
+      "MuscleGroup" : {
+        "enum" : [ "PEITO", "COSTAS", "OMBROS", "BICEPS", "TRICEPS", "QUADRICEPS", "POSTERIORES", "GLUTEOS", "PANTURRILHAS", "ABDOMEN" ],
+        "type" : "string"
+      },
       "NightResult" : {
         "enum" : [ "FIZ", "FALHEI", "FOLGA", "REMOVIDA" ],
         "type" : "string"
@@ -192,6 +240,52 @@
           },
           "sex" : {
             "$ref" : "#/components/schemas/Sex"
+          }
+        },
+        "type" : "object"
+      },
+      "RecordCheckinRequest" : {
+        "properties" : {
+          "answers" : {
+            "items" : {
+              "$ref" : "#/components/schemas/CheckinAnswerRequest"
+            },
+            "maxItems" : 10,
+            "minItems" : 0,
+            "type" : "array"
+          },
+          "day" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "fatigue" : {
+            "format" : "int32",
+            "maximum" : 7,
+            "minimum" : 1,
+            "type" : "integer"
+          },
+          "idempotencyKey" : {
+            "maxLength" : 64,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "sleepQuality" : {
+            "format" : "int32",
+            "maximum" : 7,
+            "minimum" : 1,
+            "type" : "integer"
+          },
+          "soreness" : {
+            "format" : "int32",
+            "maximum" : 7,
+            "minimum" : 1,
+            "type" : "integer"
+          },
+          "stress" : {
+            "format" : "int32",
+            "maximum" : 7,
+            "minimum" : 1,
+            "type" : "integer"
           }
         },
         "type" : "object"
@@ -452,6 +546,43 @@
         },
         "summary" : "Reads the character and the current week",
         "tags" : [ "Character" ]
+      }
+    },
+    "/api/daruma/checkin" : {
+      "post" : {
+        "operationId" : "recordCheckin",
+        "parameters" : [ {
+          "in" : "header",
+          "name" : "Time-Zone",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/RecordCheckinRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CheckinResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Records the morning check-in for the game day; a later one the same day supersedes it",
+        "tags" : [ "Check-in" ]
       }
     },
     "/api/daruma/data" : {

@@ -134,6 +134,13 @@ final class DarumaToolArguments {
         throw new DarumaMcpExceptions.InvalidArgumentException(name, "Identificador inválido.");
     }
 
+    static boolean requiredBoolean(Map<String, Object> arguments, String name) {
+        if (arguments.get(name) instanceof Boolean value) {
+            return value;
+        }
+        throw new DarumaMcpExceptions.InvalidArgumentException(name, "'" + name + "' deve ser true ou false.");
+    }
+
     /** The items of an array argument, each an object; empty when absent. */
     static List<Map<String, Object>> objects(Map<String, Object> arguments, String name) {
         Object value = arguments.get(name);

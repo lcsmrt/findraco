@@ -1,5 +1,6 @@
 package com.lcs.daruma.mcp.tool;
 
+import com.lcs.daruma.checkin.response.CheckinResponse;
 import com.lcs.daruma.profile.response.ProfileResponse;
 import com.lcs.daruma.profile.response.TargetsResponse;
 import com.lcs.daruma.profile.response.Vo2maxResponse;
@@ -70,6 +71,13 @@ public final class DarumaNarration {
                         ? "no horário da meta"
                         : Math.abs(drift) + " min " + (drift > 0 ? "depois" : "antes") + " da meta")
                 + ".";
+    }
+
+    /** A check-in stored for its day. */
+    public static String checkin(CheckinResponse checkin) {
+        return "Check-in de " + dayAndMonth(checkin.day()) + " registrado: sono " + checkin.sleepQuality()
+                + ", estresse " + checkin.stress() + ", fadiga " + checkin.fatigue() + ", dor " + checkin.soreness()
+                + " (1 é muito bem, 7 é péssimo).";
     }
 
     /** The profile as stored. */
