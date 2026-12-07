@@ -1,3 +1,10 @@
+import { formatNumber } from "@/lib/numbers";
+
+/** "1 página", "30 páginas", "1.234 páginas". */
+function pagesText(count: number): string {
+  return `${formatNumber(count)} ${count === 1 ? "página" : "páginas"}`;
+}
+
 /**
  * Every text the product shows, keyed. The product is pt-BR only (D15), so there is no translation
  * layer: a component reads `copy.<screen>.<key>` and never writes a literal.
@@ -57,7 +64,7 @@ export const copy = {
       checkinPending: "Check-in ainda não feito",
       doCheckin: "Fazer o check-in",
       workouts: (count: number) => (count === 1 ? "1 treino hoje" : `${count} treinos hoje`),
-      pages: (count: number) => (count === 1 ? "1 página lida hoje" : `${count} páginas lidas hoje`),
+      pages: (count: number) => (count === 1 ? "1 página lida hoje" : `${formatNumber(count)} páginas lidas hoje`),
       training: "Ver o treino",
     },
     habitsTitle: "Hábitos da semana",
@@ -78,7 +85,21 @@ export const copy = {
       timeInvalid: "Use o formato hh:mm.",
       wakeFeelingRequired: "Diga como acordou.",
     },
-    recorded: (date: string, points: number) => `Noite de ${date} registrada · ${points} ${points === 1 ? "ponto" : "pontos"}`,
+  },
+  night: { points: (points: number, good: boolean) => `${points}/3 · ${good ? "boa" : "abaixo da meta"}` },
+  notice: {
+    night: {
+      title: (date: string, points: string) => `Noite de ${date} registrada · ${points}`,
+      week: (weekStart: string, done: number, target: number) => ` · semana de ${weekStart}: sono ${done}/${target}`,
+      energia: (before: number, after: number, shortfall: string) => `Energia ${before} → ${after} · ${shortfall}`,
+      shortfall: (duration: string) => `faltaram ${duration}`,
+      complete: "sono completo",
+    },
+    checkin: {
+      title: "Check-in registrado",
+      fadiga: (value: number) => `Fadiga ${value}`,
+      estresse: (value: number) => `Estresse ${value}`,
+    },
   },
   form: { yes: "Sim", no: "Não" },
   checkin: {
@@ -97,7 +118,6 @@ export const copy = {
     submit: "Registrar o check-in",
     submitting: "Registrando…",
     validation: { ratingRequired: "Escolha uma nota.", answerRequired: "Responda." },
-    recorded: "Check-in registrado",
   },
   sheet: {
     title: "Ficha",
@@ -122,7 +142,7 @@ export const copy = {
       none: "Sem medida de VO2max",
     },
     sabedoria: {
-      pages: (pages: number) => `${pages} páginas`,
+      pages: pagesText,
       books: (books: number) => (books === 1 ? "1 livro terminado" : `${books} livros terminados`),
       area: (name: string, pages: number) => `${name}: ${pages}`,
     },
@@ -171,7 +191,7 @@ export const copy = {
       legacyResults: { FIZ: "fiz", FALHEI: "falhei", FOLGA: "folga" },
       checkin: "check-in",
       workouts: (count: number) => (count === 1 ? "1 treino" : `${count} treinos`),
-      pages: (count: number) => `${count} páginas`,
+      pages: pagesText,
       folga: (habit: string) => `folga de ${habit}`,
       nothing: "nada planejado",
     },

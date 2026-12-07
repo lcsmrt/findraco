@@ -9,7 +9,7 @@ import { HomePage } from "./HomePage";
 
 async function renderHome(overrides: Parameters<typeof buildHome>[0] = {}, recorded?: string) {
   server.use(homeHandlers.get(buildHome(overrides)));
-  const view = renderWithProviders(<HomePage />, { route: { pathname: "/", state: recorded ? { recorded } : null } });
+  const view = renderWithProviders(<HomePage />, { route: { pathname: "/", state: recorded ? { recorded: { title: recorded } } : null } });
   await screen.findByRole("heading", { name: "Hoje" });
   return view;
 }

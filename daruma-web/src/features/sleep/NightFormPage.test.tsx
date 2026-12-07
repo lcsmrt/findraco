@@ -15,7 +15,7 @@ function HomeProbe() {
   const location = useLocation();
   return (
     <output role="status">
-      {location.pathname} {recordedNoticeOf(location.state)}
+      {location.pathname} {recordedNoticeOf(location.state)?.title}
     </output>
   );
 }
@@ -54,7 +54,7 @@ describe("NightFormPage", () => {
     await fillNight(user);
     await user.click(screen.getByRole("button", { name: "Registrar" }));
 
-    expect((await screen.findByRole("status")).textContent).toBe("/ Noite de 06/12 registrada · 2 pontos");
+    expect((await screen.findByRole("status")).textContent).toBe("/ Noite de 06/12 registrada · 2/3 · boa");
     const body = await requests.find((request) => request.method === "POST")?.json();
     expect(body).toMatchObject({ slept: "23:10", woke: "06:50", wakeFeeling: 4 });
     expect(body).not.toHaveProperty("night");

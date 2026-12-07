@@ -4,9 +4,8 @@ import { useGetHome } from "@/api/services/useHomeService";
 import { PATHS } from "@/app/routing/paths";
 import { LoadFailedView } from "@/components/feedback/LoadFailedView";
 import { LoadingState } from "@/components/feedback/LoadingState";
-import { copy } from "@/copy/pt-BR";
 import { recordErrorMessage } from "@/lib/recordError";
-import { recordedNoticeState } from "@/lib/recordedNotice";
+import { checkinNotice, recordedNoticeState } from "@/lib/recordedNotice";
 import { CheckinFormView } from "./CheckinFormView";
 
 export function CheckinFormPage() {
@@ -33,7 +32,7 @@ export function CheckinFormPage() {
               still: answers[index].still,
             })),
           },
-          { onSuccess: () => navigate(PATHS.home, { state: recordedNoticeState(copy.checkin.recorded) }) },
+          { onSuccess: (response) => navigate(PATHS.home, { state: recordedNoticeState(checkinNotice(response)) }) },
         )
       }
     />

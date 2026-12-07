@@ -20,7 +20,7 @@ function HomeProbe() {
   const location = useLocation();
   return (
     <output role="status">
-      {location.pathname} {recordedNoticeOf(location.state)}
+      {location.pathname} {recordedNoticeOf(location.state)?.title}
     </output>
   );
 }
