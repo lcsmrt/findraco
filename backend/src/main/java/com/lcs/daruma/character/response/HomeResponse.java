@@ -3,6 +3,7 @@ package com.lcs.daruma.character.response;
 import com.lcs.daruma.character.model.CharacterInput;
 import com.lcs.daruma.character.model.CharacterState;
 import com.lcs.daruma.character.model.CharacterView;
+import com.lcs.daruma.character.model.Durations;
 import com.lcs.daruma.character.model.EnergiaState;
 import com.lcs.daruma.character.model.Habit;
 import com.lcs.daruma.character.model.NightScore;
@@ -86,15 +87,16 @@ public record HomeResponse(
         }
         String reason = energia.debtLast7Hours() <= 0 && energia.debtOlderHours() <= 0
                 ? "Sono em dia nas últimas noites."
-                : "Faltaram " + hours(energia.debtLast7Hours()) + " de sono nas últimas 7 noites"
+                : "Faltaram " + Durations.hoursAndMinutes(energia.debtLast7Hours()) + " de sono nas últimas 7 noites"
                         + (energia.debtOlderHours() > 0
-                                ? " e " + hours(energia.debtOlderHours()) + " nas 7 antes delas"
+                                ? " e " + Durations.hoursAndMinutes(energia.debtOlderHours()) + " nas 7 antes delas"
                                 : "")
                         + ".";
+        if (energia.imputedNights() > 0) {
+            boolean one = energia.imputedNights() == 1;
+            reason += " (" + energia.imputedNights()
+                    + (one ? " noite sem registro contada" : " noites sem registro contadas") + " pela sua média)";
+        }
         return new EnergiaResponse((int) Math.round(energia.value().getAsDouble()), band, reason);
-    }
-
-    private static String hours(double hours) {
-        return "%.1f h".formatted(hours).replace('.', ',');
     }
 }

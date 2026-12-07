@@ -382,8 +382,8 @@ T29
 
 **Done when**:
 
-- [ ] C36, C37, C38, C39, C40, C41, C83 tests green
-- [ ] Gate check passes: quick
+- [x] C36, C37, C38, C39, C40, C41, C83 tests green
+- [x] Gate check passes: quick
 
 **Tests**: unit
 **Gate**: quick
