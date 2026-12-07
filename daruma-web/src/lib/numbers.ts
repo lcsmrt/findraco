@@ -10,3 +10,14 @@ export function formatNumber(value: number): string {
 export function formatChange(value: number): string {
   return SIGNED.format(value);
 }
+
+/**
+ * A number typed on a pt-BR keyboard: comma or dot as the decimal mark.
+ * @returns The number, or NaN when the text is empty or not a finite number.
+ */
+export function parseDecimal(text: string): number {
+  const normalized = text.trim().replace(",", ".");
+  if (normalized === "") return NaN;
+  const value = Number(normalized);
+  return Number.isFinite(value) ? value : NaN;
+}

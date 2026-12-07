@@ -7,4 +7,5 @@ export const PATHS = {
   night: "/noite",
   checkin: "/checkin",
   account: "/conta",
+  profile: "/perfil",
 } as const;

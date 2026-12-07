@@ -207,9 +207,9 @@ T6 → T7 → T8 → T9 → T10 → T11
 
 **Done when**:
 
-- [ ] `numbers.test.ts` covers `parseDecimal`: "82,5" and "82.5" give 82.5, "" and "abc" give NaN
-- [ ] Gate check passes: the quick web gate, plus lint and build
-- [ ] Test count: `numbers.test.ts` gains 1 test
+- [x] `numbers.test.ts` covers `parseDecimal`: "82,5" and "82.5" give 82.5, "" and "abc" give NaN
+- [x] Gate check passes: the quick web gate, plus lint and build
+- [x] Test count: `numbers.test.ts` gains 1 test
 
 **Tests**: unit
 **Gate**: quick
