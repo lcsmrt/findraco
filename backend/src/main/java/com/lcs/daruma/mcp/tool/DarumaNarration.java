@@ -176,8 +176,12 @@ public final class DarumaNarration {
     /** A VO2max recorded. */
     public static String vo2max(Vo2maxResponse vo2max) {
         String origin = vo2max.cooperDistanceMeters() != null
-                ? "cooper, " + vo2max.cooperDistanceMeters() + " m"
-                : vo2max.source();
+                ? "teste de Cooper, " + vo2max.cooperDistanceMeters() + " m"
+                : switch (vo2max.source()) {
+                    case "lab" -> "teste de laboratório";
+                    case "watch" -> "relógio";
+                    default -> vo2max.source();
+                };
         return "VO2max de " + dayAndMonth(vo2max.day()) + " registrado: " + decimal(vo2max.value()) + " ml/kg/min ("
                 + origin + ").";
     }

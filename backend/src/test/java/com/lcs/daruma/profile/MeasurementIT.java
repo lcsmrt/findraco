@@ -34,8 +34,9 @@ class MeasurementIT extends AbstractDarumaIT {
                 .callJson("registrar_vo2max", Map.of("fonte", "laboratorio", "valor", 48.2, "dia", "2026-12-02"));
 
         assertThat(cooper.path("result").path("value").asDouble()).isEqualTo(51.3);
-        assertThat(cooper.path("narracao").asString()).contains("51,3").contains("cooper, 2800 m");
+        assertThat(cooper.path("narracao").asString()).contains("51,3").contains("teste de Cooper, 2800 m");
         assertThat(lab.path("result").path("source").asString()).isEqualTo("lab");
+        assertThat(lab.path("narracao").asString()).endsWith("(teste de laboratório).");
         assertThat(darumaJdbc
                         .sql(
                                 "SELECT day::text AS day, value::text AS value, source_kind, cooper_distance_m::text AS cooper_distance_m FROM vo2max_facts "
