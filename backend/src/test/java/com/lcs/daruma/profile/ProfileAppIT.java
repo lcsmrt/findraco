@@ -49,7 +49,15 @@ class ProfileAppIT extends AbstractDarumaIT {
         mcpClient(PLAYER, READ_WRITE)
                 .callJson(
                         "registrar_peso",
+                        Map.of("kg", 84.0, "dia", today.minusDays(1).toString()));
+        mcpClient(PLAYER, READ_WRITE)
+                .callJson(
+                        "registrar_peso",
                         Map.of("kg", 82.5, "dia", today.minusDays(1).toString()));
+        mcpClient(PLAYER, READ_WRITE)
+                .callJson(
+                        "registrar_peso",
+                        Map.of("kg", 90.0, "dia", today.minusDays(6).toString()));
         mcpClient(PLAYER, READ_WRITE)
                 .callJson(
                         "registrar_vo2max",
@@ -60,6 +68,16 @@ class ProfileAppIT extends AbstractDarumaIT {
                                 48.2,
                                 "dia",
                                 today.minusDays(2).toString()));
+        mcpClient(PLAYER, READ_WRITE)
+                .callJson(
+                        "registrar_vo2max",
+                        Map.of(
+                                "fonte",
+                                "relogio",
+                                "valor",
+                                40.0,
+                                "dia",
+                                today.minusDays(9).toString()));
 
         readProfile()
                 .andExpect(status().isOk())
