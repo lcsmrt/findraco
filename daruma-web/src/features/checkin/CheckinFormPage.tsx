@@ -16,9 +16,10 @@ export function CheckinFormPage() {
   if (isPending) return <LoadingState />;
   if (!home) return <LoadFailedView onRetry={() => void refetch()} />;
 
-  const { stillQuestions } = home;
+  const { stillQuestions, today } = home;
   return (
     <CheckinFormView
+      recorded={today.checkin}
       questions={stillQuestions}
       isSubmitting={isRecording}
       errorMessage={recordErrorMessage(error)}

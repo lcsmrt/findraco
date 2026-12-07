@@ -63,6 +63,10 @@ export default defineConfig({
     },
   },
   test: {
+    // The Storybook project's Chromium and one jsdom worker per core oversubscribed the CPU, and
+    // findBy* polls starved past their timeout at random. A quarter of the cores keeps a workstation
+    // under one busy process per core; CI gets a fixed number. Vitest types `maxWorkers` as root-only.
+    maxWorkers: process.env.CI ? 2 : "25%",
     projects: [
       {
         extends: true,
