@@ -64,6 +64,14 @@
   --text-caption: 12px;
   --text-caption--line-height: 16px;
   --text-caption--font-weight: 400;
+
+  /* The loading blink: two frames, no tween, like the sprites. */
+  --animate-blink: blink 1s steps(2, jump-none) infinite;
+  @keyframes blink {
+    50% {
+      opacity: 0.4;
+    }
+  }
 }
 
 /* Two layers of colour. The --pal-* primitives are the only raw values and no component reads them; the
@@ -175,7 +183,7 @@ body {
     0 var(--px) 0 0 var(--border),
     calc(-1 * var(--px)) 0 0 0 var(--border),
     var(--px) 0 0 0 var(--border),
-    inset 0 0 0 var(--px) var(--accent),
+    inset 0 0 0 var(--px) var(--panel-inset, var(--accent)),
     0 calc(2 * var(--px)) 0 0 var(--border);
 }
 

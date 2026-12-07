@@ -10,7 +10,7 @@ import { HomePage } from "./HomePage";
 async function renderHome(overrides: Parameters<typeof buildHome>[0] = {}, recorded?: string) {
   server.use(homeHandlers.get(buildHome(overrides)));
   const view = renderWithProviders(<HomePage />, { route: { pathname: "/", state: recorded ? { recorded } : null } });
-  await screen.findByRole("img");
+  await screen.findByRole("heading", { name: "Hoje" });
   return view;
 }
 
@@ -122,6 +122,6 @@ describe("HomePage", () => {
     server.use(homeHandlers.get(buildHome()));
     await userEvent.setup().click(screen.getByRole("button", { name: "Tentar de novo" }));
 
-    expect(await screen.findByRole("img")).toBeTruthy();
+    expect(await screen.findByRole("heading", { name: "Hoje" })).toBeTruthy();
   });
 });

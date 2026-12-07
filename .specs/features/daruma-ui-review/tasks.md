@@ -220,8 +220,8 @@ T29
 
 **Done when**:
 
-- [ ] C15, C16, C17, C18, C19 tests green
-- [ ] Gate check passes: quick
+- [x] C15, C16, C17, C18, C19 tests green
+- [x] Gate check passes: quick
 
 **Tests**: unit
 **Gate**: quick
@@ -976,7 +976,7 @@ Proof: run daruma | ✓ AccountPage > says delete covers everything and keeps th
 The feature's live state, written as it happens - a compaction gives no warning.
 
 **Settled mid-build:** B1 (taken on the user's behalf): (1) Tailwind 4.3.5 supports `--text-<role>--font-weight`, so the type roles are `text-<role>` classes with size, line height and weight from `@theme` tokens; `mergeClasses.ts` registers the roles as a `font-size` group in tailwind-merge (else `text-secondary text-muted` loses the size). (2) Token values moved from the design's start values where the contrast test demanded: `ink-muted #5a4432`, `health #2f6b4a`, `energy #a04e0b`, `habit #2f5f9a`, `good #356c10`, `bad #7a3d8a`; `border #30211f` and `ring #fff9ee` changed so all 21 tokens are distinct. The test also holds `ink-muted` on `surface-sunken`, `danger` and `good` on `surface` to 4.5:1. (3) Spacing: `gap-5`/`gap-8` became `gap-6`, `gap-0.5` `gap-1`, `gap-1.5`/`mb-1.5` `gap-2`/`mb-2`. (4) Storybook: no chromatic addon, telemetry off, port 6007, stories exempt from the i18next literal rule; CI `daruma-web` job got the cached Playwright steps; `pnpm install` deduped some unrelated entries of `pnpm-lock.yaml`. (5) `WeekNav` uses `Link` + `buttonVariants` + `Icon` because `LinkButton` only takes string children; T10/T25 may revisit. (6) Button disabled/pressed use `not-disabled:active:pixel-pressed` (works for `<a>` too). (7) `designSystem.test.ts` allowlist now lists what still has no story; each task that adds a story removes its entry (T5 removed Button, LinkButton).
-**Dispatched:** B1 (T1–T5) worker
+**Dispatched:** B1 (T1–T5) worker; B2 (T6–T12) worker
 **Walked:** pending - after T29, a 390×844 Chromium walk of: login (empty), Início (new player, populated, after a night with the notice, after a check-in), Noite (empty prefilled, recorded), Check-in (empty, done), Semana (current, previous closed, two back, next), Ficha, Treino, Conta, Perfil; each screenshot checked against: no digit under 24 px in the pixel font, a title and an active tab, nothing under the navigation, one primary button, the good end of every scale in green. Record each state, the data used and how it was reached here.
 
 ---
