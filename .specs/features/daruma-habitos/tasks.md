@@ -152,9 +152,9 @@ T21 → T22 → T23 → T24 → T25 → T26 → T27 → T28
 
 **Done when**:
 
-- [ ] `NightScoringTest`: C7, C8, C11 (boundaries 6:59/7:00/9:00/9:01 and 01:59/02:00/04:00/04:01)
-- [ ] `SleepRegularityTest`: C9 (identical nights → 100; a fixture with a known SRI from the formula; 85.9 vs 86), C10; grid and interval results equal on every fixture
-- [ ] Gate check passes
+- [x] `NightScoringTest`: C7, C8, C11 (boundaries 6:59/7:00/9:00/9:01 and 01:59/02:00/04:00/04:01)
+- [x] `SleepRegularityTest`: C9 (identical nights → 100; a fixture with a known SRI from the formula; 85.9 vs 86), C10; grid and interval results equal on every fixture
+- [x] Gate check passes
 
 **Tests**: unit
 **Gate**: quick
