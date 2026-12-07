@@ -49,7 +49,7 @@ export const copy = {
     still: { title: "Ainda?", answer: "Responder no check-in" },
     today: {
       title: "Hoje",
-      night: (date: string, points: number) => `Noite de ${date}: ${points} pontos`,
+      night: (date: string, points: number) => `Noite de ${date}: ${points} ${points === 1 ? "ponto" : "pontos"}`,
       noNight: "Nenhuma noite registrada ainda.",
       recordNight: "Registrar a noite",
       checkinDone: "Check-in feito",
@@ -77,7 +77,7 @@ export const copy = {
       timeInvalid: "Use o formato hh:mm.",
       wakeFeelingRequired: "Diga como acordou.",
     },
-    recorded: (date: string, points: number) => `Noite de ${date} registrada · ${points} pontos`,
+    recorded: (date: string, points: number) => `Noite de ${date} registrada · ${points} ${points === 1 ? "ponto" : "pontos"}`,
   },
   form: { yes: "Sim", no: "Não" },
   checkin: {
@@ -159,7 +159,7 @@ export const copy = {
     day: {
       routine: (code: string) => `rotina ${code}`,
       wake: (time: string) => `acordar ${time}`,
-      night: (points: number) => `noite: ${points} pontos`,
+      night: (points: number) => `noite: ${points} ${points === 1 ? "ponto" : "pontos"}`,
       drift: (minutes: number) => (minutes > 0 ? `${minutes} min depois do alvo` : minutes < 0 ? `${-minutes} min antes do alvo` : "no horário do alvo"),
       legacy: (result: string) => `registro antigo: ${result}`,
       legacyResults: { FIZ: "fiz", FALHEI: "falhei", FOLGA: "folga" },
