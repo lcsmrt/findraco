@@ -200,8 +200,8 @@ T29
 
 **Done when**:
 
-- [ ] C13, C14 tests green
-- [ ] Gate check passes: build (`cd daruma-web && pnpm lint && pnpm build && pnpm test`)
+- [x] C13, C14 tests green
+- [x] Gate check passes: build (`cd daruma-web && pnpm lint && pnpm build && pnpm test`)
 
 **Tests**: unit
 **Gate**: build

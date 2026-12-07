@@ -33,7 +33,7 @@ export function DeleteDataForm({ isDeleting, onConfirm }: DeleteDataFormProps) {
         {copy.account.delete.description}
       </Text>
       <FormField control={control} name="confirmation" label={copy.account.delete.confirmLabel(DELETE_CONFIRMATION)} />
-      <Button type="submit" variant="destructive" block disabled={typed !== DELETE_CONFIRMATION || isDeleting}>
+      <Button type="submit" variant="danger" block disabled={typed !== DELETE_CONFIRMATION || isDeleting}>
         {isDeleting ? copy.account.delete.deleting : copy.account.delete.button}
       </Button>
     </form>
