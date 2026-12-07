@@ -193,8 +193,8 @@ T21 → T22 → T23 → T24 → T25 → T26 → T27 → T28
 
 **Done when**:
 
-- [ ] `ConditionEngineTest`: C17, C18, C44, C45, C46, C47, C48, C49
-- [ ] Gate check passes
+- [x] `ConditionEngineTest`: C17, C18, C44, C45, C46, C47, C48, C49
+- [x] Gate check passes
 
 **Tests**: unit
 **Gate**: quick
