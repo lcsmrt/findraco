@@ -20,6 +20,7 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.List;
+import java.util.Optional;
 import org.jspecify.annotations.Nullable;
 import org.springframework.stereotype.Service;
 
@@ -48,6 +49,20 @@ public class MeasurementService {
     @DarumaTransactional(readOnly = true)
     public List<Vo2Input> vo2maxOf(long playerId) {
         return measurements.vo2max(playerId);
+    }
+
+    /** The effective weight of the newest day that has one. */
+    @DarumaTransactional(readOnly = true)
+    public Optional<WeightResponse> latestWeight(long playerId) {
+        return measurements.weights(playerId).stream()
+                .reduce((older, newer) -> newer)
+                .map(weight -> new WeightResponse(weight.day(), weight.kg()));
+    }
+
+    /** The effective VO2max of the newest day that has one, with its source and Cooper distance. */
+    @DarumaTransactional(readOnly = true)
+    public Optional<Vo2maxResponse> latestVo2max(long playerId) {
+        return measurements.latestVo2max(playerId);
     }
 
     @DarumaTransactional

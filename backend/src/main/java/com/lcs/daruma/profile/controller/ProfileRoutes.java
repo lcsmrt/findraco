@@ -3,6 +3,7 @@ package com.lcs.daruma.profile.controller;
 /** The routes of the profile. */
 public final class ProfileRoutes {
 
+    public static final String PROFILE = "/api/daruma/profile";
     public static final String COMPANION = "/api/daruma/profile/companion";
 
     private ProfileRoutes() {}

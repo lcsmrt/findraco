@@ -12,7 +12,7 @@ Implement these tasks with the `tlc-lcs-sdd` skill: **activate it by name and fo
 
 **Spec**: `.specs/features/daruma-perfil-app/spec.md` (approved 2026-12-07, unattended run)
 **Design**: none (Medium: the design is inline in the spec's decisions U1-U17 and in the task `What` lines)
-**Status**: Approved
+**Status**: In Progress
 **Build**: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -DskipITs -Dsurefire.skip=true; pnpm --filter daruma-web run lint; pnpm --filter daruma-web run build
 **Run daruma**: cd daruma-web && pnpm exec vitest run --reporter=verbose
 
@@ -98,10 +98,10 @@ T6 → T7 → T8 → T9 → T10 → T11
 
 **Done when**:
 
-- [x] C5-C7 pass
-- [x] `daruma-openapi.json` regenerated
-- [x] Gate check passes: the quick backend gate
-- [x] Test count: 7 tests in `ProfileAppIT`
+- [ ] C5-C7 pass
+- [ ] `daruma-openapi.json` regenerated
+- [ ] Gate check passes: the quick backend gate
+- [ ] Test count: 7 tests in `ProfileAppIT`
 
 **Tests**: integration
 **Gate**: quick
@@ -120,10 +120,10 @@ T6 → T7 → T8 → T9 → T10 → T11
 
 **Done when**:
 
-- [x] C8-C10 pass
-- [x] `daruma-openapi.json` regenerated
-- [x] Gate check passes: the quick backend gate
-- [x] Test count: 10 tests in `ProfileAppIT`
+- [ ] C8-C10 pass
+- [ ] `daruma-openapi.json` regenerated
+- [ ] Gate check passes: the quick backend gate
+- [ ] Test count: 10 tests in `ProfileAppIT`
 
 **Tests**: integration
 **Gate**: quick
@@ -142,10 +142,10 @@ T6 → T7 → T8 → T9 → T10 → T11
 
 **Done when**:
 
-- [x] C11-C13 and C17 pass
-- [x] `daruma-openapi.json` regenerated
-- [x] Gate check passes: the quick backend gate
-- [x] Test count: 14 tests in `ProfileAppIT`
+- [ ] C11-C13 and C17 pass
+- [ ] `daruma-openapi.json` regenerated
+- [ ] Gate check passes: the quick backend gate
+- [ ] Test count: 14 tests in `ProfileAppIT`
 
 **Tests**: integration
 **Gate**: quick
@@ -164,10 +164,10 @@ T6 → T7 → T8 → T9 → T10 → T11
 
 **Done when**:
 
-- [x] C14-C16 pass
-- [x] `daruma-openapi.json` regenerated
-- [x] Gate check passes: the build backend gate (`./mvnw -B verify`)
-- [x] Test count: 17 tests in `ProfileAppIT`
+- [ ] C14-C16 pass
+- [ ] `daruma-openapi.json` regenerated
+- [ ] Gate check passes: the build backend gate (`./mvnw -B verify`)
+- [ ] Test count: 17 tests in `ProfileAppIT`
 
 **Tests**: integration
 **Gate**: build
@@ -186,9 +186,9 @@ T6 → T7 → T8 → T9 → T10 → T11
 
 **Done when**:
 
-- [x] `useProfileService.test.ts` has one test per route (GET, PUT profile, PUT targets, POST weight, POST vo2max): method, path, body, and the invalidation of the `daruma` queries after a write
-- [x] Gate check passes: the quick web gate
-- [x] Test count: 6 tests in `useProfileService.test.ts` (the companion test stays)
+- [ ] `useProfileService.test.ts` has one test per route (GET, PUT profile, PUT targets, POST weight, POST vo2max): method, path, body, and the invalidation of the `daruma` queries after a write
+- [ ] Gate check passes: the quick web gate
+- [ ] Test count: 6 tests in `useProfileService.test.ts` (the companion test stays)
 
 **Tests**: unit
 **Gate**: quick
@@ -207,9 +207,9 @@ T6 → T7 → T8 → T9 → T10 → T11
 
 **Done when**:
 
-- [x] `numbers.test.ts` covers `parseDecimal`: "82,5" and "82.5" give 82.5, "" and "abc" give NaN
-- [x] Gate check passes: the quick web gate, plus lint and build
-- [x] Test count: `numbers.test.ts` gains 1 test
+- [ ] `numbers.test.ts` covers `parseDecimal`: "82,5" and "82.5" give 82.5, "" and "abc" give NaN
+- [ ] Gate check passes: the quick web gate, plus lint and build
+- [ ] Test count: `numbers.test.ts` gains 1 test
 
 **Tests**: unit
 **Gate**: quick
@@ -228,9 +228,9 @@ T6 → T7 → T8 → T9 → T10 → T11
 
 **Done when**:
 
-- [x] C18-C24 pass
-- [x] Gate check passes: the quick web gate
-- [x] Test count: 7 tests in `ProfilePage.test.tsx`
+- [ ] C18-C24 pass
+- [ ] Gate check passes: the quick web gate
+- [ ] Test count: 7 tests in `ProfilePage.test.tsx`
 
 **Tests**: flow
 **Gate**: quick
@@ -249,9 +249,9 @@ T6 → T7 → T8 → T9 → T10 → T11
 
 **Done when**:
 
-- [x] C25-C26 pass
-- [x] Gate check passes: the quick web gate
-- [x] Test count: 9 tests in `ProfilePage.test.tsx`
+- [ ] C25-C26 pass
+- [ ] Gate check passes: the quick web gate
+- [ ] Test count: 9 tests in `ProfilePage.test.tsx`
 
 **Tests**: flow
 **Gate**: quick
@@ -270,9 +270,9 @@ T6 → T7 → T8 → T9 → T10 → T11
 
 **Done when**:
 
-- [x] C27-C32 pass
-- [x] Gate check passes: the quick web gate
-- [x] Test count: 15 tests in `ProfilePage.test.tsx`
+- [ ] C27-C32 pass
+- [ ] Gate check passes: the quick web gate
+- [ ] Test count: 15 tests in `ProfilePage.test.tsx`
 
 **Tests**: flow
 **Gate**: quick
@@ -291,9 +291,9 @@ T6 → T7 → T8 → T9 → T10 → T11
 
 **Done when**:
 
-- [x] C33-C35 pass
-- [x] Gate check passes: the build web gate
-- [x] Test count: +1 in `AccountPage.test.tsx`, +1 in `SheetPage.test.tsx`, 1 in the new `AppRouter.test.tsx`
+- [ ] C33-C35 pass
+- [ ] Gate check passes: the build web gate
+- [ ] Test count: +1 in `AccountPage.test.tsx`, +1 in `SheetPage.test.tsx`, 1 in the new `AppRouter.test.tsx`
 
 **Tests**: flow
 **Gate**: build

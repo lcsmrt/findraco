@@ -460,6 +460,30 @@
         "enum" : [ "MCP", "PWA" ],
         "type" : "string"
       },
+      "ProfileDetailResponse" : {
+        "properties" : {
+          "birthDate" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "companion" : {
+            "type" : "string"
+          },
+          "sex" : {
+            "$ref" : "#/components/schemas/Sex"
+          },
+          "targets" : {
+            "$ref" : "#/components/schemas/TargetsInForceResponse"
+          },
+          "vo2max" : {
+            "$ref" : "#/components/schemas/Vo2maxResponse"
+          },
+          "weight" : {
+            "$ref" : "#/components/schemas/WeightResponse"
+          }
+        },
+        "type" : "object"
+      },
       "ProfileResponse" : {
         "properties" : {
           "birthDate" : {
@@ -847,6 +871,29 @@
         },
         "type" : "object"
       },
+      "TargetsInForceResponse" : {
+        "properties" : {
+          "effectiveFrom" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "readingDaysPerWeek" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "trainingPerWeek" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "wake" : {
+            "additionalProperties" : {
+              "type" : "string"
+            },
+            "type" : "object"
+          }
+        },
+        "type" : "object"
+      },
       "TodayNightResponse" : {
         "properties" : {
           "good" : {
@@ -1003,6 +1050,26 @@
         },
         "type" : "object"
       },
+      "Vo2maxResponse" : {
+        "properties" : {
+          "cooperDistanceMeters" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "day" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "source" : {
+            "type" : "string"
+          },
+          "value" : {
+            "format" : "double",
+            "type" : "number"
+          }
+        },
+        "type" : "object"
+      },
       "WeekDayResponse" : {
         "properties" : {
           "checkin" : {
@@ -1111,6 +1178,19 @@
           "weekStart" : {
             "format" : "date",
             "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "WeightResponse" : {
+        "properties" : {
+          "day" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "kg" : {
+            "format" : "double",
+            "type" : "number"
           }
         },
         "type" : "object"
@@ -1349,6 +1429,33 @@
         },
         "summary" : "Reads Início: the companion, status, conditions, today and the habits' week",
         "tags" : [ "Character" ]
+      }
+    },
+    "/api/daruma/profile" : {
+      "get" : {
+        "operationId" : "getProfile",
+        "parameters" : [ {
+          "in" : "header",
+          "name" : "Time-Zone",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProfileDetailResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Reads Perfil: birth date, sex, companion, the targets in force and the latest weight and VO2max",
+        "tags" : [ "Profile" ]
       }
     },
     "/api/daruma/profile/companion" : {
