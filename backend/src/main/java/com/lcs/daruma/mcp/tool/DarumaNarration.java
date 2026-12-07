@@ -11,6 +11,7 @@ import com.lcs.daruma.sleep.response.SleepRecordedResponse;
 import com.lcs.daruma.training.response.GymResponse;
 import com.lcs.daruma.training.response.RoutineResponse;
 import com.lcs.daruma.training.response.WeekPlanResponse;
+import com.lcs.daruma.training.response.WorkoutRecordedResponse;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
@@ -110,6 +111,14 @@ public final class DarumaNarration {
                                 + (day.routine() == null ? "sem rotina" : "rotina " + day.routine()))
                         .collect(Collectors.joining(", "))
                 + ".";
+    }
+
+    /** A workout stored: where, how long, how hard, its load and the key that corrects it. */
+    public static String workout(WorkoutRecordedResponse workout) {
+        return "Treino de " + dayAndMonth(workout.day()) + " registrado em " + workout.gym() + ": "
+                + workout.minutes() + " min, esforço " + workout.effort() + ", carga " + workout.load() + ", "
+                + workout.sets().size() + (workout.sets().size() == 1 ? " exercício" : " exercícios")
+                + ". Para corrigir essa sessão, mande de novo com a sessão " + workout.sessionKey() + ".";
     }
 
     /** The profile as stored. */

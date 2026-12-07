@@ -2,13 +2,18 @@ package com.lcs.daruma.mcp.tool;
 
 import com.lcs.daruma.mcp.response.McpNarratedResponse;
 import com.lcs.daruma.mcp.service.DarumaToolRunner;
+import com.lcs.daruma.night.model.NightSource;
 import com.lcs.daruma.training.model.DayPlanEntry;
 import com.lcs.daruma.training.model.EquipmentEntry;
+import com.lcs.daruma.training.model.RecordWorkoutCommand;
 import com.lcs.daruma.training.model.RoutineEntry;
+import com.lcs.daruma.training.model.WorkoutSetEntry;
 import com.lcs.daruma.training.response.GymResponse;
 import com.lcs.daruma.training.response.RoutineResponse;
 import com.lcs.daruma.training.response.WeekPlanResponse;
+import com.lcs.daruma.training.response.WorkoutRecordedResponse;
 import com.lcs.daruma.training.service.TrainingConfigService;
+import com.lcs.daruma.training.service.WorkoutService;
 import java.util.List;
 import java.util.Map;
 import org.springframework.stereotype.Component;
@@ -52,12 +57,39 @@ public class TrainingTools implements DarumaToolSet {
             + "\"required\":[\"dia\"],\"additionalProperties\":false}}},\"required\":[\"dias\"],"
             + "\"additionalProperties\":false}";
 
+    private static final String WORKOUT_SCHEMA = "{\"type\":\"object\",\"properties\":{"
+            + "\"academia\":{\"type\":\"string\",\"minLength\":1,\"maxLength\":60,\"description\":\"O nome de uma "
+            + "academia cadastrada.\"},"
+            + "\"minutos\":{\"type\":\"integer\",\"minimum\":1,\"maximum\":600,\"description\":\"A duração do "
+            + "treino.\"},"
+            + "\"esforco\":{\"type\":\"integer\",\"minimum\":0,\"maximum\":10,\"description\":\"O esforço percebido "
+            + "da sessão, de 0 a 10.\"},"
+            + "\"series\":{\"type\":\"array\",\"maxItems\":60,\"description\":\"O que foi feito; pode incluir "
+            + "exercícios fora da rotina.\",\"items\":{\"type\":\"object\",\"properties\":{"
+            + "\"exercicio\":" + EXERCISE.formatted(CATALOG_HINT) + ","
+            + "\"carga_kg\":{\"type\":\"number\",\"minimum\":0,\"maximum\":500,\"description\":\"A carga "
+            + "colocada, somando os dois lados; o peso base da academia é somado pelo sistema.\"},"
+            + "\"series\":{\"type\":\"integer\",\"minimum\":1,\"maximum\":20},"
+            + "\"repeticoes\":{\"type\":\"integer\",\"minimum\":1,\"maximum\":100}},"
+            + "\"required\":[\"exercicio\",\"carga_kg\",\"series\",\"repeticoes\"],"
+            + "\"additionalProperties\":false}},"
+            + "\"rotina\":{\"type\":\"string\",\"maxLength\":8,\"description\":\"O código da rotina seguida.\"},"
+            + "\"dia\":{\"type\":\"string\",\"format\":\"date\",\"description\":\"AAAA-MM-DD; sem ele vale o dia de "
+            + "jogo de hoje.\"},"
+            + "\"sessao\":{\"type\":\"string\",\"maxLength\":64,\"description\":\"A chave de uma sessão já "
+            + "registrada, para corrigi-la: a nova versão passa a valer.\"},"
+            + "\"chave\":{\"type\":\"string\",\"maxLength\":64,\"description\":\"UUID novo para cada pedido do "
+            + "usuário; repita o mesmo se for tentar de novo o mesmo pedido.\"}},"
+            + "\"required\":[\"academia\",\"minutos\",\"esforco\",\"series\"],\"additionalProperties\":false}";
+
     private final DarumaToolRunner runner;
     private final TrainingConfigService config;
+    private final WorkoutService workouts;
 
-    public TrainingTools(DarumaToolRunner runner, TrainingConfigService config) {
+    public TrainingTools(DarumaToolRunner runner, TrainingConfigService config, WorkoutService workouts) {
         this.runner = runner;
         this.config = config;
+        this.workouts = workouts;
     }
 
     @Override
@@ -119,6 +151,39 @@ public class TrainingTools implements DarumaToolSet {
                                             .map(TrainingTools::day)
                                             .toList());
                             return new McpNarratedResponse<>(plan, DarumaNarration.weekPlan(plan));
+                        })),
+                new DarumaTool(
+                        "registrar_treino",
+                        DarumaTool.WRITE,
+                        "Registrar treino",
+                        "Registra um treino: a academia, a duração, o esforço (0 a 10) e as séries feitas, cada uma "
+                                + "com a carga colocada. Cada série guarda o peso base da academia naquele "
+                                + "exercício, então trocar de academia não distorce a progressão. A resposta traz a "
+                                + "chave da sessão; mandá-la de novo em 'sessao' corrige a sessão.",
+                        false,
+                        WORKOUT_SCHEMA,
+                        arguments -> runner.run("registrar_treino", player -> {
+                            WorkoutRecordedResponse workout = workouts.record(
+                                    player,
+                                    new RecordWorkoutCommand(
+                                            DarumaToolArguments.string(arguments, "sessao"),
+                                            DarumaToolArguments.date(arguments, "dia"),
+                                            DarumaToolArguments.requiredString(arguments, "academia"),
+                                            DarumaToolArguments.string(arguments, "rotina"),
+                                            DarumaToolArguments.requiredInteger(arguments, "minutos", 1, 600),
+                                            DarumaToolArguments.requiredInteger(arguments, "esforco", 0, 10),
+                                            DarumaToolArguments.objects(arguments, "series").stream()
+                                                    .map(item -> new WorkoutSetEntry(
+                                                            DarumaToolArguments.requiredString(item, "exercicio"),
+                                                            DarumaToolArguments.requiredDecimal(item, "carga_kg"),
+                                                            DarumaToolArguments.requiredInteger(item, "series", 1, 20),
+                                                            DarumaToolArguments.requiredInteger(
+                                                                    item, "repeticoes", 1, 100)))
+                                                    .toList(),
+                                            DarumaToolArguments.key(arguments),
+                                            null,
+                                            NightSource.MCP));
+                            return new McpNarratedResponse<>(workout, DarumaNarration.workout(workout));
                         })));
     }
 

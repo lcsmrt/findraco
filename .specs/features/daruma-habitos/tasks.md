@@ -357,8 +357,8 @@ T21 → T22 → T23 → T24 → T25 → T26 → T27 → T28
 
 **Done when**:
 
-- [ ] `WorkoutRecordIT`: C24, C25, C28, C100
-- [ ] Gate check passes
+- [x] `WorkoutRecordIT`: C24, C25, C28, C100
+- [x] Gate check passes
 
 **Tests**: integration
 **Gate**: quick

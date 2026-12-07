@@ -26,6 +26,7 @@ class DarumaMcpServerIT extends AbstractDarumaIT {
             "cadastrar_academia",
             "definir_rotina",
             "planejar_semana",
+            "registrar_treino",
             "configurar_perfil",
             "configurar_metas",
             "registrar_peso",
