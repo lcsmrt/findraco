@@ -1,4 +1,5 @@
 import i18next from "eslint-plugin-i18next";
+import storybook from "eslint-plugin-storybook";
 import js from "@eslint/js";
 import { defineConfig } from "eslint/config";
 import globals from "globals";
@@ -135,9 +136,9 @@ export default defineConfig(
   },
   {
     // Interface texts live in src/copy/pt-BR.ts: a literal in a component's JSX would escape the one
-    // file that holds the product's voice. Tests assert and render copy as it is.
+    // file that holds the product's voice. Tests and stories assert and render copy as it is.
     files: ["src/**/*.tsx"],
-    ignores: ["**/*.test.tsx", "src/test/**"],
+    ignores: ["**/*.test.tsx", "**/*.stories.tsx", "src/test/**"],
     plugins: { i18next },
     rules: {
       "i18next/no-literal-string": [
@@ -150,4 +151,5 @@ export default defineConfig(
       ],
     },
   },
+  storybook.configs["flat/recommended"],
 );

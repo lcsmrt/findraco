@@ -221,7 +221,29 @@ jobs:
         working-directory: daruma-web
         run: pnpm build
 
-      # Small enough to run whole on every push that reaches this job; no browser is involved.
+      # The storybook project runs every story in Chromium; same cached steps as the frontend job.
+      - name: Read the Playwright version
+        id: playwright
+        working-directory: daruma-web
+        run: echo "version=$(pnpm exec playwright --version | awk '{print $2}')" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/cache@v6
+        id: playwright-cache
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}
+
+      - name: Install Chromium
+        if: steps.playwright-cache.outputs.cache-hit != 'true'
+        working-directory: daruma-web
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: Install Chromium system dependencies
+        if: steps.playwright-cache.outputs.cache-hit == 'true'
+        working-directory: daruma-web
+        run: pnpm exec playwright install-deps chromium
+
+      # Small enough to run whole on every push that reaches this job.
       - name: Test
         working-directory: daruma-web
         run: pnpm test

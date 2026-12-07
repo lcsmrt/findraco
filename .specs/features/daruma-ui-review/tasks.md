@@ -117,9 +117,9 @@ T29
 
 **Done when**:
 
-- [ ] `cd daruma-web && pnpm exec vitest run --project=storybook` passes with the typography stories (C10)
-- [ ] `designSystem.test.ts` "every component under src/components has a sibling story" exists; until T12 it lists the components still without a story in an explicit, shrinking allowlist that T12 empties (C11)
-- [ ] Gate check passes: quick
+- [x] `cd daruma-web && pnpm exec vitest run --project=storybook` passes with the typography stories (C10)
+- [x] `designSystem.test.ts` "every component under src/components has a sibling story" exists; until T12 it lists the components still without a story in an explicit, shrinking allowlist that T12 empties (C11)
+- [x] Gate check passes: quick
 
 **Tests**: unit
 **Gate**: quick
@@ -976,7 +976,7 @@ Proof: run daruma | ✓ AccountPage > says delete covers everything and keeps th
 The feature's live state, written as it happens - a compaction gives no warning.
 
 **Settled mid-build:** none
-**Dispatched:** none
+**Dispatched:** B1 (T1–T5) worker
 **Walked:** pending - after T29, a 390×844 Chromium walk of: login (empty), Início (new player, populated, after a night with the notice, after a check-in), Noite (empty prefilled, recorded), Check-in (empty, done), Semana (current, previous closed, two back, next), Ficha, Treino, Conta, Perfil; each screenshot checked against: no digit under 24 px in the pixel font, a title and an active tab, nothing under the navigation, one primary button, the good end of every scale in green. Record each state, the data used and how it was reached here.
 
 ---
