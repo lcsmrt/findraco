@@ -12,6 +12,7 @@ export const copy = {
       sheet: "Ficha",
       week: "Semana",
       account: "Conta",
+      backTo: (label: string) => `Voltar para ${label}`,
     },
     loading: "Abrindo o Daruma…",
     loadFailed: "Não deu para carregar. Verifique a conexão.",

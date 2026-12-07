@@ -300,8 +300,8 @@ T29
 
 **Done when**:
 
-- [ ] C24, C25, C26 tests green
-- [ ] Gate check passes: quick
+- [x] C24, C25, C26 tests green
+- [x] Gate check passes: quick
 
 **Tests**: unit
 **Gate**: quick
