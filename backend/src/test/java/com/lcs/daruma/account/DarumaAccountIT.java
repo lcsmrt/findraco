@@ -51,6 +51,197 @@ class DarumaAccountIT extends AbstractDarumaIT {
                 .update();
     }
 
+    private JsonNode call(String player, String tool, Map<String, Object> arguments) throws Exception {
+        return mcpClient(player, READ_WRITE).callJson(tool, arguments);
+    }
+
+    /** One row in every table the v1 habits write to, through the tools Claude would use. */
+    private void seedEveryTable(String player) throws Exception {
+        LocalDate today = gameToday();
+        String day = today.minusDays(2).toString();
+        call(player, "configurar_perfil", Map.of("nascimento", "1990-05-03", "sexo", "M"));
+        call(player, "configurar_metas", Map.of("treinos_semana", 4, "despertar", Map.of("seg", "07:00")));
+        call(player, "registrar_noite", Map.of("noite", day, "dormiu", "23:00", "acordou", "06:30", "como_acordou", 4));
+        call(
+                player,
+                "registrar_checkin",
+                Map.of(
+                        "qualidade_sono",
+                        3,
+                        "estresse",
+                        2,
+                        "fadiga",
+                        3,
+                        "dor",
+                        4,
+                        "dia",
+                        day,
+                        "ainda",
+                        List.of(Map.of("condicao", "dor_muscular", "grupo", "peito", "ativa", false))));
+        call(
+                player,
+                "cadastrar_academia",
+                Map.of(
+                        "nome",
+                        "Bulk",
+                        "equipamentos",
+                        List.of(Map.of("exercicio", "Supino reto com barra", "peso_base_kg", 20))));
+        call(
+                player,
+                "definir_rotina",
+                Map.of(
+                        "codigo",
+                        "A",
+                        "nome",
+                        "Peito",
+                        "exercicios",
+                        List.of(Map.of("exercicio", "Supino reto com barra", "series", 4, "repeticoes", 8))));
+        call(player, "planejar_semana", Map.of("dias", List.of(Map.of("dia", today.toString(), "rotina", "A"))));
+        call(
+                player,
+                "registrar_treino",
+                Map.of(
+                        "academia",
+                        "Bulk",
+                        "minutos",
+                        45,
+                        "esforco",
+                        7,
+                        "dia",
+                        day,
+                        "series",
+                        List.of(Map.of(
+                                "exercicio", "Supino reto com barra", "carga_kg", 10, "series", 3, "repeticoes", 8))));
+        long book = call(
+                        player,
+                        "cadastrar_livro",
+                        Map.of(
+                                "titulo",
+                                "Meditações",
+                                "autor",
+                                "Marco Aurélio",
+                                "paginas",
+                                320,
+                                "area",
+                                "filosofia",
+                                "genero",
+                                "Estoicismo"))
+                .path("result")
+                .path("id")
+                .asLong();
+        call(player, "registrar_leitura", Map.of("livro", book, "paginas", 12, "dia", day));
+        call(player, "registrar_peso", Map.of("kg", 80, "dia", day));
+        call(player, "registrar_vo2max", Map.of("fonte", "laboratorio", "valor", 45.0, "dia", day));
+        call(player, "remover_registro", Map.of("tipo", "peso", "chave", day));
+        darumaJdbc
+                .sql(
+                        "INSERT INTO folga_uses (player_id, entry_key, recorded_at, time_zone, schema_version, "
+                                + "rules_version, source, habit, day) SELECT id, 'sleep:' || cast(:day AS text), now(), "
+                                + "'America/Sao_Paulo', 1, 3, 'mcp', 'sleep', cast(:day AS date) FROM players WHERE subject = :player")
+                .param("day", today.toString())
+                .param("player", player)
+                .update();
+    }
+
+    private static final List<String> V1_TABLES = List.of(
+            "player_profile",
+            "player_settings",
+            "sleep_facts",
+            "checkin_facts",
+            "condition_answers",
+            "gyms",
+            "gym_equipment",
+            "routines",
+            "routine_items",
+            "day_plans",
+            "workout_sessions",
+            "workout_sets",
+            "books",
+            "reading_facts",
+            "bodyweight_facts",
+            "vo2max_facts",
+            "folga_uses",
+            "record_removals");
+
+    private static final List<String> FACT_TABLES = List.of(
+            "sleep_facts",
+            "checkin_facts",
+            "workout_sessions",
+            "reading_facts",
+            "bodyweight_facts",
+            "vo2max_facts",
+            "folga_uses");
+
+    @Test
+    void exportCarriesEveryFactAndConfiguration() throws Exception {
+        long id = player(PLAYER);
+        factWithVersion(id, MONDAY, "fiz", 1, "America/Sao_Paulo");
+        seedEveryTable(PLAYER);
+        seedEveryTable("player-other");
+
+        JsonNode export = objectMapper.readTree(
+                mockMvc.perform(get(DarumaAccountRoutes.EXPORT).with(asPlayer(PLAYER)))
+                        .andExpect(status().isOk())
+                        .andReturn()
+                        .getResponse()
+                        .getContentAsString());
+
+        JsonNode records = export.path("records");
+        for (String table : V1_TABLES) {
+            assertThat(records.path(table)).as("rows of %s", table).hasSize(1);
+        }
+        for (String table : FACT_TABLES) {
+            JsonNode row = records.path(table).get(0);
+            assertThat(row.path("rules_version").asInt())
+                    .as("rules version of %s", table)
+                    .isEqualTo(3);
+            assertThat(row.path("time_zone").asString()).as("zone of %s", table).isEqualTo("America/Sao_Paulo");
+        }
+        assertThat(records.path("record_removals").get(0).path("kind").asString())
+                .isEqualTo("weight");
+        assertThat(records.path("workout_sets").get(0).path("exercise").asString())
+                .isEqualTo("SUPINO_RETO_BARRA");
+        // The v0 night is still in the export, with its version and zone.
+        assertThat(export.path("facts")).hasSize(1);
+        assertThat(export.path("facts").get(0).path("rulesVersion").asInt()).isEqualTo(1);
+    }
+
+    @Test
+    void deleteErasesV1RowsOnly() throws Exception {
+        Map<String, Long> publicBefore = publicRowCounts();
+        seedEveryTable(PLAYER);
+        seedEveryTable("player-other");
+        long other = player("player-other");
+        long mine = player(PLAYER);
+
+        erase(PLAYER, Map.of("confirmation", "APAGAR")).andExpect(status().isNoContent());
+
+        assertThat(count("players WHERE id = " + mine)).isZero();
+        for (String table : V1_TABLES) {
+            assertThat(playerRows(table, mine))
+                    .as("rows of %s after delete", table)
+                    .isZero();
+            assertThat(playerRows(table, other))
+                    .as("rows of %s kept for another player", table)
+                    .isEqualTo(1);
+        }
+        assertThat(publicRowCounts()).isEqualTo(publicBefore);
+    }
+
+    /** The rows of {@code table} that belong to the player, directly or through their parent. */
+    private long playerRows(String table, long player) {
+        String from =
+                switch (table) {
+                    case "gym_equipment" -> "gym_equipment t JOIN gyms p ON p.id = t.gym_id WHERE p.player_id = ";
+                    case "routine_items" ->
+                        "routine_items t JOIN routines p ON p.id = t.routine_id WHERE p.player_id = ";
+                    case "workout_sets" ->
+                        "workout_sets t JOIN workout_sessions p ON p.id = t.session_id WHERE p.player_id = ";
+                    default -> table + " t WHERE t.player_id = ";
+                };
+        return count(from + player);
+    }
+
     private ResultActions erase(String player, Map<String, Object> body) throws Exception {
         return mockMvc.perform(delete(DarumaAccountRoutes.DATA)
                 .with(asPlayer(player))

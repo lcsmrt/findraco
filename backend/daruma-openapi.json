@@ -215,6 +215,16 @@
               "$ref" : "#/components/schemas/ExportFactResponse"
             },
             "type" : "array"
+          },
+          "records" : {
+            "additionalProperties" : {
+              "items" : {
+                "additionalProperties" : { },
+                "type" : "object"
+              },
+              "type" : "array"
+            },
+            "type" : "object"
           }
         },
         "type" : "object"

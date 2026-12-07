@@ -36,6 +36,8 @@ public final class WeekEngine {
     private final List<Milestone> milestones = new ArrayList<>();
     private final Map<Habit, Set<LocalDate>> countingDays = new EnumMap<>(Habit.class);
     private final Map<LocalDate, Integer> readingPages = new HashMap<>();
+    private final Map<Habit, Map<LocalDate, Integer>> baseCounts = new EnumMap<>(Habit.class);
+    private final Map<LocalDate, Integer> recordedNights = new HashMap<>();
     private final Map<LocalDate, Double> saudeChange = new HashMap<>();
     private double saude;
 
@@ -57,6 +59,7 @@ public final class WeekEngine {
         countingDays.put(Habit.SLEEP, goodNightDays());
         countingDays.put(Habit.TRAINING, trainingDays());
         countingDays.put(Habit.READING, readingDays());
+        countByWeek();
         Map<Habit, TreeSet<LocalDate>> usesByHabit = new EnumMap<>(Habit.class);
         folgas.forEach(f ->
                 usesByHabit.computeIfAbsent(f.habit(), h -> new TreeSet<>()).add(f.day()));
@@ -140,20 +143,23 @@ public final class WeekEngine {
         streak.put(habit, run);
     }
 
+    /** Counts each habit's days (sessions for Treino) and the recorded nights per week once, so a week is a lookup. */
+    private void countByWeek() {
+        Map<LocalDate, Integer> sleep = new HashMap<>();
+        countingDays.get(Habit.SLEEP).forEach(day -> sleep.merge(mondayOf(day), 1, Integer::sum));
+        Map<LocalDate, Integer> training = new HashMap<>();
+        sessions.forEach(session -> training.merge(mondayOf(session.day()), 1, Integer::sum));
+        Map<LocalDate, Integer> reading = new HashMap<>();
+        countingDays.get(Habit.READING).forEach(day -> reading.merge(mondayOf(day), 1, Integer::sum));
+        baseCounts.put(Habit.SLEEP, sleep);
+        baseCounts.put(Habit.TRAINING, training);
+        baseCounts.put(Habit.READING, reading);
+        nights.keySet().forEach(day -> recordedNights.merge(mondayOf(day), 1, Integer::sum));
+    }
+
     /** What counts in a week before folgas: good nights, sessions, or days with at least one page. */
     private int baseCount(Habit habit, LocalDate monday) {
-        return switch (habit) {
-            case SLEEP ->
-                (int) countingDays.get(habit).stream()
-                        .filter(day -> inWeek(day, monday))
-                        .count();
-            case TRAINING ->
-                (int) sessions.stream().filter(s -> inWeek(s.day(), monday)).count();
-            case READING ->
-                (int) countingDays.get(habit).stream()
-                        .filter(day -> inWeek(day, monday))
-                        .count();
-        };
+        return baseCounts.get(habit).getOrDefault(monday, 0);
     }
 
     private static boolean inWeek(LocalDate day, LocalDate monday) {
@@ -169,16 +175,12 @@ public final class WeekEngine {
                 break;
             }
             double delta = 0;
-            LocalDate week = monday;
-            long recorded =
-                    nights.keySet().stream().filter(day -> inWeek(day, week)).count();
-            long goodNights = countingDays.get(Habit.SLEEP).stream()
-                    .filter(day -> inWeek(day, week))
-                    .count();
+            int recorded = recordedNights.getOrDefault(monday, 0);
+            int goodNights = baseCount(Habit.SLEEP, monday);
             if (recorded >= r.veryBadMinRecorded() && goodNights <= r.veryBadMaxGood()) {
                 delta += r.veryBadSleepWeek();
             }
-            boolean withoutWorkout = sessions.stream().noneMatch(s -> inWeek(s.day(), week));
+            boolean withoutWorkout = baseCount(Habit.TRAINING, monday) == 0;
             if (withoutWorkout && previousWithoutWorkout) {
                 delta += r.noWorkoutSecondWeek();
             }
