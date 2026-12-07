@@ -14,7 +14,7 @@ export function HabitList({ habits }: HabitListProps) {
       {habits.map((habit) => (
         <div key={habit.habit} className="flex flex-col gap-1">
           <Meter
-            label={habit.label}
+            label={habit.name}
             caption={copy.habits.progress(habit.done, habit.target)}
             value={habit.done}
             max={habit.target}

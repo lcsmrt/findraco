@@ -17,6 +17,9 @@ export function CompanionPanel({ home }: CompanionPanelProps) {
       <div className="flex justify-center">
         <Companion animal={companion.animal} mood={companion.mood} />
       </div>
+      <Text variant="label" as="p" className="text-center">
+        {copy.home.mood(copy.home.moods[companion.mood], companion.reason)}
+      </Text>
       <Meter
         label={copy.home.energia}
         caption={energia.value == null ? copy.home.bands[energia.band] : copy.home.barValue(energia.value)}

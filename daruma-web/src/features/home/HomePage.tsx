@@ -7,7 +7,7 @@ import { HomeView } from "./components/HomeView";
 
 export function HomePage() {
   const { data: home, isPending, refetch } = useGetHome();
-  const recorded = recordedNoticeOf(useLocation().state)?.title ?? null;
+  const recorded = recordedNoticeOf(useLocation().state);
 
   if (isPending) return <LoadingState />;
   if (!home) return <LoadFailedView onRetry={() => void refetch()} />;

@@ -2,7 +2,6 @@ import type { ConditionResponse } from "@/api/dtos";
 import { Panel } from "@/components/panel/Panel";
 import { Text } from "@/components/typography/Text";
 import { copy } from "@/copy/pt-BR";
-import { dayMonth } from "@/lib/dates";
 
 type ConditionsPanelProps = {
   conditions: ConditionResponse[];
@@ -16,9 +15,7 @@ export function ConditionsPanel({ conditions }: ConditionsPanelProps) {
         {conditions.map((condition) => (
           <li key={`${condition.code}-${condition.muscleGroup ?? ""}`} className="flex flex-col gap-1">
             <Text variant="label">
-              {condition.endsOn
-                ? `${condition.name} · ${copy.home.conditions.until(dayMonth(condition.endsOn))}`
-                : condition.name}
+              {condition.name}
             </Text>
             <Text variant="secondary" as="p">
               {condition.effect}
