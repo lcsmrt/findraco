@@ -12,15 +12,39 @@ import com.lcs.daruma.shared.security.PlayerRef;
 import com.lcs.daruma.sleep.model.RecordSleepCommand;
 import com.lcs.daruma.sleep.service.SleepService;
 import com.lcs.daruma.support.AbstractDarumaIT;
+import java.time.Clock;
+import java.time.Instant;
 import java.time.LocalTime;
+import java.time.ZoneOffset;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.TestConfiguration;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Import;
+import org.springframework.context.annotation.Primary;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
-/** Início: what the first screen shows, read from the facts, and a read never writes. */
+/**
+ * Início: what the first screen shows, read from the facts, and a read never writes. The clock is pinned to a Monday
+ * (game day 2026-12-07), so what the week rules judge never depends on the weekday the suite runs on.
+ */
+@Import(HomeIT.FixedClockConfig.class)
 class HomeIT extends AbstractDarumaIT {
+
+    /** Monday 2026-12-07 15:00 UTC, 12:00 in the default zone. */
+    private static final Instant NOW = Instant.parse("2026-12-07T15:00:00Z");
+
+    @TestConfiguration(proxyBeanMethods = false)
+    static class FixedClockConfig {
+
+        @Bean
+        @Primary
+        Clock fixedClock() {
+            return Clock.fixed(NOW, ZoneOffset.UTC);
+        }
+    }
 
     private static final String PLAYER = "player-home";
 
