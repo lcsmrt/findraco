@@ -158,6 +158,22 @@ class SleepRecordIT extends AbstractDarumaIT {
     }
 
     @Test
+    void twoFactsOfTheSameNightAtTheSameInstantFallToTheHigherId() {
+        LocalDate night = LocalDate.of(2026, 12, 1);
+
+        sleep.record(ref(PLAYER), command(night, "23:00", "05:00"), MORNING);
+        SleepRecordedResponse second = sleep.record(ref(PLAYER), command(night, "23:00", "07:30"), MORNING);
+
+        assertThat(second.points().total()).isEqualTo(2);
+        assertThat(count("sleep_facts")).isEqualTo(2);
+        assertThat(sleep.nightsOf(player(PLAYER)))
+                .singleElement()
+                .satisfies(effective -> assertThat(effective.wokeAt())
+                        .isEqualTo(ZonedDateTime.of(2026, 12, 2, 7, 30, 0, 0, SAO_PAULO)
+                                .toInstant()));
+    }
+
+    @Test
     void oldNightScoresLikeNextMorning() {
         Instant sixtyDaysLater = MORNING.plusSeconds(60L * 24 * 3600);
         SleepRecordedResponse nextMorning = null;
