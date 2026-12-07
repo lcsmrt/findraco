@@ -12,8 +12,8 @@ type WeekViewProps = {
 };
 
 export function WeekView({ week }: WeekViewProps) {
-  const { summary, isSunday, sundayNote } = week;
-  const summaryPanel = summary && <SummaryPanel summary={summary} />;
+  const { summary, isSunday, sundayNote, current } = week;
+  const summaryPanel = summary && <SummaryPanel summary={summary} isLastWeek={current && !isSunday} />;
   return (
     <div className="flex flex-col gap-6">
       <WeekNav start={week.start} />
@@ -25,10 +25,12 @@ export function WeekView({ week }: WeekViewProps) {
           </Text>
         </Panel>
       )}
-      <AgendaPanel days={week.days} />
-      <Panel title={copy.week.habits.title}>
-        <HabitList habits={week.habits} />
-      </Panel>
+      <AgendaPanel days={week.days} gameDay={week.gameDay} />
+      {current && (
+        <Panel title={copy.week.habits.title}>
+          <HabitList habits={week.habits} />
+        </Panel>
+      )}
       {week.suggestions.length > 0 && (
         <Panel title={copy.week.suggestions.title}>
           <ul className="flex flex-col gap-1">

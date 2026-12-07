@@ -18,34 +18,76 @@ async function renderWeek(week = buildWeek(), route: string = PATHS.week) {
     </Routes>,
     { route },
   );
-  await screen.findByRole("region", { name: "Agenda" });
+  await screen.findByText("Agenda");
 }
 
 describe("WeekPage", () => {
-  it("shows agenda, habit progress, suggestions and summary", async () => {
+  it("shows the agenda grid, habit progress, suggestions and the last week's summary", async () => {
     await renderWeek();
 
     const agenda = screen.getByRole("region", { name: "Agenda" });
-    expect(within(agenda).getAllByRole("listitem")).toHaveLength(7);
-    expect(
-      within(agenda).getByText("rotina A · acordar 06:30 · noite: 3 pontos · 12 min depois do alvo · check-in · 1 treino"),
-    ).toBeTruthy();
-    expect(within(agenda).getByText("acordar 06:30 · registro antigo: falhei")).toBeTruthy();
-    expect(within(agenda).getByText("rotina B · 25 páginas · folga de sono")).toBeTruthy();
-    expect(within(agenda).getAllByText("nada planejado")).toHaveLength(4);
+    const monday = within(agenda).getByRole("button", { name: /seg 30/ });
+    expect(monday.textContent).toBe("seg 30Noite ✓Check-in ✓Treino ✓Leitura –");
+    expect(within(agenda).getByRole("button", { name: /qua 02/ }).textContent).toBe("qua 02Noite FCheck-in –Treino BLeitura ✓");
+    expect(within(agenda).getAllByRole("button")).toHaveLength(7);
 
     const habits = screen.getByRole("region", { name: "Hábitos da semana" });
     expect(within(habits).getByRole("progressbar", { name: "Sono" }).getAttribute("value")).toBe("1");
     expect(within(habits).getByRole("progressbar", { name: "Sono" }).getAttribute("max")).toBe("5");
     expect(within(habits).getByText("1 / 5")).toBeTruthy();
+    expect(within(habits).getByText("1 folga guardada")).toBeTruthy();
 
     expect(within(screen.getByRole("region", { name: "Sugestões" })).getByText(/rotina B/)).toBeTruthy();
 
-    const summary = screen.getByRole("region", { name: "Resumo da semana fechada" });
+    const summary = screen.getByRole("region", { name: "Semana passada (23/11)" });
     expect(within(summary).getByText("Semana de 23/11")).toBeTruthy();
-    expect(within(summary).getByText("Saúde +5")).toBeTruthy();
+    expect(within(summary).getByText("Saúde +5 → 93/100")).toBeTruthy();
     expect(within(summary).getByText("Sono: 4 semanas boas seguidas")).toBeTruthy();
     expect(screen.queryByText("Segunda começa uma semana nova.")).toBeNull();
+  });
+
+  it("titles the current week's summary Semana passada", async () => {
+    await renderWeek();
+
+    expect(screen.getByRole("heading", { name: "Semana passada (23/11)" })).toBeTruthy();
+    expect(screen.queryByRole("heading", { name: "Resumo da semana fechada" })).toBeNull();
+  });
+
+  it("shows a closed week as its summary only", async () => {
+    const week = buildWeek();
+    await renderWeek({
+      ...week,
+      start: "2026-11-23",
+      current: false,
+      suggestions: [],
+      habits: week.summary?.habits ?? [],
+      summary: week.summary && { ...week.summary, weekStart: "2026-11-23" },
+    });
+
+    const summary = screen.getByRole("region", { name: "Resumo da semana fechada" });
+    expect(within(summary).getByText("Sono")).toBeTruthy();
+    expect(screen.queryByRole("region", { name: "Hábitos da semana" })).toBeNull();
+    expect(screen.queryByRole("region", { name: "Sugestões" })).toBeNull();
+  });
+
+  it("expands and collapses a day's detail", async () => {
+    await renderWeek();
+    const user = userEvent.setup();
+    const agenda = screen.getByRole("region", { name: "Agenda" });
+    const monday = within(agenda).getByRole("button", { name: /seg 30/ });
+
+    expect(monday.getAttribute("aria-expanded")).toBe("false");
+    expect(within(agenda).queryByText("acordou 06:42 · alvo 06:30 · 12 min depois")).toBeNull();
+
+    await user.click(monday);
+    expect(monday.getAttribute("aria-expanded")).toBe("true");
+    expect(within(agenda).getByText("rotina A")).toBeTruthy();
+    expect(within(agenda).getByText("noite: 3/3 · boa")).toBeTruthy();
+    expect(within(agenda).getByText("acordou 06:42 · alvo 06:30 · 12 min depois")).toBeTruthy();
+
+    await user.click(monday);
+    expect(monday.getAttribute("aria-expanded")).toBe("false");
+    expect(within(agenda).queryByText("acordou 06:42 · alvo 06:30 · 12 min depois")).toBeNull();
   });
 
   it("leads with the ending week on Sunday", async () => {

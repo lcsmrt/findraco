@@ -21,7 +21,7 @@ export function WeekNav({ start }: WeekNavProps) {
       >
         <Icon name="chevron-left" size={24} />
       </Link>
-      <Heading level={2} variant="headline">
+      <Heading level={2} variant="secondary">
         {copy.week.range(dayMonth(start), dayMonth(shiftDays(start, 6)))}
       </Heading>
       <Link

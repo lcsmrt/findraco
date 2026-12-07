@@ -64,7 +64,7 @@ describe("HomePage", () => {
 
     const habits = screen.getByRole("region", { name: "Hábitos da semana" });
     expect(within(habits).getByText("4 / 5")).toBeTruthy();
-    expect(within(habits).getByText("1 folga")).toBeTruthy();
+    expect(within(habits).getByText("1 folga guardada")).toBeTruthy();
     expect(within(habits).getByText("semana boa · folga ganha")).toBeTruthy();
   });
 
