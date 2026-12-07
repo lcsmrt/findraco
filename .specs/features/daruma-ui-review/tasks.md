@@ -462,8 +462,8 @@ T29
 
 **Done when**:
 
-- [ ] C60, C85 tests green
-- [ ] Gate check passes: build (`cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B verify`)
+- [x] C60, C85 tests green
+- [x] Gate check passes: build (`cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B verify`)
 
 **Tests**: unit
 **Gate**: build

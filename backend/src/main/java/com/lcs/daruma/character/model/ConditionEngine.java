@@ -171,9 +171,10 @@ public final class ConditionEngine {
                 ConditionKind.DEBUFF,
                 "Treino de " + episode.sessionDay().format(DAY) + " com esforço " + episode.effort() + " e "
                         + episode.sets() + " séries de " + label + ".",
-                "Evite treinar " + label + " pesado até " + episode.end().format(DAY) + ".",
+                "Evite treinar " + label + " pesado até " + RelativeDay.of(episode.end(), today) + ".",
                 episode.end(),
-                "Passa em " + episode.end().format(DAY) + ", ou quando você disser no check-in que a dor passou.");
+                "Passa " + RelativeDay.in(episode.end(), today)
+                        + ", ou quando você disser no check-in que a dor passou.");
     }
 
     private record HardSession(WorkoutInput session, int sets) {}

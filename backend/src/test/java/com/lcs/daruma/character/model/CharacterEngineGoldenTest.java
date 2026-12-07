@@ -51,7 +51,7 @@ class CharacterEngineGoldenTest {
                     weeks=SLEEP:3/5 bal=2 streak=0,TRAINING:1/3 bal=0 streak=0,READING:3/5 bal=0 streak=0
                     rendimento=a:100.00,b:100.00,c:100.00
                     mood=ESTRESSADO
-                    suggestions=[Evite treinar peito até 10/12., Evite treinar costas até 10/12., Faltam 2 treinos para a meta; dias livres: quinta-feira, sexta-feira, sábado, domingo., Faltam 2 dias de leitura para a meta., Seu despertar variou 66 min em média; regularidade é o que mais pesa no sono.]
+                    suggestions=[Evite treinar peito até hoje., Evite treinar costas até hoje., Faltam 2 treinos para a meta; dias livres qui, sex, sáb, dom., Faltam 2 dias de leitura para a meta., Seu despertar variou 66 min em média; regularidade é o que mais pesa no sono.]
                     """);
 
     private static final Map<Integer, String> GOLDEN_FEMALE = Map.of(3, """
@@ -83,7 +83,7 @@ class CharacterEngineGoldenTest {
                     weeks=SLEEP:3/5 bal=3 streak=3,TRAINING:3/4 bal=2 streak=2,READING:0/5 bal=0 streak=0
                     rendimento=f1:77.00,f10:110.00,f11:110.00,f12:110.00,f13:110.00,f14:110.00,f2:93.50,f3:93.50,f4:93.50,f5:93.50,f6:93.50,f7:93.50,f8:110.00,f9:110.00
                     mood=ESTRESSADO
-                    suggestions=[Fadiga alta: troque o próximo treino pesado por descanso e priorize o sono., Falta 1 treino para a meta; dias livres: quinta-feira, sexta-feira, sábado, domingo., Faltam 5 dias de leitura para a meta.]
+                    suggestions=[Fadiga alta: troque o próximo treino pesado por descanso e priorize o sono., Falta 1 treino para a meta; dias livres qui, sex, sáb, dom., Faltam 5 dias de leitura para a meta.]
                     """);
 
     private static final Map<Integer, String> GOLDEN_TIRED = Map.of(3, """
@@ -115,7 +115,7 @@ class CharacterEngineGoldenTest {
                     weeks=SLEEP:0/5 bal=2 streak=0,TRAINING:0/4 bal=0 streak=0,READING:0/5 bal=0 streak=0
                     rendimento=t1:110.00
                     mood=CANSADO
-                    suggestions=[Energia baixa: mire 8 h de sono nas próximas noites., Faltam 4 treinos para a meta; dias livres: quinta-feira, sexta-feira, sábado, domingo., Faltam 5 dias de leitura para a meta., Seu despertar variou 90 min em média; regularidade é o que mais pesa no sono.]
+                    suggestions=[Energia baixa: mire 8 h de sono nas próximas noites., Faltam 4 treinos para a meta; dias livres qui, sex, sáb, dom., Faltam 5 dias de leitura para a meta., Seu despertar variou 90 min em média; regularidade é o que mais pesa no sono.]
                     """);
 
     private static LocalDate d(String date) {

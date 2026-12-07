@@ -189,6 +189,7 @@ public final class CharacterEngine {
                 weeks.week(Habit.TRAINING, monday),
                 weeks.week(Habit.READING, monday),
                 input.sessions().stream().map(WorkoutInput::day).toList(),
+                input.plans(),
                 meanDrift);
     }
 }

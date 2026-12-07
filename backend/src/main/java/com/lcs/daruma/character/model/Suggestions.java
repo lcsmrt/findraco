@@ -1,25 +1,27 @@
 package com.lcs.daruma.character.model;
 
-import java.time.DayOfWeek;
 import java.time.LocalDate;
-import java.time.format.DateTimeFormatter;
 import java.time.format.TextStyle;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.OptionalDouble;
-import java.util.stream.Collectors;
 
 /** The rule-based suggestions of Semana, S1 to S6 in order, each emitted when its condition holds. */
 public final class Suggestions {
 
     private static final Locale PT_BR = Locale.of("pt", "BR");
-    private static final DateTimeFormatter DAY = DateTimeFormatter.ofPattern("dd/MM");
     private static final double DRIFT_LIMIT_MINUTES = 60;
     private static final double HIGH_FADIGA = 70;
     private static final double LOW_ENERGIA = 40;
 
     private Suggestions() {}
+
+    /** The weekday as three letters, "seg", "sáb". */
+    private static String shortDay(LocalDate day) {
+        return day.getDayOfWeek().getDisplayName(TextStyle.SHORT, PT_BR).replace(".", "");
+    }
 
     public static List<String> of(
             LocalDate today,
@@ -28,6 +30,7 @@ public final class Suggestions {
             HabitWeek training,
             HabitWeek reading,
             List<LocalDate> sessionDays,
+            Map<LocalDate, String> plans,
             OptionalDouble meanWakeDrift) {
         List<String> suggestions = new ArrayList<>();
         if (status.fadiga() >= HIGH_FADIGA) {
@@ -40,23 +43,29 @@ public final class Suggestions {
             if (condition.code() == ConditionCode.DOR_MUSCULAR) {
                 suggestions.add(
                         "Evite treinar " + condition.muscleGroup().label().toLowerCase(PT_BR) + " até "
-                                + condition.endsOn().format(DAY) + ".");
+                                + RelativeDay.of(condition.endsOn(), today) + ".");
             }
         }
         LocalDate sunday = training.weekStart().plusDays(6);
-        List<DayOfWeek> freeDays = new ArrayList<>();
+        List<String> planned = new ArrayList<>();
+        List<String> free = new ArrayList<>();
         for (LocalDate day = today; !day.isAfter(sunday); day = day.plusDays(1)) {
-            if (!sessionDays.contains(day)) {
-                freeDays.add(day.getDayOfWeek());
+            if (sessionDays.contains(day)) {
+                continue;
             }
+            (plans.containsKey(day) ? planned : free).add(shortDay(day));
         }
         int missingTraining = training.target() - training.count();
-        if (missingTraining > 0 && !freeDays.isEmpty()) {
-            String days = freeDays.stream()
-                    .map(d -> d.getDisplayName(TextStyle.FULL, PT_BR))
-                    .collect(Collectors.joining(", "));
-            suggestions.add((missingTraining == 1 ? "Falta 1 treino" : "Faltam " + missingTraining + " treinos")
-                    + " para a meta; dias livres: " + days + ".");
+        if (missingTraining > 0 && !(planned.isEmpty() && free.isEmpty())) {
+            String line = missingTraining == 1 ? "Falta 1 treino" : "Faltam " + missingTraining + " treinos";
+            line += " para a meta";
+            if (!planned.isEmpty()) {
+                line += ": planejados " + String.join(", ", planned);
+            }
+            if (planned.size() < missingTraining && !free.isEmpty()) {
+                line += "; dias livres " + String.join(", ", free);
+            }
+            suggestions.add(line + ".");
         }
         int missingReading = reading.target() - reading.count();
         if (missingReading > 0 && !today.isAfter(sunday)) {

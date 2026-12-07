@@ -263,6 +263,25 @@ class ConditionEngineTest {
     }
 
     @Test
+    void dorExitNamesTheEndRelativeToToday() {
+        // The chest session of 12-02 (effort 8, 4 sets) ends the soreness on 12-04.
+        WorkoutInput session = chest("2026-12-02", 8, 4);
+        String tail = ", ou quando você disser no check-in que a dor passou.";
+
+        assertThat(exitOf(withSessions("2026-12-03", session))).isEqualTo("Passa amanhã" + tail);
+        assertThat(exitOf(withSessions("2026-12-04", session))).isEqualTo("Passa hoje" + tail);
+        assertThat(exitOf(withSessions("2026-12-02", session))).isEqualTo("Passa em 04/12" + tail);
+    }
+
+    private static String exitOf(ConditionEngine engine) {
+        return engine.active().stream()
+                .filter(c -> c.code() == ConditionCode.DOR_MUSCULAR)
+                .findFirst()
+                .orElseThrow()
+                .exit();
+    }
+
+    @Test
     void everyConditionCarriesOriginEffectEndAndAnExitSentence() {
         List<Condition> all = new ArrayList<>();
         all.addAll(engine(
@@ -303,8 +322,8 @@ class ConditionEngineTest {
         assertThat(texts(all, ConditionCode.DOR_MUSCULAR))
                 .containsExactly(
                         "Treino de 02/12 com esforço 8 e 4 séries de peito.",
-                        "Evite treinar peito pesado até 04/12.",
-                        "Passa em 04/12, ou quando você disser no check-in que a dor passou.");
+                        "Evite treinar peito pesado até amanhã.",
+                        "Passa amanhã, ou quando você disser no check-in que a dor passou.");
         assertThat(texts(all, ConditionCode.PRIVADO_DE_SONO))
                 .containsExactly(
                         "Duas noites seguidas com menos de 6 h de sono.",
