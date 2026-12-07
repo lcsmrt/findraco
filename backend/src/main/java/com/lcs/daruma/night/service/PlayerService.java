@@ -57,11 +57,6 @@ public class PlayerService {
         players.updateZone(id, zone);
     }
 
-    @DarumaTransactional
-    public void raiseMaxLevel(long id, int level) {
-        players.raiseMaxLevel(id, level);
-    }
-
     /** Erases the player's row; their facts go with it. */
     @DarumaTransactional
     public void delete(PlayerRef ref) {

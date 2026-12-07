@@ -1,0 +1,110 @@
+package com.lcs.daruma.character;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+import com.lcs.daruma.character.controller.CharacterRoutes;
+import com.lcs.daruma.checkin.model.RecordCheckinCommand;
+import com.lcs.daruma.checkin.service.CheckinService;
+import com.lcs.daruma.night.model.NightSource;
+import com.lcs.daruma.shared.security.PlayerRef;
+import com.lcs.daruma.sleep.model.RecordSleepCommand;
+import com.lcs.daruma.sleep.service.SleepService;
+import com.lcs.daruma.support.AbstractDarumaIT;
+import java.time.LocalTime;
+import java.util.List;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+
+/** Início: what the first screen shows, read from the facts, and a read never writes. */
+class HomeIT extends AbstractDarumaIT {
+
+    private static final String PLAYER = "player-home";
+
+    @Autowired
+    private ObjectMapper objectMapper;
+
+    @Autowired
+    private SleepService sleep;
+
+    @Autowired
+    private CheckinService checkins;
+
+    private JsonNode home(String player) throws Exception {
+        return objectMapper.readTree(mockMvc.perform(get(CharacterRoutes.HOME).with(asPlayer(player)))
+                .andExpect(status().isOk())
+                .andReturn()
+                .getResponse()
+                .getContentAsString());
+    }
+
+    @Test
+    void homeAlwaysCarriesEnergiaAndSaude() throws Exception {
+        PlayerRef ref = new PlayerRef(ISSUER, PLAYER);
+        for (int back = 1; back <= 7; back++) {
+            sleep.record(
+                    ref,
+                    new RecordSleepCommand(
+                            gameToday().minusDays(back),
+                            LocalTime.of(23, 0),
+                            LocalTime.of(5, 0),
+                            3,
+                            null,
+                            null,
+                            NightSource.MCP));
+        }
+
+        JsonNode quiet = home(PLAYER);
+
+        // Seven nights of 6 h: 100 - 8 x 10.5 h of debt = 16, whatever the day.
+        assertThat(quiet.path("rulesVersion").asInt()).isEqualTo(3);
+        assertThat(quiet.path("energia").path("value").asInt()).isEqualTo(16);
+        assertThat(quiet.path("energia").path("band").asString()).isEqualTo("baixa");
+        assertThat(quiet.path("energia").path("reason").asString()).isNotBlank();
+        assertThat(quiet.path("saude").path("value").asInt()).isEqualTo(100);
+        assertThat(quiet.path("companion").path("animal").asString()).isEqualTo("cat");
+        assertThat(quiet.path("companion").path("mood").asString()).isEqualTo("cansado");
+        assertThat(quiet.path("fadiga").isNull()).isTrue();
+        assertThat(quiet.path("estresse").isNull()).isTrue();
+        // 6 h misses the duration point; a 02:00 midpoint and seven identical nights earn timing and regularity.
+        assertThat(quiet.path("today").path("night").path("points").asInt()).isEqualTo(2);
+
+        checkins.record(ref, new RecordCheckinCommand(gameToday(), 4, 7, 6, 2, List.of(), null, null, NightSource.MCP));
+        JsonNode reported = home(PLAYER);
+
+        assertThat(reported.path("energia").path("value").asInt()).isEqualTo(16);
+        assertThat(reported.path("saude").path("value").asInt()).isEqualTo(100);
+        assertThat(reported.path("fadiga").path("value").isInt()).isTrue();
+        assertThat(reported.path("estresse").path("value").asInt()).isEqualTo(100);
+        assertThat(reported.path("today").path("checkin").asBoolean()).isTrue();
+    }
+
+    @Test
+    void emptyPlayerHome() throws Exception {
+        JsonNode home = home("player-nobody");
+
+        assertThat(home.path("companion").path("mood").asString()).isEqualTo("normal");
+        assertThat(home.path("energia").path("value").isNull()).isTrue();
+        assertThat(home.path("energia").path("band").asString()).isEqualTo("sem_dados");
+        assertThat(home.path("saude").path("value").asInt()).isEqualTo(100);
+        assertThat(home.path("fadiga").isNull()).isTrue();
+        assertThat(home.path("estresse").isNull()).isTrue();
+        assertThat(home.path("conditions")).isEmpty();
+        assertThat(home.path("stillQuestions")).isEmpty();
+        assertThat(home.path("achievements")).isEmpty();
+        assertThat(home.path("today").path("night").isNull()).isTrue();
+        assertThat(home.path("today").path("checkin").asBoolean()).isFalse();
+        assertThat(home.path("habits")
+                        .valueStream()
+                        .map(h -> h.path("habit").asString() + " "
+                                + h.path("done").asInt() + "/"
+                                + h.path("target").asInt()))
+                .containsExactly("sleep 0/5", "training 0/3", "reading 0/5");
+        assertThat(count("players")).isZero();
+        assertThat(count("sleep_facts")).isZero();
+        assertThat(count("night_facts")).isZero();
+    }
+}

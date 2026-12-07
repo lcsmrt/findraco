@@ -1,5 +1,8 @@
 package com.lcs.daruma.mcp.tool;
 
+import com.lcs.daruma.character.response.EnergiaResponse;
+import com.lcs.daruma.character.response.HomeResponse;
+import com.lcs.daruma.character.response.StillQuestionResponse;
 import com.lcs.daruma.checkin.response.CheckinResponse;
 import com.lcs.daruma.profile.response.ProfileResponse;
 import com.lcs.daruma.profile.response.TargetsResponse;
@@ -7,8 +10,6 @@ import com.lcs.daruma.profile.response.Vo2maxResponse;
 import com.lcs.daruma.profile.response.WeightResponse;
 import com.lcs.daruma.reading.response.BookResponse;
 import com.lcs.daruma.reading.response.ReadingRecordedResponse;
-import com.lcs.daruma.score.response.CharacterResponse;
-import com.lcs.daruma.score.response.OpenNightResponse;
 import com.lcs.daruma.sleep.response.SleepRecordedResponse;
 import com.lcs.daruma.training.response.GymResponse;
 import com.lcs.daruma.training.response.RoutineResponse;
@@ -16,9 +17,7 @@ import com.lcs.daruma.training.response.WeekPlanResponse;
 import com.lcs.daruma.training.response.WorkoutRecordedResponse;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
-import java.time.OffsetDateTime;
 import java.util.ArrayList;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -170,49 +169,50 @@ public final class DarumaNarration {
                 + origin + ").";
     }
 
-    /** The state of the character in one line, then the nights still waiting for a record. */
-    public static String character(CharacterResponse character) {
-        List<String> parts = new ArrayList<>();
-        parts.add("Nível " + character.level() + " · " + character.xp() + " XP (" + character.xpIntoLevel() + "/"
-                + character.xpForNextLevel() + " para o próximo nível) · HP " + character.hp() + " · "
-                + character.week().done() + "/" + character.week().goal() + " nesta semana");
-        String open = openNights(character.openNights());
-        if (!open.isEmpty()) {
-            parts.add(open);
-        }
-        return String.join(". ", parts) + ".";
-    }
-
     /**
-     * The open nights and the deadline of each group, such as "2 noites sem registro (sex 11, sáb 12) · prazo seg
-     * 14/12 23h59". Nights of two open weeks have two deadlines and read as two groups. Empty when none is open.
+     * Início in words: Energia, Saúde, the shown Fadiga and Estresse, each condition with how to leave it, the "still?"
+     * questions due and the habits of the week.
      */
-    public static String openNights(List<OpenNightResponse> open) {
-        Map<OffsetDateTime, List<LocalDate>> byDeadline = new LinkedHashMap<>();
-        for (OpenNightResponse night : open) {
-            byDeadline
-                    .computeIfAbsent(night.deadline(), deadline -> new ArrayList<>())
-                    .add(night.night());
+    public static String home(HomeResponse home) {
+        List<String> parts = new ArrayList<>();
+        EnergiaResponse energia = home.energia();
+        parts.add(
+                "Energia " + (energia.value() == null ? "sem dados" : energia.value()) + " (" + energia.reason() + ")");
+        parts.add("Saúde " + home.saude().value());
+        if (home.fadiga() != null) {
+            parts.add("Fadiga " + home.fadiga().value());
         }
-        return byDeadline.entrySet().stream()
-                .map(group -> {
-                    int count = group.getValue().size();
-                    String nights = group.getValue().stream()
-                            .map(night -> DAYS.get(night.getDayOfWeek()) + " " + night.getDayOfMonth())
-                            .collect(Collectors.joining(", "));
-                    return count + (count == 1 ? " noite sem registro (" : " noites sem registro (") + nights
-                            + ") · prazo " + deadline(group.getKey());
-                })
-                .collect(Collectors.joining("; "));
-    }
-
-    private static String deadline(OffsetDateTime deadline) {
-        return "%s %02d/%02d %02dh%02d"
-                .formatted(
-                        DAYS.get(deadline.getDayOfWeek()),
-                        deadline.getDayOfMonth(),
-                        deadline.getMonthValue(),
-                        deadline.getHour(),
-                        deadline.getMinute());
+        if (home.estresse() != null) {
+            parts.add("Estresse " + home.estresse().value());
+        }
+        String text = String.join(", ", parts) + ".";
+        if (home.notice() != null) {
+            text += " " + home.notice();
+        }
+        text += home.conditions().isEmpty()
+                ? " Sem condições ativas."
+                : " Condições: "
+                        + home.conditions().stream()
+                                .map(c -> c.name()
+                                        + (c.muscleGroup() == null
+                                                ? ""
+                                                : " (" + c.muscleGroup().label() + ")")
+                                        + ", " + c.effect() + "; para sair: " + c.exit())
+                                .collect(Collectors.joining(" | "))
+                        + ".";
+        if (!home.stillQuestions().isEmpty()) {
+            text += " Perguntas do dia: "
+                    + home.stillQuestions().stream()
+                            .map(StillQuestionResponse::text)
+                            .collect(Collectors.joining(" "));
+        }
+        return text + " Semana: "
+                + home.habits().stream()
+                        .map(h -> h.label() + " " + h.done() + "/" + h.target()
+                                + (h.folgas() > 0
+                                        ? " (" + h.folgas() + " folga" + (h.folgas() > 1 ? "s" : "") + ")"
+                                        : ""))
+                        .collect(Collectors.joining(", "))
+                + ".";
     }
 }

@@ -7,6 +7,7 @@ import com.lcs.daruma.night.model.NightClock;
 import com.lcs.daruma.night.model.Player;
 import com.lcs.daruma.night.service.PlayerService;
 import com.lcs.daruma.profile.model.Animal;
+import com.lcs.daruma.profile.model.Profile;
 import com.lcs.daruma.profile.model.Sex;
 import com.lcs.daruma.profile.model.TargetsCommand;
 import com.lcs.daruma.profile.repository.ProfileRepository;
@@ -24,6 +25,7 @@ import java.time.ZoneId;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import org.jspecify.annotations.Nullable;
 import org.springframework.stereotype.Service;
 
@@ -44,6 +46,12 @@ public class ProfileService {
         this.players = players;
         this.profiles = profiles;
         this.clock = clock;
+    }
+
+    /** The profile of a player; empty until something configured it. */
+    @DarumaTransactional(readOnly = true)
+    public Optional<Profile> profileOf(long playerId) {
+        return profiles.profile(playerId);
     }
 
     /** The targets history of a player, oldest first; empty means the defaults apply. */

@@ -397,8 +397,8 @@ T21 → T22 → T23 → T24 → T25 → T26 → T27 → T28
 
 **Done when**:
 
-- [ ] `HomeIT`: C41, C99
-- [ ] Gate check passes
+- [x] `HomeIT`: C41, C99
+- [x] Gate check passes
 
 **Tests**: integration
 **Gate**: quick
@@ -1008,7 +1008,8 @@ The feature's live state, written as it happens - a compaction gives no warning.
 - B2/T11: a "still?" answer is accepted only for Dor muscular and needs its muscle group (U13); any other condition is a 422 on `answers`.
 - B2/T12: `planejar_semana` does not check that a routine code exists (the spec is silent; the screen shows the code as given).
 - B2/T14: a reading's `chave` is its entry key and the reading carries no idempotency key: sending the same `chave` again corrects that reading (newest wins), and a retry with the same pages leaves the same effective reading.
-**Dispatched:** B1 (T1–T8) done; B2 (T9–T14, Sonnet) 2026-12-07
+- B3/T15: `GET /api/daruma/home` answers `HomeResponse`; `CharacterService.view(ref, zoneHeader)` returns a `CharacterView(input, state, animal, zone)` that T16-T18 map. `SleepRecordedResponse` gets no `home` (T15's Done-when does not ask for it; the PWA navigates to Início, which refetches). Enums travel by name (`condition` DOR_MUSCULAR, `muscleGroup` PEITO, `kind` BUFF), mood, band and habit as lowercase codes (`cansado`, `sem_dados`, `sleep|training|reading`). `ver_personagem` replies `McpNarratedResponse(home, narracao)`. v0 `NightFactRepository` is now `LegacyNightRepository` (read-only); folgas enter `CharacterInput` in T19 (empty until then). `raiseMaxLevel` removed; `NightClock` stays for the write paths. `AbstractDarumaIT.gameToday()` added for ITs under the real clock.
+**Dispatched:** B1 (T1–T8) done; B2 (T9–T14) done; B3 (T15–T20, Sonnet) 2026-12-07
 **Walked:** none
 
 ---

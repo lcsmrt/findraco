@@ -1,0 +1,127 @@
+package com.lcs.daruma.character.service;
+
+import com.lcs.daruma.character.model.CharacterEngine;
+import com.lcs.daruma.character.model.CharacterInput;
+import com.lcs.daruma.character.model.CharacterView;
+import com.lcs.daruma.character.model.ProfileInput;
+import com.lcs.daruma.character.model.Rules;
+import com.lcs.daruma.character.response.HomeResponse;
+import com.lcs.daruma.checkin.service.CheckinService;
+import com.lcs.daruma.night.model.NightClock;
+import com.lcs.daruma.night.model.Player;
+import com.lcs.daruma.night.model.PlayerZones;
+import com.lcs.daruma.night.service.NightFactService;
+import com.lcs.daruma.night.service.PlayerService;
+import com.lcs.daruma.profile.model.Animal;
+import com.lcs.daruma.profile.model.Profile;
+import com.lcs.daruma.profile.service.MeasurementService;
+import com.lcs.daruma.profile.service.ProfileService;
+import com.lcs.daruma.reading.service.ReadingService;
+import com.lcs.daruma.shared.config.DarumaTransactional;
+import com.lcs.daruma.shared.security.PlayerRef;
+import com.lcs.daruma.sleep.service.SleepService;
+import com.lcs.daruma.training.model.StoredWorkout;
+import com.lcs.daruma.training.service.TrainingConfigService;
+import com.lcs.daruma.training.service.WorkoutService;
+import java.time.Clock;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneId;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import org.jspecify.annotations.Nullable;
+import org.springframework.stereotype.Service;
+
+/**
+ * Derives the character from the stored facts on every read: loads each kind of effective fact once, runs the pure
+ * engine once and hands the state to the screens' and tools' read models. A read never writes, and a player nobody
+ * wrote for yet gets the empty character.
+ */
+@Service
+public class CharacterService {
+
+    private final PlayerService players;
+    private final SleepService sleep;
+    private final CheckinService checkins;
+    private final WorkoutService workouts;
+    private final ReadingService readings;
+    private final MeasurementService measurements;
+    private final ProfileService profiles;
+    private final TrainingConfigService training;
+    private final NightFactService legacyNights;
+    private final Clock clock;
+
+    public CharacterService(
+            PlayerService players,
+            SleepService sleep,
+            CheckinService checkins,
+            WorkoutService workouts,
+            ReadingService readings,
+            MeasurementService measurements,
+            ProfileService profiles,
+            TrainingConfigService training,
+            NightFactService legacyNights,
+            Clock clock) {
+        this.players = players;
+        this.sleep = sleep;
+        this.checkins = checkins;
+        this.workouts = workouts;
+        this.readings = readings;
+        this.measurements = measurements;
+        this.profiles = profiles;
+        this.training = training;
+        this.legacyNights = legacyNights;
+        this.clock = clock;
+    }
+
+    /** Início. */
+    @DarumaTransactional(readOnly = true)
+    public HomeResponse home(PlayerRef ref, @Nullable String zoneHeader) {
+        return HomeResponse.of(view(ref, zoneHeader));
+    }
+
+    /** The engine's state over every effective fact of the player, as of the game day in the request's zone. */
+    @DarumaTransactional(readOnly = true)
+    public CharacterView view(PlayerRef ref, @Nullable String zoneHeader) {
+        return view(ref, zoneHeader, clock.instant());
+    }
+
+    @DarumaTransactional(readOnly = true)
+    public CharacterView view(PlayerRef ref, @Nullable String zoneHeader, Instant now) {
+        Optional<Player> player = players.find(ref);
+        ZoneId zone = PlayerZones.resolve(zoneHeader, player.orElse(null));
+        LocalDate today = new NightClock(now, zone).gameToday();
+        CharacterInput input = player.map(found -> load(found.id(), today)).orElseGet(() -> empty(today));
+        Animal animal = player.flatMap(found -> profiles.profileOf(found.id()))
+                .map(Profile::animal)
+                .orElse(Animal.CAT);
+        return new CharacterView(input, CharacterEngine.compute(input, Rules.CURRENT), animal, zone);
+    }
+
+    private CharacterInput load(long playerId, LocalDate today) {
+        Optional<Profile> profile = profiles.profileOf(playerId);
+        List<StoredWorkout> stored = workouts.sessionsOf(playerId);
+        return new CharacterInput(
+                today,
+                profile.map(p -> new ProfileInput(p.birthDate(), p.sex())).orElse(null),
+                profiles.settingsOf(playerId),
+                sleep.nightsOf(playerId),
+                legacyNights.legacyNightsOf(playerId),
+                checkins.checkinsOf(playerId),
+                checkins.answersOf(playerId),
+                stored.stream().map(StoredWorkout::workout).toList(),
+                readings.readingsOf(playerId),
+                readings.booksOf(playerId),
+                measurements.weightsOf(playerId),
+                measurements.vo2maxOf(playerId),
+                List.of(),
+                training.plansOf(playerId));
+    }
+
+    private static CharacterInput empty(LocalDate today) {
+        return new CharacterInput(
+                today, null, List.of(), List.of(), List.of(), List.of(), List.of(), List.of(), List.of(), List.of(),
+                List.of(), List.of(), List.of(), Map.of());
+    }
+}

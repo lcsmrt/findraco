@@ -77,14 +77,15 @@ class DarumaMcpServerIT extends AbstractDarumaIT {
     }
 
     @Test
-    void verPersonagemReturnsTheCharacterAndATemplateNarration() throws Exception {
+    void verPersonagemReturnsTheHomeAndATemplateNarration() throws Exception {
         JsonNode reply = mcpClient("player-empty", READ_WRITE).callJson("ver_personagem", Map.of());
 
-        assertThat(reply.path("character").path("level").asInt()).isEqualTo(1);
-        assertThat(reply.path("character").path("hp").asInt()).isEqualTo(100);
-        assertThat(reply.path("character").path("week").path("goal").asInt()).isEqualTo(5);
+        assertThat(reply.path("result").path("rulesVersion").asInt()).isEqualTo(3);
+        assertThat(reply.path("result").path("saude").path("value").asInt()).isEqualTo(100);
         assertThat(reply.path("narracao").asString())
-                .startsWith("Nível 1 · 0 XP (0/50 para o próximo nível) · HP 100 · 0/5 nesta semana.");
+                .startsWith("Energia sem dados (Nenhuma noite registrada nos últimos 7 dias.), Saúde 100.")
+                .contains("Sem condições ativas.")
+                .endsWith("Semana: sono 0/5, treino 0/3, leitura 0/5.");
         assertThat(count("players")).isZero();
     }
 }

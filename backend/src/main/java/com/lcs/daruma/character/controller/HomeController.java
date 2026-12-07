@@ -1,8 +1,8 @@
-package com.lcs.daruma.score.controller;
+package com.lcs.daruma.character.controller;
 
+import com.lcs.daruma.character.response.HomeResponse;
+import com.lcs.daruma.character.service.CharacterService;
 import com.lcs.daruma.night.model.PlayerZones;
-import com.lcs.daruma.score.response.CharacterResponse;
-import com.lcs.daruma.score.service.ScoreService;
 import com.lcs.daruma.shared.security.CurrentPlayer;
 import com.lcs.daruma.shared.security.PlayerRef;
 import io.swagger.v3.oas.annotations.Operation;
@@ -14,19 +14,19 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @Tag(name = "Character")
-public class CharacterController {
+public class HomeController {
 
-    private final ScoreService scoreService;
+    private final CharacterService characterService;
 
-    public CharacterController(ScoreService scoreService) {
-        this.scoreService = scoreService;
+    public HomeController(CharacterService characterService) {
+        this.characterService = characterService;
     }
 
-    @Operation(summary = "Reads the character and the current week")
-    @GetMapping(ScoreRoutes.CHARACTER)
-    public ResponseEntity<CharacterResponse> getCharacter(
+    @Operation(summary = "Reads Início: the companion, status, conditions, today and the habits' week")
+    @GetMapping(CharacterRoutes.HOME)
+    public ResponseEntity<HomeResponse> getHome(
             @RequestHeader(name = PlayerZones.HEADER, required = false) String timeZone,
             @CurrentPlayer PlayerRef player) {
-        return ResponseEntity.ok(scoreService.character(player, timeZone));
+        return ResponseEntity.ok(characterService.home(player, timeZone));
     }
 }

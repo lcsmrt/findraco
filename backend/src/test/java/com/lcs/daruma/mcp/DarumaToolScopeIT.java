@@ -62,7 +62,7 @@ class DarumaToolScopeIT extends AbstractDarumaIT {
     void aTokenWithTheScopeReachesTheToolThroughTheReadableBody() throws Exception {
         JsonNode reply = mcpClient("player-scope", List.of("daruma.read")).callJson("ver_personagem", Map.of());
 
-        assertThat(reply.path("character").path("level").asInt()).isEqualTo(1);
+        assertThat(reply.path("result").path("rulesVersion").asInt()).isEqualTo(3);
     }
 
     @Test

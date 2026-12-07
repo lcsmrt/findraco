@@ -1,22 +1,22 @@
 package com.lcs.daruma.mcp.tool;
 
-import com.lcs.daruma.mcp.response.McpCharacterResponse;
+import com.lcs.daruma.character.response.HomeResponse;
+import com.lcs.daruma.character.service.CharacterService;
+import com.lcs.daruma.mcp.response.McpNarratedResponse;
 import com.lcs.daruma.mcp.service.DarumaToolRunner;
-import com.lcs.daruma.score.response.CharacterResponse;
-import com.lcs.daruma.score.service.ScoreService;
 import java.util.List;
 import org.springframework.stereotype.Component;
 
-/** {@code ver_personagem}: the character and the week, read-only. */
+/** {@code ver_personagem}: Início in the structured form the screen reads, plus a narration, read-only. */
 @Component
 public class DarumaCharacterTools implements DarumaToolSet {
 
     private final DarumaToolRunner runner;
-    private final ScoreService scoreService;
+    private final CharacterService characterService;
 
-    public DarumaCharacterTools(DarumaToolRunner runner, ScoreService scoreService) {
+    public DarumaCharacterTools(DarumaToolRunner runner, CharacterService characterService) {
         this.runner = runner;
-        this.scoreService = scoreService;
+        this.characterService = characterService;
     }
 
     @Override
@@ -25,13 +25,14 @@ public class DarumaCharacterTools implements DarumaToolSet {
                 "ver_personagem",
                 DarumaTool.READ,
                 "Ver personagem",
-                "Mostra o personagem do Daruma: nível, XP, HP, a semana (as sete noites e o progresso N/5) e as noites "
-                        + "ainda sem registro com o prazo para registrá-las.",
+                "Mostra o personagem do Daruma hoje: o companheiro e seu humor, Energia e Saúde, Fadiga e Estresse "
+                        + "quando aparecem, as condições ativas com o jeito de sair delas, as perguntas do dia e o "
+                        + "progresso de cada hábito na semana.",
                 true,
                 DarumaTool.NO_ARGUMENTS,
                 arguments -> runner.run("ver_personagem", player -> {
-                    CharacterResponse character = scoreService.character(player, null);
-                    return new McpCharacterResponse(character, DarumaNarration.character(character));
+                    HomeResponse home = characterService.home(player, null);
+                    return new McpNarratedResponse<>(home, DarumaNarration.home(home));
                 })));
     }
 }

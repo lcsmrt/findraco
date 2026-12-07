@@ -1,5 +1,6 @@
 package com.lcs.daruma.night.repository;
 
+import com.lcs.daruma.character.model.LegacyNightInput;
 import com.lcs.daruma.night.model.NightFact;
 import com.lcs.daruma.night.model.NightResult;
 import com.lcs.daruma.night.model.NightSource;
@@ -11,28 +12,36 @@ import java.time.OffsetDateTime;
 import java.time.ZoneId;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
+import java.util.TreeMap;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.context.annotation.DependsOn;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
 
-/** The facts of schema {@code daruma}: insert and select only, a correction is a newer row. */
+/** The v0 night facts of schema {@code daruma}: read only, v1 writes none. A correction was a newer row. */
 @Repository
 @DependsOn("darumaMigrations")
-public class NightFactRepository {
+public class LegacyNightRepository {
 
     private static final String COLUMNS =
             "id, night, result, recorded_at, time_zone, schema_version, rules_version, " + "source, idempotency_key";
 
     private final JdbcClient jdbc;
 
-    public NightFactRepository(@Qualifier("daruma") JdbcClient jdbc) {
+    public LegacyNightRepository(@Qualifier("daruma") JdbcClient jdbc) {
         this.jdbc = jdbc;
     }
 
-    /** Every fact of the player, oldest night first: what the score is computed from. */
-    public List<NightFact> facts(long playerId) {
-        return all(playerId).stream().map(StoredNightFact::fact).toList();
+    /** The result each night ended with (its newest fact; a removed one is no night), oldest night first. */
+    public List<LegacyNightInput> legacyNights(long playerId) {
+        Map<LocalDate, NightFact> newest = new TreeMap<>();
+        all(playerId).forEach(stored -> newest.put(stored.fact().night(), stored.fact()));
+        return newest.values().stream()
+                .filter(fact -> fact.result() != NightResult.REMOVIDA)
+                .map(fact ->
+                        new LegacyNightInput(fact.night(), fact.result().name().toLowerCase(Locale.ROOT)))
+                .toList();
     }
 
     /** Every fact of the player with its audit columns, oldest night first. */
@@ -40,7 +49,7 @@ public class NightFactRepository {
         return jdbc.sql("SELECT " + COLUMNS + " FROM night_facts WHERE player_id = :player "
                         + "ORDER BY night, recorded_at, id")
                 .param("player", playerId)
-                .query(NightFactRepository::stored)
+                .query(LegacyNightRepository::stored)
                 .list();
     }
 

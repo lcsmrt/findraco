@@ -5,7 +5,9 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.TreeMap;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.context.annotation.DependsOn;
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -105,5 +107,15 @@ public class TrainingConfigRepository {
                 .param("player", playerId)
                 .param("day", day)
                 .update();
+    }
+
+    /** The routine planned for each day, oldest first. */
+    public Map<LocalDate, String> plans(long playerId) {
+        Map<LocalDate, String> plans = new TreeMap<>();
+        jdbc.sql("SELECT day, routine_code FROM day_plans WHERE player_id = :player")
+                .param("player", playerId)
+                .query((rs, row) -> plans.put(rs.getObject("day", LocalDate.class), rs.getString("routine_code")))
+                .list();
+        return plans;
     }
 }

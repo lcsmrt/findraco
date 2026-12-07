@@ -20,9 +20,11 @@ import com.lcs.daruma.training.response.RoutineResponse;
 import com.lcs.daruma.training.response.WeekPlanResponse;
 import java.time.Clock;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import org.springframework.stereotype.Service;
 
@@ -44,6 +46,12 @@ public class TrainingConfigService {
         this.players = players;
         this.config = config;
         this.clock = clock;
+    }
+
+    /** The routine planned for each day of the player. */
+    @DarumaTransactional(readOnly = true)
+    public Map<LocalDate, String> plansOf(long playerId) {
+        return config.plans(playerId);
     }
 
     /** Stores the gym and replaces the base weights it had. */
