@@ -1,14 +1,18 @@
 package com.lcs.daruma.profile.controller;
 
+import com.lcs.daruma.night.model.NightSource;
 import com.lcs.daruma.night.model.PlayerZones;
 import com.lcs.daruma.profile.model.Animal;
 import com.lcs.daruma.profile.model.TargetsCommand;
+import com.lcs.daruma.profile.request.RecordWeightRequest;
 import com.lcs.daruma.profile.request.UpdateCompanionRequest;
 import com.lcs.daruma.profile.request.UpdateProfileRequest;
 import com.lcs.daruma.profile.request.UpdateTargetsRequest;
 import com.lcs.daruma.profile.response.ProfileDetailResponse;
 import com.lcs.daruma.profile.response.ProfileResponse;
 import com.lcs.daruma.profile.response.TargetsResponse;
+import com.lcs.daruma.profile.response.WeightResponse;
+import com.lcs.daruma.profile.service.MeasurementService;
 import com.lcs.daruma.profile.service.ProfileReadService;
 import com.lcs.daruma.profile.service.ProfileService;
 import com.lcs.daruma.shared.security.CurrentPlayer;
@@ -23,6 +27,7 @@ import java.util.EnumMap;
 import java.util.Map;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
@@ -34,11 +39,17 @@ public class ProfileController {
 
     private final ProfileService profileService;
     private final ProfileReadService profileReadService;
+    private final MeasurementService measurementService;
     private final Clock clock;
 
-    public ProfileController(ProfileService profileService, ProfileReadService profileReadService, Clock clock) {
+    public ProfileController(
+            ProfileService profileService,
+            ProfileReadService profileReadService,
+            MeasurementService measurementService,
+            Clock clock) {
         this.profileService = profileService;
         this.profileReadService = profileReadService;
+        this.measurementService = measurementService;
         this.clock = clock;
     }
 
@@ -80,6 +91,21 @@ public class ProfileController {
                 player,
                 new TargetsCommand(null, request.trainingPerWeek(), request.readingDaysPerWeek(), wake),
                 PlayerZones.parse(timeZone).orElse(null),
+                clock.instant()));
+    }
+
+    @Operation(summary = "Records the body weight of a day (default: today); a later record of the day replaces it")
+    @PostMapping(ProfileRoutes.WEIGHT)
+    public ResponseEntity<WeightResponse> recordWeight(
+            @RequestBody @Valid RecordWeightRequest request,
+            @RequestHeader(name = PlayerZones.HEADER, required = false) String timeZone,
+            @CurrentPlayer PlayerRef player) {
+        return ResponseEntity.ok(measurementService.recordWeight(
+                player,
+                request.day(),
+                request.kg(),
+                PlayerZones.parse(timeZone).orElse(null),
+                NightSource.PWA,
                 clock.instant()));
     }
 

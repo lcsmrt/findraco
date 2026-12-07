@@ -3,6 +3,7 @@ package com.lcs.daruma.profile;
 import static com.lcs.daruma.support.DarumaProblemMatchers.problem;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -14,6 +15,7 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.ResultActions;
@@ -283,5 +285,73 @@ class ProfileAppIT extends AbstractDarumaIT {
                 .containsEntry("wake_mon", null)
                 .containsEntry("wake_tue", "06:00:00")
                 .containsEntry("wake_wed", "06:45:00");
+    }
+
+    private ResultActions postWeight(String json) throws Exception {
+        return mockMvc.perform(post(ProfileRoutes.WEIGHT)
+                .with(asPlayer(PLAYER))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(json));
+    }
+
+    @Test
+    void weightIsStoredForTodayFromThePwa() throws Exception {
+        LocalDate today = gameToday();
+
+        postWeight("{\"kg\":82.5}")
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.day").value(today.toString()))
+                .andExpect(jsonPath("$.kg").value(82.5));
+
+        assertThat(darumaJdbc
+                        .sql("SELECT day::text AS day, kg::text AS kg, source FROM bodyweight_facts")
+                        .query()
+                        .singleRow())
+                .containsEntry("day", today.toString())
+                .containsEntry("kg", "82.50")
+                .containsEntry("source", "pwa");
+    }
+
+    @Test
+    void weightOutsideTheRangeIsRefused() throws Exception {
+        for (String body : List.of("{\"kg\":29}", "{\"kg\":301}")) {
+            postWeight(body)
+                    .andExpect(problem(HttpStatus.UNPROCESSABLE_CONTENT, "validation-failed"))
+                    .andExpect(jsonPath("$.detail").value("Peso inválido: use de 30 a 300 kg."));
+        }
+        assertThat(count("bodyweight_facts")).isZero();
+
+        postWeight("{\"kg\":30}").andExpect(status().isOk());
+        postWeight("{\"kg\":300}").andExpect(status().isOk());
+        assertThat(count("bodyweight_facts")).isEqualTo(2);
+    }
+
+    @Test
+    void weightOfAFutureDayIsRefused() throws Exception {
+        postWeight("{\"kg\":80,\"day\":\"" + gameToday().plusDays(1) + "\"}")
+                .andExpect(status().isUnprocessableContent())
+                .andExpect(jsonPath("$.detail").value("Esse dia ainda não chegou."));
+
+        assertThat(count("bodyweight_facts")).isZero();
+    }
+
+    @Test
+    void aReadOnlyTokenCannotWrite() throws Exception {
+        String readOnly = "Bearer " + apiToken(PLAYER, List.of("daruma.read"));
+        Map<String, String> writes = Map.of(
+                ProfileRoutes.PROFILE, "{\"sex\":\"M\"}",
+                ProfileRoutes.TARGETS, "{\"trainingPerWeek\":4}",
+                ProfileRoutes.WEIGHT, "{\"kg\":80}");
+
+        for (Map.Entry<String, String> write : writes.entrySet()) {
+            var request = write.getKey().equals(ProfileRoutes.WEIGHT) ? post(write.getKey()) : put(write.getKey());
+            mockMvc.perform(request.header(HttpHeaders.AUTHORIZATION, readOnly)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(write.getValue()))
+                    .andExpect(status().isForbidden());
+        }
+
+        assertThat(count("player_profile") + count("player_settings") + count("bodyweight_facts"))
+                .isZero();
     }
 }

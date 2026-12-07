@@ -633,6 +633,20 @@
         "required" : [ "slept", "woke" ],
         "type" : "object"
       },
+      "RecordWeightRequest" : {
+        "properties" : {
+          "day" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "kg" : {
+            "format" : "double",
+            "type" : "number"
+          }
+        },
+        "required" : [ "kg" ],
+        "type" : "object"
+      },
       "ResistenciaResponse" : {
         "properties" : {
           "change30d" : {
@@ -1624,6 +1638,43 @@
           }
         },
         "summary" : "Saves the targets from this week's Monday; only what is sent changes",
+        "tags" : [ "Profile" ]
+      }
+    },
+    "/api/daruma/profile/weight" : {
+      "post" : {
+        "operationId" : "recordWeight",
+        "parameters" : [ {
+          "in" : "header",
+          "name" : "Time-Zone",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/RecordWeightRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/WeightResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Records the body weight of a day (default: today); a later record of the day replaces it",
         "tags" : [ "Profile" ]
       }
     },
