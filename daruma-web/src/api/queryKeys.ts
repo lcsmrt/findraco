@@ -5,3 +5,4 @@ export const HOME_KEY = [...DARUMA_KEY, "home"] as const;
 export const SHEET_KEY = [...DARUMA_KEY, "sheet"] as const;
 export const TRAINING_KEY = [...DARUMA_KEY, "training"] as const;
 export const WEEK_KEY = [...DARUMA_KEY, "week"] as const;
+export const PROFILE_KEY = [...DARUMA_KEY, "profile"] as const;

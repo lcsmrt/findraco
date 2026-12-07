@@ -460,6 +460,30 @@
         "enum" : [ "MCP", "PWA" ],
         "type" : "string"
       },
+      "ProfileDetailResponse" : {
+        "properties" : {
+          "birthDate" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "companion" : {
+            "type" : "string"
+          },
+          "sex" : {
+            "$ref" : "#/components/schemas/Sex"
+          },
+          "targets" : {
+            "$ref" : "#/components/schemas/TargetsInForceResponse"
+          },
+          "vo2max" : {
+            "$ref" : "#/components/schemas/Vo2maxResponse"
+          },
+          "weight" : {
+            "$ref" : "#/components/schemas/WeightResponse"
+          }
+        },
+        "type" : "object"
+      },
       "ProfileResponse" : {
         "properties" : {
           "birthDate" : {
@@ -607,6 +631,46 @@
           }
         },
         "required" : [ "slept", "woke" ],
+        "type" : "object"
+      },
+      "RecordVo2maxRequest" : {
+        "properties" : {
+          "cooperDistanceMeters" : {
+            "format" : "int32",
+            "maximum" : 5000,
+            "minimum" : 500,
+            "type" : "integer"
+          },
+          "day" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "source" : {
+            "maxLength" : 6,
+            "minLength" : 0,
+            "pattern" : "lab|watch|cooper",
+            "type" : "string"
+          },
+          "value" : {
+            "format" : "double",
+            "type" : "number"
+          }
+        },
+        "required" : [ "source" ],
+        "type" : "object"
+      },
+      "RecordWeightRequest" : {
+        "properties" : {
+          "day" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "kg" : {
+            "format" : "double",
+            "type" : "number"
+          }
+        },
+        "required" : [ "kg" ],
         "type" : "object"
       },
       "ResistenciaResponse" : {
@@ -847,6 +911,53 @@
         },
         "type" : "object"
       },
+      "TargetsInForceResponse" : {
+        "properties" : {
+          "effectiveFrom" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "readingDaysPerWeek" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "trainingPerWeek" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "wake" : {
+            "additionalProperties" : {
+              "type" : "string"
+            },
+            "type" : "object"
+          }
+        },
+        "type" : "object"
+      },
+      "TargetsResponse" : {
+        "properties" : {
+          "effectiveFrom" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "readingDaysPerWeek" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "trainingPerWeek" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "wake" : {
+            "additionalProperties" : {
+              "format" : "time-local",
+              "type" : "string"
+            },
+            "type" : "object"
+          }
+        },
+        "type" : "object"
+      },
       "TodayNightResponse" : {
         "properties" : {
           "good" : {
@@ -967,6 +1078,42 @@
         "required" : [ "companion" ],
         "type" : "object"
       },
+      "UpdateProfileRequest" : {
+        "properties" : {
+          "birthDate" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "sex" : {
+            "$ref" : "#/components/schemas/Sex"
+          }
+        },
+        "type" : "object"
+      },
+      "UpdateTargetsRequest" : {
+        "properties" : {
+          "readingDaysPerWeek" : {
+            "format" : "int32",
+            "maximum" : 7,
+            "minimum" : 1,
+            "type" : "integer"
+          },
+          "trainingPerWeek" : {
+            "format" : "int32",
+            "maximum" : 7,
+            "minimum" : 1,
+            "type" : "integer"
+          },
+          "wake" : {
+            "additionalProperties" : {
+              "format" : "time-local",
+              "type" : "string"
+            },
+            "type" : "object"
+          }
+        },
+        "type" : "object"
+      },
       "ValueResponse" : {
         "properties" : {
           "value" : {
@@ -994,6 +1141,26 @@
             "type" : "number"
           },
           "tier" : {
+            "type" : "string"
+          },
+          "value" : {
+            "format" : "double",
+            "type" : "number"
+          }
+        },
+        "type" : "object"
+      },
+      "Vo2maxResponse" : {
+        "properties" : {
+          "cooperDistanceMeters" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "day" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "source" : {
             "type" : "string"
           },
           "value" : {
@@ -1111,6 +1278,19 @@
           "weekStart" : {
             "format" : "date",
             "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "WeightResponse" : {
+        "properties" : {
+          "day" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "kg" : {
+            "format" : "double",
+            "type" : "number"
           }
         },
         "type" : "object"
@@ -1351,6 +1531,68 @@
         "tags" : [ "Character" ]
       }
     },
+    "/api/daruma/profile" : {
+      "get" : {
+        "operationId" : "getProfile",
+        "parameters" : [ {
+          "in" : "header",
+          "name" : "Time-Zone",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProfileDetailResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Reads Perfil: birth date, sex, companion, the targets in force and the latest weight and VO2max",
+        "tags" : [ "Profile" ]
+      },
+      "put" : {
+        "operationId" : "updateProfile",
+        "parameters" : [ {
+          "in" : "header",
+          "name" : "Time-Zone",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/UpdateProfileRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProfileResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Saves the birth date and the sex; only what is sent changes",
+        "tags" : [ "Profile" ]
+      }
+    },
     "/api/daruma/profile/companion" : {
       "put" : {
         "operationId" : "chooseCompanion",
@@ -1385,6 +1627,117 @@
           }
         },
         "summary" : "Chooses the companion: cat or dog",
+        "tags" : [ "Profile" ]
+      }
+    },
+    "/api/daruma/profile/targets" : {
+      "put" : {
+        "operationId" : "updateTargets",
+        "parameters" : [ {
+          "in" : "header",
+          "name" : "Time-Zone",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/UpdateTargetsRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TargetsResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Saves the targets from this week's Monday; only what is sent changes",
+        "tags" : [ "Profile" ]
+      }
+    },
+    "/api/daruma/profile/vo2max" : {
+      "post" : {
+        "operationId" : "recordVo2max",
+        "parameters" : [ {
+          "in" : "header",
+          "name" : "Time-Zone",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/RecordVo2maxRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Vo2maxResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Records a VO2max of a day (default: today): a value, or a Cooper distance to convert",
+        "tags" : [ "Profile" ]
+      }
+    },
+    "/api/daruma/profile/weight" : {
+      "post" : {
+        "operationId" : "recordWeight",
+        "parameters" : [ {
+          "in" : "header",
+          "name" : "Time-Zone",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/RecordWeightRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/WeightResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Records the body weight of a day (default: today); a later record of the day replaces it",
         "tags" : [ "Profile" ]
       }
     },

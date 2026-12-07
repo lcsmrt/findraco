@@ -24,9 +24,12 @@ export function SheetView({ sheet, isSaving, saveFailed, onChooseCompanion }: Sh
           <Companion animal={sheet.profile.animal} mood="normal" />
         </div>
         {sheet.profileMissing && (
-          <Text variant="label" as="p">
-            {copy.sheet.profileMissing}
-          </Text>
+          <>
+            <Text variant="label" as="p">
+              {copy.sheet.profileMissing}
+            </Text>
+            <LinkButton to={PATHS.profile}>{copy.sheet.completeProfile}</LinkButton>
+          </>
         )}
       </Panel>
       <CompanionPicker

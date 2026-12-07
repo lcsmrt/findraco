@@ -7,6 +7,8 @@ type FormFieldProps<TValues extends FieldValues> = {
   label: string;
   type?: "text" | "email" | "password" | "date" | "time";
   autoComplete?: string;
+  /** The keypad a phone opens: "decimal" for a number typed with a comma. */
+  inputMode?: "text" | "numeric" | "decimal";
   placeholder?: string;
 };
 
@@ -16,6 +18,7 @@ export function FormField<TValues extends FieldValues>({
   label,
   type = "text",
   autoComplete,
+  inputMode,
   placeholder,
 }: FormFieldProps<TValues>) {
   return (
@@ -29,6 +32,7 @@ export function FormField<TValues extends FieldValues>({
             {...field}
             type={type}
             autoComplete={autoComplete}
+            inputMode={inputMode}
             placeholder={placeholder}
             aria-invalid={fieldState.invalid}
             className="pixel-border min-h-11 bg-card px-3 text-card-foreground focus-visible:outline-2 focus-visible:outline-ring aria-invalid:outline-2 aria-invalid:outline-destructive"

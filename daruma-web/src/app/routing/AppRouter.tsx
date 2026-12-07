@@ -4,6 +4,7 @@ import { CheckinFormPage } from "@/features/checkin/CheckinFormPage";
 import { SheetPage } from "@/features/sheet/SheetPage";
 import { TrainingPage } from "@/features/training/TrainingPage";
 import { WeekPage } from "@/features/week/WeekPage";
+import { ProfilePage } from "@/features/profile/ProfilePage";
 import { HomePage } from "@/features/home/HomePage";
 import { NightFormPage } from "@/features/sleep/NightFormPage";
 import { LoginPage } from "@/features/auth/LoginPage";
@@ -26,6 +27,7 @@ export function AppRouter() {
           <Route path={PATHS.training} element={<TrainingPage />} />
           <Route path={PATHS.night} element={<NightFormPage />} />
           <Route path={PATHS.checkin} element={<CheckinFormPage />} />
+          <Route path={PATHS.profile} element={<ProfilePage />} />
           <Route path={PATHS.account} element={<AccountPage />} />
         </Route>
       </Route>

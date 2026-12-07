@@ -4,8 +4,10 @@ import com.lcs.daruma.character.model.Vo2Input;
 import com.lcs.daruma.character.model.WeightInput;
 import com.lcs.daruma.night.model.FactStamp;
 import com.lcs.daruma.profile.model.Vo2Source;
+import com.lcs.daruma.profile.response.Vo2maxResponse;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Optional;
 import org.jspecify.annotations.Nullable;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.context.annotation.DependsOn;
@@ -75,6 +77,23 @@ public class MeasurementRepository {
                 .stream()
                 .sorted(java.util.Comparator.comparing(Vo2Input::day))
                 .toList();
+    }
+
+    /** The effective VO2max of the newest day, with the Cooper distance it came from. */
+    public Optional<Vo2maxResponse> latestVo2max(long playerId) {
+        return jdbc.sql("SELECT day, value, source_kind, cooper_distance_m FROM ("
+                        + "SELECT DISTINCT ON (f.entry_key) f.day, f.value, f.source_kind, f.cooper_distance_m, "
+                        + "f.entry_key, f.recorded_at, f.id FROM vo2max_facts f "
+                        + "WHERE f.player_id = :player AND NOT EXISTS (" + removed("vo2max") + ") "
+                        + "ORDER BY f.entry_key, f.recorded_at DESC, f.id DESC) effective "
+                        + "ORDER BY day DESC LIMIT 1")
+                .param("player", playerId)
+                .query((rs, row) -> new Vo2maxResponse(
+                        rs.getObject("day", LocalDate.class),
+                        rs.getDouble("value"),
+                        rs.getString("source_kind"),
+                        rs.getObject("cooper_distance_m", Integer.class)))
+                .optional();
     }
 
     /** A removal of this fact's key that is newer than the fact. */
