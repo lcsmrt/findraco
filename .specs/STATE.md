@@ -258,6 +258,30 @@
 - **Date**: 2026-12-03
 - **Status**: active
 
+### AD-033
+- **Decision**: Daruma's front has a design system: semantic colour tokens (one meaning each, distinct values, WCAG-checked by a test reading `daruma-web/src/index.css`), a type scale whose role decides the font (Pixelify Sans only for display, headline, title and stat at 24 px or more, weight 400, no ligatures, no synthetic bold; Nunito with tabular digits everywhere else), a 4-px spacing scale enforced by lint, a `--px: 2px` pixel unit, pixel icons, and documented components in `daruma-web/src/components/` with a README. Its living reference is Storybook 9 with the vitest addon and a11y in error mode, the same setup as `frontend`; every component under `src/components/` has a story.
+- **Reason**: the 2026-12-07 UI review traced most findings to the absence of a system (pixel digits under 24 px, red with four meanings, spacing drift), and Lucas asked for "um design system ... tipografia bonitinha com os tokens de tamanho".
+- **Trade-off**: the daruma-web test run gains a browser project (Chromium via Playwright) and its CI job installs it.
+- **Scope**: `daruma-web` (tokens, `components/`, `.storybook/`, `eslint.config.js`, `vite.config.ts`), `.github/workflows/ci.yml`; lifts daruma-v0 D15's "no Storybook in v0" and supersedes daruma-habitos U22 for numbers under 24 px.
+- **Date**: 2026-12-07
+- **Status**: active
+
+### AD-034
+- **Decision**: The check-in's sleep rating is read in the direction of its words at the boundary: `sleepQuality` (API) and `qualidade_sono` (MCP) mean 1 = péssima … 7 = muito bem, and the backend stores and computes with `8 − x`, so `checkin_facts.sleep_quality` keeps the Hooper direction (1 = muito bem) and every stored row keeps its meaning without a migration. Answers convert back. Estresse, Fadiga and Dor keep 7 = máximo; "como acordou" keeps 5 = ótimo.
+- **Reason**: the two sleep scales of the same morning ran in opposite directions (review UX-1/DN-1); Lucas chose "o número cresce junto com a palavra do rótulo".
+- **Trade-off**: the stored column and the wire field mean opposite things; the conversion lives in one place in `checkin`.
+- **Scope**: `checkin` (request, response, service), `mcp` `registrar_checkin`, the PWA check-in form, `daruma-openapi.json`.
+- **Date**: 2026-12-07
+- **Status**: active
+
+### AD-035
+- **Decision**: Energia (Rules v4) counts each unrecorded night of its 14-night window, from the player's first recorded v1 night on, with the mean debt of the recorded v1 nights in that window; nights before the first record add no debt and "sem dados" still holds with no record in the last 7. Supersedes daruma-habitos U7's "unrecorded nights add no debt" and H48's neutrality for Energia only.
+- **Reason**: with neutral unrecorded nights, recording a good 7 h 15 night lowered Energia (83 → 81), so skipping the record paid (review DN-11); Lucas chose "noite sem registro conta como a tua média das noites registradas".
+- **Trade-off**: an unrecorded night now has a cost tied to the player's own history; Fadiga's unrecorded factor and every other neutral rule stay.
+- **Scope**: `character.model.StatusEngine`, `Rules`, the golden test, the Energia reason.
+- **Date**: 2026-12-07
+- **Status**: active
+
 ## Handoff
 
 - **Run**: 2026-11-18/19. Design refactor plan: `.specs/project/DESIGN-PLAN.md` (owner answers, phases 0–7, R17 contacts). Phases 0 and 1 shipped: the stacked PRs #35–#39 merged into their bases, so #40 (`feat/neutral-movements` → `main`) carried them; merged 2026-11-20, deploy green, production at `1.0.0-beta.36` with V27–V29. Stack branches deleted locally and on GitHub (2026-11-22).
