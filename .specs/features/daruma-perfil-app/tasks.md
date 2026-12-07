@@ -270,9 +270,9 @@ T6 → T7 → T8 → T9 → T10 → T11
 
 **Done when**:
 
-- [ ] C18, C24 and C27-C29 pass (C18 and C24 need all four panels)
-- [ ] Gate check passes: the quick web gate
-- [ ] Test count: 14 tests in `ProfilePage.test.tsx`
+- [x] C18, C24 and C27-C29 pass (C18 and C24 need all four panels)
+- [x] Gate check passes: the quick web gate
+- [x] Test count: 15 tests in `ProfilePage.test.tsx`
 
 **Tests**: flow
 **Gate**: quick

@@ -183,4 +183,99 @@ describe("ProfilePage", () => {
 
     expect(writes(requests)).toHaveLength(0);
   });
+
+  it("fills every section and shows the latest weight and VO2max", async () => {
+    await renderProfile();
+
+    const dados = screen.getByRole("region", { name: "Dados" });
+    expect((within(dados).getByLabelText("Nascimento") as HTMLInputElement).value).toBe("1990-05-03");
+    expect((within(dados).getByLabelText("Sexo") as HTMLSelectElement).value).toBe("M");
+    const peso = screen.getByRole("region", { name: "Peso" });
+    expect(within(peso).getByText("Último: 82,5 kg · 06/12")).toBeTruthy();
+    const metas = screen.getByRole("region", { name: "Metas" });
+    expect((within(metas).getByLabelText("Treinos por semana") as HTMLInputElement).value).toBe("4");
+    expect((within(metas).getByLabelText("Dias de leitura por semana") as HTMLInputElement).value).toBe("3");
+    expect((within(metas).getByLabelText("Segunda") as HTMLInputElement).value).toBe("06:30");
+    expect((within(metas).getByLabelText("Terça") as HTMLInputElement).value).toBe("");
+    expect((within(metas).getByLabelText("Domingo") as HTMLInputElement).value).toBe("08:00");
+    const vo2max = screen.getByRole("region", { name: "VO2max" });
+    expect(within(vo2max).getByText("Último: 51,3 (teste de Cooper, 2800 m) · 01/12")).toBeTruthy();
+  });
+
+  it("shows four sections with their own buttons", async () => {
+    await renderProfile();
+
+    for (const [section, button] of [
+      ["Dados", "Salvar dados"],
+      ["Peso", "Registrar peso"],
+      ["Metas", "Salvar metas"],
+      ["VO2max", "Registrar VO2max"],
+    ]) {
+      const region = screen.getByRole("region", { name: section });
+      expect(within(region).getAllByRole("button")).toHaveLength(1);
+      expect(within(region).getByRole("button", { name: button })).toBeTruthy();
+    }
+  });
+
+  it("records a VO2max from the watch", async () => {
+    server.use(profileHandlers.recordVo2max({ day: "2026-12-07", value: 48.2, source: "watch" }));
+    const user = await renderProfile(buildProfile({ vo2max: null }));
+    const vo2max = screen.getByRole("region", { name: "VO2max" });
+    expect(within(vo2max).getByText("Nenhum registro ainda")).toBeTruthy();
+    const requests = recordRequests();
+
+    await user.selectOptions(within(vo2max).getByLabelText("Fonte"), "Relógio");
+    await user.type(within(vo2max).getByLabelText("VO2max (ml/kg/min)"), "48,2");
+    await user.click(within(vo2max).getByRole("button", { name: "Registrar VO2max" }));
+
+    expect((await within(vo2max).findByRole("status")).textContent).toBe("VO2max de 48,2 registrado.");
+    const [request] = writes(requests);
+    expect(new URL(request.url).pathname).toBe("/api/daruma/profile/vo2max");
+    expect(await request.json()).toEqual({ source: "watch", value: 48.2 });
+  });
+
+  it("asks for the Cooper distance and shows the converted value", async () => {
+    server.use(
+      profileHandlers.recordVo2max({ day: "2026-12-07", value: 51.3, source: "cooper", cooperDistanceMeters: 2800 }),
+    );
+    const user = await renderProfile(buildProfile({ vo2max: null }));
+    const vo2max = screen.getByRole("region", { name: "VO2max" });
+    const requests = recordRequests();
+
+    await user.selectOptions(within(vo2max).getByLabelText("Fonte"), "Teste de Cooper");
+    expect(within(vo2max).queryByLabelText("VO2max (ml/kg/min)")).toBeNull();
+    await user.type(within(vo2max).getByLabelText("Distância em 12 minutos (m)"), "2800");
+    await user.click(within(vo2max).getByRole("button", { name: "Registrar VO2max" }));
+
+    expect((await within(vo2max).findByRole("status")).textContent).toBe(
+      "VO2max de 51,3 registrado (teste de Cooper, 2800 m).",
+    );
+    const [request] = writes(requests);
+    expect(await request.json()).toEqual({ source: "cooper", cooperDistanceMeters: 2800 });
+  });
+
+  it("refuses a VO2max or a distance out of range before sending", async () => {
+    const user = await renderProfile(buildProfile({ vo2max: null }));
+    const vo2max = screen.getByRole("region", { name: "VO2max" });
+    const requests = recordRequests();
+    const submit = within(vo2max).getByRole("button", { name: "Registrar VO2max" });
+    const value = within(vo2max).getByLabelText("VO2max (ml/kg/min)");
+
+    for (const typed of ["9", "91"]) {
+      await user.clear(value);
+      await user.type(value, typed);
+      await user.click(submit);
+      expect(await within(vo2max).findByText("Use de 10 a 90.")).toBeTruthy();
+    }
+    await user.selectOptions(within(vo2max).getByLabelText("Fonte"), "Teste de Cooper");
+    const distance = within(vo2max).getByLabelText("Distância em 12 minutos (m)");
+    for (const typed of ["499", "5001"]) {
+      await user.clear(distance);
+      await user.type(distance, typed);
+      await user.click(submit);
+      expect(await within(vo2max).findByText("Use de 500 a 5000 m.")).toBeTruthy();
+    }
+
+    expect(writes(requests)).toHaveLength(0);
+  });
 });

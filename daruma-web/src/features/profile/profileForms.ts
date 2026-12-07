@@ -1,6 +1,13 @@
 import type { DefaultValues } from "react-hook-form";
 import { z } from "zod";
-import type { ProfileDetailResponse, UpdateProfileRequest, UpdateTargetsRequest, Weekday } from "@/api/dtos";
+import type {
+  ProfileDetailResponse,
+  RecordVo2maxRequest,
+  UpdateProfileRequest,
+  UpdateTargetsRequest,
+  Vo2maxResponse,
+  Weekday,
+} from "@/api/dtos";
 import { copy } from "@/copy/pt-BR";
 import { parseDecimal } from "@/lib/numbers";
 
@@ -112,4 +119,37 @@ export function targetsBody(values: TargetsFormValues): UpdateTargetsRequest["bo
       SUNDAY: wake.SUNDAY || null,
     },
   };
+}
+
+export const vo2maxFormSchema = z
+  .object({ source: z.enum(["lab", "watch", "cooper"]), value: z.string(), distance: z.string() })
+  .superRefine((values, ctx) => {
+    if (values.source === "cooper") {
+      const distance = parseDecimal(values.distance);
+      if (!Number.isInteger(distance) || distance < 500 || distance > 5000) {
+        ctx.addIssue({ code: "custom", path: ["distance"], message: copy.profile.vo2max.invalidDistance });
+      }
+    } else if (!inRange(values.value, 10, 90)) {
+      ctx.addIssue({ code: "custom", path: ["value"], message: copy.profile.vo2max.invalidValue });
+    }
+  });
+
+export type Vo2maxFormValues = z.input<typeof vo2maxFormSchema>;
+
+/** The source of the last measurement (a watch before any), with both fields empty. */
+export function vo2maxDefaults(profile: ProfileDetailResponse): Vo2maxFormValues {
+  return { source: profile.vo2max?.source ?? "watch", value: "", distance: "" };
+}
+
+/** A Cooper run sends its distance, any other source its value. */
+export function vo2maxBody(values: Vo2maxFormValues): RecordVo2maxRequest["body"] {
+  return values.source === "cooper"
+    ? { source: "cooper", cooperDistanceMeters: parseDecimal(values.distance) }
+    : { source: values.source, value: parseDecimal(values.value) };
+}
+
+/** Where a measurement came from, as the player reads it: "laboratório" or "teste de Cooper, 2800 m". */
+export function vo2maxMeasured(vo2max: Vo2maxResponse): string {
+  const source = copy.sheet.resistencia.sources[vo2max.source];
+  return vo2max.cooperDistanceMeters ? `${source}, ${vo2max.cooperDistanceMeters} m` : source;
 }
