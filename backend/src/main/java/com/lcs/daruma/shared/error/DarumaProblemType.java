@@ -16,15 +16,6 @@ public enum DarumaProblemType {
     NOT_FOUND("not-found"),
     INTERNAL("internal"),
 
-    // Nights (v0)
-    NIGHT_NOT_STARTED("night-not-started"),
-    RECORD_WINDOW_CLOSED("record-window-closed"),
-    FOLGA_TOO_LATE("folga-too-late"),
-    FOLGA_ALREADY_USED("folga-already-used"),
-    RESULT_NOT_RECORDABLE("result-not-recordable"),
-    FOLGA_NOT_REMOVABLE("folga-not-removable"),
-    NO_FOLGA_TO_REMOVE("no-folga-to-remove"),
-
     // Records
     FUTURE_DAY("future-day"),
     NIGHT_NOT_FINISHED("night-not-finished"),

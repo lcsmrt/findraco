@@ -22,7 +22,6 @@ class DarumaMcpServerIT extends AbstractDarumaIT {
     static final List<String> DARUMA_TOOLS = List.of(
             "ver_personagem",
             "registrar_noite",
-            "remover_folga",
             "configurar_perfil",
             "configurar_metas",
             "registrar_peso",

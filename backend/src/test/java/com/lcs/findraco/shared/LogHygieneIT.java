@@ -5,7 +5,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import com.lcs.daruma.night.controller.NightRoutes;
+import com.lcs.daruma.sleep.controller.SleepRoutes;
 import com.lcs.daruma.support.DarumaTokens;
 import com.lcs.findraco.auth.controller.AuthRoutes;
 import com.lcs.findraco.auth.controller.SessionCookies;
@@ -147,30 +147,45 @@ class LogHygieneIT extends AbstractIntegrationTest {
         List<String> lines;
 
         try (CapturedLogs logs = CapturedLogs.all()) {
-            mockMvc.perform(post(NightRoutes.NIGHT)
+            mockMvc.perform(post(SleepRoutes.SLEEP)
                             .header(HttpHeaders.AUTHORIZATION, "Bearer " + DarumaTokens.api(jwkSource, subject))
                             .contentType(MediaType.APPLICATION_JSON)
-                            .content(
-                                    objectMapper.writeValueAsString(Map.of("result", "FALHEI", "idempotencyKey", key))))
+                            .content(objectMapper.writeValueAsString(Map.of(
+                                    "night", "2026-01-01",
+                                    "slept", "23:17",
+                                    "woke", "07:43",
+                                    "wakeFeeling", 2,
+                                    "idempotencyKey", key))))
                     .andExpect(status().isOk());
             McpClient claude = new McpClient(
                     mockMvc,
                     DarumaTokens.token(jwkSource, subject, DarumaTokens.MCP_AUDIENCE, DarumaTokens.READ_WRITE),
                     "/daruma/mcp");
             claude.callJson(
-                    "registrar_noite", Map.of("resultado", "folga", "noite", "2030-01-02", "chave", key + "-mcp"));
+                    "registrar_noite",
+                    Map.of(
+                            "noite", "2026-01-02",
+                            "dormiu", "22:31",
+                            "acordou", "06:14",
+                            "como_acordou", 5,
+                            "chave", key + "-mcp"));
             lines = logs.lines();
         }
 
         assertThat(lines)
                 .as("the record was logged as a request")
-                .anyMatch(line -> line.matches("POST /api/daruma/nights 200 \\d+ms userId=hygiene-player planId=-"));
+                .anyMatch(line -> line.matches("POST /api/daruma/sleep 200 \\d+ms userId=hygiene-player planId=-"));
         assertThat(lines)
                 .noneMatch(line -> line.contains(key))
-                .noneMatch(line -> line.toLowerCase(java.util.Locale.ROOT).contains("falhei"))
-                .noneMatch(line -> line.toLowerCase(java.util.Locale.ROOT).contains("folga"))
+                .noneMatch(line -> line.contains("23:17"))
+                .noneMatch(line -> line.contains("07:43"))
+                .noneMatch(line -> line.contains("22:31"))
+                .noneMatch(line -> line.contains("06:14"))
+                .noneMatch(line -> line.contains("wakeFeeling"))
                 .noneMatch(line -> line.contains("registrada"))
-                .noneMatch(line -> line.contains("2030-01-02"));
+                .noneMatch(line -> line.contains("noite boa"))
+                .noneMatch(line -> line.contains("2026-01-01"))
+                .noneMatch(line -> line.contains("2026-01-02"));
         assertThat(lines)
                 .as("the tool call left its one line: tool, player, outcome, duration")
                 .anyMatch(line ->

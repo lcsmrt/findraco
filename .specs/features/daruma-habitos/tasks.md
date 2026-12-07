@@ -295,10 +295,10 @@ T21 → T22 → T23 → T24 → T25 → T26 → T27 → T28
 
 **Done when**:
 
-- [ ] `SleepTimesTest#withoutNightTakesLatestFinishedPairAndNoonSplitsNights` (C2)
-- [ ] `SleepRecordIT`: C1, C3, C4, C5, C6, C13, C14, C98
-- [ ] `DarumaToolScopeIT` (C86) and `LogHygieneIT#darumaRecordLogsNoFactContent` (C96) green on the v1 tool and route
-- [ ] Gate check passes
+- [x] `SleepTimesTest#withoutNightTakesLatestFinishedPairAndNoonSplitsNights` (C2)
+- [x] `SleepRecordIT`: C1, C3, C4, C5, C6, C13, C14, C98
+- [x] `DarumaToolScopeIT` (C86) and `LogHygieneIT#darumaRecordLogsNoFactContent` (C96) green on the v1 tool and route
+- [x] Gate check passes
 
 **Tests**: unit, integration
 **Gate**: quick

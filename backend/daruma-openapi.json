@@ -196,7 +196,7 @@
         },
         "type" : "object"
       },
-      "RecordNightRequest" : {
+      "RecordSleepRequest" : {
         "properties" : {
           "idempotencyKey" : {
             "maxLength" : 64,
@@ -207,35 +207,75 @@
             "format" : "date",
             "type" : "string"
           },
-          "result" : {
-            "$ref" : "#/components/schemas/NightResult"
-          }
-        },
-        "required" : [ "result" ],
-        "type" : "object"
-      },
-      "RecordNightResponse" : {
-        "properties" : {
-          "character" : {
-            "$ref" : "#/components/schemas/CharacterResponse"
-          },
-          "night" : {
-            "format" : "date",
+          "slept" : {
+            "format" : "time-local",
             "type" : "string"
           },
-          "result" : {
-            "$ref" : "#/components/schemas/NightResult"
+          "wakeFeeling" : {
+            "format" : "int32",
+            "maximum" : 5,
+            "minimum" : 1,
+            "type" : "integer"
           },
-          "xpGained" : {
+          "woke" : {
+            "format" : "time-local",
+            "type" : "string"
+          }
+        },
+        "required" : [ "slept", "woke" ],
+        "type" : "object"
+      },
+      "Sex" : {
+        "enum" : [ "M", "F" ],
+        "type" : "string"
+      },
+      "SleepPointsResponse" : {
+        "properties" : {
+          "duration" : {
+            "type" : "boolean"
+          },
+          "regularity" : {
+            "type" : "boolean"
+          },
+          "timing" : {
+            "type" : "boolean"
+          },
+          "total" : {
             "format" : "int32",
             "type" : "integer"
           }
         },
         "type" : "object"
       },
-      "Sex" : {
-        "enum" : [ "M", "F" ],
-        "type" : "string"
+      "SleepRecordedResponse" : {
+        "properties" : {
+          "durationMinutes" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "good" : {
+            "type" : "boolean"
+          },
+          "night" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "points" : {
+            "$ref" : "#/components/schemas/SleepPointsResponse"
+          },
+          "regularityNote" : {
+            "type" : "string"
+          },
+          "sri" : {
+            "format" : "double",
+            "type" : "number"
+          },
+          "wakeDriftMinutes" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "type" : "object"
       },
       "UpdateCompanionRequest" : {
         "properties" : {
@@ -455,43 +495,6 @@
         "tags" : [ "Account" ]
       }
     },
-    "/api/daruma/nights" : {
-      "post" : {
-        "operationId" : "recordNight",
-        "parameters" : [ {
-          "in" : "header",
-          "name" : "Time-Zone",
-          "required" : false,
-          "schema" : {
-            "type" : "string"
-          }
-        } ],
-        "requestBody" : {
-          "content" : {
-            "application/json" : {
-              "schema" : {
-                "$ref" : "#/components/schemas/RecordNightRequest"
-              }
-            }
-          },
-          "required" : true
-        },
-        "responses" : {
-          "200" : {
-            "content" : {
-              "application/json" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/RecordNightResponse"
-                }
-              }
-            },
-            "description" : "OK"
-          }
-        },
-        "summary" : "Records a night (or corrects it) and answers the XP earned and the character",
-        "tags" : [ "Nights" ]
-      }
-    },
     "/api/daruma/profile/companion" : {
       "put" : {
         "operationId" : "chooseCompanion",
@@ -527,6 +530,43 @@
         },
         "summary" : "Chooses the companion: cat or dog",
         "tags" : [ "Profile" ]
+      }
+    },
+    "/api/daruma/sleep" : {
+      "post" : {
+        "operationId" : "recordSleep",
+        "parameters" : [ {
+          "in" : "header",
+          "name" : "Time-Zone",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/RecordSleepRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SleepRecordedResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Records a night (or corrects it) and answers its points",
+        "tags" : [ "Sleep" ]
       }
     }
   },

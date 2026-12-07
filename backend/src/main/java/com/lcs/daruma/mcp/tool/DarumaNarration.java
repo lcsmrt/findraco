@@ -1,12 +1,12 @@
 package com.lcs.daruma.mcp.tool;
 
-import com.lcs.daruma.night.model.NightResult;
 import com.lcs.daruma.profile.response.ProfileResponse;
 import com.lcs.daruma.profile.response.TargetsResponse;
 import com.lcs.daruma.profile.response.Vo2maxResponse;
 import com.lcs.daruma.profile.response.WeightResponse;
 import com.lcs.daruma.score.response.CharacterResponse;
 import com.lcs.daruma.score.response.OpenNightResponse;
+import com.lcs.daruma.sleep.response.SleepRecordedResponse;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
@@ -34,33 +34,6 @@ public final class DarumaNarration {
 
     private DarumaNarration() {}
 
-    /** A recorded night: which night, what was recorded, the XP it moved and the character afterwards. */
-    public static String recorded(LocalDate night, NightResult result, int xpGained, CharacterResponse character) {
-        return "Noite de " + dayAndMonth(night) + " registrada: " + wording(result) + ". " + xp(xpGained) + ". "
-                + character(character);
-    }
-
-    /** A withdrawn folga, and the character afterwards. */
-    public static String folgaRemoved(LocalDate night, CharacterResponse character) {
-        return "Folga de " + dayAndMonth(night) + " desmarcada. " + character(character);
-    }
-
-    private static String wording(NightResult result) {
-        return switch (result) {
-            case FIZ -> "fiz";
-            case FALHEI -> "falhei";
-            case FOLGA -> "folga";
-            case REMOVIDA -> "removida";
-        };
-    }
-
-    private static String xp(int gained) {
-        if (gained == 0) {
-            return "sem XP novo";
-        }
-        return (gained > 0 ? "+" : "") + gained + " XP";
-    }
-
     static String dayAndMonth(LocalDate date) {
         return "%02d/%02d".formatted(date.getDayOfMonth(), date.getMonthValue());
     }
@@ -68,6 +41,35 @@ public final class DarumaNarration {
     /** A number with one decimal and the Brazilian comma. */
     static String decimal(double value) {
         return "%.1f".formatted(value).replace('.', ',');
+    }
+
+    /** A recorded night: its length, the points it earned, whether it is good, the regularity and the wake drift. */
+    public static String sleep(SleepRecordedResponse sleep) {
+        List<String> earned = new ArrayList<>();
+        if (sleep.points().duration()) {
+            earned.add("duração");
+        }
+        if (sleep.points().timing()) {
+            earned.add("horário");
+        }
+        if (sleep.points().regularity()) {
+            earned.add("regularidade");
+        }
+        String regularity = sleep.sri() != null ? "regularidade (SRI) " + decimal(sleep.sri()) : sleep.regularityNote();
+        String text = "Noite de " + dayAndMonth(sleep.night()) + " registrada: "
+                + "%dh%02d".formatted(sleep.durationMinutes() / 60, sleep.durationMinutes() % 60) + " de sono, "
+                + sleep.points().total() + " de 3 pontos"
+                + (earned.isEmpty() ? "" : " (" + String.join(", ", earned) + ")") + ", "
+                + (sleep.good() ? "noite boa" : "noite fraca") + "; " + regularity + ".";
+        if (sleep.wakeDriftMinutes() == null) {
+            return text;
+        }
+        int drift = sleep.wakeDriftMinutes();
+        return text + " Despertar "
+                + (drift == 0
+                        ? "no horário da meta"
+                        : Math.abs(drift) + " min " + (drift > 0 ? "depois" : "antes") + " da meta")
+                + ".";
     }
 
     /** The profile as stored. */

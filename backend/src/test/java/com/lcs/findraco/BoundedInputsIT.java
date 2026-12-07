@@ -7,8 +7,8 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 
-import com.lcs.daruma.night.controller.NightRoutes;
 import com.lcs.daruma.profile.controller.ProfileRoutes;
+import com.lcs.daruma.sleep.controller.SleepRoutes;
 import com.lcs.daruma.support.DarumaProblemMatchers;
 import com.lcs.daruma.support.DarumaTokens;
 import com.lcs.findraco.category.controller.CategoryRoutes;
@@ -67,11 +67,18 @@ class BoundedInputsIT extends AbstractIntegrationTest {
 
     @Test
     void aDarumaIdempotencyKeyLongerThanItsBoundIsRefused() throws Exception {
-        mockMvc.perform(post(NightRoutes.NIGHT)
+        mockMvc.perform(post(SleepRoutes.SLEEP)
                         .header(HttpHeaders.AUTHORIZATION, "Bearer " + DarumaTokens.api(jwkSource, "bounded-player"))
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(
-                                Map.of("result", "FIZ", "idempotencyKey", "k".repeat(65)))))
+                        .content(objectMapper.writeValueAsString(Map.of(
+                                "slept",
+                                "23:00",
+                                "woke",
+                                "07:00",
+                                "wakeFeeling",
+                                4,
+                                "idempotencyKey",
+                                "k".repeat(65)))))
                 .andExpect(DarumaProblemMatchers.problem(HttpStatus.UNPROCESSABLE_CONTENT, "validation-failed"))
                 .andExpect(jsonPath("$.errors[0].field").value("idempotencyKey"))
                 .andExpect(jsonPath("$.errors[0].code").value("Size"));

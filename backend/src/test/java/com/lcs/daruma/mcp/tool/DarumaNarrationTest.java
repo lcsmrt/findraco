@@ -2,13 +2,14 @@ package com.lcs.daruma.mcp.tool;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.lcs.daruma.night.model.NightResult;
 import com.lcs.daruma.score.response.AreaResponse;
 import com.lcs.daruma.score.response.CharacterResponse;
 import com.lcs.daruma.score.response.FocusResponse;
 import com.lcs.daruma.score.response.OpenNightResponse;
 import com.lcs.daruma.score.response.WeekNightResponse;
 import com.lcs.daruma.score.response.WeekResponse;
+import com.lcs.daruma.sleep.response.SleepPointsResponse;
+import com.lcs.daruma.sleep.response.SleepRecordedResponse;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
@@ -82,20 +83,34 @@ class DarumaNarrationTest {
     }
 
     @Test
-    void aRecordedNightNamesTheNightTheResultAndTheXp() {
-        CharacterResponse character = character(List.of());
+    void aRecordedNightReadsItsLengthPointsGoodnessRegularityAndWakeDrift() {
+        SleepRecordedResponse night = new SleepRecordedResponse(
+                LocalDate.of(2026, 12, 6),
+                450,
+                new SleepPointsResponse(true, true, false, 2),
+                null,
+                SleepRecordedResponse.NO_REGULARITY_DATA,
+                true,
+                40);
 
-        assertThat(DarumaNarration.recorded(LocalDate.of(2026, 12, 2), NightResult.FIZ, 10, character))
-                .startsWith("Noite de 02/12 registrada: fiz. +10 XP. Nível 2");
-        assertThat(DarumaNarration.recorded(LocalDate.of(2026, 12, 2), NightResult.FALHEI, -10, character))
-                .startsWith("Noite de 02/12 registrada: falhei. -10 XP. ");
-        assertThat(DarumaNarration.recorded(LocalDate.of(2026, 12, 2), NightResult.FOLGA, 0, character))
-                .startsWith("Noite de 02/12 registrada: folga. sem XP novo. ");
+        assertThat(DarumaNarration.sleep(night))
+                .isEqualTo("Noite de 06/12 registrada: 7h30 de sono, 2 de 3 pontos (duração, horário), noite boa; "
+                        + "sem dados de regularidade. Despertar 40 min depois da meta.");
     }
 
     @Test
-    void aRemovedFolgaNamesTheNight() {
-        assertThat(DarumaNarration.folgaRemoved(LocalDate.of(2026, 12, 5), character(List.of())))
-                .startsWith("Folga de 05/12 desmarcada. Nível 2");
+    void aWeakNightWithAnIndexAndNoTargetSaysNeitherDriftNorGood() {
+        SleepRecordedResponse night = new SleepRecordedResponse(
+                LocalDate.of(2026, 12, 6),
+                300,
+                new SleepPointsResponse(false, false, false, 0),
+                61.5,
+                null,
+                false,
+                null);
+
+        assertThat(DarumaNarration.sleep(night))
+                .isEqualTo("Noite de 06/12 registrada: 5h00 de sono, 0 de 3 pontos, noite fraca; "
+                        + "regularidade (SRI) 61,5.");
     }
 }
