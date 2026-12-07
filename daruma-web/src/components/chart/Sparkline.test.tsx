@@ -29,4 +29,10 @@ describe("Sparkline", () => {
     expect(screen.getByText("120 kg")).toBeTruthy();
     expect(container.querySelector("svg")).toBeNull();
   });
+
+  it("writes the name before the ends", () => {
+    render(<Sparkline name="Vigor" label="Vigor nos últimos 12 meses" points={trimSeries(["jan", "fev"], [50, 52])} format={String} />);
+
+    expect(screen.getByText("Vigor 50 → 52")).toBeTruthy();
+  });
 });

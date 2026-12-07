@@ -9,6 +9,8 @@ type SparklineProps = {
   points: SparkPoint[];
   /** A value with its unit: "120 kg". */
   format: (value: number) => string;
+  /** What the ends belong to, written before them: "Vigor 50 → 52". */
+  name?: string;
 };
 
 const HEIGHT = 48;
@@ -22,13 +24,14 @@ function heights(values: number[]): number[] {
 }
 
 /** A stepped pixel chart, one column per period, with the first and the last value written at its ends. */
-export function Sparkline({ label, points, format }: SparklineProps) {
+export function Sparkline({ label, points, format, name }: SparklineProps) {
   if (points.length === 0) return null;
   const first = points[0];
   const last = points[points.length - 1];
   if (points.length < 2) {
     return (
       <Text variant="body" numeric>
+        {name ? `${name} ` : ""}
         {format(last.value)}
       </Text>
     );
@@ -37,6 +40,7 @@ export function Sparkline({ label, points, format }: SparklineProps) {
   return (
     <figure className="flex flex-col gap-1">
       <Text variant="label" as="figcaption" numeric>
+        {name ? `${name} ` : ""}
         {copy.chart.range(format(first.value), format(last.value))}
       </Text>
       <svg

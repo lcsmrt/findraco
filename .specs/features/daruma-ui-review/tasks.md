@@ -621,8 +621,8 @@ T29
 
 **Done when**:
 
-- [ ] C76, C81, C87 tests green
-- [ ] Gate check passes: quick
+- [x] C76, C81, C87 tests green
+- [x] Gate check passes: quick
 
 **Tests**: unit
 **Gate**: quick

@@ -8,8 +8,8 @@ import { formatChange } from "@/lib/numbers";
 
 type AttributeCardProps = {
   title: string;
-  /** The attribute's value, already formatted: it is what the card is about. */
-  summary: string;
+  /** What the card says about the attribute: its value is the hero number, written large, between the words. */
+  summary: { before?: string; hero?: string; after?: string };
   attribute?: TierFields;
   children?: ReactNode;
 };
@@ -19,8 +19,10 @@ export function AttributeCard({ title, summary, attribute, children }: Attribute
   const tier = attribute?.tier;
   return (
     <Panel title={title}>
-      <Text variant="body" numeric>
-        {summary}
+      <Text as="p" variant="body">
+        {summary.before}
+        {summary.hero && <Text variant="stat">{summary.hero}</Text>}
+        {summary.after}
       </Text>
       {attribute && (
         <>

@@ -1,3 +1,4 @@
+import { withUnit } from "@/lib/duration";
 import { formatNumber } from "@/lib/numbers";
 
 /** "1 página", "30 páginas", "1.234 páginas". */
@@ -135,14 +136,15 @@ export const copy = {
     noTier: "Sem nível ainda",
     tier: (tier: string, next: string | null) => (next ? `${tier} · próximo: ${next}` : tier),
     change30d: (change: string) => `${change} em 30 dias`,
-    vigor: { value: (value: string, nights: number) => `${value} · ${nights} noites` },
+    vigor: { name: "Vigor", outOf: "/100", nights: (nights: number) => ` · ${nights} noites` },
     forca: {
       overall: (tier: string) => `Nível geral ${tier}`,
-      lift: (name: string, e1rm: string) => `${name} · e1RM ${e1rm} kg`,
+      lift: (name: string, e1rm: string) => `${name} · e1RM ${e1rm}`,
       ratio: (value: string) => `×${value} do peso`,
     },
     resistencia: {
-      vo2max: (value: string) => `VO2max ${value}`,
+      name: "VO2max",
+      unit: "ml/kg/min",
       sources: { lab: "laboratório", watch: "relógio", cooper: "teste de Cooper" },
       measured: (source: string, date: string) => `${source}, ${date}`,
       stale: "medida antiga",
@@ -153,7 +155,7 @@ export const copy = {
       books: (books: number) => (books === 1 ? "1 livro terminado" : `${books} livros terminados`),
       area: (name: string, pages: number) => `${name}: ${pages}`,
     },
-    records: { title: "Recordes", row: (label: string, value: string, unit: string, date: string) => `${label}: ${value} ${unit} · ${date}` },
+    records: { title: "Recordes", row: (label: string, value: string, unit: string, date: string) => `${label}: ${withUnit(value, unit)} · ${date}` },
     chart: { label: (name: string) => `${name} nos últimos 12 meses` },
     trainingCard: { title: "Treino", open: "Abrir o treino" },
   },
@@ -220,7 +222,7 @@ export const copy = {
       milestone: (label: string, weeks: number) => `${label}: ${weeks} semanas boas seguidas`,
     },
   },
-  chart: { point: (label: string, value: string) => `${label}: ${value}`, range: (first: string, last: string) => `${first} → ${last}`, kg: (value: string) => `${value} kg` },
+  chart: { point: (label: string, value: string) => `${label}: ${value}`, range: (first: string, last: string) => `${first} → ${last}`, kg: (value: string) => withUnit(value, "kg") },
   companion: {
     alt: (animal: string, mood: string) => `${animal === "dog" ? "Cachorro" : "Gatinho"}, ${mood}`,
   },
