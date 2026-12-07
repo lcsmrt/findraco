@@ -169,6 +169,18 @@ class DarumaMcpToolsIT extends AbstractDarumaIT {
                         + ": o dia conta para a meta de sono. Restam 0 folgas de sono.");
         assertThat(replies.get("usar_folga").path("result").path("folgasLeft").asInt())
                 .isZero();
+        String mondayDayAndMonth = "%02d/%02d".formatted(monday.getDayOfMonth(), monday.getMonthValue());
+        String weekday = List.of("seg", "ter", "qua", "qui", "sex", "sáb", "dom")
+                .get(today.getDayOfWeek().getValue() - 1);
+        assertThat(replies.get("configurar_perfil").path("narracao").asString())
+                .isEqualTo("Perfil atualizado: nascimento 1990-05-03, sexo M, companheiro cachorro.");
+        assertThat(replies.get("configurar_metas").path("narracao").asString())
+                .isEqualTo("Metas valendo desde " + mondayDayAndMonth
+                        + ": 4 treinos e 5 dias de leitura por semana; despertar: sem horário de despertar.");
+        assertThat(replies.get("definir_rotina").path("narracao").asString())
+                .isEqualTo("Rotina A (Peito) salva: Supino reto com barra 4x8.");
+        assertThat(replies.get("planejar_semana").path("narracao").asString())
+                .isEqualTo("Plano salvo: " + weekday + " " + dayAndMonth + " rotina A.");
         assertThat(replies.get("remover_registro").path("narracao").asString())
                 .isEqualTo("Registro removido: peso " + today
                         + ". Nada foi apagado; registrar de novo com a mesma chave devolve o registro.");
