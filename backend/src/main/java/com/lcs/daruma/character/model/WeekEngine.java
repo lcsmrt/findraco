@@ -185,10 +185,11 @@ public final class WeekEngine {
                 delta += r.noWorkoutSecondWeek();
             }
             previousWithoutWorkout = withoutWorkout;
-            if (weeks.get(Habit.SLEEP).get(monday).good()) {
+            // A folga counts for the habit's goal and its own earning only: Saude moves on the real records.
+            if (baseCount(Habit.SLEEP, monday) >= settings.target(Habit.SLEEP, monday)) {
                 delta += r.goodWeek();
             }
-            if (weeks.get(Habit.TRAINING).get(monday).good()) {
+            if (baseCount(Habit.TRAINING, monday) >= settings.target(Habit.TRAINING, monday)) {
                 delta += r.goodWeek();
             }
             double after = Math.max(0, Math.min(100, value + delta));

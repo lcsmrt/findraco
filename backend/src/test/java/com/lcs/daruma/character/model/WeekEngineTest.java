@@ -172,6 +172,24 @@ class WeekEngineTest {
     }
 
     @Test
+    void aSonoFolgaThatMakesTheWeekGoodAddsNoSaude() {
+        // W1: 5 good nights earn the folga, no session (Saude stays at its 100 cap). W2: no session again, -6, and 4
+        // good nights plus the Sono folga reach the goal of 5; the +3 of a good Sono week needs 5 real good nights.
+        List<SleepNight> nights = new ArrayList<>(goodNights(week(1), 5));
+        nights.addAll(goodNights(week(2), 4));
+        LocalDate today = week(3).plusDays(1);
+        List<FolgaInput> folga = List.of(new FolgaInput(Habit.SLEEP, week(2).plusDays(5)));
+
+        WeekEngine without = engine(today, nights, List.of(), List.of(), List.of(), defaults());
+        WeekEngine with = engine(today, nights, List.of(), List.of(), folga, defaults());
+
+        assertThat(with.week(Habit.SLEEP, week(2)).good()).isTrue();
+        assertThat(without.week(Habit.SLEEP, week(2)).good()).isFalse();
+        assertThat(without.saude()).isEqualTo(94.0);
+        assertThat(with.saude()).isEqualTo(94.0);
+    }
+
+    @Test
     void streaksRecordMilestonesAtTwoFourEightAndTwelveAndRestartAfterAWeekThatIsNotGood() {
         List<SleepNight> nights = new ArrayList<>();
         for (int w = 1; w <= 12; w++) {
