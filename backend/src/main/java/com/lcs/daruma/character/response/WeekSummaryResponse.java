@@ -10,5 +10,6 @@ public record WeekSummaryResponse(
         boolean closed,
         List<HabitResponse> habits,
         @Nullable Double saudeChange,
+        @Nullable Integer saudeAfter,
         List<MilestoneResponse> milestones,
         List<RecordResponse> records) {}

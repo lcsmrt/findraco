@@ -123,7 +123,14 @@ public final class CharacterEngine {
                 LocalDate closedOn = week.weekStart().plusWeeks(1);
                 if (week.closed() && week.good() && !closedOn.isBefore(since)) {
                     achievements.add(new Achievement(
-                            AchievementKind.GOOD_WEEK, "Semana boa de " + habit.label() + ".", closedOn));
+                            AchievementKind.GOOD_WEEK,
+                            "Semana de "
+                                    + "%02d/%02d"
+                                            .formatted(
+                                                    week.weekStart().getDayOfMonth(),
+                                                    week.weekStart().getMonthValue())
+                                    + ": boa de " + habit.label(),
+                            closedOn));
                 }
             }
         }

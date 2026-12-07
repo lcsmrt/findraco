@@ -422,8 +422,8 @@ T29
 
 **Done when**:
 
-- [ ] C50 test green; `HomeIT#todayCarriesWhatTheFormsAndRowsNeed` and `HomeIT#companionCarriesTheReasonOfItsMood` green
-- [ ] Gate check passes: quick
+- [x] C50 test green; `HomeIT#todayCarriesWhatTheFormsAndRowsNeed` and `HomeIT#companionCarriesTheReasonOfItsMood` green
+- [x] Gate check passes: quick
 
 **Tests**: integration
 **Gate**: quick
@@ -442,8 +442,8 @@ T29
 
 **Done when**:
 
-- [ ] C51, C54, C55, C56 tests green; `WeekIT#closedWeekCarriesItsOwnSummary` and `WeekIT#currentWeekCarriesTheLastClosedSummary` green
-- [ ] Gate check passes: quick
+- [x] C51, C54, C55, C56 tests green; `WeekIT#closedWeekCarriesItsOwnSummary` and `WeekIT#currentWeekCarriesTheLastClosedSummary` green
+- [x] Gate check passes: quick
 
 **Tests**: integration
 **Gate**: quick

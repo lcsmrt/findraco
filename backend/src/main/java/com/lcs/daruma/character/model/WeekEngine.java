@@ -39,6 +39,7 @@ public final class WeekEngine {
     private final Map<Habit, Map<LocalDate, Integer>> baseCounts = new EnumMap<>(Habit.class);
     private final Map<LocalDate, Integer> recordedNights = new HashMap<>();
     private final Map<LocalDate, Double> saudeChange = new HashMap<>();
+    private final Map<LocalDate, Double> saudeAfterWeek = new HashMap<>();
     private double saude;
 
     public WeekEngine(
@@ -194,6 +195,7 @@ public final class WeekEngine {
             }
             double after = Math.max(0, Math.min(100, value + delta));
             saudeChange.put(monday, after - value);
+            saudeAfterWeek.put(monday, after);
             value = after;
         }
         return value;
@@ -241,6 +243,12 @@ public final class WeekEngine {
     public OptionalDouble saudeChange(LocalDate monday) {
         Double change = saudeChange.get(monday);
         return change == null ? OptionalDouble.empty() : OptionalDouble.of(change);
+    }
+
+    /** Saúde at the end of the week of {@code monday}; empty while the week is open or before the first record. */
+    public OptionalDouble saudeAfter(LocalDate monday) {
+        Double value = saudeAfterWeek.get(monday);
+        return value == null ? OptionalDouble.empty() : OptionalDouble.of(value);
     }
 
     public double saude() {

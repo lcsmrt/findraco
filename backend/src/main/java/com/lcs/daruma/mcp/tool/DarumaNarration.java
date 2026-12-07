@@ -229,7 +229,7 @@ public final class DarumaNarration {
         return text + " Semana: "
                 + home.habits().stream()
                         .map(h -> h.label() + " " + h.done() + "/" + h.target()
-                                + (h.folgas() > 0
+                                + (h.folgas() != null && h.folgas() > 0
                                         ? " (" + h.folgas() + " folga" + (h.folgas() > 1 ? "s" : "") + ")"
                                         : ""))
                         .collect(Collectors.joining(", "))

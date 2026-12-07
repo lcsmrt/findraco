@@ -99,6 +99,9 @@
           },
           "mood" : {
             "type" : "string"
+          },
+          "reason" : {
+            "type" : "string"
           }
         },
         "type" : "object"
@@ -153,6 +156,12 @@
           "wakeDriftMinutes" : {
             "format" : "int32",
             "type" : "integer"
+          },
+          "wakeTarget" : {
+            "type" : "string"
+          },
+          "wokeAt" : {
+            "type" : "string"
           }
         },
         "type" : "object"
@@ -320,6 +329,9 @@
           "label" : {
             "type" : "string"
           },
+          "name" : {
+            "type" : "string"
+          },
           "target" : {
             "format" : "int32",
             "type" : "integer"
@@ -352,6 +364,10 @@
           },
           "fadiga" : {
             "$ref" : "#/components/schemas/ValueResponse"
+          },
+          "gameDay" : {
+            "format" : "date",
+            "type" : "string"
           },
           "habits" : {
             "items" : {
@@ -468,6 +484,17 @@
       "NightSource" : {
         "enum" : [ "MCP", "PWA" ],
         "type" : "string"
+      },
+      "PlannedRoutineResponse" : {
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "name" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
       },
       "ProfileDetailResponse" : {
         "properties" : {
@@ -1015,14 +1042,34 @@
           "points" : {
             "format" : "int32",
             "type" : "integer"
+          },
+          "sleptAt" : {
+            "type" : "string"
+          },
+          "wakeFeeling" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "wokeAt" : {
+            "type" : "string"
           }
         },
         "type" : "object"
       },
       "TodayResponse" : {
         "properties" : {
-          "checkin" : {
+          "anyNight" : {
             "type" : "boolean"
+          },
+          "checkin" : {
+            "$ref" : "#/components/schemas/CheckinResponse"
+          },
+          "expectedNight" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "lastSleptAt" : {
+            "type" : "string"
           },
           "night" : {
             "$ref" : "#/components/schemas/TodayNightResponse"
@@ -1030,6 +1077,12 @@
           "pages" : {
             "format" : "int32",
             "type" : "integer"
+          },
+          "routine" : {
+            "$ref" : "#/components/schemas/PlannedRoutineResponse"
+          },
+          "wakeTarget" : {
+            "type" : "string"
           },
           "workouts" : {
             "format" : "int32",
@@ -1255,11 +1308,18 @@
       },
       "WeekResponse" : {
         "properties" : {
+          "current" : {
+            "type" : "boolean"
+          },
           "days" : {
             "items" : {
               "$ref" : "#/components/schemas/WeekDayResponse"
             },
             "type" : "array"
+          },
+          "gameDay" : {
+            "format" : "date",
+            "type" : "string"
           },
           "habits" : {
             "items" : {
@@ -1315,6 +1375,10 @@
               "$ref" : "#/components/schemas/RecordResponse"
             },
             "type" : "array"
+          },
+          "saudeAfter" : {
+            "format" : "int32",
+            "type" : "integer"
           },
           "saudeChange" : {
             "format" : "double",

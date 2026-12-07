@@ -84,7 +84,11 @@ public class CharacterService {
     /** Início. */
     @DarumaTransactional(readOnly = true)
     public HomeResponse home(PlayerRef ref, @Nullable String zoneHeader) {
-        return HomeResponse.of(view(ref, zoneHeader));
+        return HomeResponse.of(
+                view(ref, zoneHeader),
+                players.find(ref)
+                        .map(player -> training.routineNamesOf(player.id()))
+                        .orElse(Map.of()));
     }
 
     /** Ficha. */

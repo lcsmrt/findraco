@@ -22,6 +22,7 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.ZonedDateTime;
+import java.util.Map;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
@@ -80,8 +81,8 @@ class FolgaIT extends AbstractDarumaIT {
         assertThat(week.habits().stream().map(h -> h.folgas())).containsExactly(0, 0, 0);
         assertThat(week.days().get(1).folgas()).containsExactly("sleep");
         // A folga never moves Energia, Fadiga, Saúde or what the day shows as slept.
-        HomeResponse beforeHome = HomeResponse.of(before);
-        HomeResponse afterHome = HomeResponse.of(characters.view(player, null, NOW));
+        HomeResponse beforeHome = HomeResponse.of(before, Map.of());
+        HomeResponse afterHome = HomeResponse.of(characters.view(player, null, NOW), Map.of());
         assertThat(afterHome.energia()).isEqualTo(beforeHome.energia());
         assertThat(afterHome.fadiga()).isEqualTo(beforeHome.fadiga());
         assertThat(afterHome.saude()).isEqualTo(beforeHome.saude());

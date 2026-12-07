@@ -66,6 +66,14 @@ public class TrainingConfigService {
         return config.routines(playerId);
     }
 
+    /** The name of each routine of the player by its code. */
+    @DarumaTransactional(readOnly = true)
+    public Map<String, String> routineNamesOf(long playerId) {
+        Map<String, String> names = new java.util.LinkedHashMap<>();
+        config.routines(playerId).forEach(routine -> names.put(routine.code(), routine.name()));
+        return names;
+    }
+
     /** Stores the gym and replaces the base weights it had. */
     @DarumaTransactional
     public GymResponse saveGym(PlayerRef ref, String name, List<EquipmentEntry> equipment) {

@@ -252,6 +252,23 @@ class CharacterEngineTest {
         assertThat(later.mood()).isNotEqualTo(Mood.ORGULHOSO);
     }
 
+    @Test
+    void goodWeekAchievementNamesItsWeek() {
+        LocalDate monday = d("2026-11-30");
+        List<SleepNight> nights = new ArrayList<>();
+        for (int i = 0; i < 5; i++) {
+            nights.add(night(d("2026-11-23").plusDays(i), 8));
+        }
+
+        CharacterState state =
+                compute(with(input(monday, nights), distinct(nights), List.of(), List.of(), List.of(), List.of()));
+
+        assertThat(state.achievements())
+                .filteredOn(achievement -> achievement.kind() == AchievementKind.GOOD_WEEK)
+                .extracting(Achievement::text)
+                .containsExactly("Semana de 23/11: boa de sono");
+    }
+
     private static List<SleepNight> distinct(List<SleepNight> nights) {
         Map<LocalDate, SleepNight> byDate = new java.util.TreeMap<>();
         nights.forEach(n -> byDate.putIfAbsent(n.night(), n));
