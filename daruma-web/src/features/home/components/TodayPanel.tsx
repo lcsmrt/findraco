@@ -9,9 +9,15 @@ import { nightPoints } from "@/lib/nights";
 
 type TodayPanelProps = {
   today: TodayResponse;
+  /** The game day, which the register screen opens on. */
+  gameDay: string;
   /** The questions the check-in still has about a condition. */
   stillQuestions: StillQuestionResponse[];
 };
+
+function registerLink(routine: string, gameDay: string): string {
+  return `${PATHS.registerWorkout}?${new URLSearchParams({ rotina: routine, dia: gameDay })}`;
+}
 
 function NightRow({ today }: { today: TodayResponse }) {
   const { night, anyNight, expectedNight } = today;
@@ -30,7 +36,7 @@ function NightRow({ today }: { today: TodayResponse }) {
 }
 
 /** What is left to do today, one row each; a row that is done says so and offers to correct it. */
-export function TodayPanel({ today, stillQuestions }: TodayPanelProps) {
+export function TodayPanel({ today, gameDay, stillQuestions }: TodayPanelProps) {
   const { routine, workouts, pages } = today;
   const text = copy.home.today;
   return (
@@ -56,6 +62,7 @@ export function TodayPanel({ today, stillQuestions }: TodayPanelProps) {
         label={routine ? text.routine(routine.code, routine.name) : text.workouts(workouts)}
         detail={routine && workouts > 0 ? text.workouts(workouts) : undefined}
         status={workouts > 0 ? "done" : "todo"}
+        secondaryAction={routine ? { to: registerLink(routine.code, gameDay), label: text.registerWorkout } : undefined}
       />
       <Text variant="secondary" as="p">
         {text.pages(pages)}

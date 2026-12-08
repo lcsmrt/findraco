@@ -66,6 +66,7 @@ export const copy = {
       checkinDone: "Check-in feito",
       doCheckin: "Fazer o check-in",
       routine: (code: string, name: string) => `Hoje: rotina ${code} · ${name}`,
+      registerWorkout: "Registrar treino",
       workouts: (count: number) => (count === 1 ? "1 treino hoje" : `${count} treinos hoje`),
       pages: (count: number) => (count === 1 ? "1 página lida hoje" : `${formatNumber(count)} páginas lidas hoje`),
     },
