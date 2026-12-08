@@ -19,6 +19,10 @@ get decided one item at a time.
 - **A1 - Separate Daruma from findraco.** Own repo, or a modular boundary inside the monorepo
   (backend module, daruma-web, its own CI and deploy). Both already run on the new VPS. Decide before
   the next large Daruma feature.
+  **Decided 2026-12-08:** single sign-on like a Google account - one central account service
+  extracted from findraco's auth (Spring Authorization Server, our own code), findraco and Daruma
+  become its OIDC clients, each app in its own process/container. Layout: one monorepo with three
+  apps (account, daruma, findraco), not separate repos.
 
 ### Treino
 
