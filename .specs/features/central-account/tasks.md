@@ -12,7 +12,7 @@ Implement these tasks with the `tlc-lcs-sdd` skill: **activate it by name and fo
 **Design**: `.specs/features/central-account/design.md` (approved 2026-12-08)
 **Status**: Approved
 **Approved**: 2026-12-08 - user: "Sim fi vai agora ate o deploy"
-**Build**: export JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8; if [ -f pom.xml ]; then ./mvnw -B -q verify -DskipITs -Dsurefire.skip=true; elif [ -d findraco/api ]; then (cd findraco/api && ./mvnw -B -q verify -DskipITs -Dsurefire.skip=true); else (cd backend && ./mvnw -B -q verify -DskipITs -Dsurefire.skip=true); fi; pnpm -r run lint; pnpm -r run build
+**Build**: ./scripts/build-gate.sh
 **Run account-web**: cd account/web && pnpm exec vitest run --project=unit --reporter=verbose
 **Run findraco-web**: cd findraco/web && pnpm exec vitest run --project=unit --reporter=verbose
 **Run daruma-web**: cd daruma/web && pnpm exec vitest run --project=unit --reporter=verbose
@@ -667,7 +667,7 @@ Proof: cd e2e && pnpm exec playwright test -g "cancelled sign-in opens no sessio
 The feature's live state, written as it happens - a compaction gives no warning.
 
 **Settled mid-build:** User authorized the whole run through deploy: "Sim fi vai agora ate o deploy" (2026-12-08).
-**Dispatched:** none
+**Dispatched:** B1 (T1-T5, sonnet) 2026-12-08 at f2aacfd2
 **Walked:** none
 
 ---
