@@ -20,13 +20,16 @@ import com.lcs.daruma.profile.response.WeightResponse;
 import com.lcs.daruma.reading.response.BookResponse;
 import com.lcs.daruma.reading.response.ReadingRecordedResponse;
 import com.lcs.daruma.sleep.response.SleepRecordedResponse;
+import com.lcs.daruma.training.model.Kg;
 import com.lcs.daruma.training.response.CatalogAreaResponse;
 import com.lcs.daruma.training.response.CatalogResponse;
+import com.lcs.daruma.training.response.EquivalenceResponse;
 import com.lcs.daruma.training.response.GymResponse;
 import com.lcs.daruma.training.response.RoutineResponse;
 import com.lcs.daruma.training.response.TrainingResponse;
 import com.lcs.daruma.training.response.WeekPlanResponse;
 import com.lcs.daruma.training.response.WorkoutRecordedResponse;
+import com.lcs.daruma.training.response.WorkoutSetResponse;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -137,6 +140,7 @@ public final class DarumaNarration {
         return "Treino de " + dayAndMonth(workout.day()) + " registrado em " + workout.gym() + ": "
                 + workout.minutes() + " min, esforço " + workout.effort() + ", carga " + workout.load() + ", "
                 + workout.sets().size() + (workout.sets().size() == 1 ? " exercício" : " exercícios")
+                + (workout.sets().isEmpty() ? "" : " (" + sets(workout.sets()) + ")")
                 + ". Para corrigir essa sessão, mande de novo com a sessão " + workout.sessionKey() + ".";
     }
 
@@ -339,7 +343,10 @@ public final class DarumaNarration {
                 .collect(Collectors.joining(", "));
     }
 
-    /** Treino in words: the routines, the gyms and the latest sessions with their rendimento. */
+    /**
+     * Treino in words: the routines, the gyms with their machines, the equivalences and the latest sessions with their
+     * rendimento and sets.
+     */
     public static String training(TrainingResponse training) {
         List<String> parts = new ArrayList<>();
         parts.add(
@@ -354,8 +361,14 @@ public final class DarumaNarration {
                         ? "nenhuma academia cadastrada"
                         : "academias: "
                                 + training.gyms().stream()
-                                        .map(GymResponse::name)
+                                        .map(DarumaNarration::gymMachines)
                                         .collect(Collectors.joining(", ")));
+        if (!training.equivalences().isEmpty()) {
+            parts.add("equivalências: "
+                    + training.equivalences().stream()
+                            .map(DarumaNarration::equivalence)
+                            .collect(Collectors.joining(", ")));
+        }
         String text = String.join("; ", parts) + ".";
         if (training.sessions().isEmpty()) {
             return text + " Nenhuma sessão registrada.";
@@ -364,9 +377,44 @@ public final class DarumaNarration {
                 + training.sessions().stream()
                         .limit(5)
                         .map(s -> dayAndMonth(s.day()) + " em " + s.gym() + ", carga " + s.load() + ", rendimento "
-                                + s.rendimentoPercent() + "%")
+                                + s.rendimentoPercent() + "%"
+                                + (s.sets().isEmpty() ? "" : " (" + sets(s.sets()) + ")"))
                         .collect(Collectors.joining("; "))
                 + ".";
+    }
+
+    /**
+     * Set entries in words: "<exercise> em <machine> <added> kg por lado 3x10", the machine named only when it is not
+     * the exercise's own name and "por lado" only for a unilateral set (TRR-03 AC4).
+     */
+    static String sets(List<WorkoutSetResponse> sets) {
+        return sets.stream()
+                .map(set -> set.exercise()
+                        + (set.machine().equalsIgnoreCase(set.exercise()) ? "" : " em " + set.machine())
+                        + " " + Kg.format(set.addedKg()) + " kg" + (set.unilateral() ? " por lado" : "") + " "
+                        + set.sets() + "x" + set.reps())
+                .collect(Collectors.joining(", "));
+    }
+
+    /** A gym with its machines and their base weights. */
+    private static String gymMachines(GymResponse gym) {
+        if (gym.machines().isEmpty()) {
+            return gym.name();
+        }
+        return gym.name() + " ("
+                + gym.machines().stream()
+                        .map(machine -> machine.exercise()
+                                + (machine.name().equalsIgnoreCase(machine.exercise()) ? "" : " " + machine.name())
+                                + " base " + Kg.format(machine.baseKg()) + " kg")
+                        .collect(Collectors.joining(", "))
+                + ")";
+    }
+
+    /** "<A> kg x<repsA> em <machine A> (<gym A>) ≈ <B> kg x<repsB> em <machine B> (<gym B>)". */
+    private static String equivalence(EquivalenceResponse e) {
+        return e.exercise() + ": " + Kg.format(e.loadA()) + " kg x" + e.repsA() + " em " + e.machineA() + " ("
+                + e.gymA() + ") ≈ " + Kg.format(e.loadB()) + " kg x" + e.repsB() + " em " + e.machineB() + " ("
+                + e.gymB() + ")";
     }
 
     /** The catalog in words: exercises by muscle group, the ruler lifts and the areas. */

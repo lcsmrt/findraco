@@ -192,6 +192,42 @@
         },
         "type" : "object"
       },
+      "EquivalenceResponse" : {
+        "properties" : {
+          "exercise" : {
+            "type" : "string"
+          },
+          "gymA" : {
+            "type" : "string"
+          },
+          "gymB" : {
+            "type" : "string"
+          },
+          "loadA" : {
+            "format" : "double",
+            "type" : "number"
+          },
+          "loadB" : {
+            "format" : "double",
+            "type" : "number"
+          },
+          "machineA" : {
+            "type" : "string"
+          },
+          "machineB" : {
+            "type" : "string"
+          },
+          "repsA" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "repsB" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "type" : "object"
+      },
       "Exercise" : {
         "enum" : [ "AGACHAMENTO_LIVRE", "SUPINO_RETO_BARRA", "LEVANTAMENTO_TERRA", "DESENVOLVIMENTO_BARRA", "REMADA_CURVADA_BARRA", "SUPINO_INCLINADO_HALTERES", "SUPINO_RETO_HALTERES", "CRUCIFIXO_MAQUINA", "PUXADA_FRONTAL", "REMADA_BAIXA", "REMADA_UNILATERAL_HALTER", "BARRA_FIXA", "ELEVACAO_LATERAL", "DESENVOLVIMENTO_HALTERES", "ROSCA_DIRETA", "ROSCA_ALTERNADA", "TRICEPS_CORDA", "TRICEPS_TESTA", "MERGULHO", "LEG_PRESS", "CADEIRA_EXTENSORA", "CADEIRA_FLEXORA", "MESA_FLEXORA", "STIFF", "ELEVACAO_PELVICA", "AFUNDO", "PANTURRILHA_EM_PE", "ABDOMINAL_SUPRA", "PRANCHA", "DESENVOLVIMENTO_MAQUINA", "SUPINO_MAQUINA", "ROSCA_MARTELO", "ROSCA_DIRETA_HALTERES", "ABDOMINAL_INFRA", "ABDOMINAL_MAQUINA", "ABDOMINAL_ARGOLAS", "PANTURRILHA_SENTADA" ],
         "type" : "string"
@@ -1109,6 +1145,12 @@
       },
       "TrainingResponse" : {
         "properties" : {
+          "equivalences" : {
+            "items" : {
+              "$ref" : "#/components/schemas/EquivalenceResponse"
+            },
+            "type" : "array"
+          },
           "gyms" : {
             "items" : {
               "$ref" : "#/components/schemas/GymResponse"

@@ -65,7 +65,8 @@ class WorkoutRecordIT extends AbstractDarumaIT {
         assertThat(reply.path("result").path("sets").path(1).path("totalKg").asDouble())
                 .isEqualTo(100.0);
         assertThat(reply.path("narracao").asString())
-                .startsWith("Treino de 20/11 registrado em Bulk: 60 min, esforço 8, carga 480, 2 exercícios.");
+                .startsWith("Treino de 20/11 registrado em Bulk: 60 min, esforço 8, carga 480, 2 exercícios "
+                        + "(Supino reto com barra 10 kg 3x8, Leg press 100 kg 3x12).");
         assertThat(darumaJdbc
                         .sql("SELECT s.day::text || ' ' || s.minutes || ' ' || s.effort || ' ' || w.position || ' ' "
                                 + "|| w.exercise || ' ' || w.base_kg || ' ' || w.added_kg || ' ' || w.sets || 'x' "
