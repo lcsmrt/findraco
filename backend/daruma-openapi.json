@@ -642,6 +642,9 @@
             "format" : "double",
             "type" : "number"
           },
+          "equipment" : {
+            "$ref" : "#/components/schemas/Equipment"
+          },
           "exercise" : {
             "type" : "string"
           },

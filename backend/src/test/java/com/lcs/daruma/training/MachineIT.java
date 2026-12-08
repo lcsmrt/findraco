@@ -91,6 +91,37 @@ class MachineIT extends AbstractDarumaIT {
     }
 
     @Test
+    void dumbbellAndBodyweightMachinesRefuseABase() throws Exception {
+        String player = PLAYER + "-free";
+        gym(player, "Bulk");
+
+        createMachine(player, "Bulk", "SUPINO_RETO_HALTERES", "Halteres", 5)
+                .andExpect(problem(HttpStatus.UNPROCESSABLE_CONTENT, "machine-base-not-allowed"));
+        createMachine(player, "Bulk", "BARRA_FIXA", "Barra", 1)
+                .andExpect(problem(HttpStatus.UNPROCESSABLE_CONTENT, "machine-base-not-allowed"));
+        JsonNode dumbbell = machine(player, "Bulk", "SUPINO_RETO_HALTERES", "Halteres", 0);
+        assertThat(dumbbell.path("equipment").asString()).isEqualTo("HALTER");
+        rename(player, dumbbell.path("id").asLong(), "Halteres", 5)
+                .andExpect(problem(HttpStatus.UNPROCESSABLE_CONTENT, "machine-base-not-allowed"));
+        JsonNode cable = machine(player, "Bulk", "CADEIRA_FLEXORA", "Flexora", 5);
+        assertThat(cable.path("equipment").asString()).isNotEqualTo("HALTER");
+
+        JsonNode training = objectMapper.readTree(
+                mockMvc.perform(get(TrainingRoutes.TRAINING).with(asPlayer(player)))
+                        .andExpect(status().isOk())
+                        .andReturn()
+                        .getResponse()
+                        .getContentAsString());
+        assertThat(training.path("gyms")
+                        .path(0)
+                        .path("machines")
+                        .path(0)
+                        .path("equipment")
+                        .asString())
+                .isEqualTo("HALTER");
+    }
+
+    @Test
     void newGymByAnExistingNameAnswersThatGym() throws Exception {
         String player = PLAYER + "-gym";
         gym(player, "Bulk Fit");

@@ -49,6 +49,16 @@ public class TrainingExceptions {
         }
     }
 
+    /** A base weight on a dumbbell or bodyweight machine: a dumbbell is loaded per dumbbell, so a base would corrupt totals. */
+    public static class MachineBaseNotAllowedException extends DarumaException {
+        public MachineBaseNotAllowedException(String exercise) {
+            super(
+                    DarumaProblemType.MACHINE_BASE_NOT_ALLOWED,
+                    HttpStatus.UNPROCESSABLE_CONTENT,
+                    exercise + " não usa peso base: a carga é por halter ou o peso do corpo.");
+        }
+    }
+
     /** A machine id that is not the player's (or does not exist): it answers like any record that is not there. */
     public static class UnknownMachineException extends DarumaException {
         public UnknownMachineException() {
