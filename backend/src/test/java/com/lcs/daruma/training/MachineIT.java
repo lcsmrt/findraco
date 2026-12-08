@@ -9,6 +9,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import com.lcs.daruma.support.AbstractDarumaIT;
 import com.lcs.daruma.training.controller.TrainingRoutes;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
@@ -112,13 +113,12 @@ class MachineIT extends AbstractDarumaIT {
                         .andReturn()
                         .getResponse()
                         .getContentAsString());
-        assertThat(training.path("gyms")
-                        .path(0)
-                        .path("machines")
-                        .path(0)
-                        .path("equipment")
-                        .asString())
-                .isEqualTo("HALTER");
+        List<String> equipment = new ArrayList<>();
+        training.path("gyms")
+                .path(0)
+                .path("machines")
+                .forEach(m -> equipment.add(m.path("equipment").asString()));
+        assertThat(equipment).containsExactlyInAnyOrder("HALTER", "MAQUINA");
     }
 
     @Test
