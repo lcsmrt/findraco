@@ -22,6 +22,7 @@
     <modules>
         <module>findraco/api</module>
         <module>daruma/api</module>
+        <module>account/api</module>
     </modules>
 
     <properties>

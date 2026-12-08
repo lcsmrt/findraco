@@ -248,7 +248,7 @@ T20 → T21 → T22
 
 **Done when**:
 
-- [ ] App starts in an IT on Testcontainers Postgres and migrations apply
+- [x] App starts in an IT on Testcontainers Postgres and migrations apply
 
 **Tests**: integration
 **Gate**: quick
