@@ -566,6 +566,9 @@
           "gym" : {
             "type" : "string"
           },
+          "machine" : {
+            "type" : "string"
+          },
           "name" : {
             "type" : "string"
           },
@@ -574,6 +577,9 @@
               "$ref" : "#/components/schemas/ProgressPointResponse"
             },
             "type" : "array"
+          },
+          "unilateral" : {
+            "type" : "boolean"
           }
         },
         "type" : "object"

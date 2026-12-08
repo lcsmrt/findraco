@@ -9,9 +9,10 @@ public record RecordResponse(RecordKind kind, String label, double value, String
 
     public static RecordResponse of(PersonalRecord record) {
         if (record.kind() == RecordKind.E1RM) {
+            String name = record.machine() == null ? record.exercise().displayName() : record.machine();
             String gym = record.gym() == null ? "" : " (" + record.gym() + ")";
-            return new RecordResponse(
-                    record.kind(), record.exercise().displayName() + gym, record.value(), "kg", record.date());
+            String side = record.unilateral() ? " · unilateral" : "";
+            return new RecordResponse(record.kind(), name + gym + side, record.value(), "kg", record.date());
         }
         boolean run = record.kind() == RecordKind.GOOD_NIGHT_RUN;
         return new RecordResponse(

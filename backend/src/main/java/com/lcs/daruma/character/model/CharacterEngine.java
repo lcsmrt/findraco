@@ -160,7 +160,8 @@ public final class CharacterEngine {
     }
 
     private static String recordKey(PersonalRecord record) {
-        return record.kind() + "|" + record.exercise() + "|" + record.gym();
+        return record.kind() + "|" + record.exercise() + "|" + record.gym() + "|" + record.machine() + "|"
+                + record.unilateral();
     }
 
     private static String recordText(PersonalRecord record) {

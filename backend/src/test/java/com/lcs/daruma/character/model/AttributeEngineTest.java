@@ -1,6 +1,7 @@
 package com.lcs.daruma.character.model;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.tuple;
 import static org.assertj.core.api.Assertions.within;
 
 import com.lcs.daruma.profile.model.Sex;
@@ -29,6 +30,11 @@ class AttributeEngineTest {
 
     private static SetInput set(Exercise exercise, double base, double added, int sets, int reps) {
         return new SetInput(exercise, base, added, sets, reps);
+    }
+
+    private static SetInput on(
+            long machineId, String machine, Exercise exercise, double added, int sets, int reps, boolean unilateral) {
+        return new SetInput(exercise, 0, added, sets, reps, machineId, machine, unilateral);
     }
 
     private static AttributeEngine engine(
@@ -366,6 +372,129 @@ class AttributeEngineTest {
                 .allSatisfy(p -> {
                     assertThat(p.gym()).isNotNull();
                     assertThat(p.points()).hasSize(1);
+                });
+    }
+
+    @Test
+    void progressionIsPerMachineAndRulerLiftsStayAcrossGyms() {
+        List<WorkoutInput> sessions = List.of(
+                session("2026-11-01", "Bernal", on(1, "Cadeira flexora", Exercise.CADEIRA_FLEXORA, 40, 3, 10, false)),
+                session("2026-11-03", "Bernal", on(2, "Mesa flexora", Exercise.CADEIRA_FLEXORA, 30, 3, 10, false)),
+                session(
+                        "2026-11-05",
+                        "Bulk",
+                        on(3, "Supino reto com barra", Exercise.SUPINO_RETO_BARRA, 40, 3, 5, false)),
+                session(
+                        "2026-11-07",
+                        "Bernal",
+                        on(4, "Supino reto com barra", Exercise.SUPINO_RETO_BARRA, 50, 3, 5, false)));
+
+        List<ExerciseProgression> progression =
+                engine(MAN_OF_30, sessions, List.of(), List.of()).progression();
+
+        assertThat(progression)
+                .filteredOn(p -> p.exercise() == Exercise.CADEIRA_FLEXORA)
+                .extracting(ExerciseProgression::gym, ExerciseProgression::machine)
+                .containsExactlyInAnyOrder(tuple("Bernal", "Cadeira flexora"), tuple("Bernal", "Mesa flexora"));
+        assertThat(progression)
+                .filteredOn(p -> p.exercise() == Exercise.SUPINO_RETO_BARRA)
+                .singleElement()
+                .satisfies(p -> {
+                    assertThat(p.gym()).isNull();
+                    assertThat(p.machine()).isNull();
+                    assertThat(p.points()).hasSize(2);
+                });
+    }
+
+    @Test
+    void unilateralSetsMakeTheirOwnLine() {
+        List<WorkoutInput> sessions = List.of(session(
+                "2026-11-10",
+                "Bernal",
+                on(5, "Panturrilha em pé", Exercise.PANTURRILHA_EM_PE, 40, 1, 8, true),
+                on(5, "Panturrilha em pé", Exercise.PANTURRILHA_EM_PE, 60, 2, 12, false)));
+
+        List<ExerciseProgression> progression =
+                engine(MAN_OF_30, sessions, List.of(), List.of()).progression();
+
+        assertThat(progression)
+                .filteredOn(p -> p.exercise() == Exercise.PANTURRILHA_EM_PE)
+                .hasSize(2)
+                .satisfiesExactlyInAnyOrder(
+                        p -> {
+                            assertThat(p.unilateral()).isTrue();
+                            assertThat(p.points())
+                                    .extracting(ProgressPoint::e1rm)
+                                    .containsExactly(40 * (1 + 8 / 30.0));
+                        },
+                        p -> {
+                            assertThat(p.unilateral()).isFalse();
+                            assertThat(p.points())
+                                    .extracting(ProgressPoint::e1rm)
+                                    .containsExactly(60 * (1 + 12 / 30.0));
+                        });
+    }
+
+    @Test
+    void unilateralSetsAreLeftOutOfForca() {
+        SetInput bilateral = new SetInput(Exercise.AGACHAMENTO_LIVRE, 20, 60, 3, 5, 7, "Agachamento livre", false);
+        SetInput unilateral = new SetInput(Exercise.AGACHAMENTO_LIVRE, 20, 120, 1, 5, 7, "Agachamento livre", true);
+        List<WeightInput> weights = List.of(new WeightInput(d("2026-11-01"), 80));
+
+        double without = engine(MAN_OF_30, List.of(session("2026-12-05", "Bulk", bilateral)), weights, List.of())
+                .forca(TODAY)
+                .lifts()
+                .getFirst()
+                .e1rm();
+        double with = engine(
+                        MAN_OF_30, List.of(session("2026-12-05", "Bulk", bilateral, unilateral)), weights, List.of())
+                .forca(TODAY)
+                .lifts()
+                .getFirst()
+                .e1rm();
+
+        assertThat(without).isCloseTo(80 * (1 + 5 / 30.0), within(1e-9));
+        assertThat(with).isEqualTo(without);
+    }
+
+    @Test
+    void recordsArePerMachineAndSide() {
+        List<WorkoutInput> sessions = List.of(
+                session("2026-11-01", "Bernal", on(1, "Cadeira flexora", Exercise.CADEIRA_FLEXORA, 40, 3, 10, false)),
+                session("2026-11-03", "Bernal", on(2, "Mesa flexora", Exercise.CADEIRA_FLEXORA, 30, 3, 10, false)),
+                session(
+                        "2026-11-04",
+                        "Bernal",
+                        on(5, "Panturrilha em pé", Exercise.PANTURRILHA_EM_PE, 40, 1, 8, true),
+                        on(5, "Panturrilha em pé", Exercise.PANTURRILHA_EM_PE, 60, 2, 12, false)),
+                session(
+                        "2026-11-05",
+                        "Bulk",
+                        on(3, "Supino reto com barra", Exercise.SUPINO_RETO_BARRA, 40, 3, 5, false)),
+                session(
+                        "2026-11-07",
+                        "Bernal",
+                        on(4, "Supino reto com barra", Exercise.SUPINO_RETO_BARRA, 50, 3, 5, false)));
+
+        List<PersonalRecord> records =
+                engine(MAN_OF_30, sessions, List.of(), List.of()).records(TODAY);
+
+        assertThat(records)
+                .filteredOn(r -> r.exercise() == Exercise.CADEIRA_FLEXORA)
+                .extracting(PersonalRecord::machine)
+                .containsExactlyInAnyOrder("Cadeira flexora", "Mesa flexora");
+        assertThat(records)
+                .filteredOn(r -> r.exercise() == Exercise.PANTURRILHA_EM_PE)
+                .extracting(PersonalRecord::unilateral)
+                .containsExactlyInAnyOrder(true, false);
+        assertThat(records)
+                .filteredOn(r -> r.exercise() == Exercise.SUPINO_RETO_BARRA)
+                .singleElement()
+                .satisfies(r -> {
+                    assertThat(r.gym()).isNull();
+                    assertThat(r.machine()).isNull();
+                    assertThat(r.value()).isCloseTo(50 * (1 + 5 / 30.0), within(1e-9));
+                    assertThat(r.date()).isEqualTo(d("2026-11-07"));
                 });
     }
 
