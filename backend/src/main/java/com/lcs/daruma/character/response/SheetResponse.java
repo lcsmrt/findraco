@@ -9,6 +9,7 @@ import com.lcs.daruma.character.model.LiftResult;
 import com.lcs.daruma.character.model.MonthlySeries;
 import com.lcs.daruma.character.model.Resistencia;
 import com.lcs.daruma.character.model.Sabedoria;
+import com.lcs.daruma.character.model.SourceSet;
 import com.lcs.daruma.character.model.Tier;
 import com.lcs.daruma.character.model.Vigor;
 import com.lcs.daruma.character.model.WeightInput;
@@ -25,7 +26,7 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * Ficha: the four attributes with tier, progress and the 30-day change, the personal records and the 12-month series.
- * {@code profileMissing} says the rulers lack a bodyweight, a birth date or a sex, so the e1RMs show without a tier.
+ * {@code profileMissing} says the rulers lack a bodyweight, a birth date or a sex, so the lifts show their sets without a tier.
  */
 public record SheetResponse(
         int rulesVersion,
@@ -93,12 +94,15 @@ public record SheetResponse(
         return new LiftResponse(
                 lift.exercise(),
                 lift.exercise().displayName(),
-                lift.e1rm(),
+                lift.source().map(SourceSet::kg).orElse(null),
+                lift.source().map(SourceSet::reps).orElse(null),
+                lift.source().map(SourceSet::bodyweight).orElse(false),
                 lift.lastSetOn(),
                 number(lift.ratio()),
                 name(lift.tier()),
                 next(lift.tier()),
-                progress(lift.tier()));
+                progress(lift.tier()),
+                lift.needsShortSet());
     }
 
     private static ResistenciaResponse resistencia(Resistencia resistencia, AttributeChanges changes) {

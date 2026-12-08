@@ -483,7 +483,9 @@ class DarumaMcpToolsIT extends AbstractDarumaIT {
                         "Agachamento livre",
                         "Supino reto com barra",
                         "Levantamento terra",
-                        "Desenvolvimento com barra");
+                        "Desenvolvimento com barra",
+                        "Remada curvada com barra",
+                        "Barra fixa");
         assertThat(result.path("areas")).hasSize(12);
         assertThat(result.path("areas").valueStream().map(a -> a.path("name").asString()))
                 .contains("Filosofia", "Economia e negócios");

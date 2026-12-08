@@ -146,7 +146,8 @@ class CharacterEngineTest {
         assertThat(rested.nights().values()).hasSize(7).allMatch(night -> night.durationMinutes() == 480);
         assertThat(overloaded.nights()).isEmpty();
         for (CharacterState state : List.of(worn, rested, overloaded)) {
-            assertThat(state.forca().lifts().getFirst().e1rm()).isCloseTo(60 * (1 + 5 / 30.0), within(1e-9));
+            assertThat(state.forca().lifts().getFirst().ratio().getAsDouble())
+                    .isCloseTo(60 * (1 + 5 / 30.0) / 80, within(1e-9));
             assertThat(state.resistencia().vo2max().getAsDouble()).isCloseTo(46.0, within(1e-9));
             assertThat(state.records())
                     .filteredOn(r -> r.exercise() == Exercise.SUPINO_RETO_BARRA)

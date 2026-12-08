@@ -94,7 +94,7 @@ class SleepRecordIT extends AbstractDarumaIT {
                 .containsEntry("feeling", 4)
                 .containsEntry("time_zone", "America/Sao_Paulo")
                 .containsEntry("source", "pwa")
-                .containsEntry("rules_version", 4)
+                .containsEntry("rules_version", 5)
                 .containsEntry("schema_version", 1)
                 .containsEntry("stamped", true);
     }

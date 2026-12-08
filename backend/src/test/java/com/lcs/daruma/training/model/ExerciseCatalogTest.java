@@ -9,7 +9,7 @@ import org.junit.jupiter.api.Test;
 class ExerciseCatalogTest {
 
     @Test
-    void onlyTheFourFreeBarbellLiftsAreRulers() {
+    void theSixRulerLifts() {
         List<Exercise> rulers =
                 Arrays.stream(Exercise.values()).filter(Exercise::rulerLift).toList();
 
@@ -18,8 +18,12 @@ class ExerciseCatalogTest {
                         Exercise.AGACHAMENTO_LIVRE,
                         Exercise.SUPINO_RETO_BARRA,
                         Exercise.LEVANTAMENTO_TERRA,
-                        Exercise.DESENVOLVIMENTO_BARRA);
-        assertThat(rulers).allMatch(lift -> lift.equipment() == Equipment.BARRA_LIVRE);
+                        Exercise.DESENVOLVIMENTO_BARRA,
+                        Exercise.REMADA_CURVADA_BARRA,
+                        Exercise.BARRA_FIXA);
+        assertThat(rulers)
+                .filteredOn(lift -> lift != Exercise.BARRA_FIXA)
+                .allMatch(lift -> lift.equipment() == Equipment.BARRA_LIVRE);
     }
 
     @Test

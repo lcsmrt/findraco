@@ -25,7 +25,7 @@ public record Rules(
         Standards standards) {
 
     public static final Rules CURRENT = new Rules(
-            4,
+            5,
             new Sleep(420, 540, LocalTime.of(2, 0), LocalTime.of(4, 0), 7, 3, 86, 2, 30, 960),
             new Energia(450, 8, 8, 14, 5, 4),
             new Fadiga(15, 0.70, 0.78, 0.85, 0.75, 0.05, 360, 0.5),
@@ -38,7 +38,7 @@ public record Rules(
                     90,
                     7,
                     List.of(35.0, 55.0, 75.0, 90.0),
-                    12,
+                    10,
                     60,
                     3,
                     0.015,
@@ -68,7 +68,15 @@ public record Rules(
                             Exercise.DESENVOLVIMENTO_BARRA,
                             Map.of(
                                     Sex.M, List.of(0.40, 0.55, 0.80, 1.05, 1.35),
-                                    Sex.F, List.of(0.20, 0.35, 0.50, 0.75, 1.00))),
+                                    Sex.F, List.of(0.20, 0.35, 0.50, 0.75, 1.00)),
+                            Exercise.REMADA_CURVADA_BARRA,
+                            Map.of(
+                                    Sex.M, List.of(0.50, 0.75, 1.00, 1.50, 1.75),
+                                    Sex.F, List.of(0.30, 0.45, 0.70, 0.95, 1.25)),
+                            Exercise.BARRA_FIXA,
+                            Map.of(
+                                    Sex.M, List.of(0.95, 1.20, 1.45, 1.70, 2.00),
+                                    Sex.F, List.of(0.75, 0.95, 1.15, 1.40, 1.65))),
                     Map.of(
                             Sex.M,
                             Map.of(
@@ -177,8 +185,9 @@ public record Rules(
             int staleVo2maxDays) {}
 
     /**
-     * External rulers. Strength: bodyweight multiples of e1RM at which each tier (Iniciante to Elite) is reached, per
-     * ruler lift and sex (Strength Level). Endurance: Cooper Institute VO2max (ml/kg/min) at the 40th, 60th, 80th and
+     * External rulers. Strength: bodyweight multiples of the estimated 1RM at which each tier (Iniciante to Elite) is
+     * reached, per ruler lift and sex (Strength Level); barra fixa counts bodyweight plus the added load, its ruler
+     * derived from Strength Level's added-weight table at 70 kg (male) and 60 kg (female). Endurance: Cooper Institute VO2max (ml/kg/min) at the 40th, 60th, 80th and
      * 95th percentile (Regular, Bom, Excelente, Superior) per sex and age band.
      */
     public record Standards(

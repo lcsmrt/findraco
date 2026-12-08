@@ -560,9 +560,8 @@
       },
       "LiftResponse" : {
         "properties" : {
-          "e1rm" : {
-            "format" : "double",
-            "type" : "number"
+          "bodyweight" : {
+            "type" : "boolean"
           },
           "exercise" : {
             "$ref" : "#/components/schemas/Exercise"
@@ -574,6 +573,9 @@
           "name" : {
             "type" : "string"
           },
+          "needsShortSet" : {
+            "type" : "boolean"
+          },
           "nextTier" : {
             "type" : "string"
           },
@@ -584,6 +586,14 @@
           "ratio" : {
             "format" : "double",
             "type" : "number"
+          },
+          "setKg" : {
+            "format" : "double",
+            "type" : "number"
+          },
+          "setReps" : {
+            "format" : "int32",
+            "type" : "integer"
           },
           "tier" : {
             "type" : "string"

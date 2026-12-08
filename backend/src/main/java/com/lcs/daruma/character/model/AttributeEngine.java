@@ -1,6 +1,7 @@
 package com.lcs.daruma.character.model;
 
 import com.lcs.daruma.reading.model.KnowledgeArea;
+import com.lcs.daruma.training.model.Equipment;
 import com.lcs.daruma.training.model.Exercise;
 import java.time.LocalDate;
 import java.time.YearMonth;
@@ -19,7 +20,7 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * The attributes that move in months, each computed as of a day so the 30-day change and the 12-month series reuse the
- * same rules. Measured values (e1RM, VO2max) are never changed by the game's status: only detraining, a fact of the
+ * same rules. Measured values (the strength estimate, VO2max) are never changed by the game's status: only detraining, a fact of the
  * body, lowers them.
  */
 public final class AttributeEngine {
@@ -89,6 +90,12 @@ public final class AttributeEngine {
                 OptionalDouble.of(value), count, Optional.of(Tiering.rank(value, r.vigorTiers(), VIGOR_TIERS)));
     }
 
+    /**
+     * Força from bilateral sets of 1 to {@code epleyMaxReps} reps of the ruler lifts: each lift's best estimate of the
+     * window (else the last session's) after detraining, over bodyweight and against the sex standard. A bodyweight
+     * lift (barra fixa) adds the bodyweight in force on the session day to its load. A ruler lift with sets only above
+     * the cap is listed with {@code needsShortSet}.
+     */
     public Forca forca(LocalDate asOf) {
         Rules.Attributes r = rules.attributes();
         OptionalDouble bodyweight = latestWeight(asOf);
@@ -100,23 +107,25 @@ public final class AttributeEngine {
             if (!lift.rulerLift()) {
                 continue;
             }
-            Optional<double[]> detrained = detrainedE1rm(lift, asOf);
-            if (detrained.isEmpty()) {
+            Optional<Measured> measured = detrainedEstimate(lift, asOf);
+            if (measured.isEmpty()) {
+                lastBilateralSet(lift, asOf)
+                        .ifPresent(day -> lifts.add(new LiftResult(
+                                lift, Optional.empty(), day, OptionalDouble.empty(), Optional.empty(), true)));
                 continue;
             }
-            double e1rm = detrained.get()[0];
-            LocalDate lastSet = LocalDate.ofEpochDay((long) detrained.get()[1]);
             OptionalDouble ratio = OptionalDouble.empty();
             Optional<Tier> tier = Optional.empty();
             if (!profileMissing) {
                 double ageFactor = 1 + r.ageFactorPerYear() * Math.max(0, age.getAsDouble() - r.ageFactorFromYears());
-                double value = e1rm / bodyweight.getAsDouble() * ageFactor;
+                double value = measured.get().estimate() / bodyweight.getAsDouble() * ageFactor;
                 ratio = OptionalDouble.of(value);
                 tier = Optional.of(Tiering.rank(
                         value, rules.standards().strength().get(lift).get(profile.sex()), FORCA_TIERS));
                 positions.add(tier.get().position());
             }
-            lifts.add(new LiftResult(lift, e1rm, lastSet, ratio, tier));
+            lifts.add(new LiftResult(
+                    lift, Optional.of(measured.get().source()), measured.get().lastDay(), ratio, tier, false));
         }
         if (positions.isEmpty()) {
             return new Forca(lifts, OptionalDouble.empty(), Optional.empty(), profileMissing);
@@ -127,53 +136,94 @@ public final class AttributeEngine {
                 lifts, OptionalDouble.of(overall), Optional.of(Tiering.fromPosition(overall, FORCA_TIERS)), false);
     }
 
-    /** The lift's e1RM after detraining and the epoch day of its last set; the best of 60 days, else the last session's. */
-    private Optional<double[]> detrainedE1rm(Exercise lift, LocalDate asOf) {
+    /** A ruler lift's estimated 1RM with the set it came from. */
+    private record Estimate(double value, SourceSet source) {}
+
+    /** A ruler lift's estimate after detraining, the set it came from and the day of its last measured set. */
+    private record Measured(double estimate, SourceSet source, LocalDate lastDay) {}
+
+    /** The lift's estimate after detraining and its source set; the best of 60 days, else the last session's. */
+    private Optional<Measured> detrainedEstimate(Exercise lift, LocalDate asOf) {
         Rules.Attributes r = rules.attributes();
         LocalDate windowStart = asOf.minusDays(r.e1rmWindowDays() - 1L);
-        double bestInWindow = 0;
+        Estimate bestInWindow = null;
         LocalDate lastDay = null;
-        double lastDayBest = 0;
+        Estimate lastDayBest = null;
         for (WorkoutInput session : sessions) {
             if (session.day().isAfter(asOf)) {
                 continue;
             }
-            double sessionBest = bestE1rm(session, lift);
-            if (sessionBest <= 0) {
+            Optional<Estimate> found = bestEstimate(session, lift);
+            if (found.isEmpty()) {
                 continue;
             }
+            Estimate sessionBest = found.get();
             if (!session.day().isBefore(windowStart)) {
-                bestInWindow = Math.max(bestInWindow, sessionBest);
+                bestInWindow = better(bestInWindow, sessionBest);
             }
             if (lastDay == null || session.day().isAfter(lastDay)) {
                 lastDay = session.day();
                 lastDayBest = sessionBest;
             } else if (session.day().equals(lastDay)) {
-                lastDayBest = Math.max(lastDayBest, sessionBest);
+                lastDayBest = better(lastDayBest, sessionBest);
             }
         }
         if (lastDay == null) {
             return Optional.empty();
         }
-        double best = bestInWindow > 0 ? bestInWindow : lastDayBest;
+        Estimate best = bestInWindow != null ? bestInWindow : lastDayBest;
         long weeks = ChronoUnit.DAYS.between(lastDay, asOf) / 7;
         long beyond = Math.max(0, weeks - r.forcaGraceWeeks());
         double factor = Math.max(r.forcaFloor(), 1 - r.forcaDecayPerWeek() * beyond);
-        return Optional.of(new double[] {best * factor, lastDay.toEpochDay()});
+        return Optional.of(new Measured(best.value() * factor, best.source(), lastDay));
     }
 
-    /** The session's best e1RM of a ruler lift for Força, unilateral sets left out (TRR-03 AC3). */
-    private double bestE1rm(WorkoutInput session, Exercise exercise) {
-        double best = 0;
+    private static Estimate better(@Nullable Estimate current, Estimate candidate) {
+        return current == null || candidate.value() > current.value() ? candidate : current;
+    }
+
+    /**
+     * The session's best estimate of a ruler lift for Força, from bilateral sets of 1 to {@code epleyMaxReps} reps
+     * (unilateral sets left out, TRR-03 AC3); a bodyweight lift counts the bodyweight in force on the day.
+     */
+    private Optional<Estimate> bestEstimate(WorkoutInput session, Exercise exercise) {
+        boolean bodyweightLift = exercise.equipment() == Equipment.PESO_CORPORAL;
+        double body = bodyweightLift ? bodyweightOn(session.day()) : 0;
+        Estimate best = null;
         for (SetInput set : session.sets()) {
-            if (set.exercise() == exercise && !set.unilateral()) {
-                best = Math.max(
+            if (set.exercise() != exercise || set.unilateral()) {
+                continue;
+            }
+            OptionalDouble value =
+                    epley(body + set.totalKg(), set.reps(), rules.attributes().epleyMaxReps());
+            if (value.isPresent()) {
+                best = better(
                         best,
-                        epley(set.totalKg(), set.reps(), rules.attributes().epleyMaxReps())
-                                .orElse(0));
+                        new Estimate(value.getAsDouble(), new SourceSet(set.totalKg(), set.reps(), bodyweightLift)));
             }
         }
-        return best;
+        return Optional.ofNullable(best);
+    }
+
+    /** The day of the lift's last bilateral set of any reps, for a lift that has no set within the rep cap. */
+    private Optional<LocalDate> lastBilateralSet(Exercise lift, LocalDate asOf) {
+        return sessions.stream()
+                .filter(s -> !s.day().isAfter(asOf))
+                .filter(s -> s.sets().stream().anyMatch(set -> set.exercise() == lift && !set.unilateral()))
+                .map(WorkoutInput::day)
+                .max(Comparator.naturalOrder());
+    }
+
+    /** The bodyweight in force on the day, else the first one recorded after it; 0 with none recorded. */
+    private double bodyweightOn(LocalDate day) {
+        OptionalDouble before = latestWeight(day);
+        if (before.isPresent()) {
+            return before.getAsDouble();
+        }
+        return weights.stream()
+                .min(Comparator.comparing(WeightInput::day))
+                .map(WeightInput::kg)
+                .orElse(0.0);
     }
 
     public Resistencia resistencia(LocalDate asOf) {
