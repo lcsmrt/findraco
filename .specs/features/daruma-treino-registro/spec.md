@@ -38,7 +38,7 @@ Lucas trains in more than one gym, and the same exercise on different machines t
 | Load convention | A dumbbell load is per dumbbell; a barbell or machine load is the plates or pins added, the base weight added by the system | Council (ciência): "por lado" was ambiguous between unilateral and each side of the bar | y |
 | Training at home | Home is a gym like any other (e.g. "Casa") | The week plan has abdominal nas argolas at home | y |
 | How the equivalence is computed | Each side's working load is the total kg (base + added) done in the most sets of that session (the heavier on a tie), shown with its reps; the ratio converts any load; the user can edit both numbers before saving; A and B are stored, not only the ratio | Council (all five lenses): the heaviest set was a test (27,5 kg extensora vs 20 kg working) and ignores reps | y |
-| Conversion rounding | A converted load is rounded down to a multiple of 2.5 kg | Council (ciência): stacks step by 2.5–5 kg, and an error upward is the one that hurts | y |
+| Conversion rounding | The added load (the converted total kg less the target machine's base weight, never below 0) is rounded down to a multiple of 2.5 kg | Council (ciência): stacks step by 2.5–5 kg, and an error upward is the one that hurts | y |
 | Which equipment gets an equivalence | Only machine and cable exercises; dumbbell, free barbell and bodyweight loads carry over as they are | Council: the ratio is 1 there, and the question is noise | y |
 | Defaults on the register screen | The gym of the last workout; per exercise, the machine last used in that gym | Council (UX): one decision less per exercise | y |
 | Chain choice | When several equivalence chains reach the machine, the shortest one wins; on a tie, the one whose source machine was used most recently | Fewer links, less compounding error | y |
@@ -49,6 +49,8 @@ Lucas trains in more than one gym, and the same exercise on different machines t
 | Prefill vs what was done | A prefilled set enters the workout only when checked (✓) | D13: Lucas chose "Toque ✓ por série (Recomendado)" | y |
 | Swapping an exercise | "Trocar exercício" replaces it for that workout only | D15: Lucas chose "Trocar com um toque (Recomendado)" | y |
 | Draft | What is typed on the register screen is kept on the device until saved or discarded | Council: the PWA can reload mid-workout | y |
+
+Clarified 2026-12-08 after verification: the added load is rounded (not the converted total), and a link from Início wins over a stored draft for routine and day (a draft for another routine or day is discarded; a matching one keeps its typed sets).
 
 **Open questions:** none blocking - the rows marked `n` are defaults for Lucas to correct.
 
@@ -122,7 +124,7 @@ Lucas trains in more than one gym, and the same exercise on different machines t
 4a. WHEN an exercise is listed THEN the system SHALL choose the machine last used in that gym for that exercise.
 4b. The system SHALL record a listed set only after Lucas checks it (✓); an unchecked set SHALL be left out of the workout.
 4c. WHEN Lucas uses "Trocar exercício" on a listed exercise and picks another catalog exercise THEN the system SHALL replace it for this workout only, prefilled from the new exercise's own history, leaving the routine unchanged.
-5. WHEN a machine or cable exercise is listed for a machine with no past session and an equivalence chain reaches it from a machine with history THEN the system SHALL prefill the loads converted through that chain, rounded down to a multiple of 2.5 kg, and the reps of that last session.
+5. WHEN a machine or cable exercise is listed for a machine with no past session and an equivalence chain reaches it from a machine with history THEN the system SHALL prefill the added load converted through that chain, rounded down to a multiple of 2.5 kg, and the reps of that last session.
 5a. WHEN a dumbbell, free-barbell or bodyweight exercise is listed for a machine with no past session THEN the system SHALL prefill the loads and reps of the exercise's most recent session on any machine.
 6. IF an exercise is listed for a machine with no past session and no chain reaches it THEN the system SHALL leave the load empty and SHALL show "Última vez: <load> kg em <machine> (<gym>)" from the exercise's most recent session on any machine.
 7. IF the exercise has never been recorded THEN the system SHALL leave load and reps empty, the reps showing the routine's target as a placeholder.

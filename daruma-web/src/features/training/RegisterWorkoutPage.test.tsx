@@ -128,6 +128,30 @@ describe("RegisterWorkoutPage", () => {
     expect(exerciseNames()).toEqual(["Tríceps corda", "Supino reto com barra"]);
   });
 
+  it("a stored draft of another routine or day gives way to the link", async () => {
+    const first = await renderRegister(buildBundle(), `${PATHS.registerWorkout}?rotina=A&dia=2026-12-08`);
+    await first.user.type(screen.getByLabelText("Minutos"), "45");
+    first.unmount();
+
+    await renderRegister(buildBundle(), `${PATHS.registerWorkout}?rotina=B&dia=2026-12-07`);
+
+    expect((screen.getByLabelText("Rotina") as HTMLSelectElement).value).toBe("B");
+    expect((screen.getByLabelText("Dia") as HTMLInputElement).value).toBe("2026-12-07");
+    expect((screen.getByLabelText("Minutos") as HTMLInputElement).value).toBe("");
+    expect(exerciseNames()).toEqual(["Tríceps corda", "Supino reto com barra"]);
+  });
+
+  it("a stored draft of the same routine and day as the link keeps what was typed", async () => {
+    const first = await renderRegister(buildBundle(), `${PATHS.registerWorkout}?rotina=B&dia=2026-12-07`);
+    await first.user.type(screen.getByLabelText("Minutos"), "45");
+    first.unmount();
+
+    await renderRegister(buildBundle(), `${PATHS.registerWorkout}?rotina=B&dia=2026-12-07`);
+
+    expect((screen.getByLabelText("Rotina") as HTMLSelectElement).value).toBe("B");
+    expect((screen.getByLabelText("Minutos") as HTMLInputElement).value).toBe("45");
+  });
+
   it("lists the routine exercises in order with their sets", async () => {
     const { user } = await renderRegister(buildBundle(), PATHS.registerWorkout);
     expect(exerciseNames()).toEqual([]);

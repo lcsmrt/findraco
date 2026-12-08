@@ -13,8 +13,10 @@ class ProposalPlannerTest {
     private static final String BERNAL = "Bernal Espaço Fitness";
     private static final String BULK = "Bulk Fit";
 
+    /** A set whose load is {@code kg} added to a base of 5 on Bernal's machines (30) and 4 elsewhere. */
     private static SetInput set(Exercise exercise, long machineId, double kg, int sets, int reps) {
-        return new SetInput(exercise, 0, kg, sets, reps, machineId, exercise.displayName(), false);
+        double base = machineId == 30 ? 5 : 4;
+        return new SetInput(exercise, base, kg, sets, reps, machineId, exercise.displayName(), false);
     }
 
     private static WorkoutInput session(String key, String day, String gym, SetInput... sets) {
@@ -38,7 +40,7 @@ class ProposalPlannerTest {
 
         assertThat(ProposalPlanner.proposals(saved, before))
                 .containsExactly(new EquivalenceProposal(
-                        extensora, 30, "Cadeira extensora", BERNAL, 20, 10, 31, "Cadeira extensora", BULK, 15, 10));
+                        extensora, 30, "Cadeira extensora", BERNAL, 25, 10, 31, "Cadeira extensora", BULK, 19, 10));
     }
 
     @Test

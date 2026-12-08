@@ -14,15 +14,24 @@ function keepDraft(values: WorkoutFormValues) {
   saveDraft(values);
 }
 
-function draftSeed(): Seed {
+/** The stored draft, unless the link asks for another routine or day: the link wins and that draft is discarded (TRR-04 AC2). */
+function draftSeed(params: URLSearchParams): Seed {
   const draft = loadDraft();
-  return draft ? { values: draft.values, keepList: true, gym: draft.values.gym } : FRESH_SEED;
+  if (!draft) return FRESH_SEED;
+  const { routine, day } = draft.values;
+  const otherRoutine = params.has("rotina") && params.get("rotina") !== routine;
+  const otherDay = params.has("dia") && params.get("dia") !== day;
+  if (otherRoutine || otherDay) {
+    clearDraft();
+    return FRESH_SEED;
+  }
+  return { values: draft.values, keepList: true, gym: draft.values.gym };
 }
 
 export function RegisterWorkoutPage() {
   const navigate = useNavigate();
   const [params] = useSearchParams();
-  const [seed, setSeed] = useState(draftSeed);
+  const [seed, setSeed] = useState(() => draftSeed(params));
   const [generation, setGeneration] = useState(0);
   const { data: register, isPending, refetch } = useGetRegister(seed.gym || undefined);
   const record = useRecordWorkout();

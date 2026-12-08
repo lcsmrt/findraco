@@ -1,5 +1,6 @@
 import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { useLocation } from "react-router-dom";
 import { describe, expect, it } from "vitest";
 import type { EquivalenceProposalResponse } from "@/api/dtos";
 import { trainingHandlers } from "@/api/services/training.handlers";
@@ -191,6 +192,30 @@ describe("TrainingPage", () => {
 
     expect(screen.queryByText("20 kg x10 em Cadeira extensora (Bernal Espaço Fitness) ≈ 15 kg x10 aqui")).toBeNull();
     expect(requests.filter((request) => request.method === "PUT")).toHaveLength(0);
+  });
+
+  it("an answered proposal does not come back when Treino is opened again", async () => {
+    server.use(trainingHandlers.get(buildTraining()), trainingHandlers.saveEquivalence(stored));
+    function StateProbe() {
+      return <output data-testid="history-state">{JSON.stringify(useLocation().state)}</output>;
+    }
+    const first = renderWithProviders(
+      <>
+        <TrainingPage />
+        <StateProbe />
+      </>,
+      { route: { pathname: "/treino", state: { proposals: [proposal] } } },
+    );
+    const user = userEvent.setup();
+    await screen.findByText("20 kg x10 em Cadeira extensora (Bernal Espaço Fitness) ≈ 15 kg x10 aqui");
+
+    await user.click(screen.getByRole("button", { name: "Agora não" }));
+
+    const left: unknown = JSON.parse(screen.getByTestId("history-state").textContent ?? "null");
+    first.unmount();
+    renderWithProviders(<TrainingPage />, { route: { pathname: "/treino", state: left } });
+    await screen.findByRole("region", { name: "Rotinas" });
+    expect(screen.queryByText("20 kg x10 em Cadeira extensora (Bernal Espaço Fitness) ≈ 15 kg x10 aqui")).toBeNull();
   });
 
   it("refuses a proposal with a load of 0", async () => {

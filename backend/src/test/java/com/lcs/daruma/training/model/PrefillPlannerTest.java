@@ -18,7 +18,11 @@ class PrefillPlannerTest {
     private static final long BULK = 2;
 
     private static Machine machine(long id, long gymId, Exercise exercise, String name) {
-        return new Machine(id, gymId, gymId == BERNAL ? "Bernal Espaço Fitness" : "Bulk Fit", exercise, name, 0);
+        return machine(id, gymId, exercise, name, 0);
+    }
+
+    private static Machine machine(long id, long gymId, Exercise exercise, String name, double baseKg) {
+        return new Machine(id, gymId, gymId == BERNAL ? "Bernal Espaço Fitness" : "Bulk Fit", exercise, name, baseKg);
     }
 
     private static SetInput set(Machine machine, double added, int sets, int reps, boolean unilateral) {
@@ -81,10 +85,12 @@ class PrefillPlannerTest {
 
     @Test
     void chainConvertsAndRoundsDownToTwoAndAHalf() {
-        Machine bernal = machine(30, BERNAL, Exercise.CADEIRA_EXTENSORA, "Cadeira extensora");
-        Machine bulk = machine(31, BULK, Exercise.CADEIRA_EXTENSORA, "Cadeira extensora");
+        Machine bernal = machine(30, BERNAL, Exercise.CADEIRA_EXTENSORA, "Cadeira extensora", 5);
+        Machine bulk = machine(31, BULK, Exercise.CADEIRA_EXTENSORA, "Cadeira extensora", 4);
+        // Totals on the source: 27.5 x1 and 20 x2 (base 5 plus 22.5 and 15); the equivalence is 20 kg total = 15 kg
+        // total.
         List<WorkoutInput> history =
-                List.of(session("2026-11-08", bernal, set(bernal, 27.5, 1, 10, false), set(bernal, 20, 2, 12, false)));
+                List.of(session("2026-11-08", bernal, set(bernal, 22.5, 1, 10, false), set(bernal, 15, 2, 12, false)));
         List<Equivalence> equivalences = List.of(new Equivalence(30, 20, 10, 31, 15, 10));
 
         Prefill prefill = prefillOf(
@@ -96,9 +102,12 @@ class PrefillPlannerTest {
         assertThat(prefill.kind()).isEqualTo(Kind.CHAIN);
         assertThat(prefill.sets())
                 .containsExactly(
-                        new PrefillSet(20.0, 10, false),
-                        new PrefillSet(15.0, 12, false),
-                        new PrefillSet(15.0, 12, false));
+                        // 27.5 x 0.75 = 20.625 total, less the base 4 = 16.625 added, down to 15 (rounding the total
+                        // would give 16)
+                        new PrefillSet(15.0, 10, false),
+                        // 20 x 0.75 = 15 total, less the base 4 = 11 added, down to 10
+                        new PrefillSet(10.0, 12, false),
+                        new PrefillSet(10.0, 12, false));
     }
 
     @Test
