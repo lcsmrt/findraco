@@ -1,10 +1,11 @@
-import { screen } from "@testing-library/react";
+import { screen, waitFor } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { homeHandlers } from "@/api/services/home.handlers";
 import { profileHandlers } from "@/api/services/profile.handlers";
 import { sheetHandlers } from "@/api/services/sheet.handlers";
 import { trainingHandlers } from "@/api/services/training.handlers";
 import { weekHandlers } from "@/api/services/week.handlers";
+import { copy } from "@/copy/pt-BR";
 import { buildHome } from "@/test/homeFixture";
 import { buildProfile } from "@/test/profileFixture";
 import { buildSheet } from "@/test/sheetFixture";
@@ -71,15 +72,19 @@ describe("AppRouter", () => {
   });
 
   it("gives every signed-in screen at most one primary button", async () => {
+    let screensWithAPrimary = 0;
     for (const route of Object.values(PATHS).filter((path) => path !== PATHS.login)) {
       serveEveryScreen();
       const { container, unmount } = renderWithProviders(<AppRouter />, { auth: signedIn, route });
       await screen.findByRole("heading", { level: 1 });
+      await waitFor(() => expect(screen.queryByRole("status")?.textContent ?? "").not.toContain(copy.app.loading));
 
       const primaries = Array.from(container.querySelectorAll("button, a")).filter((el) => el.classList.contains("bg-action"));
       expect(primaries.length, route).toBeLessThanOrEqual(1);
+      screensWithAPrimary += primaries.length;
       unmount();
     }
+    expect(screensWithAPrimary).toBeGreaterThan(0);
   });
 
   it("links secondary screens back to their parent", async () => {
