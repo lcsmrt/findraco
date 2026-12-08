@@ -760,7 +760,7 @@ Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -Dit
 Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -Dit.test='WorkoutRecordIT#claudeWithoutMachineUsesTheLastUsedInThatGym' -Dsurefire.skip=true
 
 **C9** - The first set of an exercise in a gym with no machine for it creates a machine named after the exercise with base 0 and attaches the set to it (TRR-02, AC 5)
-Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -Dit.test='WorkoutRecordIT#firstSetOfAnExerciseCreatesItsMachineWithBaseZero' -Dsurefire.skip=true
+Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -Dit.test='WorkoutRecordIT#firstSetOfAnExerciseWithoutMachineCreatesOneWithBaseZero' -Dsurefire.skip=true
 
 **C10** - Progression gives one line per machine for Cadeira flexora on two machines of one gym, and one cross-gym line for Supino reto com barra done in two gyms (TRR-02, AC 6)
 Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q test -Dtest='AttributeEngineTest#progressionIsPerMachineAndRulerLiftsStayAcrossGyms' -Dsurefire.failIfNoSpecifiedTests=true
