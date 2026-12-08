@@ -174,8 +174,8 @@ T20 → T21 → T22
 
 **Done when**:
 
-- [ ] `./mvnw -B verify` at the root runs findraco's full suite green
-- [ ] `findraco/api/pom.xml` declares no plugin the parent already configures
+- [x] `./mvnw -B verify` at the root runs findraco's full suite green
+- [x] `findraco/api/pom.xml` declares no plugin the parent already configures
 
 **Tests**: none
 **Gate**: build
