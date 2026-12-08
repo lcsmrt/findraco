@@ -70,8 +70,14 @@ public class TrainingTools implements DarumaToolSet {
             + "\"series\":{\"type\":\"array\",\"maxItems\":60,\"description\":\"O que foi feito; pode incluir "
             + "exercícios fora da rotina.\",\"items\":{\"type\":\"object\",\"properties\":{"
             + "\"exercicio\":" + EXERCISE.formatted(CATALOG_HINT) + ","
-            + "\"carga_kg\":{\"type\":\"number\",\"minimum\":0,\"maximum\":500,\"description\":\"A carga "
-            + "colocada, somando os dois lados; o peso base da academia é somado pelo sistema.\"},"
+            + "\"maquina\":{\"type\":\"string\",\"minLength\":1,\"maxLength\":60,\"description\":\"O nome da "
+            + "máquina da academia onde a série foi feita. Sem ele, vale a máquina usada por último ali para o "
+            + "exercício.\"},"
+            + "\"carga_kg\":{\"type\":\"number\",\"minimum\":0,\"maximum\":500,\"description\":\"A carga por "
+            + "halter nos exercícios de halter; nos de barra ou máquina, o que foi colocado além do peso base (a "
+            + "barra ou a máquina vazia, que o sistema soma).\"},"
+            + "\"unilateral\":{\"type\":\"boolean\",\"description\":\"true quando a série foi feita um lado de "
+            + "cada vez: carga e repetições valem por lado. Sem ele, vale false.\"},"
             + "\"series\":{\"type\":\"integer\",\"minimum\":1,\"maximum\":20},"
             + "\"repeticoes\":{\"type\":\"integer\",\"minimum\":1,\"maximum\":100}},"
             + "\"required\":[\"exercicio\",\"carga_kg\",\"series\",\"repeticoes\"],"
@@ -164,8 +170,10 @@ public class TrainingTools implements DarumaToolSet {
                         "Registrar treino",
                         "Registra um treino: a academia, a duração, o esforço (0 a 10) e as séries feitas, cada uma "
                                 + "com a carga colocada. Cada série guarda o peso base da academia naquele "
-                                + "exercício, então trocar de academia não distorce a progressão. A resposta traz a "
-                                + "chave da sessão; mandá-la de novo em 'sessao' corrige a sessão.",
+                                + "exercício, então trocar de academia não distorce a progressão. Uma série sem "
+                                + "'maquina' vai para a máquina usada por último naquela academia para o exercício; "
+                                + "um nome que a academia não tem recusa o treino. A resposta traz a chave da "
+                                + "sessão; mandá-la de novo em 'sessao' corrige a sessão.",
                         false,
                         WORKOUT_SCHEMA,
                         arguments -> runner.run("registrar_treino", player -> {
@@ -182,12 +190,12 @@ public class TrainingTools implements DarumaToolSet {
                                                     .map(item -> new WorkoutSetEntry(
                                                             DarumaToolArguments.requiredString(item, "exercicio"),
                                                             null,
-                                                            null,
+                                                            DarumaToolArguments.string(item, "maquina"),
                                                             DarumaToolArguments.requiredDecimal(item, "carga_kg"),
                                                             DarumaToolArguments.requiredInteger(item, "series", 1, 20),
                                                             DarumaToolArguments.requiredInteger(
                                                                     item, "repeticoes", 1, 100),
-                                                            false))
+                                                            DarumaToolArguments.booleanOrFalse(item, "unilateral")))
                                                     .toList(),
                                             DarumaToolArguments.key(arguments),
                                             null,

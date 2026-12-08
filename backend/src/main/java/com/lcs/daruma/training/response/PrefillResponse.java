@@ -10,9 +10,6 @@ public record PrefillResponse(
         List<PrefillSetResponse> sets,
         @Nullable String hint) {
 
-    /** One prefilled set row: the load added to the base ({@code null} when left empty), reps and side. */
-    public record PrefillSetResponse(@Nullable Double addedKg, int reps, boolean unilateral) {}
-
     public static PrefillResponse of(PrefillPlanner.Prefill prefill) {
         return new PrefillResponse(
                 prefill.kind(),
