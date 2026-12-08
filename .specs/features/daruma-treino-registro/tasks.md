@@ -543,8 +543,8 @@ T27 → T28 → T29 → T30 → T31
 
 **Done when**:
 
-- [ ] Story runs under axe; `designSystem.test.ts` green (story sibling, README row)
-- [ ] Gate check passes: quick
+- [x] Story runs under axe; `designSystem.test.ts` green (story sibling, README row)
+- [x] Gate check passes: quick
 
 **Tests**: unit
 **Gate**: quick
