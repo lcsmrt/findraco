@@ -63,8 +63,8 @@ export function buildTraining(overrides: Partial<TrainingResponse> = {}): Traini
         gym: null,
         unilateral: false,
         points: [
-          { day: "2026-11-28", e1rm: 70 },
-          { day: "2026-12-05", e1rm: 76 },
+          { day: "2026-11-28", kg: 70 },
+          { day: "2026-12-05", kg: 76 },
         ],
       },
     ],

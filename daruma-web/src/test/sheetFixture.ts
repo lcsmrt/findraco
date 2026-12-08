@@ -23,10 +23,13 @@ export function buildSheet(overrides: Partial<SheetResponse> = {}): SheetRespons
       change30d: -1,
       lifts: [
         {
-          exercise: "AGACHAMENTO_LIVRE",
-          name: "Agachamento livre",
-          e1rm: 138,
-          ratio: 1.725,
+          exercise: "SUPINO_RETO_BARRA",
+          name: "Supino reto com barra",
+          setKg: 25,
+          setReps: 10,
+          bodyweight: false,
+          needsShortSet: false,
+          ratio: 0.54,
           tier: "Intermediário",
           nextTier: "Avançado",
           progressPercent: 55,
@@ -46,7 +49,7 @@ export function buildSheet(overrides: Partial<SheetResponse> = {}): SheetRespons
       change30d: null,
     },
     sabedoria: { totalPages: 640, booksFinished: 2, byArea: [{ area: "FILOSOFIA", name: "Filosofia", pages: 400 }] },
-    records: [{ kind: "E1RM", label: "Agachamento livre", value: 138, unit: "kg", date: "2026-12-05" }],
+    records: [{ kind: "HEAVIEST_SET", label: "Panturrilha em pé", value: 60, unit: "kg", reps: 12, date: "2026-12-05" }],
     series: {
       months: MONTHS,
       vigor: [null, null, null, null, null, null, null, null, 50, 55, 60, 72.4],

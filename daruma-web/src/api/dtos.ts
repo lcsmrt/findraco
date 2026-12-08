@@ -134,9 +134,15 @@ export type TierFields = {
 export type LiftResponse = TierFields & {
   exercise: string;
   name: string;
-  e1rm?: number | null;
+  /** The set the ratio was estimated from. */
+  setKg?: number | null;
+  setReps?: number | null;
+  /** A bodyweight lift (barra fixa): `setKg` is the load added to the body. */
+  bodyweight: boolean;
   ratio?: number | null;
   lastSetOn?: string | null;
+  /** The lift has sets, but none of up to 10 reps. */
+  needsShortSet: boolean;
 };
 
 export type SheetResponse = {
@@ -166,10 +172,12 @@ export type SheetResponse = {
 };
 
 export type RecordResponse = {
-  kind: "E1RM" | "GOOD_NIGHT_RUN" | "PAGES_IN_A_DAY";
+  kind: "HEAVIEST_SET" | "GOOD_NIGHT_RUN" | "PAGES_IN_A_DAY";
   label: string;
   value: number;
   unit: string;
+  /** The reps of a heaviest set. */
+  reps?: number | null;
   date: string;
 };
 
@@ -280,7 +288,7 @@ export type TrainingResponse = {
     machine?: string | null;
     gym?: string | null;
     unilateral: boolean;
-    points: { day: string; e1rm: number }[];
+    points: { day: string; kg: number }[];
   }[];
   equivalences: EquivalenceResponse[];
 };

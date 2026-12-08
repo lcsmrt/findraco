@@ -17,7 +17,9 @@ export function RecordsPanel({ records }: RecordsPanelProps) {
         {records.map((record) => (
           <li key={`${record.kind}-${record.label}`}>
             <Text variant="body">
-              {copy.sheet.records.row(record.label, formatNumber(record.value), record.unit, dayMonth(record.date))}
+              {record.kind === "HEAVIEST_SET" && record.reps != null
+                ? copy.sheet.records.heaviestSet(record.label, formatNumber(record.value), record.reps, dayMonth(record.date))
+                : copy.sheet.records.row(record.label, formatNumber(record.value), record.unit, dayMonth(record.date))}
             </Text>
           </li>
         ))}
