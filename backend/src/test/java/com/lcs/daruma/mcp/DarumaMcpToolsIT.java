@@ -291,6 +291,26 @@ class DarumaMcpToolsIT extends AbstractDarumaIT {
     }
 
     @Test
+    void verCatalogoListsTheNewExercises() throws Exception {
+        JsonNode reply = mcpClient(PLAYER, READ_WRITE).callJson("ver_catalogo", Map.of());
+
+        JsonNode hammer = reply.path("result")
+                .path("exercises")
+                .valueStream()
+                .filter(e -> "Rosca martelo".equals(e.path("name").asString()))
+                .findFirst()
+                .orElseThrow();
+        assertThat(hammer.path("muscleGroupLabel").asString()).isEqualTo("Bíceps");
+        assertThat(hammer.path("rulerLift").asBoolean()).isFalse();
+        assertThat(reply.path("result")
+                        .path("exercises")
+                        .valueStream()
+                        .map(e -> e.path("name").asString()))
+                .contains("Supino reto com barra", "Rosca direta", "Rosca martelo");
+        assertThat(reply.path("narracao").asString()).contains("Rosca martelo (Halter)");
+    }
+
+    @Test
     void catalogListsExercisesGroupsRulerLiftsAndAreas() throws Exception {
         JsonNode reply = mcpClient(PLAYER, READ_WRITE).callJson("ver_catalogo", Map.of());
 

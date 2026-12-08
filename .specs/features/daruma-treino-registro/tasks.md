@@ -121,8 +121,8 @@ T27 → T28 → T29 → T30 → T31
 
 **Done when**:
 
-- [ ] C1, C2, C3 tests green
-- [ ] Gate check passes: quick
+- [x] C1, C2, C3 tests green
+- [x] Gate check passes: quick
 
 **Tests**: unit
 **Gate**: quick
@@ -947,7 +947,7 @@ Proof: run daruma | ✓ TrainingPage > edits a machine name and base weight from
 The feature's live state, written as it happens - a compaction gives no warning.
 
 **Settled mid-build:** none
-**Dispatched:** none
+**Dispatched:** B1 (T1–T5) worker
 **Walked:** not yet
 
 ---
