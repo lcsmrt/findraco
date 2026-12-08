@@ -5,6 +5,15 @@ import java.time.LocalDate;
 import java.util.Optional;
 import java.util.OptionalDouble;
 
-/** One ruler lift: its estimated 1RM after detraining, the last set that fed it and, with a profile, its tier. */
+/**
+ * One ruler lift: the set its estimate came from, the day of its last set and, with a profile, its ratio to bodyweight
+ * and tier. A lift with sets only above the rep cap has no source, no ratio and {@code needsShortSet}. The estimate
+ * itself never leaves the engine.
+ */
 public record LiftResult(
-        Exercise exercise, double e1rm, LocalDate lastSetOn, OptionalDouble ratio, Optional<Tier> tier) {}
+        Exercise exercise,
+        Optional<SourceSet> source,
+        LocalDate lastSetOn,
+        OptionalDouble ratio,
+        Optional<Tier> tier,
+        boolean needsShortSet) {}

@@ -10,7 +10,7 @@ const register = buildRegister();
 const [bench] = register.exercises;
 const twoMachines = {
   ...bench!,
-  machines: [...bench!.machines, { id: 2, name: "Smith", baseKg: 15, prefill: { kind: "NONE" as const, sets: [], hint: null } }],
+  machines: [...bench!.machines, { id: 2, name: "Smith", baseKg: 15, prefill: { kind: "NONE" as const, sets: [], hint: null, suggestions: [] } }],
 };
 
 function Harness({ onMachineChange, onSwap }: { onMachineChange: (id: number) => void; onSwap: (code: string) => void }) {

@@ -5,7 +5,7 @@ import java.util.List;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The best e1RM per session day of one exercise on one machine and side; {@code gym} and {@code machine} are null for a
+ * The heaviest total load per session day of one exercise on one machine and side; {@code gym} and {@code machine} are null for a
  * bilateral ruler lift, which compares across gyms.
  */
 public record ExerciseProgression(

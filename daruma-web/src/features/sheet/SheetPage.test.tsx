@@ -30,7 +30,6 @@ describe("SheetPage", () => {
     expect(within(forca).getByText("Nível geral Intermediário")).toBeTruthy();
     expect(within(forca).queryByText(/Razão/)).toBeNull();
     expect(within(forca).queryByText("3,3")).toBeNull();
-    expect(within(forca).getByText("Agachamento livre · e1RM 138 kg · ×1,7 do peso · Intermediário")).toBeTruthy();
     expect(within(forca).getByText("-1 em 30 dias")).toBeTruthy();
 
     const resistencia = screen.getByRole("region", { name: "Resistência" });
@@ -42,9 +41,40 @@ describe("SheetPage", () => {
     expect(within(sabedoria).getByText("Filosofia: 400")).toBeTruthy();
     expect(within(sabedoria).queryByRole("progressbar")).toBeNull();
 
-    const records = screen.getByRole("region", { name: "Recordes" });
-    expect(within(records).getByText("Agachamento livre: 138 kg · 05/12")).toBeTruthy();
     expect(screen.getByRole("link", { name: "Abrir o treino" }).getAttribute("href")).toBe("/treino");
+  });
+
+  it("shows each lift's ratio and the set it was estimated from", async () => {
+    await renderSheet();
+
+    const forca = screen.getByRole("region", { name: "Força" });
+    expect(within(forca).getByText("Supino reto com barra · ×0,54 do peso, estimado de 25 kg × 10 · Intermediário")).toBeTruthy();
+    expect(within(forca).queryByText(/e1RM/)).toBeNull();
+  });
+
+  it("writes the pull-up from the body weight plus the added load", async () => {
+    const sheet = buildSheet();
+    const lift = { ...sheet.forca.lifts[0], exercise: "BARRA_FIXA", name: "Barra fixa", bodyweight: true, setKg: 5, setReps: 8, ratio: 1.2 };
+    await renderSheet({ ...sheet, forca: { ...sheet.forca, lifts: [lift] } });
+
+    const forca = screen.getByRole("region", { name: "Força" });
+    expect(within(forca).getByText("Barra fixa · ×1,2 do peso, estimado de peso do corpo + 5 kg × 8 · Intermediário")).toBeTruthy();
+  });
+
+  it("asks for a set of up to 10 reps when a lift has none", async () => {
+    const sheet = buildSheet();
+    const lift = { ...sheet.forca.lifts[0], setKg: null, setReps: null, ratio: null, tier: null, nextTier: null, progressPercent: null, needsShortSet: true };
+    await renderSheet({ ...sheet, forca: { ...sheet.forca, lifts: [lift] } });
+
+    const forca = screen.getByRole("region", { name: "Força" });
+    expect(within(forca).getByText("Supino reto com barra · Faça uma série de até 10 repetições para medir")).toBeTruthy();
+  });
+
+  it("writes each record as load × reps", async () => {
+    await renderSheet();
+
+    const records = screen.getByRole("region", { name: "Recordes" });
+    expect(within(records).getByText("Panturrilha em pé: 60 kg × 12 · 05/12")).toBeTruthy();
   });
 
   it("writes Vigor out of 100 and VO2max with its unit", async () => {

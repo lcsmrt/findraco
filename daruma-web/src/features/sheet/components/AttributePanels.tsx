@@ -1,8 +1,8 @@
-import type { SheetResponse } from "@/api/dtos";
+import type { LiftResponse, SheetResponse } from "@/api/dtos";
 import { Text } from "@/components/typography/Text";
 import { copy } from "@/copy/pt-BR";
 import { fullDate, monthName } from "@/lib/dates";
-import { formatNumber } from "@/lib/numbers";
+import { formatNumber, formatRatio } from "@/lib/numbers";
 import { Sparkline } from "@/components/chart/Sparkline";
 import { trimSeries } from "@/components/chart/trimSeries";
 import { AttributeCard } from "./AttributeCard";
@@ -30,6 +30,15 @@ export function VigorCard({ sheet }: SheetPart) {
   );
 }
 
+function liftSummary(lift: LiftResponse): string {
+  const text = copy.sheet.forca;
+  if (lift.needsShortSet) return text.lift(lift.name, text.needsShortSet);
+  if (lift.setReps == null || lift.setKg == null) return text.lift(lift.name, "-");
+  const kg = copy.chart.kg(formatNumber(lift.setKg));
+  const source = lift.bodyweight ? text.bodyweightSet(kg, lift.setReps) : text.set(kg, lift.setReps);
+  return text.lift(lift.name, lift.ratio == null ? source : text.estimatedFrom(formatRatio(lift.ratio), source));
+}
+
 export function ForcaCard({ sheet }: SheetPart) {
   const { forca, series } = sheet;
   return (
@@ -42,13 +51,7 @@ export function ForcaCard({ sheet }: SheetPart) {
         {forca.lifts.map((lift) => (
           <li key={lift.exercise}>
             <Text variant="body">
-              {[
-                copy.sheet.forca.lift(lift.name, lift.e1rm == null ? "-" : copy.chart.kg(formatNumber(lift.e1rm))),
-                lift.ratio == null ? null : copy.sheet.forca.ratio(formatNumber(lift.ratio)),
-                lift.tier,
-              ]
-                .filter(Boolean)
-                .join(" · ")}
+              {[liftSummary(lift), lift.tier].filter(Boolean).join(" · ")}
             </Text>
           </li>
         ))}

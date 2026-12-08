@@ -140,8 +140,11 @@ export const copy = {
     vigor: { name: "Vigor", outOf: "/100", nights: (nights: number) => ` · ${nights} noites` },
     forca: {
       overall: (tier: string) => `Nível geral ${tier}`,
-      lift: (name: string, e1rm: string) => `${name} · e1RM ${e1rm}`,
-      ratio: (value: string) => `×${value} do peso`,
+      lift: (name: string, source: string) => `${name} · ${source}`,
+      set: (kg: string, reps: number) => `${kg} × ${reps}`,
+      bodyweightSet: (kg: string, reps: number) => `peso do corpo + ${kg} × ${reps}`,
+      estimatedFrom: (ratio: string, source: string) => `×${ratio} do peso, estimado de ${source}`,
+      needsShortSet: "Faça uma série de até 10 repetições para medir",
     },
     resistencia: {
       name: "VO2max",
@@ -156,7 +159,9 @@ export const copy = {
       books: (books: number) => (books === 1 ? "1 livro terminado" : `${books} livros terminados`),
       area: (name: string, pages: number) => `${name}: ${pages}`,
     },
-    records: { title: "Recordes", row: (label: string, value: string, unit: string, date: string) => `${label}: ${withUnit(value, unit)} · ${date}` },
+    records: { title: "Recordes", row: (label: string, value: string, unit: string, date: string) => `${label}: ${withUnit(value, unit)} · ${date}`,
+      heaviestSet: (label: string, kg: string, reps: number, date: string) => `${label}: ${withUnit(kg, "kg")} × ${reps} · ${date}`,
+    },
     chart: { label: (name: string) => `${name} nos últimos 12 meses` },
     trainingCard: { title: "Treino", open: "Abrir o treino" },
   },
@@ -242,7 +247,7 @@ export const copy = {
       title: "Evolução",
       heading: (name: string, machine: string | null, gym: string | null, unilateral: boolean) =>
         `${machine ? `${name} · ${machine}` : name}${gym ? ` (${gym})` : ""}${unilateral ? " · unilateral" : ""}`,
-      chart: (name: string) => `Evolução do e1RM de ${name}`,
+      chart: (name: string) => `Evolução da carga de ${name}`,
     },
   },
   habits: {

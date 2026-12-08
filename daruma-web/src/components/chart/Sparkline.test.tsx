@@ -10,10 +10,10 @@ function kg(value: number): string {
 describe("Sparkline", () => {
   it("writes first and last values and starts at the first value", () => {
     const points = trimSeries(["jan", "fev", "mar", "abr"], [null, null, 108, 120]);
-    render(<Sparkline label="Evolução do e1RM de Supino" points={points} format={kg} />);
+    render(<Sparkline label="Evolução da carga de Supino" points={points} format={kg} />);
 
     expect(screen.getByText("108 kg → 120 kg")).toBeTruthy();
-    const chart = screen.getByRole("img", { name: "Evolução do e1RM de Supino" });
+    const chart = screen.getByRole("img", { name: "Evolução da carga de Supino" });
     const columns = Array.from(chart.querySelectorAll("rect"));
     expect(columns).toHaveLength(2);
     expect(columns[0].getAttribute("x")).toBe("0");

@@ -8,7 +8,7 @@ function kg(value: number): string {
 const meta = {
   title: "Chart/Sparkline",
   component: Sparkline,
-  args: { label: "Evolução do e1RM de Supino", format: kg },
+  args: { label: "Evolução da carga de Supino", format: kg },
   decorators: [
     (Story) => (
       <div className="pixel-panel p-4">

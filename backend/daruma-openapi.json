@@ -560,9 +560,8 @@
       },
       "LiftResponse" : {
         "properties" : {
-          "e1rm" : {
-            "format" : "double",
-            "type" : "number"
+          "bodyweight" : {
+            "type" : "boolean"
           },
           "exercise" : {
             "$ref" : "#/components/schemas/Exercise"
@@ -574,6 +573,9 @@
           "name" : {
             "type" : "string"
           },
+          "needsShortSet" : {
+            "type" : "boolean"
+          },
           "nextTier" : {
             "type" : "string"
           },
@@ -584,6 +586,14 @@
           "ratio" : {
             "format" : "double",
             "type" : "number"
+          },
+          "setKg" : {
+            "format" : "double",
+            "type" : "number"
+          },
+          "setReps" : {
+            "format" : "int32",
+            "type" : "integer"
           },
           "tier" : {
             "type" : "string"
@@ -699,6 +709,12 @@
               "$ref" : "#/components/schemas/PrefillSetResponse"
             },
             "type" : "array"
+          },
+          "suggestions" : {
+            "items" : {
+              "$ref" : "#/components/schemas/SuggestionResponse"
+            },
+            "type" : "array"
           }
         },
         "type" : "object"
@@ -764,7 +780,7 @@
             "format" : "date",
             "type" : "string"
           },
-          "e1rm" : {
+          "kg" : {
             "format" : "double",
             "type" : "number"
           }
@@ -845,7 +861,7 @@
         "type" : "object"
       },
       "RecordKind" : {
-        "enum" : [ "E1RM", "GOOD_NIGHT_RUN", "PAGES_IN_A_DAY" ],
+        "enum" : [ "HEAVIEST_SET", "GOOD_NIGHT_RUN", "PAGES_IN_A_DAY" ],
         "type" : "string"
       },
       "RecordResponse" : {
@@ -859,6 +875,10 @@
           },
           "label" : {
             "type" : "string"
+          },
+          "reps" : {
+            "format" : "int32",
+            "type" : "integer"
           },
           "unit" : {
             "type" : "string"
@@ -1356,6 +1376,23 @@
           },
           "text" : {
             "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "SuggestionResponse" : {
+        "properties" : {
+          "line" : {
+            "type" : "string"
+          },
+          "routine" : {
+            "type" : "string"
+          },
+          "sets" : {
+            "items" : {
+              "$ref" : "#/components/schemas/PrefillSetResponse"
+            },
+            "type" : "array"
           }
         },
         "type" : "object"

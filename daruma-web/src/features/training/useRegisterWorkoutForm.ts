@@ -52,7 +52,7 @@ export function useRegisterWorkoutForm({ register, initial, onValues, onGymChang
     const plan = planOf(entry.exercise);
     if (!plan) return;
     const target = entry.targetReps === null ? null : { sets: entry.rows.length, reps: entry.targetReps };
-    list.update(index, { ...entry, machineId, rows: exerciseRows(plan, machineId, target) });
+    list.update(index, { ...entry, machineId, rows: exerciseRows(plan, machineId, target, entry.routine ?? null) });
   }
 
   function submitMachine({ name, baseKg }: { name: string; baseKg: number }) {

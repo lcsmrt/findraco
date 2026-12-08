@@ -6,7 +6,7 @@ import java.util.List;
 import org.jspecify.annotations.Nullable;
 
 /**
- * An exercise's e1RM from session to session on one machine ({@code machine}, in {@code gym}) and side; a bilateral
+ * An exercise's heaviest total load from session to session on one machine ({@code machine}, in {@code gym}) and side; a bilateral
  * ruler lift compares across gyms ({@code gym} and {@code machine} null). {@code unilateral}: per side.
  */
 public record ProgressionResponse(
@@ -25,7 +25,7 @@ public record ProgressionResponse(
                 progression.machine(),
                 progression.unilateral(),
                 progression.points().stream()
-                        .map(point -> new ProgressPointResponse(point.day(), point.e1rm()))
+                        .map(point -> new ProgressPointResponse(point.day(), point.kg()))
                         .toList());
     }
 }

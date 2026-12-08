@@ -25,7 +25,7 @@ export function ProgressionPanel({ progression }: ProgressionPanelProps) {
             label={text.chart(line.name)}
             points={trimSeries(
               line.points.map((point) => dayMonth(point.day)),
-              line.points.map((point) => point.e1rm),
+              line.points.map((point) => point.kg),
             )}
             format={(value) => copy.chart.kg(formatNumber(value))}
           />

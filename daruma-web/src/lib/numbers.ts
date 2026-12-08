@@ -6,6 +6,13 @@ export function formatNumber(value: number): string {
   return PLAIN.format(value);
 }
 
+const RATIO = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 2 });
+
+/** A ratio to bodyweight: "0,54". */
+export function formatRatio(value: number): string {
+  return RATIO.format(value);
+}
+
 /** A change with its sign: "+3,2", "-1", "0". */
 export function formatChange(value: number): string {
   return SIGNED.format(value);

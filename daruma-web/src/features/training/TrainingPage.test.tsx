@@ -29,12 +29,12 @@ describe("TrainingPage", () => {
 
     const progression = screen.getByRole("region", { name: "Evolução" });
     expect(within(progression).getByRole("heading", { name: "Supino reto com barra" })).toBeTruthy();
-    const chart = within(progression).getByRole("img", { name: "Evolução do e1RM de Supino reto com barra" });
+    const chart = within(progression).getByRole("img", { name: "Evolução da carga de Supino reto com barra" });
     expect(chart.textContent).toContain("05/12: 76");
     expect(chart.textContent).toContain("28/11: 70");
   });
 
-  it("draws each progression with its first and last e1RM in kg", async () => {
+  it("draws each progression with its first and last heaviest load in kg", async () => {
     server.use(trainingHandlers.get(buildTraining()));
     renderWithProviders(<TrainingPage />);
 
@@ -82,9 +82,9 @@ describe("TrainingPage", () => {
       trainingHandlers.get({
         ...training,
         progression: [
-          { exercise: "CADEIRA_FLEXORA", name: "Cadeira flexora", machine: "Flexora B", gym: "Smart Fit", unilateral: false, points: [{ day: "2026-12-05", e1rm: 50 }] },
-          { exercise: "PANTURRILHA_EM_PE", name: "Panturrilha em pé", machine: "Smith", gym: "Smart Fit", unilateral: true, points: [{ day: "2026-12-05", e1rm: 60 }] },
-          { exercise: "SUPINO_RETO_BARRA", name: "Supino reto com barra", machine: null, gym: null, unilateral: false, points: [{ day: "2026-12-05", e1rm: 76 }] },
+          { exercise: "CADEIRA_FLEXORA", name: "Cadeira flexora", machine: "Flexora B", gym: "Smart Fit", unilateral: false, points: [{ day: "2026-12-05", kg: 50 }] },
+          { exercise: "PANTURRILHA_EM_PE", name: "Panturrilha em pé", machine: "Smith", gym: "Smart Fit", unilateral: true, points: [{ day: "2026-12-05", kg: 60 }] },
+          { exercise: "SUPINO_RETO_BARRA", name: "Supino reto com barra", machine: null, gym: null, unilateral: false, points: [{ day: "2026-12-05", kg: 76 }] },
         ],
       }),
     );

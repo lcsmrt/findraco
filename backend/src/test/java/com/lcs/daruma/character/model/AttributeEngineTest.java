@@ -89,6 +89,135 @@ class AttributeEngineTest {
         assertThat(vigor.tier()).isEmpty();
     }
 
+    private static final ProfileInput MAN_OF_28 = new ProfileInput(LocalDate.parse("1998-06-01"), Sex.M);
+    private static final List<WeightInput> AT_62 = List.of(new WeightInput(LocalDate.parse("2026-11-01"), 62));
+
+    private static LiftResult liftOf(Forca forca, Exercise exercise) {
+        return forca.lifts().stream()
+                .filter(lift -> lift.exercise() == exercise)
+                .findFirst()
+                .orElseThrow();
+    }
+
+    @Test
+    void forcaReadsOnlySetsOfOneToTenRepsOfTheSixRulerLifts() {
+        List<WorkoutInput> sessions = List.of(session(
+                "2026-12-05",
+                "Bulk",
+                set(Exercise.SUPINO_RETO_BARRA, 20, 30, 3, 12),
+                set(Exercise.SUPINO_RETO_BARRA, 20, 10, 3, 8),
+                set(Exercise.LEG_PRESS, 0, 300, 4, 5),
+                set(Exercise.REMADA_CURVADA_BARRA, 20, 20, 3, 8),
+                set(Exercise.BARRA_FIXA, 0, 0, 3, 8)));
+
+        Forca forca = engine(MAN_OF_28, sessions, AT_62, List.of()).forca(TODAY);
+
+        assertThat(forca.lifts())
+                .extracting(LiftResult::exercise)
+                .containsExactlyInAnyOrder(
+                        Exercise.SUPINO_RETO_BARRA, Exercise.REMADA_CURVADA_BARRA, Exercise.BARRA_FIXA);
+        // The 50 kg x 12 set would estimate 70 kg, more than 30 kg x 8 (38 kg), yet it is above 10 reps.
+        assertThat(liftOf(forca, Exercise.SUPINO_RETO_BARRA).source()).contains(new SourceSet(30, 8, false));
+        assertThat(liftOf(forca, Exercise.SUPINO_RETO_BARRA).ratio().getAsDouble())
+                .isCloseTo(30 * (1 + 8 / 30.0) / 62, within(1e-9));
+        // The cap sits at 10: a set of 10 reps counts, a set of 11 does not.
+        assertThat(engine(
+                                MAN_OF_28,
+                                List.of(session("2026-12-05", "Bulk", set(Exercise.SUPINO_RETO_BARRA, 20, 10, 3, 10))),
+                                AT_62,
+                                List.of())
+                        .forca(TODAY)
+                        .lifts())
+                .hasSize(1)
+                .allSatisfy(lift -> assertThat(lift.source()).contains(new SourceSet(30, 10, false)));
+        assertThat(engine(
+                                MAN_OF_28,
+                                List.of(session("2026-12-05", "Bulk", set(Exercise.SUPINO_RETO_BARRA, 20, 10, 3, 11))),
+                                AT_62,
+                                List.of())
+                        .forca(TODAY)
+                        .lifts())
+                .allSatisfy(lift -> assertThat(lift.source()).isEmpty());
+    }
+
+    @Test
+    void ratioIsTheSetEstimateOverBodyweightAgainstTheSexStandard() {
+        List<WorkoutInput> sessions =
+                List.of(session("2026-12-05", "Bulk", set(Exercise.SUPINO_RETO_BARRA, 20, 5, 3, 10)));
+        ProfileInput womanOf28 = new ProfileInput(d("1998-06-01"), Sex.F);
+
+        LiftResult man = engine(MAN_OF_28, sessions, AT_62, List.of())
+                .forca(TODAY)
+                .lifts()
+                .getFirst();
+        LiftResult woman = engine(womanOf28, sessions, AT_62, List.of())
+                .forca(TODAY)
+                .lifts()
+                .getFirst();
+
+        // 25 x (1 + 10/30) / 62 = 0.5376: Iniciante (0.50) for a man, Novato (0.50 to 0.75) for a woman.
+        assertThat(man.ratio().getAsDouble()).isCloseTo(25 * (1 + 10 / 30.0) / 62, within(1e-9));
+        assertThat(man.tier().orElseThrow().name()).isEqualTo("Iniciante");
+        assertThat(man.source()).contains(new SourceSet(25, 10, false));
+        assertThat(man.needsShortSet()).isFalse();
+        assertThat(woman.ratio()).isEqualTo(man.ratio());
+        assertThat(woman.tier().orElseThrow().name()).isEqualTo("Novato");
+    }
+
+    @Test
+    void rowAndPullUpRankAgainstTheirStandardsWithBodyweightInThePullUp() {
+        List<WorkoutInput> sessions = List.of(session(
+                "2026-12-05",
+                "Bulk",
+                set(Exercise.REMADA_CURVADA_BARRA, 20, 20, 3, 8),
+                set(Exercise.BARRA_FIXA, 0, 0, 3, 8)));
+
+        Forca forca = engine(MAN_OF_28, sessions, AT_62, List.of()).forca(TODAY);
+
+        LiftResult row = liftOf(forca, Exercise.REMADA_CURVADA_BARRA);
+        LiftResult pullUp = liftOf(forca, Exercise.BARRA_FIXA);
+        // Row 40 x (1 + 8/30) / 62 = 0.817: Novato (0.75 to 1.00).
+        assertThat(row.ratio().getAsDouble()).isCloseTo(40 * (1 + 8 / 30.0) / 62, within(1e-9));
+        assertThat(row.tier().orElseThrow().name()).isEqualTo("Novato");
+        // Pull-up (62 + 0) x (1 + 8/30) / 62 = 1.267: Novato (1.20 to 1.45); its set is the added load on the body.
+        assertThat(pullUp.ratio().getAsDouble()).isCloseTo(1 + 8 / 30.0, within(1e-9));
+        assertThat(pullUp.tier().orElseThrow().name()).isEqualTo("Novato");
+        assertThat(pullUp.source()).contains(new SourceSet(0, 8, true));
+    }
+
+    @Test
+    void aBetterRulerSetMovesTheLiftTowardTheNextTier() {
+        List<WorkoutInput> sessions = List.of(
+                session("2026-11-20", "Bulk", set(Exercise.SUPINO_RETO_BARRA, 20, 5, 3, 10)),
+                session("2026-12-05", "Bulk", set(Exercise.SUPINO_RETO_BARRA, 20, 7.5, 3, 10)));
+        AttributeEngine engine = engine(MAN_OF_28, sessions, AT_62, List.of());
+
+        Tier before = engine.forca(d("2026-11-21")).lifts().getFirst().tier().orElseThrow();
+        Tier after = engine.forca(TODAY).lifts().getFirst().tier().orElseThrow();
+
+        assertThat(after.name()).isEqualTo(before.name()).isEqualTo("Iniciante");
+        assertThat(before.progressPercent()).isCloseTo((25 * (4 / 3.0) / 62 - 0.50) / 0.25 * 100, within(1e-9));
+        assertThat(after.progressPercent()).isCloseTo((27.5 * (4 / 3.0) / 62 - 0.50) / 0.25 * 100, within(1e-9));
+        assertThat(after.progressPercent()).isGreaterThan(before.progressPercent());
+    }
+
+    @Test
+    void liftWithOnlySetsAboveTenRepsHasNoTierAndAsksForAShortSet() {
+        List<WorkoutInput> sessions =
+                List.of(session("2026-12-05", "Bulk", set(Exercise.SUPINO_RETO_BARRA, 20, 10, 3, 12)));
+
+        Forca forca = engine(MAN_OF_28, sessions, AT_62, List.of()).forca(TODAY);
+
+        LiftResult bench = forca.lifts().getFirst();
+        assertThat(bench.exercise()).isEqualTo(Exercise.SUPINO_RETO_BARRA);
+        assertThat(bench.needsShortSet()).isTrue();
+        assertThat(bench.source()).isEmpty();
+        assertThat(bench.ratio()).isEmpty();
+        assertThat(bench.tier()).isEmpty();
+        assertThat(bench.lastSetOn()).isEqualTo(d("2026-12-05"));
+        assertThat(forca.overall()).isEmpty();
+    }
+
     @Test
     void epleyGivesSeventyForSixtyByFiveTheLoadForOneRepAndNothingAboveTwelve() {
         assertThat(AttributeEngine.epley(60, 5, 12).getAsDouble()).isCloseTo(70.0, within(1e-9));
@@ -108,7 +237,7 @@ class AttributeEngineTest {
         Forca forca = engine.forca(TODAY);
 
         LiftResult bench = forca.lifts().getFirst();
-        assertThat(bench.e1rm()).isCloseTo(70.0, within(1e-9));
+        assertThat(bench.source()).contains(new SourceSet(60, 5, false));
         assertThat(bench.ratio().getAsDouble()).isCloseTo(0.875, within(1e-9));
         assertThat(bench.tier().orElseThrow().name()).isEqualTo("Novato");
         assertThat(bench.tier().orElseThrow().nextName()).isEqualTo("Intermediário");
@@ -134,7 +263,7 @@ class AttributeEngineTest {
     }
 
     @Test
-    void withoutBodyweightBirthDateOrSexForcaShowsE1rmWithoutTier() {
+    void withoutBodyweightBirthDateOrSexForcaShowsTheSetWithoutTier() {
         List<WorkoutInput> sessions =
                 List.of(session("2026-12-05", "Bulk", set(Exercise.SUPINO_RETO_BARRA, 20, 40, 3, 5)));
 
@@ -148,7 +277,8 @@ class AttributeEngineTest {
 
         for (Forca forca : List.of(noWeight, noSex)) {
             assertThat(forca.profileMissing()).isTrue();
-            assertThat(forca.lifts().getFirst().e1rm()).isCloseTo(70.0, within(1e-9));
+            assertThat(forca.lifts().getFirst().source()).contains(new SourceSet(60, 5, false));
+            assertThat(forca.lifts().getFirst().ratio()).isEmpty();
             assertThat(forca.lifts().getFirst().tier()).isEmpty();
             assertThat(forca.overall()).isEmpty();
         }
@@ -192,22 +322,25 @@ class AttributeEngineTest {
                         .forca(d("2026-12-07"))
                         .lifts()
                         .getFirst()
-                        .e1rm())
-                .isCloseTo(70 * 0.895, within(1e-9));
+                        .ratio()
+                        .getAsDouble())
+                .isCloseTo(70 * 0.895 / 80, within(1e-9));
         // Within the grace nothing decays.
         assertThat(engine(MAN_OF_30, sessions, weight, List.of())
                         .forca(d("2026-10-18"))
                         .lifts()
                         .getFirst()
-                        .e1rm())
-                .isCloseTo(70.0, within(1e-9));
+                        .ratio()
+                        .getAsDouble())
+                .isCloseTo(70.0 / 80, within(1e-9));
         // A year later it stops at 75%.
         assertThat(engine(MAN_OF_30, sessions, weight, List.of())
                         .forca(d("2027-09-28"))
                         .lifts()
                         .getFirst()
-                        .e1rm())
-                .isCloseTo(70 * 0.75, within(1e-9));
+                        .ratio()
+                        .getAsDouble())
+                .isCloseTo(70 * 0.75 / 80, within(1e-9));
     }
 
     @Test
@@ -294,7 +427,7 @@ class AttributeEngineTest {
     }
 
     @Test
-    void recordsHoldTheBestE1rmPerExerciseAndPerGymOffTheRulerTheLongestGoodRunAndTheMostPages() {
+    void recordsHoldTheHeaviestSetPerExerciseAndPerGymOffTheRulerTheLongestGoodRunAndTheMostPages() {
         List<WorkoutInput> sessions = List.of(
                 session("2026-11-01", "Bulk", set(Exercise.SUPINO_RETO_BARRA, 20, 40, 3, 5)),
                 session("2026-11-20", "Bernal", set(Exercise.SUPINO_RETO_BARRA, 10, 60, 3, 5)),
@@ -322,7 +455,8 @@ class AttributeEngineTest {
                 .singleElement()
                 .satisfies(r -> {
                     assertThat(r.gym()).isNull();
-                    assertThat(r.value()).isCloseTo(70 * (1 + 5 / 30.0), within(1e-9));
+                    assertThat(r.value()).isEqualTo(70.0);
+                    assertThat(r.reps()).isEqualTo(5);
                     assertThat(r.date()).isEqualTo(d("2026-11-20"));
                 });
         assertThat(records).filteredOn(r -> r.exercise() == Exercise.LEG_PRESS).hasSize(2);
@@ -362,9 +496,7 @@ class AttributeEngineTest {
                 .singleElement()
                 .satisfies(p -> {
                     assertThat(p.gym()).isNull();
-                    assertThat(p.points())
-                            .extracting(ProgressPoint::e1rm)
-                            .containsExactly(30 * (1 + 5 / 30.0), 30 * (1 + 5 / 30.0));
+                    assertThat(p.points()).extracting(ProgressPoint::kg).containsExactly(30.0, 30.0);
                 });
         assertThat(progression)
                 .filteredOn(p -> p.exercise() == Exercise.LEG_PRESS)
@@ -423,15 +555,11 @@ class AttributeEngineTest {
                 .satisfiesExactlyInAnyOrder(
                         p -> {
                             assertThat(p.unilateral()).isTrue();
-                            assertThat(p.points())
-                                    .extracting(ProgressPoint::e1rm)
-                                    .containsExactly(40 * (1 + 8 / 30.0));
+                            assertThat(p.points()).extracting(ProgressPoint::kg).containsExactly(40.0);
                         },
                         p -> {
                             assertThat(p.unilateral()).isFalse();
-                            assertThat(p.points())
-                                    .extracting(ProgressPoint::e1rm)
-                                    .containsExactly(60 * (1 + 12 / 30.0));
+                            assertThat(p.points()).extracting(ProgressPoint::kg).containsExactly(60.0);
                         });
     }
 
@@ -441,20 +569,19 @@ class AttributeEngineTest {
         SetInput unilateral = new SetInput(Exercise.AGACHAMENTO_LIVRE, 20, 120, 1, 5, 7, "Agachamento livre", true);
         List<WeightInput> weights = List.of(new WeightInput(d("2026-11-01"), 80));
 
-        double without = engine(MAN_OF_30, List.of(session("2026-12-05", "Bulk", bilateral)), weights, List.of())
+        LiftResult without = engine(MAN_OF_30, List.of(session("2026-12-05", "Bulk", bilateral)), weights, List.of())
                 .forca(TODAY)
                 .lifts()
-                .getFirst()
-                .e1rm();
-        double with = engine(
+                .getFirst();
+        LiftResult with = engine(
                         MAN_OF_30, List.of(session("2026-12-05", "Bulk", bilateral, unilateral)), weights, List.of())
                 .forca(TODAY)
                 .lifts()
-                .getFirst()
-                .e1rm();
+                .getFirst();
 
-        assertThat(without).isCloseTo(80 * (1 + 5 / 30.0), within(1e-9));
-        assertThat(with).isEqualTo(without);
+        assertThat(without.ratio().getAsDouble()).isCloseTo(80 * (1 + 5 / 30.0) / 80, within(1e-9));
+        assertThat(with.source()).contains(new SourceSet(80, 5, false));
+        assertThat(with.ratio()).isEqualTo(without.ratio());
     }
 
     @Test
@@ -493,9 +620,80 @@ class AttributeEngineTest {
                 .satisfies(r -> {
                     assertThat(r.gym()).isNull();
                     assertThat(r.machine()).isNull();
-                    assertThat(r.value()).isCloseTo(50 * (1 + 5 / 30.0), within(1e-9));
+                    assertThat(r.value()).isEqualTo(50.0);
                     assertThat(r.date()).isEqualTo(d("2026-11-07"));
                 });
+    }
+
+    @Test
+    void recordIsTheHeaviestSetWithTiesBrokenByMoreReps() {
+        List<WorkoutInput> sessions = List.of(
+                session(
+                        "2026-11-04",
+                        "Bernal",
+                        on(5, "Panturrilha em pé", Exercise.PANTURRILHA_EM_PE, 50, 3, 15, false),
+                        on(5, "Panturrilha em pé", Exercise.PANTURRILHA_EM_PE, 60, 2, 10, false),
+                        on(5, "Panturrilha em pé", Exercise.PANTURRILHA_EM_PE, 40, 1, 8, true)),
+                session(
+                        "2026-11-30",
+                        "Bernal",
+                        on(5, "Panturrilha em pé", Exercise.PANTURRILHA_EM_PE, 60, 2, 12, false),
+                        on(6, "Panturrilha em pé 2", Exercise.PANTURRILHA_EM_PE, 90, 3, 10, false)),
+                session(
+                        "2026-12-02",
+                        "Bernal",
+                        on(5, "Panturrilha em pé", Exercise.PANTURRILHA_EM_PE, 60, 2, 11, false),
+                        on(5, "Panturrilha em pé", Exercise.PANTURRILHA_EM_PE, 40, 1, 6, true)));
+
+        List<PersonalRecord> records =
+                engine(MAN_OF_30, sessions, List.of(), List.of()).records(TODAY);
+
+        // 60 x 12 beats 60 x 10 and the lighter 50 x 15; 60 x 11 later does not beat it. The other machine and the
+        // unilateral side keep their own records.
+        assertThat(records)
+                .filteredOn(r -> r.exercise() == Exercise.PANTURRILHA_EM_PE)
+                .extracting(
+                        PersonalRecord::kind,
+                        PersonalRecord::machine,
+                        PersonalRecord::unilateral,
+                        PersonalRecord::value,
+                        PersonalRecord::reps,
+                        PersonalRecord::date)
+                .containsExactlyInAnyOrder(
+                        tuple(RecordKind.HEAVIEST_SET, "Panturrilha em pé", false, 60.0, 12, d("2026-11-30")),
+                        tuple(RecordKind.HEAVIEST_SET, "Panturrilha em pé", true, 40.0, 8, d("2026-11-04")),
+                        tuple(RecordKind.HEAVIEST_SET, "Panturrilha em pé 2", false, 90.0, 10, d("2026-11-30")));
+    }
+
+    @Test
+    void progressionIsTheHeaviestLoadPerSessionPerMachineAndSide() {
+        List<WorkoutInput> sessions = List.of(
+                session(
+                        "2026-11-04",
+                        "Bernal",
+                        on(5, "Panturrilha em pé", Exercise.PANTURRILHA_EM_PE, 50, 3, 15, false),
+                        on(5, "Panturrilha em pé", Exercise.PANTURRILHA_EM_PE, 55, 2, 10, false),
+                        on(5, "Panturrilha em pé", Exercise.PANTURRILHA_EM_PE, 30, 1, 8, true)),
+                session(
+                        "2026-11-30",
+                        "Bernal",
+                        on(5, "Panturrilha em pé", Exercise.PANTURRILHA_EM_PE, 60, 2, 12, false),
+                        on(5, "Panturrilha em pé", Exercise.PANTURRILHA_EM_PE, 40, 1, 8, true),
+                        on(6, "Panturrilha em pé 2", Exercise.PANTURRILHA_EM_PE, 90, 3, 10, false)));
+
+        List<ExerciseProgression> progression =
+                engine(MAN_OF_30, sessions, List.of(), List.of()).progression();
+
+        assertThat(progression)
+                .filteredOn(p -> p.exercise() == Exercise.PANTURRILHA_EM_PE)
+                .extracting(
+                        ExerciseProgression::machine,
+                        ExerciseProgression::unilateral,
+                        p -> p.points().stream().map(ProgressPoint::kg).toList())
+                .containsExactlyInAnyOrder(
+                        tuple("Panturrilha em pé", false, List.of(55.0, 60.0)),
+                        tuple("Panturrilha em pé", true, List.of(30.0, 40.0)),
+                        tuple("Panturrilha em pé 2", false, List.of(90.0)));
     }
 
     @Test

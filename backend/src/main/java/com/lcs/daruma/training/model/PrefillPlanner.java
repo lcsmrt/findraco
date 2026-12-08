@@ -1,5 +1,6 @@
 package com.lcs.daruma.training.model;
 
+import com.lcs.daruma.character.model.Rules;
 import com.lcs.daruma.character.model.SetInput;
 import com.lcs.daruma.character.model.WorkoutInput;
 import java.time.LocalDate;
@@ -35,11 +36,17 @@ public final class PrefillPlanner {
     /** One set row: the load added to the machine's base ({@code null} when left empty), reps and side. */
     public record PrefillSet(@Nullable Double addedKg, int reps, boolean unilateral) {}
 
-    /** A machine's prefill: one row per set, in the order done, and the hint when the load is left empty. */
-    public record Prefill(
-            Kind kind, List<PrefillSet> sets, @Nullable String hint) {
+    /** The next load a routine that lists the exercise proposes: its rows and the line that says why (FPR-03). */
+    public record RoutineSuggestion(String routine, List<PrefillSet> sets, String line) {}
 
-        static final Prefill NOTHING = new Prefill(Kind.NONE, List.of(), null);
+    /**
+     * A machine's prefill: one row per set, in the order done, the hint when the load is left empty and, for its own
+     * or a carried session, one suggestion per routine that lists the exercise.
+     */
+    public record Prefill(
+            Kind kind, List<PrefillSet> sets, @Nullable String hint, List<RoutineSuggestion> suggestions) {
+
+        static final Prefill NOTHING = new Prefill(Kind.NONE, List.of(), null, List.of());
     }
 
     /** A machine of the gym with its prefill. */
@@ -61,10 +68,18 @@ public final class PrefillPlanner {
 
     /**
      * The plan of every catalog exercise in the gym {@code gymId}, from every machine of the player (a chain's or a
-     * hint's source may be in another gym), the effective sessions (oldest day first) and every stored equivalence.
+     * hint's source may be in another gym), the effective sessions (oldest day first) and every stored equivalence. Own
+     * and carried prefills get the next load of each routine ({@code routines}, code to entries) that lists the
+     * exercise, held back by {@code holdBack}; chain, hint, none and a new machine get none (FPR-03 AC4, AC6).
      */
     public static List<ExercisePlan> plan(
-            long gymId, List<Machine> machines, List<WorkoutInput> history, List<Equivalence> equivalences) {
+            long gymId,
+            List<Machine> machines,
+            List<WorkoutInput> history,
+            List<Equivalence> equivalences,
+            Map<String, List<RoutineEntry>> routines,
+            Optional<String> holdBack,
+            Rules rules) {
         Map<Long, Machine> byId = machines.stream().collect(Collectors.toMap(Machine::id, m -> m));
         List<ExercisePlan> plans = new ArrayList<>();
         for (Exercise exercise : Exercise.values()) {
@@ -75,8 +90,10 @@ public final class PrefillPlanner {
             Optional<Done> lastAny = lastOf(exercise, history);
             List<MachinePlan> machinePlans = new ArrayList<>();
             for (Machine machine : here) {
-                machinePlans.add(
-                        new MachinePlan(machine, prefill(exercise, machine, lastOn, lastAny, byId, equivalences)));
+                Prefill prefill = prefill(exercise, machine, lastOn, lastAny, byId, equivalences);
+                machinePlans.add(new MachinePlan(
+                        machine,
+                        withSuggestions(prefill, exercise, machine, lastOn, lastAny, routines, holdBack, rules)));
             }
             plans.add(new ExercisePlan(
                     exercise, machinePlans, defaultMachine(here, lastOn), withoutOwnOrChain(exercise, lastAny, byId)));
@@ -93,7 +110,7 @@ public final class PrefillPlanner {
             List<Equivalence> equivalences) {
         Done own = lastOn.get(machine.id());
         if (own != null) {
-            return new Prefill(Kind.OWN, rows(own.sets(), set -> set.addedKg()), null);
+            return new Prefill(Kind.OWN, rows(own.sets(), set -> set.addedKg()), null, List.of());
         }
         if (exercise.equipment().convertible()) {
             Set<Long> ofExercise = byId.values().stream()
@@ -113,7 +130,8 @@ public final class PrefillPlanner {
                 return new Prefill(
                         Kind.CHAIN,
                         rows(source.sets(), set -> LoadRounding.down(set.totalKg() * ratio - machine.baseKg())),
-                        null);
+                        null,
+                        List.of());
             }
         }
         return withoutOwnOrChain(exercise, lastAny, byId);
@@ -126,9 +144,41 @@ public final class PrefillPlanner {
         }
         Done last = lastAny.get();
         if (!exercise.equipment().convertible()) {
-            return new Prefill(Kind.CARRY, rows(last.sets(), set -> set.addedKg()), null);
+            return new Prefill(Kind.CARRY, rows(last.sets(), set -> set.addedKg()), null, List.of());
         }
-        return new Prefill(Kind.HINT, rows(last.sets(), set -> null), hint(last, byId));
+        return new Prefill(Kind.HINT, rows(last.sets(), set -> null), hint(last, byId), List.of());
+    }
+
+    /**
+     * An own or carried prefill with the next load of each routine that lists the exercise, at the first entry's target
+     * reps; the sets judged are the ones the prefill was built from.
+     */
+    private static Prefill withSuggestions(
+            Prefill prefill,
+            Exercise exercise,
+            Machine machine,
+            Map<Long, Done> lastOn,
+            Optional<Done> lastAny,
+            Map<String, List<RoutineEntry>> routines,
+            Optional<String> holdBack,
+            Rules rules) {
+        List<SetInput> lastSets;
+        if (prefill.kind() == Kind.OWN) {
+            lastSets = lastOn.get(machine.id()).sets();
+        } else if (prefill.kind() == Kind.CARRY) {
+            lastSets = lastAny.orElseThrow().sets();
+        } else {
+            return prefill;
+        }
+        List<RoutineSuggestion> suggestions = new ArrayList<>();
+        routines.forEach((code, entries) -> entries.stream()
+                .filter(entry -> Exercise.fromName(entry.exercise())
+                        .filter(exercise::equals)
+                        .isPresent())
+                .findFirst()
+                .flatMap(entry -> NextLoad.suggest(lastSets, exercise.equipment(), entry.targetReps(), holdBack, rules))
+                .ifPresent(next -> suggestions.add(new RoutineSuggestion(code, next.sets(), next.line()))));
+        return new Prefill(prefill.kind(), prefill.sets(), prefill.hint(), List.copyOf(suggestions));
     }
 
     /** "Última vez: <added working load> kg em <machine> (<gym>)", the added load being what the field takes. */

@@ -10,8 +10,8 @@ const bench: ExercisePlanResponse = {
   equipment: "BARRA_LIVRE",
   convertible: true,
   defaultMachineId: 1,
-  machines: [{ id: 1, name: "Barra olímpica", baseKg: 20, prefill: { kind: "OWN", sets: [{ addedKg: 40, reps: 8, unilateral: false }], hint: null } }],
-  newMachine: { kind: "NONE", sets: [], hint: null },
+  machines: [{ id: 1, name: "Barra olímpica", baseKg: 20, prefill: { kind: "OWN", sets: [{ addedKg: 40, reps: 8, unilateral: false }], hint: null, suggestions: [] } }],
+  newMachine: { kind: "NONE", sets: [], hint: null, suggestions: [] },
 };
 
 const triceps: ExercisePlanResponse = {
@@ -21,7 +21,7 @@ const triceps: ExercisePlanResponse = {
   convertible: false,
   defaultMachineId: null,
   machines: [],
-  newMachine: { kind: "NONE", sets: [], hint: null },
+  newMachine: { kind: "NONE", sets: [], hint: null, suggestions: [] },
 };
 
 const register: RegisterResponse = {

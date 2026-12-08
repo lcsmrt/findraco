@@ -6,7 +6,7 @@ import { SelectField } from "@/components/form/SelectField";
 import { Panel } from "@/components/panel/Panel";
 import { Text } from "@/components/typography/Text";
 import { copy } from "@/copy/pt-BR";
-import type { WorkoutFormValues } from "../utils/workoutForm";
+import { suggestionLine, type WorkoutFormValues } from "../utils/workoutForm";
 import { SetRow } from "./SetRow";
 
 type ExerciseCardProps = {
@@ -51,7 +51,8 @@ export function ExerciseCard({
 
   const machines = plan?.machines ?? [];
   const current = machines.find((machine) => machine.id === machineId);
-  const hint = (current ? current.prefill : plan?.newMachine)?.hint;
+  const routine = useWatch({ control, name: `${base}.routine` });
+  const hint = suggestionLine(plan, machineId, routine) ?? (current ? current.prefill : plan?.newMachine)?.hint;
 
   function addSet() {
     const last = rows.fields.length > 0 ? rows.fields[rows.fields.length - 1] : undefined;

@@ -5,6 +5,7 @@ import com.lcs.daruma.character.response.FolgaUsedResponse;
 import com.lcs.daruma.character.response.ForcaResponse;
 import com.lcs.daruma.character.response.HabitResponse;
 import com.lcs.daruma.character.response.HomeResponse;
+import com.lcs.daruma.character.response.LiftResponse;
 import com.lcs.daruma.character.response.RemovedResponse;
 import com.lcs.daruma.character.response.ResistenciaResponse;
 import com.lcs.daruma.character.response.SheetResponse;
@@ -281,21 +282,37 @@ public final class DarumaNarration {
         }
         if (!sheet.forca().lifts().isEmpty()) {
             text += " Levantamentos: "
-                    + sheet.forca().lifts().stream()
-                            .map(lift -> lift.name() + " " + decimal(lift.e1rm()) + " kg"
-                                    + (lift.tier() == null ? "" : " (" + lift.tier() + ")"))
-                            .collect(Collectors.joining(", "))
+                    + sheet.forca().lifts().stream().map(DarumaNarration::lift).collect(Collectors.joining(", "))
                     + ".";
         }
         if (!sheet.records().isEmpty()) {
             text += " Recordes: "
                     + sheet.records().stream()
-                            .map(record -> record.label() + " " + decimal(record.value()) + " " + record.unit() + " em "
-                                    + dayAndMonth(record.date()))
+                            .map(record -> record.label() + " "
+                                    + (record.reps() == null
+                                            ? decimal(record.value()) + " " + record.unit()
+                                            : Kg.format(record.value()) + " kg × " + record.reps())
+                                    + " em " + dayAndMonth(record.date()))
                             .collect(Collectors.joining(", "))
                     + ".";
         }
         return text;
+    }
+
+    /** A ruler lift: its ratio and tier with the set it was estimated from, never an estimated kg. */
+    private static String lift(LiftResponse lift) {
+        if (lift.needsShortSet()) {
+            return lift.name() + " sem medida: faça uma série de até 10 repetições";
+        }
+        String set = (lift.bodyweight()
+                        ? "peso do corpo" + (lift.setKg() > 0 ? " + " + Kg.format(lift.setKg()) + " kg" : "")
+                        : Kg.format(lift.setKg()) + " kg")
+                + " × " + lift.setReps();
+        if (lift.ratio() == null) {
+            return lift.name() + " " + set;
+        }
+        return lift.name() + " ×" + "%.2f".formatted(lift.ratio()).replace('.', ',') + " do peso"
+                + (lift.tier() == null ? "" : " (" + lift.tier() + ")") + ", estimado de " + set;
     }
 
     private static String attribute(

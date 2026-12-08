@@ -6,22 +6,23 @@ import java.util.Optional;
 
 /**
  * The exercise catalog: code, name in Portuguese, primary muscle group and equipment. The catalog is code, not data
- * (H11, H42). Only the four free-barbell lifts are {@code rulerLift}: they alone rank Força against external
- * standards; every other exercise counts for personal records only.
+ * (H11, H42). Six lifts are {@code rulerLift}: the four free-barbell lifts, remada curvada com barra and barra fixa
+ * (bodyweight plus added load). They alone rank Força against external standards; every other exercise counts for
+ * personal records only.
  */
 public enum Exercise {
     AGACHAMENTO_LIVRE("Agachamento livre", MuscleGroup.QUADRICEPS, Equipment.BARRA_LIVRE, true),
     SUPINO_RETO_BARRA("Supino reto com barra", MuscleGroup.PEITO, Equipment.BARRA_LIVRE, true),
     LEVANTAMENTO_TERRA("Levantamento terra", MuscleGroup.POSTERIORES, Equipment.BARRA_LIVRE, true),
     DESENVOLVIMENTO_BARRA("Desenvolvimento com barra", MuscleGroup.OMBROS, Equipment.BARRA_LIVRE, true),
-    REMADA_CURVADA_BARRA("Remada curvada com barra", MuscleGroup.COSTAS, Equipment.BARRA_LIVRE, false),
+    REMADA_CURVADA_BARRA("Remada curvada com barra", MuscleGroup.COSTAS, Equipment.BARRA_LIVRE, true),
     SUPINO_INCLINADO_HALTERES("Supino inclinado com halteres", MuscleGroup.PEITO, Equipment.HALTER, false),
     SUPINO_RETO_HALTERES("Supino reto com halteres", MuscleGroup.PEITO, Equipment.HALTER, false),
     CRUCIFIXO_MAQUINA("Crucifixo máquina", MuscleGroup.PEITO, Equipment.MAQUINA, false),
     PUXADA_FRONTAL("Puxada frontal", MuscleGroup.COSTAS, Equipment.CABO, false),
     REMADA_BAIXA("Remada baixa", MuscleGroup.COSTAS, Equipment.CABO, false),
     REMADA_UNILATERAL_HALTER("Remada unilateral com halter", MuscleGroup.COSTAS, Equipment.HALTER, false),
-    BARRA_FIXA("Barra fixa", MuscleGroup.COSTAS, Equipment.PESO_CORPORAL, false),
+    BARRA_FIXA("Barra fixa", MuscleGroup.COSTAS, Equipment.PESO_CORPORAL, true),
     ELEVACAO_LATERAL("Elevação lateral", MuscleGroup.OMBROS, Equipment.HALTER, false),
     DESENVOLVIMENTO_HALTERES("Desenvolvimento com halteres", MuscleGroup.OMBROS, Equipment.HALTER, false),
     ROSCA_DIRETA("Rosca direta", MuscleGroup.BICEPS, Equipment.BARRA_LIVRE, false),

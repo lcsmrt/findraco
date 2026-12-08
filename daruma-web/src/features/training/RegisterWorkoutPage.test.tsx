@@ -15,7 +15,7 @@ import { RegisterWorkoutPage } from "./RegisterWorkoutPage";
 import { DRAFT_KEY, saveDraft } from "./utils/workoutDraft";
 import type { WorkoutFormValues } from "./utils/workoutForm";
 
-const NONE: ExercisePlanResponse["newMachine"] = { kind: "NONE", sets: [], hint: null };
+const NONE: ExercisePlanResponse["newMachine"] = { kind: "NONE", sets: [], hint: null, suggestions: [] };
 
 const remada: ExercisePlanResponse = {
   code: "REMADA_BAIXA",
@@ -23,7 +23,7 @@ const remada: ExercisePlanResponse = {
   equipment: "CABO",
   convertible: false,
   defaultMachineId: 5,
-  machines: [{ id: 5, name: "Polia", baseKg: 0, prefill: { kind: "OWN", sets: [{ addedKg: 30, reps: 10, unilateral: false }], hint: null } }],
+  machines: [{ id: 5, name: "Polia", baseKg: 0, prefill: { kind: "OWN", sets: [{ addedKg: 30, reps: 10, unilateral: false }], hint: null, suggestions: [] } }],
   newMachine: NONE,
 };
 
@@ -64,6 +64,16 @@ const saved: WorkoutSavedResponse = {
 };
 
 /** Stands where Treino is: the real screen, and what the form left on the router. */
+/** Routine A with a suggestion for the bench: last time 3×10 with 30 kg, next 32,5 kg. */
+function suggestedBundle(): RegisterResponse {
+  const base = buildBundle();
+  const bench = base.exercises[0]!;
+  const machine = bench.machines[0]!;
+  const suggestion = { routine: "A", sets: [{ addedKg: 32.5, reps: 10, unilateral: false }], line: "Bateu 3×10 com 30 kg: sobe para 32,5 kg" };
+  const withSuggestion = { ...bench, machines: [{ ...machine, prefill: { ...machine.prefill, sets: [{ addedKg: 30, reps: 10, unilateral: false }], suggestions: [suggestion] } }] };
+  return { ...base, exercises: [withSuggestion, ...base.exercises.slice(1)] };
+}
+
 function TreinoProbe() {
   const state: unknown = useLocation().state;
   const proposals = typeof state === "object" && state !== null && "proposals" in state && Array.isArray(state.proposals) ? state.proposals.length : "none";
@@ -110,6 +120,35 @@ describe("RegisterWorkoutPage", () => {
     await user.selectOptions(screen.getByLabelText("Adicionar exercício"), "ROSCA_DIRETA");
 
     expect(screen.getAllByLabelText("Carga (kg por halter)").length).toBeGreaterThan(0);
+  });
+
+  it("prefills the suggested load with its reason line", async () => {
+    await renderRegister(suggestedBundle());
+
+    expect((screen.getAllByLabelText("Carga (kg além da base)")[0] as HTMLInputElement).value).toBe("32,5");
+    expect((screen.getAllByLabelText("Repetições")[0] as HTMLInputElement).value).toBe("10");
+    expect(screen.getByText("Bateu 3×10 com 30 kg: sobe para 32,5 kg")).toBeTruthy();
+    expect((screen.getAllByRole("button", { name: "Feita" })[0] as HTMLButtonElement).getAttribute("aria-pressed")).not.toBe("true");
+  });
+
+  it("a suggested load is only a prefill until the sets are confirmed", async () => {
+    const requests = recordRequests();
+    server.use(trainingHandlers.recordWorkout(saved));
+    const { user } = await renderRegister(suggestedBundle());
+
+    const load = screen.getAllByLabelText("Carga (kg além da base)")[0] as HTMLInputElement;
+    await user.clear(load);
+    await user.type(load, "31");
+    expect(load.value).toBe("31");
+    expect(requests.filter((request) => request.method !== "GET")).toHaveLength(0);
+
+    await user.click(screen.getAllByRole("button", { name: "Feita" })[0]);
+    await user.type(screen.getByLabelText("Minutos"), "60");
+    await user.click(screen.getByRole("radio", { name: "7" }));
+    await user.click(screen.getByRole("button", { name: "Salvar treino" }));
+
+    expect(await screen.findByText("proposals:0")).toBeTruthy();
+    expect(await lastBody(requests)).toMatchObject({ sets: [{ exercise: "SUPINO_RETO_BARRA", addedKg: 31, reps: 10 }] });
   });
 
   it("opens from Treino with today and the gym of the last workout", async () => {
@@ -201,7 +240,7 @@ describe("RegisterWorkoutPage", () => {
       ...bench,
       machines: [
         ...bench.machines,
-        { id: 2, name: "Smith", baseKg: 15, prefill: { kind: "CHAIN" as const, sets: [{ addedKg: 30, reps: 10, unilateral: false }], hint: null } },
+        { id: 2, name: "Smith", baseKg: 15, prefill: { kind: "CHAIN" as const, sets: [{ addedKg: 30, reps: 10, unilateral: false }], hint: null, suggestions: [] } },
       ],
     };
     const { user } = await renderRegister(buildBundle({ exercises: [twoMachines, ...base.exercises.slice(1)] }));
@@ -253,7 +292,7 @@ describe("RegisterWorkoutPage", () => {
     const base = buildBundle();
     const bench = { ...base.exercises[0] };
     bench.machines = [
-      { id: 1, name: "Barra olímpica", baseKg: 20, prefill: { kind: "OWN", sets: [{ addedKg: 40, reps: 8, unilateral: false }, { addedKg: 42.5, reps: 8, unilateral: false }], hint: null } },
+      { id: 1, name: "Barra olímpica", baseKg: 20, prefill: { kind: "OWN", sets: [{ addedKg: 40, reps: 8, unilateral: false }, { addedKg: 42.5, reps: 8, unilateral: false }], hint: null, suggestions: [] } },
     ];
     const { user } = await renderRegister(buildBundle({ exercises: [bench, ...base.exercises.slice(1)] }));
     await user.type(screen.getByLabelText("Minutos"), "60");
@@ -279,7 +318,7 @@ describe("RegisterWorkoutPage", () => {
     const training = buildTraining();
     server.use(trainingHandlers.get({ ...training, sessions: [{ ...training.sessions[0], sessionKey: "s-3", day: "2026-12-08", minutes: 60 }, ...training.sessions] }));
     const requests = recordRequests();
-    const { user } = await renderRegister();
+    const { user, queryClient } = await renderRegister();
 
     await user.click(screen.getAllByRole("button", { name: "Feita" })[0]);
     await user.type(screen.getByLabelText("Minutos"), "60");
@@ -298,6 +337,8 @@ describe("RegisterWorkoutPage", () => {
     });
     const sessions = await screen.findByRole("region", { name: "Sessões recentes" });
     expect(sessions.querySelector("h3")?.textContent).toBe("08/12 · Smart Fit · rotina A");
+    // Saving invalidates Treino; its refetch must land before the handlers reset.
+    await waitFor(() => expect(queryClient.isFetching()).toBe(0));
   });
 
   it("marks each out-of-bounds field and sends nothing", async () => {
