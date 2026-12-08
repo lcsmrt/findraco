@@ -663,8 +663,8 @@ T27 → T28 → T29 → T30 → T31
 
 **Done when**:
 
-- [ ] C20, C22, C25, C26, C30, C35, C36, C37, C38, C39, C41, C42, C43, C45, C46, C64, C67 tests green
-- [ ] Gate check passes: quick
+- [x] C20, C22, C25, C26, C30, C35, C36, C37, C38, C39, C41, C42, C43, C45, C46, C64, C67 tests green
+- [x] Gate check passes: quick
 
 **Tests**: unit
 **Gate**: quick
