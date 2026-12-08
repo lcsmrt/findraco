@@ -85,7 +85,15 @@ class DarumaAccountIT extends AbstractDarumaIT {
                         "nome",
                         "Bulk",
                         "equipamentos",
-                        List.of(Map.of("exercicio", "Supino reto com barra", "peso_base_kg", 20))));
+                        List.of(
+                                Map.of("exercicio", "Supino reto com barra", "peso_base_kg", 20),
+                                Map.of(
+                                        "exercicio",
+                                        "Supino reto com barra",
+                                        "maquina",
+                                        "Supino guiado",
+                                        "peso_base_kg",
+                                        10))));
         call(
                 player,
                 "definir_rotina",
@@ -134,6 +142,13 @@ class DarumaAccountIT extends AbstractDarumaIT {
         call(player, "registrar_vo2max", Map.of("fonte", "laboratorio", "valor", 45.0, "dia", day));
         call(player, "remover_registro", Map.of("tipo", "peso", "chave", day));
         darumaJdbc
+                .sql("INSERT INTO machine_equivalences (machine_a_id, load_a_kg, reps_a, machine_b_id, load_b_kg, "
+                        + "reps_b, recorded_at) SELECT min(m.id), 30, 10, max(m.id), 20, 10, now() FROM machines m "
+                        + "JOIN gyms g ON g.id = m.gym_id JOIN players p ON p.id = g.player_id "
+                        + "WHERE p.subject = :player")
+                .param("player", player)
+                .update();
+        darumaJdbc
                 .sql(
                         "INSERT INTO folga_uses (player_id, entry_key, recorded_at, time_zone, schema_version, "
                                 + "rules_version, source, habit, day) SELECT id, 'sleep:' || cast(:day AS text), now(), "
@@ -150,7 +165,8 @@ class DarumaAccountIT extends AbstractDarumaIT {
             "checkin_facts",
             "condition_answers",
             "gyms",
-            "gym_equipment",
+            "machines",
+            "machine_equivalences",
             "routines",
             "routine_items",
             "day_plans",
@@ -188,7 +204,7 @@ class DarumaAccountIT extends AbstractDarumaIT {
 
         JsonNode records = export.path("records");
         for (String table : V1_TABLES) {
-            assertThat(records.path(table)).as("rows of %s", table).hasSize(1);
+            assertThat(records.path(table)).as("rows of %s", table).hasSize(rowsSeeded(table));
         }
         for (String table : FACT_TABLES) {
             JsonNode row = records.path(table).get(0);
@@ -223,16 +239,24 @@ class DarumaAccountIT extends AbstractDarumaIT {
                     .isZero();
             assertThat(playerRows(table, other))
                     .as("rows of %s kept for another player", table)
-                    .isEqualTo(1);
+                    .isEqualTo(rowsSeeded(table));
         }
         assertThat(publicRowCounts()).isEqualTo(publicBefore);
+    }
+
+    /** The rows {@link #seedEveryTable} writes to the table for one player: the gym holds two machines. */
+    private static int rowsSeeded(String table) {
+        return "machines".equals(table) ? 2 : 1;
     }
 
     /** The rows of {@code table} that belong to the player, directly or through their parent. */
     private long playerRows(String table, long player) {
         String from =
                 switch (table) {
-                    case "gym_equipment" -> "gym_equipment t JOIN gyms p ON p.id = t.gym_id WHERE p.player_id = ";
+                    case "machines" -> "machines t JOIN gyms p ON p.id = t.gym_id WHERE p.player_id = ";
+                    case "machine_equivalences" ->
+                        "machine_equivalences t JOIN machines m ON m.id = t.machine_a_id "
+                                + "JOIN gyms p ON p.id = m.gym_id WHERE p.player_id = ";
                     case "routine_items" ->
                         "routine_items t JOIN routines p ON p.id = t.routine_id WHERE p.player_id = ";
                     case "workout_sets" ->

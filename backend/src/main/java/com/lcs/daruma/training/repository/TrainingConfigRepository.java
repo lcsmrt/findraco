@@ -59,19 +59,6 @@ public class TrainingConfigRepository {
                 .single();
     }
 
-    /**
-     * Transitional dual write until V5 drops {@code gym_equipment}: the base weight of each exercise, updated in
-     * place, never removed.
-     */
-    public void upsertEquipment(long gymId, Line line) {
-        jdbc.sql("INSERT INTO gym_equipment (gym_id, exercise, base_kg) VALUES (:gym, :exercise, :kg) "
-                        + "ON CONFLICT (gym_id, exercise) DO UPDATE SET base_kg = :kg")
-                .param("gym", gymId)
-                .param("exercise", line.exercise().name())
-                .param("kg", line.baseKg())
-                .update();
-    }
-
     /** The routine with that code, created or renamed; its id. */
     public long routineWith(long playerId, String code, String name) {
         return jdbc.sql("INSERT INTO routines (player_id, code, name) VALUES (:player, :code, :name) "

@@ -203,8 +203,8 @@ T27 → T28 → T29 → T30 → T31
 
 **Done when**:
 
-- [ ] C6 test green
-- [ ] Gate check passes: build (`./mvnw -B verify`, the whole backend)
+- [x] C6 test green
+- [x] Gate check passes: build (`./mvnw -B verify`, the whole backend)
 
 **Tests**: integration
 **Gate**: build
@@ -946,7 +946,7 @@ Proof: run daruma | ✓ TrainingPage > edits a machine name and base weight from
 
 The feature's live state, written as it happens - a compaction gives no warning.
 
-**Settled mid-build:** none
+**Settled mid-build:** B1 notes: (1) `SetInput` keeps a 5-arg convenience constructor (machineId 0, machine = exercise name, bilateral) so engine tests stay as they are; its canonical order is (exercise, baseKg, addedKg, sets, reps, machineId, machine, unilateral); T6 may drop it. (2) `WorkoutSetEntry(exercise, machineId?, machine?, addedKg, sets, reps, unilateral)`; MCP passes null/false until T15. (3) `MachineRepository`, `Machine`, `Equivalence` (training/model) and `MachineResponse(id, gym, exercise display name, name, baseKg)` exist; `MachineNameTakenException`/`MachineNotFoundException` and slugs added. (4) `daruma-web` dtos still type gyms with `equipment` (T16 must switch to `machines`). (5) Existing ITs that asserted schema-wide facts (DarumaMigrationsIT, DarumaIsolationIT, CharacterPerformanceIT, TrainingReadIT, DarumaAccountIT) were updated to V4/V5, not loosened.
 **Dispatched:** B1 (T1–T5) worker
 **Walked:** not yet
 

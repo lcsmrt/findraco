@@ -59,6 +59,40 @@ class TrainingMachinesMigrationIT extends AbstractIntegrationTest {
         }
     }
 
+    @Test
+    void contractLeavesNoSetWithoutMachine() {
+        JdbcTemplate jdbc = new JdbcTemplate(dataSource);
+        jdbc.execute("DROP SCHEMA IF EXISTS " + SCHEMA + " CASCADE");
+        try {
+            flyway("3").migrate();
+            seedProductionShape(jdbc);
+
+            flyway("5").migrate();
+
+            assertThat(jdbc.queryForObject("SELECT count(*) FROM " + S + "workout_sets", Long.class))
+                    .isEqualTo(4);
+            assertThat(jdbc.queryForObject(
+                            "SELECT count(*) FROM " + S + "workout_sets WHERE machine_id IS NULL", Long.class))
+                    .isZero();
+            assertThat(jdbc.queryForObject(
+                            "SELECT is_nullable FROM information_schema.columns WHERE table_schema = ? "
+                                    + "AND table_name = 'workout_sets' AND column_name = 'machine_id'",
+                            String.class,
+                            SCHEMA))
+                    .isEqualTo("NO");
+            assertThat(jdbc.queryForObject(
+                            "SELECT count(*) FROM information_schema.tables WHERE table_schema = ? "
+                                    + "AND table_name = 'gym_equipment'",
+                            Long.class,
+                            SCHEMA))
+                    .isZero();
+            assertThat(jdbc.queryForObject("SELECT count(*) FROM " + S + "machines", Long.class))
+                    .isEqualTo(4);
+        } finally {
+            jdbc.execute("DROP SCHEMA IF EXISTS " + SCHEMA + " CASCADE");
+        }
+    }
+
     private static Map<String, Object> machine(String gym, String exercise, String name, String base) {
         return Map.of("gym", gym, "exercise", exercise, "name", name, "base_kg", new java.math.BigDecimal(base));
     }

@@ -105,7 +105,6 @@ public class TrainingConfigService {
         long gymId = config.gymNamed(player.id(), gym, now);
         for (Told item : told) {
             machines.upsertByName(gymId, item.exercise(), item.machine(), item.baseKg(), now);
-            config.upsertEquipment(gymId, new Line(item.exercise(), item.baseKg(), 0, 0));
         }
         return new GymResponse(
                 gym, machines.ofGym(gymId).stream().map(MachineResponse::of).toList());
