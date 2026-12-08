@@ -30,6 +30,8 @@ const entryShape = z.object({
   machineId: z.number().nullable(),
   /** The routine's target reps, shown as the placeholder of an empty reps field. */
   targetReps: z.number().nullable(),
+  /** The routine it was listed from; missing in a draft stored before suggestions. */
+  routine: z.string().nullable().optional(),
   rows: z.array(setRowShape),
 });
 
@@ -65,10 +67,15 @@ function kgText(kg: number): string {
   return String(kg).replace(".", ",");
 }
 
-function rowsOf(prefill: PrefillResponse, target: RoutineTarget | null): WorkoutSetRow[] {
-  if (prefill.sets.length === 0) return Array.from({ length: Math.max(target?.sets ?? 1, 1) }, emptyRow);
+function suggestionOf(prefill: PrefillResponse, routine: string | null) {
+  return routine === null ? undefined : prefill.suggestions.find((suggestion) => suggestion.routine === routine);
+}
+
+function rowsOf(prefill: PrefillResponse, target: RoutineTarget | null, routine: string | null): WorkoutSetRow[] {
+  const sets = suggestionOf(prefill, routine)?.sets ?? prefill.sets;
+  if (sets.length === 0) return Array.from({ length: Math.max(target?.sets ?? 1, 1) }, emptyRow);
   const hinted = prefill.kind === "HINT";
-  return prefill.sets.map((set) => ({
+  return sets.map((set) => ({
     done: false,
     load: hinted || set.addedKg == null ? "" : kgText(set.addedKg),
     reps: String(set.reps),
@@ -80,20 +87,31 @@ function rowsOf(prefill: PrefillResponse, target: RoutineTarget | null): Workout
  * One row per set of an exercise on a machine. A machine of the plan prefills from its own plan; a null machine is a
  * new one. A never recorded exercise has no sets, so it gets the routine's target number of empty rows.
  */
-export function exerciseRows(plan: ExercisePlanResponse, machineId: number | null, target: RoutineTarget | null): WorkoutSetRow[] {
+export function exerciseRows(plan: ExercisePlanResponse, machineId: number | null, target: RoutineTarget | null, routine: string | null = null): WorkoutSetRow[] {
+  return rowsOf(prefillOf(plan, machineId), target, routine);
+}
+
+function prefillOf(plan: ExercisePlanResponse, machineId: number | null): PrefillResponse {
   const machine = machineId === null ? undefined : plan.machines.find((candidate) => candidate.id === machineId);
-  return rowsOf(machine ? machine.prefill : plan.newMachine, target);
+  return machine ? machine.prefill : plan.newMachine;
+}
+
+/** The reason line of the routine's suggestion for this exercise on this machine, or null when there is none. */
+export function suggestionLine(plan: ExercisePlanResponse | undefined, machineId: number | null, routine: string | null | undefined): string | null {
+  if (!plan || !routine) return null;
+  return suggestionOf(prefillOf(plan, machineId), routine)?.line ?? null;
 }
 
 /** An exercise of the catalog listed with its default machine and prefill. */
-export function entryFor(plan: ExercisePlanResponse, target: RoutineTarget | null): WorkoutExerciseEntry {
+export function entryFor(plan: ExercisePlanResponse, target: RoutineTarget | null, routine: string | null = null): WorkoutExerciseEntry {
   const machineId = plan.defaultMachineId ?? null;
   return {
     exercise: plan.code,
     name: plan.name,
     machineId,
     targetReps: target?.reps ?? null,
-    rows: exerciseRows(plan, machineId, target),
+    routine,
+    rows: exerciseRows(plan, machineId, target, routine),
   };
 }
 
@@ -103,8 +121,8 @@ export function listFor(routine: RoutineResponse | undefined, register: Register
   return routine.items.map((item) => {
     const target = { sets: item.targetSets, reps: item.targetReps };
     const plan = register.exercises.find((candidate) => candidate.name === item.exercise);
-    if (plan) return entryFor(plan, target);
-    return { exercise: item.exercise, name: item.exercise, machineId: null, targetReps: target.reps, rows: rowsOf({ kind: "NONE", sets: [] }, target) };
+    if (plan) return entryFor(plan, target, routine.code);
+    return { exercise: item.exercise, name: item.exercise, machineId: null, targetReps: target.reps, routine: routine.code, rows: rowsOf({ kind: "NONE", sets: [], suggestions: [] }, target, null) };
   });
 }
 

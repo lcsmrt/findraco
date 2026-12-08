@@ -10,8 +10,8 @@ const bench: ExercisePlanResponse = {
   equipment: "BARRA_LIVRE",
   convertible: true,
   defaultMachineId: 1,
-  machines: [{ id: 1, name: "Barra olímpica", baseKg: 20, prefill: { kind: "OWN", sets: [{ addedKg: 40, reps: 8, unilateral: false }], hint: null } }],
-  newMachine: { kind: "NONE", sets: [], hint: null },
+  machines: [{ id: 1, name: "Barra olímpica", baseKg: 20, prefill: { kind: "OWN", sets: [{ addedKg: 40, reps: 8, unilateral: false }], hint: null, suggestions: [] } }],
+  newMachine: { kind: "NONE", sets: [], hint: null, suggestions: [] },
 };
 
 const triceps: ExercisePlanResponse = {
@@ -21,13 +21,13 @@ const triceps: ExercisePlanResponse = {
   convertible: false,
   defaultMachineId: null,
   machines: [],
-  newMachine: { kind: "NONE", sets: [], hint: null },
+  newMachine: { kind: "NONE", sets: [], hint: null, suggestions: [] },
 };
 
-type Props = { plan: ExercisePlanResponse; machineId?: number | null; swapping?: boolean };
+type Props = { plan: ExercisePlanResponse; machineId?: number | null; swapping?: boolean; routine?: string };
 
-function Harness({ plan, machineId, swapping }: Props) {
-  const entry = entryFor(plan, { sets: 3, reps: 12 });
+function Harness({ plan, machineId, swapping, routine }: Props) {
+  const entry = entryFor(plan, { sets: 3, reps: 12 }, routine ?? null);
   const { control } = useForm<WorkoutFormValues>({
     defaultValues: {
       day: "2026-12-08",
@@ -61,7 +61,7 @@ const twoMachines: ExercisePlanResponse = {
   ...bench,
   machines: [
     ...bench.machines,
-    { id: 2, name: "Smith", baseKg: 15, prefill: { kind: "CHAIN", sets: [{ addedKg: 30, reps: 8, unilateral: false }], hint: null } },
+    { id: 2, name: "Smith", baseKg: 15, prefill: { kind: "CHAIN", sets: [{ addedKg: 30, reps: 8, unilateral: false }], hint: null, suggestions: [] } },
   ],
 };
 
@@ -73,7 +73,24 @@ const hinted: ExercisePlanResponse = {
       id: 7,
       name: "Polia",
       baseKg: 0,
-      prefill: { kind: "HINT", sets: [{ addedKg: null, reps: 12, unilateral: false }], hint: "Última vez: 25 kg em Corda (Bulk Fit)" },
+      prefill: { kind: "HINT", sets: [{ addedKg: null, reps: 12, unilateral: false }], hint: "Última vez: 25 kg em Corda (Bulk Fit)", suggestions: [] },
+    },
+  ],
+};
+
+const suggested: ExercisePlanResponse = {
+  ...bench,
+  machines: [
+    {
+      id: 1,
+      name: "Barra olímpica",
+      baseKg: 20,
+      prefill: {
+        kind: "OWN",
+        sets: [{ addedKg: 40, reps: 8, unilateral: false }],
+        hint: null,
+        suggestions: [{ routine: "A", sets: [{ addedKg: 42.5, reps: 8, unilateral: false }], line: "Bateu 4×8 com 40 kg: sobe para 42,5 kg" }],
+      },
     },
   ],
 };
@@ -86,5 +103,6 @@ type Story = StoryObj<typeof meta>;
 export const OneMachineWithHistory: Story = { args: { plan: bench } };
 export const TwoMachines: Story = { args: { plan: twoMachines } };
 export const WithHint: Story = { args: { plan: hinted } };
+export const WithSuggestion: Story = { args: { plan: suggested, routine: "A" } };
 export const NeverRecorded: Story = { args: { plan: triceps } };
 export const Swapping: Story = { args: { plan: bench, swapping: true } };

@@ -4,6 +4,7 @@ import {
   addExercise,
   exerciseRows,
   listFor,
+  suggestionLine,
   swapExercise,
   toRequest,
   workoutFormSchema,
@@ -64,6 +65,24 @@ describe("workoutForm", () => {
     const plan = register.exercises[0]!;
     expect(exerciseRows(plan, 1, null)).toEqual([{ done: false, load: "40", reps: "8", unilateral: false }]);
     expect(exerciseRows(plan, null, { sets: 2, reps: 8 })).toHaveLength(2);
+  });
+
+  it("a routine entry takes its routine's suggestion and an added one does not", () => {
+    const register = buildRegister();
+    const bench = register.exercises[0]!;
+    const machine = bench.machines[0]!;
+    const suggestion = { routine: "A", sets: [{ addedKg: 42.5, reps: 8, unilateral: false }], line: "Bateu 4×8 com 40 kg: sobe para 42,5 kg" };
+    const plan = { ...bench, machines: [{ ...machine, prefill: { ...machine.prefill, suggestions: [suggestion] } }] };
+    const withPlan = { ...register, exercises: [plan, ...register.exercises.slice(1)] };
+
+    const [listed] = listFor(register.routines[0], withPlan);
+    expect(listed?.rows).toEqual([{ done: false, load: "42,5", reps: "8", unilateral: false }]);
+    expect(listed?.routine).toBe("A");
+    expect(suggestionLine(plan, 1, listed?.routine)).toBe("Bateu 4×8 com 40 kg: sobe para 42,5 kg");
+
+    expect(addExercise([], plan)[0]?.rows[0]?.load).toBe("40");
+    expect(suggestionLine(plan, 1, addExercise([], plan)[0]?.routine)).toBeNull();
+    expect(swapExercise(listFor(register.routines[0], withPlan), 1, plan)[1]?.rows[0]?.load).toBe("40");
   });
 
   it("lists an exercise the routine repeats twice with the same prefill", () => {

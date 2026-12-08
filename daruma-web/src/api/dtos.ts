@@ -297,7 +297,10 @@ export type PrefillKind = "OWN" | "CHAIN" | "CARRY" | "HINT" | "NONE";
 
 export type PrefillSetResponse = { addedKg?: number | null; reps: number; unilateral: boolean };
 
-export type PrefillResponse = { kind: PrefillKind; sets: PrefillSetResponse[]; hint?: string | null };
+/** The next load one routine proposes for an exercise on a machine, with its reason. */
+export type SuggestionResponse = { routine: string; sets: PrefillSetResponse[]; line: string };
+
+export type PrefillResponse = { kind: PrefillKind; sets: PrefillSetResponse[]; hint?: string | null; suggestions: SuggestionResponse[] };
 
 export type MachinePlanResponse = { id: number; name: string; baseKg: number; prefill: PrefillResponse };
 

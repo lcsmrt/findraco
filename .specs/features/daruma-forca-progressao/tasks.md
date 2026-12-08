@@ -265,8 +265,8 @@ rules)` and `suggest(lastSets, equipment, targetReps, holdBack, rules)` with the
 
 **Done when**:
 
-- [ ] C26-C28 tests green
-- [ ] Gate check passes: quick
+- [x] C26-C28 tests green
+- [x] Gate check passes: quick
 
 **Tests**: unit
 **Gate**: quick
