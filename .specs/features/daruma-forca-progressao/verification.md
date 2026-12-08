@@ -36,6 +36,7 @@
 | C26 | `workoutForm.test.ts` `a routine entry takes its routine's suggestion and an added one does not` | yes |
 | C27 | `RegisterWorkoutPage.test.tsx` `prefills the suggested load with its reason line` | yes |
 | C28 | `RegisterWorkoutPage.test.tsx` `a suggested load is only a prefill until the sets are confirmed` | yes |
+| C29 | `TrainingRegisterIT` `lowEnergiaFromRecordedNightsKeepsTheSuggestedLoadWithTheReason` | yes - real nights drive Energia under 40 through the register endpoint; asserts 30 kg kept and the reason line (closes F2) |
 
 ## Findings
 
