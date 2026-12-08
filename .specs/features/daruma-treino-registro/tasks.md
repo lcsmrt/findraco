@@ -18,7 +18,7 @@ Backend proofs are lone Maven commands selecting one test method in the exact `-
 
 Machine limits: 7.5 GB RAM. Never run two test runners at once (Maven and Vitest, or two Maven builds); a worker waits for one run to end before starting the next. Never push.
 
-Open product questions (design "Open product questions") are answered with the approval of these tasks; until then T6 keeps personal records per gym (unilateral left out) and T24/T28 place "Editar máquina" on the register screen.
+Product answers folded in (context D16, D17): e1RM records per machine and side (T6); a machine is edited on the register screen (T24, T28) and on Treino (T31).
 
 ---
 
@@ -64,8 +64,8 @@ Phases are ordered and run sequentially - each phase completes before the next b
 | B3 | 3 | T11-T15 | Sonnet | Endpoints and MCP over the planners of B2 |
 | B4 | 4 | T16-T19 | Sonnet | daruma-web contract, Treino and Início entries |
 | B5 | 5 | T20-T26 | Sonnet | Form rules, draft and the screen's components |
-| B6 | 6 | T27-T30 | Sonnet | The register screen and the proposals on Treino |
-| Verifier | - | after T30 | Opus | Author ≠ verifier |
+| B6 | 6 | T27-T31 | Sonnet | The register screen, the proposals and the machines on Treino |
+| Verifier | - | after T31 | Opus | Author ≠ verifier |
 
 Model rule (user): workers on Sonnet; Opus only for the Verifier or a batch that is core-domain or ambiguous (B2).
 
@@ -102,7 +102,7 @@ T20 → T21 → T22 → T23 → T24 → T25 → T26
 ### Phase 6: Register screen and proposals
 
 ```
-T27 → T28 → T29 → T30
+T27 → T28 → T29 → T30 → T31
 ```
 
 ---
@@ -213,15 +213,15 @@ T27 → T28 → T29 → T30
 
 ### T6: Progression per machine and side; Força without unilateral sets
 
-**What**: `AttributeEngine.progression()` keyed by exercise, machine id and side, except bilateral ruler lifts, which keep the cross-gym line; `bestE1rm` used by `forca` skips unilateral sets; `records` leaves unilateral sets out and stays per gym (open product question 1); `ExerciseProgression` and `ProgressionResponse` gain `machine` and `unilateral`. `CharacterEngineGoldenTest` stays green on v4; if its outputs move, bump `Rules.CURRENT` to v5 with its golden entry.
+**What**: `AttributeEngine.progression()` keyed by exercise, machine id and side, except bilateral ruler lifts, which keep the cross-gym line; `bestE1rm` used by `forca` skips unilateral sets; `records` uses the progression's key (exercise, machine, side; bilateral ruler lifts across gyms) per D17; `PersonalRecord`, `CharacterEngine`'s record key and `RecordResponse` carry the machine and the side; `ExerciseProgression` and `ProgressionResponse` gain `machine` and `unilateral`. `CharacterEngineGoldenTest` stays green on v4; if its outputs move, bump `Rules.CURRENT` to v5 with its golden entry.
 **Where**: `backend/src/main/java/com/lcs/daruma/character/model/AttributeEngine.java`
 **Depends on**: None (its phase runs after the previous one)
 **Reuses**: `AttributeEngineTest` fixtures, `ExerciseProgression`
-**Requirement**: TRR-02 (AC6), TRR-03 (AC2, AC3)
+**Requirement**: TRR-02 (AC6), TRR-03 (AC2, AC3), context D17
 
 **Done when**:
 
-- [ ] C10, C15, C16 tests green
+- [ ] C10, C15, C16, C66 tests green
 - [ ] Gate check passes: quick
 
 **Tests**: unit
@@ -657,11 +657,11 @@ T27 → T28 → T29 → T30
 **Where**: `daruma-web/src/features/training/RegisterWorkoutPage.tsx`
 **Depends on**: T27
 **Reuses**: `NightFormPage.tsx`, `recordErrorMessage`, `workoutDraft.ts`
-**Requirement**: TRR-03 (AC6), TRR-04 (AC1-AC4c, AC8-AC17), Edge Cases 3
+**Requirement**: TRR-03 (AC6), TRR-04 (AC1-AC4c, AC8-AC17), Edge Cases 3, context D16
 
 **Done when**:
 
-- [ ] C20, C22, C25, C26, C30, C35, C36, C37, C38, C39, C41, C42, C43, C45, C46, C64 tests green
+- [ ] C20, C22, C25, C26, C30, C35, C36, C37, C38, C39, C41, C42, C43, C45, C46, C64, C67 tests green
 - [ ] Gate check passes: quick
 
 **Tests**: unit
@@ -702,12 +702,32 @@ T27 → T28 → T29 → T30
 **Done when**:
 
 - [ ] C48, C51, C52, C57 tests green
+- [ ] Gate check passes: quick
+
+**Tests**: unit
+**Gate**: quick
+
+**Commit**: `feat(daruma-web): confirm the de-para on Treino`
+
+---
+
+### T31: Treino lists the machines and edits them
+
+**What**: `features/training/components/MachinesPanel.tsx` (D16): on Treino, each gym with its machines (exercise, name, base kg) and "Editar" opening `MachineForm` to rename and set the base weight through `useUpdateMachine`; a taken name shows the server's sentence; story (gyms with machines, editing, name taken); `TrainingPage.test.tsx` flow.
+**Where**: `daruma-web/src/features/training/components/MachinesPanel.tsx`
+**Depends on**: T30
+**Reuses**: `MachineForm`, `Panel`, `recordErrorMessage`
+**Requirement**: TRR-02 (AC7, AC8), context D16
+
+**Done when**:
+
+- [ ] C68 test green; story runs under axe
 - [ ] Gate check passes: build (`pnpm lint && pnpm build && pnpm test`)
 
 **Tests**: unit
 **Gate**: build
 
-**Commit**: `feat(daruma-web): confirm the de-para on Treino`
+**Commit**: `feat(daruma-web): see and edit the machines on Treino`
 
 ---
 
@@ -909,6 +929,15 @@ Proof: run daruma | ✓ RegisterWorkoutPage > an empty routine shows Adicionar e
 Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -Dit.test='TrainingRegisterIT#prefillReadsTheCorrectedVersion' -Dsurefire.skip=true
 
 
+**C66** - A record of e1RM is per exercise, machine and side: two flexoras of one gym and a unilateral Panturrilha em pé each hold their own record, and Supino reto com barra bilateral keeps one record across gyms (context D17)
+Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q test -Dtest='AttributeEngineTest#recordsArePerMachineAndSide' -Dsurefire.failIfNoSpecifiedTests=true
+
+**C67** - "Editar máquina" on the register screen renames the chosen machine and sets its base weight with `PATCH /api/daruma/training/machines/{id}` (TRR-02, AC 7; context D16)
+Proof: run daruma | ✓ RegisterWorkoutPage > Editar máquina renames the machine and sets its base
+
+**C68** - Treino lists each gym's machines with base weight, and "Editar" there renames a machine and sets its base weight (TRR-02, AC 7; context D16)
+Proof: run daruma | ✓ TrainingPage > edits a machine name and base weight from Treino
+
 ---
 
 ## Handoff
@@ -931,7 +960,7 @@ Phase 2:  T6 → T7 → T8 → T9 → T10
 Phase 3:  T11 → T12 → T13 → T14 → T15
 Phase 4:  T16 → T17 → T18 → T19
 Phase 5:  T20 → T21 → T22 → T23 → T24 → T25 → T26
-Phase 6:  T27 → T28 → T29 → T30
+Phase 6:  T27 → T28 → T29 → T30 → T31
 ```
 
-Execution is strictly sequential. Batches B1-B6 as in the Execution Plan; the Verifier runs after T30 and `check_proofs.py`.
+Execution is strictly sequential. Batches B1-B6 as in the Execution Plan; the Verifier runs after T31 and `check_proofs.py`.

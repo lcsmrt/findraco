@@ -161,8 +161,10 @@ confirmed with the tasks approval.
   `bestE1rm` used by `forca` skips unilateral sets (TRR-03 AC3). `ExerciseProgression` gains `machine` and
   `unilateral`. No `Rules` value changes and every stored set reads bilateral, so `Rules.CURRENT` stays v4; if the
   golden test's outputs move, the task bumps to v5 with the golden entry.
-- **Personal records**: unchanged in this design pending Lucas's answer (see Open product question); unilateral sets
-  are left out of them like Força's ruler, which no record today depends on.
+- **Personal records** (D17, "Por máquina"): `records()` uses the same key as `progression()` — exercise, machine and
+  side, except a bilateral ruler lift, which keeps one record across gyms. `PersonalRecord` gains `machine` and
+  `unilateral`; `CharacterEngine`'s record key and `RecordResponse` follow ("Mesa flexora (Bernal Espaço Fitness)",
+  "· unilateral").
 
 ### Backend: controllers and MCP
 
@@ -222,6 +224,9 @@ confirmed with the tasks approval.
 - **TrainingView / SessionsPanel / ProgressionPanel** (modify): "Registrar treino" `LinkButton` (primary; Treino has
   none today), set lines "… com 40 kg por lado · Mesa flexora", progression heading "<exercise> · <machine> (<gym>)"
   plus " · unilateral"; proposals panel on top when router state has them.
+- **MachinesPanel** (`features/training/components/MachinesPanel.tsx`, story; D16): on Treino, each gym with its
+  machines (exercise, name, base kg) and "Editar" opening `MachineForm` (rename, base weight) through
+  `useUpdateMachine`. The register screen keeps its own "Editar máquina" (D16: both places).
 - **TodayPanel** (modify): with a planned routine, `secondaryAction` "Registrar treino" →
   `/treino/registrar?rotina=<code>&dia=<gameDay>`.
 
@@ -356,7 +361,7 @@ New slugs need their copy only where the web branches on them; the detail is the
 | Draft idempotency key | Made once per draft and stored with it | A reload after a lost answer resends the same key: one workout (AC15, AC17). |
 | Saved set entries | Consecutive equal checked rows merged into `sets = n` | Treino and the engine read entries as today; one row per set only on screen. |
 | Machine with many and none used yet | Lowest id | Deterministic; only reachable when Claude records before the app. |
-| Rename and base edit | "Editar máquina" on the register screen | The only place machines are seen in the app; the spec does not place it (see Open product question). |
+| Rename and base edit | "Editar máquina" on the register screen and "Editar" in Treino's machines panel | D16: Lucas wants both ("Acho interessante ambos"); one `MachineForm` and one `PATCH` serve both. |
 | Migration in two steps | V4 expand + backfill, V5 contract | Every task's commit stays green; both run in one deploy. |
 
 No project-level decision changes; AD-031 (Daruma isolation, own Flyway history) and AD-033 (design system, story per
@@ -364,10 +369,7 @@ component) are conformed to.
 
 ---
 
-## Open product questions (for the tasks approval)
+## Product answers folded in
 
-1. **Personal records.** Today an e1RM record is per exercise and gym. With machines, should a record be per machine
-   and side (like the progression lines), or stay per gym? Design default: records stay per gym, unilateral sets left
-   out.
-2. **Where to rename a machine and set its base weight.** The spec says Lucas renames a machine but not where. Design
-   default: "Editar máquina" on the register screen, next to the machine chooser.
+1. **Personal records** — per machine and side, like the progression (D17, "Por máquina").
+2. **Editing a machine** — on the register screen and on Treino (D16, "Acho interessante ambos").
