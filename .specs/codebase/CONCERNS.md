@@ -17,7 +17,7 @@
 - Risk: Leakage of DB credentials / JWT signing secret.
 - Files: `findraco/api/.gitignore` (ignores `.env`, `.env.production`); `findraco/api/.env.example` (placeholder keys only: `SPRING_DATASOURCE_*`, `JWT_SECRET_KEY`); secrets consumed via env in `application.properties`.
 - Current mitigation: Real `.env` files are gitignored and a sanitized `.env.example` documents required keys. A live `findraco/api/.env` exists on disk but is untracked. No secrets are hardcoded in source.
-- Recommendations: Low residual risk. Keep secrets out of `docker-compose.yml` literals (currently interpolated from env — good). If a root git repo is later initialized (see below), re-confirm `.env` files are excluded before the first commit. Consider rotating any secret that has ever been shared outside the machine.
+- Recommendations: Low residual risk. Keep secrets out of compose-file literals (`deploy/*/compose.yml`) (currently interpolated from env — good). If a root git repo is later initialized (see below), re-confirm `.env` files are excluded before the first commit. Consider rotating any secret that has ever been shared outside the machine.
 
 **Secrets handling — frontend (`.env.*` not gitignored) — LARGELY MOOT since 2026-07-25:**
 

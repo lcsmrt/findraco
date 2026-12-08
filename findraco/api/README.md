@@ -41,7 +41,7 @@ The package rules and conventions are in the `backend-structure` skill (`../../.
 ### Prerequisites
 
 - **Java 25** (JDK)
-- A reachable **PostgreSQL** database. This project does **not** bundle a local database — point it at your own Postgres instance. The root `docker-compose.yml` builds and runs the **API container** (host networking) for deployment; it does not start a database. The tests need Docker instead (they start their own Postgres).
+- A reachable **PostgreSQL** database. This project does **not** bundle a local database — point it at your own Postgres instance. `deploy/findraco/compose.yml` builds and runs the **API container** (host networking) for deployment; it does not start a database. The tests need Docker instead (they start their own Postgres).
 
 ### Configure environment
 

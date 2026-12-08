@@ -9,7 +9,7 @@
 **Purpose:** Primary persistence for users, plans, categories, transactions and series, sessions and reset tokens.
 **Implementation:** Spring Data JPA / Hibernate over the PostgreSQL driver; the datasource comes from `SPRING_DATASOURCE_*` in `findraco/api/src/main/resources/application.properties`.
 **Schema management:** Flyway migrations in `findraco/api/src/main/resources/db/migration` are the only source of the schema; Hibernate runs with `ddl-auto=validate`. The migration rules are in the `backend-structure` skill.
-**Provisioning:** the root `docker-compose.yml` runs the API (`network_mode: host`) and the web container; the database is a separate instance reachable on the VPS's localhost. Tests start their own disposable Postgres (Testcontainers); see `TESTING.md`.
+**Provisioning:** `deploy/findraco/compose.yml` runs the API (`network_mode: host`) and the web container; the database is a separate instance reachable on the VPS's localhost. Tests start their own disposable Postgres (Testcontainers); see `TESTING.md`.
 **Configuration:** environment variables only (`SPRING_DATASOURCE_URL`, `SPRING_DATASOURCE_USERNAME`, `SPRING_DATASOURCE_PASSWORD`). Local runs read `findraco/api/.env`; production reads the Portainer stack environment.
 
 ## Authentication (JWT and sessions)

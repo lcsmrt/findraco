@@ -51,7 +51,7 @@ Monorepo at `/home/lcs/dev/finsight` with two independent apps: `backend` (Sprin
 
 ## Development Tools
 
-- Backend: `spring-boot-devtools`, Maven wrapper (`mvnw`), Dockerfile; the root `docker-compose.yml`
+- Backend: `spring-boot-devtools`, Maven wrapper (`mvnw`), Dockerfile; `deploy/findraco/compose.yml`
 - Frontend: ESLint 9 (`typescript-eslint`, `eslint-plugin-check-file`, `eslint-plugin-import`, react-hooks/react-refresh/storybook plugins), Prettier 3 (+ `prettier-plugin-tailwindcss`), Husky 9 git hooks
 - No Lombok, no MapStruct on the backend (DTOs are records mapped by `from(entity)`)
 

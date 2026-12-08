@@ -6,7 +6,10 @@
 
 ```
 findraco/
-  docker-compose.yml               Production stack (findraco-api + findraco-web)
+  pom.xml, mvnw, .mvn/             Parent pom: the build standard shared by every Java app
+  deploy/findraco/compose.yml      Production stack (findraco-api + findraco-web)
+  deploy/daruma/compose.yml        Production stack (daruma-api + daruma-web)
+  daruma/api/, daruma/web/         The Daruma app: its own Spring Boot service and PWA
   DEPLOY.md                        Portainer deploy procedure
   findraco/api/
     Dockerfile                     Maven build → JRE runtime image
@@ -22,7 +25,9 @@ findraco/
     src/test/java/com/lcs/findraco/ Mirrors the packages; support/ holds the integration harness
     scripts/                       One-off SQL prechecks for risky migrations
   .github/workflows/
-    ci.yml                         CI per push, each app job only when that app changed; deploy gated by CI
+    ci.yml                         CI per push, each app job only when that app changed; each app deploys its own stack, gated by CI
+    deploy-stack.yml               Redeploys one Portainer stack (called once per app)
+  .github/scripts/                 changes.sh (which apps a diff reaches) and test-changes.sh (its test)
   findraco/web/
     Dockerfile                     Vite build → nginx runtime image
     nginx.conf                     Serves the SPA, proxies /api/ to the API on the host

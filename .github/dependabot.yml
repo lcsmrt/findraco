@@ -3,7 +3,8 @@
 version: 2
 updates:
   - package-ecosystem: maven
-    directory: /findraco/api
+    # The root pom owns the build standard and the dependency versions; each app's pom inherits them.
+    directories: ["/", "/findraco/api", "/daruma/api"]
     schedule:
       interval: weekly
     groups:

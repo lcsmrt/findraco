@@ -228,9 +228,9 @@ T20 → T21 → T22
 
 **Done when**:
 
-- [ ] `docker compose -f deploy/<app>/compose.yml config` is valid for both
-- [ ] CI's change step, fed a diff touching only `daruma/`, outputs `findraco=false daruma=true` (dry-run documented in the commit)
-- [ ] Build passes
+- [x] `docker compose -f deploy/<app>/compose.yml config` is valid for both
+- [x] CI's change step, fed a diff touching only `daruma/`, outputs `findraco=false daruma=true` (dry-run documented in the commit)
+- [x] Build passes
 
 **Tests**: none
 **Gate**: build
