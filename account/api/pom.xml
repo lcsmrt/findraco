@@ -35,6 +35,18 @@
             <artifactId>spring-boot-starter-session-jdbc</artifactId>
         </dependency>
 
+        <!-- OAuth: the OpenID Provider of the apps and the authorization server of Claude's connectors -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-security-oauth2-authorization-server</artifactId>
+        </dependency>
+
+        <!-- Argon2 password hashing (Spring Security's Argon2PasswordEncoder needs it) -->
+        <dependency>
+            <groupId>org.bouncycastle</groupId>
+            <artifactId>bcprov-jdk18on</artifactId>
+        </dependency>
+
         <!-- Validation -->
         <dependency>
             <groupId>org.springframework.boot</groupId>

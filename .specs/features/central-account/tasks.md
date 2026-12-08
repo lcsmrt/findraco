@@ -266,8 +266,8 @@ T20 → T21 → T22
 
 **Done when**:
 
-- [ ] The moved CIMD and audience ITs pass in `account`
-- [ ] New ITs: unregistered redirect refused; concurrent first-party refresh with one token both succeed; refresh token of one client refused for the other
+- [x] The moved CIMD and audience ITs pass in `account`
+- [x] New ITs: unregistered redirect refused; concurrent first-party refresh with one token both succeed; refresh token of one client refused for the other
 
 **Tests**: integration
 **Gate**: quick

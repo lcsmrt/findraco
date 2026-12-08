@@ -19,11 +19,14 @@ import org.springframework.test.web.servlet.MockMvc;
 @SpringBootTest(classes = AccountApplication.class, webEnvironment = WebEnvironment.MOCK)
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
-@Import(TestcontainersConfig.class)
+@Import({TestcontainersConfig.class, Accounts.class})
 public abstract class AbstractIntegrationTest {
 
     @Autowired
     protected MockMvc mockMvc;
+
+    @Autowired
+    protected Accounts accounts;
 
     @Autowired
     private DataSource dataSource;
