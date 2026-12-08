@@ -343,8 +343,8 @@ T27 → T28 → T29 → T30 → T31
 
 **Done when**:
 
-- [ ] C40, C44 tests green; out-of-bounds minutes, effort, load and reps answer 422 `validation-failed` and store nothing
-- [ ] Gate check passes: quick
+- [x] C40, C44 tests green; out-of-bounds minutes, effort, load and reps answer 422 `validation-failed` and store nothing
+- [x] Gate check passes: quick
 
 **Tests**: integration
 **Gate**: quick

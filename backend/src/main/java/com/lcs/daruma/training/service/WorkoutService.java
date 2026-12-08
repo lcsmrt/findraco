@@ -13,13 +13,16 @@ import com.lcs.daruma.shared.security.PlayerRef;
 import com.lcs.daruma.training.exception.TrainingExceptions;
 import com.lcs.daruma.training.model.Exercise;
 import com.lcs.daruma.training.model.Machine;
+import com.lcs.daruma.training.model.ProposalPlanner;
 import com.lcs.daruma.training.model.RecordWorkoutCommand;
 import com.lcs.daruma.training.model.StoredWorkout;
 import com.lcs.daruma.training.model.WorkoutSetEntry;
 import com.lcs.daruma.training.repository.MachineRepository;
 import com.lcs.daruma.training.repository.WorkoutRepository;
 import com.lcs.daruma.training.repository.WorkoutRepository.Gym;
+import com.lcs.daruma.training.response.EquivalenceProposalResponse;
 import com.lcs.daruma.training.response.WorkoutRecordedResponse;
+import com.lcs.daruma.training.response.WorkoutSavedResponse;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -120,6 +123,32 @@ public class WorkoutService {
         return WorkoutRecordedResponse.of(new StoredWorkout(
                 new WorkoutInput(sessionKey, day, gym.name(), command.minutes(), command.effort(), sets),
                 command.routineCode() == null ? null : command.routineCode().strip()));
+    }
+
+    /**
+     * Records from the app and answers the stored session with the equivalences it offers: for each machine or cable
+     * exercise done on a machine for the first time, against the last session on another one. A replay of the
+     * idempotency key answers the same session with the same proposals.
+     */
+    @DarumaTransactional
+    public WorkoutSavedResponse recordFromApp(PlayerRef ref, RecordWorkoutCommand command) {
+        WorkoutRecordedResponse session = record(ref, command);
+        long playerId = players.find(ref).orElseThrow().id();
+        List<StoredWorkout> effective = workouts.effective(playerId);
+        WorkoutInput saved = effective.stream()
+                .map(StoredWorkout::workout)
+                .filter(workout -> workout.key().equals(session.sessionKey()))
+                .findFirst()
+                .orElseThrow();
+        List<WorkoutInput> before = effective.stream()
+                .map(StoredWorkout::workout)
+                .filter(workout -> !workout.day().isAfter(saved.day()))
+                .toList();
+        return new WorkoutSavedResponse(
+                session,
+                ProposalPlanner.proposals(saved, before).stream()
+                        .map(EquivalenceProposalResponse::of)
+                        .toList());
     }
 
     /**

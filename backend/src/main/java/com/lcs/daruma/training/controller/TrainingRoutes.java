@@ -7,5 +7,7 @@ public final class TrainingRoutes {
 
     public static final String REGISTER = TRAINING + "/register";
 
+    public static final String WORKOUTS = TRAINING + "/workouts";
+
     private TrainingRoutes() {}
 }

@@ -196,6 +196,47 @@
         "enum" : [ "BARRA_LIVRE", "HALTER", "MAQUINA", "CABO", "PESO_CORPORAL" ],
         "type" : "string"
       },
+      "EquivalenceProposalResponse" : {
+        "properties" : {
+          "exercise" : {
+            "type" : "string"
+          },
+          "fromGym" : {
+            "type" : "string"
+          },
+          "fromMachine" : {
+            "type" : "string"
+          },
+          "fromMachineId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "loadA" : {
+            "format" : "double",
+            "type" : "number"
+          },
+          "loadB" : {
+            "format" : "double",
+            "type" : "number"
+          },
+          "repsA" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "repsB" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "toMachine" : {
+            "type" : "string"
+          },
+          "toMachineId" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "type" : "object"
+      },
       "EquivalenceResponse" : {
         "properties" : {
           "exercise" : {
@@ -783,6 +824,42 @@
         },
         "type" : "object"
       },
+      "RecordSetRequest" : {
+        "properties" : {
+          "addedKg" : {
+            "format" : "double",
+            "maximum" : 500,
+            "minimum" : 0,
+            "type" : "number"
+          },
+          "exercise" : {
+            "maxLength" : 60,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "machineId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "reps" : {
+            "format" : "int32",
+            "maximum" : 100,
+            "minimum" : 1,
+            "type" : "integer"
+          },
+          "sets" : {
+            "format" : "int32",
+            "maximum" : 20,
+            "minimum" : 1,
+            "type" : "integer"
+          },
+          "unilateral" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "exercise" ],
+        "type" : "object"
+      },
       "RecordSleepRequest" : {
         "properties" : {
           "idempotencyKey" : {
@@ -850,6 +927,51 @@
           }
         },
         "required" : [ "kg" ],
+        "type" : "object"
+      },
+      "RecordWorkoutRequest" : {
+        "properties" : {
+          "day" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "effort" : {
+            "format" : "int32",
+            "maximum" : 10,
+            "minimum" : 0,
+            "type" : "integer"
+          },
+          "gym" : {
+            "maxLength" : 60,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "idempotencyKey" : {
+            "maxLength" : 64,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "minutes" : {
+            "format" : "int32",
+            "maximum" : 600,
+            "minimum" : 1,
+            "type" : "integer"
+          },
+          "routine" : {
+            "maxLength" : 8,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "sets" : {
+            "items" : {
+              "$ref" : "#/components/schemas/RecordSetRequest"
+            },
+            "maxItems" : 60,
+            "minItems" : 0,
+            "type" : "array"
+          }
+        },
+        "required" : [ "gym", "sets" ],
         "type" : "object"
       },
       "RegisterResponse" : {
@@ -1582,6 +1704,56 @@
         },
         "type" : "object"
       },
+      "WorkoutRecordedResponse" : {
+        "properties" : {
+          "day" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "effort" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "gym" : {
+            "type" : "string"
+          },
+          "load" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "minutes" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "routine" : {
+            "type" : "string"
+          },
+          "sessionKey" : {
+            "type" : "string"
+          },
+          "sets" : {
+            "items" : {
+              "$ref" : "#/components/schemas/WorkoutSetResponse"
+            },
+            "type" : "array"
+          }
+        },
+        "type" : "object"
+      },
+      "WorkoutSavedResponse" : {
+        "properties" : {
+          "proposals" : {
+            "items" : {
+              "$ref" : "#/components/schemas/EquivalenceProposalResponse"
+            },
+            "type" : "array"
+          },
+          "session" : {
+            "$ref" : "#/components/schemas/WorkoutRecordedResponse"
+          }
+        },
+        "type" : "object"
+      },
       "WorkoutSetResponse" : {
         "properties" : {
           "addedKg" : {
@@ -2158,6 +2330,43 @@
           }
         },
         "summary" : "Opens the register screen: the gym, its machines and the prefill of every exercise",
+        "tags" : [ "Training" ]
+      }
+    },
+    "/api/daruma/training/workouts" : {
+      "post" : {
+        "operationId" : "recordWorkout",
+        "parameters" : [ {
+          "in" : "header",
+          "name" : "Time-Zone",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/RecordWorkoutRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/WorkoutSavedResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Records a workout (or corrects it) and answers it with the equivalences to confirm",
         "tags" : [ "Training" ]
       }
     },
