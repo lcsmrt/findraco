@@ -120,6 +120,24 @@ class AttributeEngineTest {
         assertThat(liftOf(forca, Exercise.SUPINO_RETO_BARRA).source()).contains(new SourceSet(30, 8, false));
         assertThat(liftOf(forca, Exercise.SUPINO_RETO_BARRA).ratio().getAsDouble())
                 .isCloseTo(30 * (1 + 8 / 30.0) / 62, within(1e-9));
+        // The cap sits at 10: a set of 10 reps counts, a set of 11 does not.
+        assertThat(engine(
+                                MAN_OF_28,
+                                List.of(session("2026-12-05", "Bulk", set(Exercise.SUPINO_RETO_BARRA, 20, 10, 3, 10))),
+                                AT_62,
+                                List.of())
+                        .forca(TODAY)
+                        .lifts())
+                .hasSize(1)
+                .allSatisfy(lift -> assertThat(lift.source()).contains(new SourceSet(30, 10, false)));
+        assertThat(engine(
+                                MAN_OF_28,
+                                List.of(session("2026-12-05", "Bulk", set(Exercise.SUPINO_RETO_BARRA, 20, 10, 3, 11))),
+                                AT_62,
+                                List.of())
+                        .forca(TODAY)
+                        .lifts())
+                .allSatisfy(lift -> assertThat(lift.source()).isEmpty());
     }
 
     @Test

@@ -53,7 +53,7 @@ public class DarumaCharacterTools implements DarumaToolSet {
                         "Ver ficha",
                         "Mostra a ficha: Vigor, Força, Resistência e Sabedoria, cada um com nível, progresso até o "
                                 + "próximo e variação em 30 dias, os recordes e a série de 12 meses. Sem peso, "
-                                + "nascimento ou sexo a Força mostra só o 1RM estimado, sem nível.",
+                                + "nascimento ou sexo a Força não mostra nível: a razão estimada fica sem valor.",
                         true,
                         DarumaTool.NO_ARGUMENTS,
                         arguments -> runner.run("ver_ficha", player -> {

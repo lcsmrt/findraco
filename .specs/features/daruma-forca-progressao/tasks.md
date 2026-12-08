@@ -347,6 +347,9 @@ Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q test -Dtest
 **C16** - Energia 30, Fadiga 70 or Privado de sono each turn the raise into "Mantém 30 kg hoje: <reason>"; Energia 40, Fadiga 69 and Energia sem dados hold nothing back (FPR-03, AC 3)
 Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q test -Dtest='NextLoadTest#lowEnergiaHighFadigaOrPrivadoKeepTheLoadWithTheReason' -Dsurefire.failIfNoSpecifiedTests=true
 
+**C29** - GET register for a machine whose last session reached the target, after recorded nights leave Energia under 40, answers the suggestion at the same 30 kg with the line "Mantém 30 kg hoje: Energia baixa" (FPR-03, AC 3)
+Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -Dit.test='TrainingRegisterIT#lowEnergiaFromRecordedNightsKeepsTheSuggestedLoadWithTheReason' -Dsurefire.skip=true
+
 **C17** - With sets at 25 kg × 12 and 30 kg × 8 and target 10, only the 30 kg sets are judged: keep 30 kg (FPR-03, edge "several loads")
 Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q test -Dtest='NextLoadTest#onlyTheSetsAtTheHeaviestLoadAreJudged' -Dsurefire.failIfNoSpecifiedTests=true
 

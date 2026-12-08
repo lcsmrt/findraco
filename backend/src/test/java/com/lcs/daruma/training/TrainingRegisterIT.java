@@ -178,6 +178,71 @@ class TrainingRegisterIT extends AbstractDarumaIT {
     }
 
     @Test
+    void lowEnergiaFromRecordedNightsKeepsTheSuggestedLoadWithTheReason() throws Exception {
+        String player = PLAYER + "-holdback";
+        call(
+                player,
+                "cadastrar_academia",
+                Map.of(
+                        "nome",
+                        "Bulk",
+                        "equipamentos",
+                        List.of(Map.of("exercicio", "Puxada frontal", "maquina", "Puxada", "peso_base_kg", 0))));
+        call(
+                player,
+                "definir_rotina",
+                Map.of(
+                        "codigo",
+                        "A",
+                        "nome",
+                        "Costas",
+                        "exercicios",
+                        List.of(Map.of("exercicio", "Puxada frontal", "series", 3, "repeticoes", 10))));
+        call(
+                player,
+                "registrar_treino",
+                Map.of(
+                        "academia",
+                        "Bulk",
+                        "minutos",
+                        50,
+                        "esforco",
+                        7,
+                        "dia",
+                        gameToday().minusDays(12).toString(),
+                        "series",
+                        List.of(Map.of("exercicio", "Puxada frontal", "carga_kg", 30, "series", 3, "repeticoes", 10))));
+        for (int back = 4; back <= 10; back++) {
+            call(
+                    player,
+                    "registrar_noite",
+                    Map.of(
+                            "noite",
+                            gameToday().minusDays(back).toString(),
+                            "dormiu",
+                            "23:00",
+                            "acordou",
+                            "04:00",
+                            "como_acordou",
+                            1));
+        }
+
+        JsonNode suggestion = exercise(register(player, ""), "PUXADA_FRONTAL")
+                .path("machines")
+                .path(0)
+                .path("prefill")
+                .path("suggestions")
+                .path(0);
+
+        assertThat(suggestion
+                        .path("sets")
+                        .valueStream()
+                        .map(row -> row.path("addedKg").asDouble()))
+                .containsExactly(30.0, 30.0, 30.0);
+        assertThat(suggestion.path("line").asString()).startsWith("Mantém 30 kg hoje: Energia baixa");
+    }
+
+    @Test
     void aGymNameOverTheLimitAnswersValidationFailed() throws Exception {
         mockMvc.perform(get(TrainingRoutes.REGISTER + "?gym=" + "g".repeat(61)).with(asPlayer(PLAYER)))
                 .andExpect(problem(HttpStatus.UNPROCESSABLE_CONTENT, "validation-failed"));
