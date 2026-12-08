@@ -11,10 +11,12 @@ type SelectFieldProps<TValues extends FieldValues> = {
   label: string;
   options: SelectOption[];
   disabled?: boolean;
+  /** Told the chosen value as it changes, for a choice that does something at once. */
+  onValueChange?: (value: string) => void;
 };
 
 /** A labelled choice among a few options, looking like a FormField, with a pixel chevron instead of the native arrow. */
-export function SelectField<TValues extends FieldValues>({ control, name, label, options, disabled }: SelectFieldProps<TValues>) {
+export function SelectField<TValues extends FieldValues>({ control, name, label, options, disabled, onValueChange }: SelectFieldProps<TValues>) {
   return (
     <Controller
       control={control}
@@ -23,7 +25,13 @@ export function SelectField<TValues extends FieldValues>({ control, name, label,
         <label className="flex flex-col gap-2">
           <Text variant="label">{label}</Text>
           <span className="relative flex">
-            <select {...field} disabled={disabled} aria-invalid={fieldState.invalid} className={`${FIELD_CLASS} appearance-none pr-6`}>
+            <select
+              {...field}
+              onChange={(event) => {
+                field.onChange(event);
+                onValueChange?.(event.target.value);
+              }}
+              disabled={disabled} aria-invalid={fieldState.invalid} className={`${FIELD_CLASS} appearance-none pr-6`}>
               {options.map((option) => (
                 <option key={option.value} value={option.value}>
                   {option.label}
