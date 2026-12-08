@@ -503,8 +503,8 @@ T27 → T28 → T29 → T30 → T31
 
 **Done when**:
 
-- [ ] C29, C34, C63 tests green
-- [ ] Gate check passes: quick
+- [x] C29, C34, C63 tests green
+- [x] Gate check passes: quick
 
 **Tests**: unit
 **Gate**: quick
@@ -951,7 +951,7 @@ B2 notes: (6) `SetInput`'s 5-arg constructor kept (engine fixtures); the engine'
 **Deviations:** B2: (a) `PrefillPlanner.plan` takes `long gymId` instead of the repository's `Gym` (pure model must not import `training/repository`). (b) HINT keeps the rows of the last session with reps and side but no load (AC6 empties the load only; AC7 is the one that empties reps); when every set of that session is unilateral the hint uses them and adds "por lado". (c) T10's commit line failed check_commit (description must start lowercase); committed as `feat(daruma): ver_treino and Treino list machines, sides, equivalences`. (d) T10 changed the workout narration (sets listed after the exercise count), so `WorkoutRecordIT#sessionStoresSetsWithSnapshottedBase`'s expected prefix was updated to the new text.
 B3: (i) T15's commit line failed check_commit (description must start lowercase); committed as `feat(daruma): claude records sets on a named machine and per side`. (j) `PrefillSetResponse` moved out of `PrefillResponse` (ArchitectureTest: no nested types in responses), in the T15 commit. (e) `PUT /equivalences` answers 404 `not-found` for a machine that is not the player's and 422 `equivalence-invalid` for the same machine twice or machines of two exercises (design only named the zero load). (f) `register(ref, gym, zoneHeader)` takes the zone header for the game day; an asked gym that does not exist falls through to the default choice. (g) Proposals are computed against the effective sessions of day <= the saved day, so a replay answers the same proposals. (h) `POST /gyms` answers 200 for new and existing gyms; `POST /machines` answers 201.
 B4: (k) `useRecordWorkout` uses `useRecordMutation` but sends `input.idempotencyKey` when present (the draft keeps it), else the generated one. `REGISTER_KEY = [...DARUMA_KEY, "register"]`; `useGetRegister(gym?)` keys on the gym; mutations `useCreateGym/useCreateMachine/useUpdateMachine({id, body})/useSaveEquivalence` invalidate `DARUMA_KEY`. Handlers: `trainingHandlers.getRegister/recordWorkout/createGym/createMachine/updateMachine/saveEquivalence/refuse(method, path, status, slug, detail)`; fixture `buildRegister`. `PATHS.registerWorkout`; copy `training.register`, `home.today.registerWorkout`. (l) 409 detail shown only for Daruma problems (type `urn:daruma:problem:`). (m) Treino omits " · <machine>" when the machine name equals the exercise name (bilateral ruler lifts), as the narration does. (n) `TodayPanel` takes a `gameDay` prop (HomeView passes `home.gameDay`).
-**Dispatched:** B1 (T1–T5) worker, B2 (T6–T10) worker, B3 (T11–T15) worker, B4 (T16–T19) worker
+**Dispatched:** B1 (T1–T5) worker, B2 (T6–T10) worker, B3 (T11–T15) worker, B4 (T16–T19) worker, B5 (T20–T26) worker
 **Walked:** not yet
 
 ---

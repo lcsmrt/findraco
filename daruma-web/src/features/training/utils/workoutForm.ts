@@ -1,0 +1,151 @@
+import { z } from "zod";
+import type { ExercisePlanResponse, PrefillResponse, RecordSetRequest, RecordWorkoutRequest, RegisterResponse, RoutineResponse } from "@/api/dtos";
+import { copy } from "@/copy/pt-BR";
+
+const validation = copy.training.form.validation;
+
+/** A number typed with a comma or a point; NaN when it is not one. */
+export function parseKg(text: string): number {
+  const trimmed = text.trim().replace(",", ".");
+  return trimmed === "" ? Number.NaN : Number(trimmed);
+}
+
+function bounded(text: string, min: number, max: number, integer: boolean): boolean {
+  const value = parseKg(text);
+  return Number.isFinite(value) && value >= min && value <= max && (!integer || Number.isInteger(value));
+}
+
+const setRowShape = z.object({ done: z.boolean(), load: z.string(), reps: z.string(), unilateral: z.boolean() });
+
+const setRowSchema = setRowShape.superRefine((row, ctx) => {
+  if (!row.done) return;
+  if (!bounded(row.load, 0, 500, false)) ctx.addIssue({ code: "custom", path: ["load"], message: validation.load });
+  if (!bounded(row.reps, 1, 100, true)) ctx.addIssue({ code: "custom", path: ["reps"], message: validation.reps });
+});
+
+const entryShape = z.object({
+  /** The catalog code, or the typed name of an exercise the catalog lacks. */
+  exercise: z.string(),
+  name: z.string(),
+  machineId: z.number().nullable(),
+  /** The routine's target reps, shown as the placeholder of an empty reps field. */
+  targetReps: z.number().nullable(),
+  rows: z.array(setRowShape),
+});
+
+const baseShape = {
+  day: z.string(),
+  gym: z.string(),
+  routine: z.string(),
+  minutes: z.string(),
+  effort: z.string(),
+};
+
+/** The loose shape of the values, with no bounds: what a draft must hold to be read back. */
+export const workoutValuesShape = z.object({ ...baseShape, exercises: z.array(entryShape) });
+
+export const workoutFormSchema = z.object({
+  ...baseShape,
+  minutes: z.string().refine((text) => bounded(text, 1, 600, true), validation.minutes),
+  effort: z.string().refine((text) => bounded(text, 0, 10, true), validation.effort),
+  exercises: z.array(entryShape.extend({ rows: z.array(setRowSchema) })),
+});
+
+export type WorkoutSetRow = z.infer<typeof setRowShape>;
+export type WorkoutExerciseEntry = z.infer<typeof entryShape>;
+export type WorkoutFormValues = z.infer<typeof workoutValuesShape>;
+
+export type RoutineTarget = { sets: number; reps: number };
+
+function emptyRow(): WorkoutSetRow {
+  return { done: false, load: "", reps: "", unilateral: false };
+}
+
+function kgText(kg: number): string {
+  return String(kg).replace(".", ",");
+}
+
+function rowsOf(prefill: PrefillResponse, target: RoutineTarget | null): WorkoutSetRow[] {
+  if (prefill.sets.length === 0) return Array.from({ length: Math.max(target?.sets ?? 1, 1) }, emptyRow);
+  const hinted = prefill.kind === "HINT";
+  return prefill.sets.map((set) => ({
+    done: false,
+    load: hinted || set.addedKg == null ? "" : kgText(set.addedKg),
+    reps: String(set.reps),
+    unilateral: set.unilateral,
+  }));
+}
+
+/**
+ * One row per set of an exercise on a machine. A machine of the plan prefills from its own plan; a null machine is a
+ * new one. A never recorded exercise has no sets, so it gets the routine's target number of empty rows.
+ */
+export function exerciseRows(plan: ExercisePlanResponse, machineId: number | null, target: RoutineTarget | null): WorkoutSetRow[] {
+  const machine = machineId === null ? undefined : plan.machines.find((candidate) => candidate.id === machineId);
+  return rowsOf(machine ? machine.prefill : plan.newMachine, target);
+}
+
+/** An exercise of the catalog listed with its default machine and prefill. */
+export function entryFor(plan: ExercisePlanResponse, target: RoutineTarget | null): WorkoutExerciseEntry {
+  const machineId = plan.defaultMachineId ?? null;
+  return {
+    exercise: plan.code,
+    name: plan.name,
+    machineId,
+    targetReps: target?.reps ?? null,
+    rows: exerciseRows(plan, machineId, target),
+  };
+}
+
+/** The exercises of a routine in order; one the routine repeats is listed each time. */
+export function listFor(routine: RoutineResponse | undefined, register: RegisterResponse): WorkoutExerciseEntry[] {
+  if (!routine) return [];
+  return routine.items.map((item) => {
+    const target = { sets: item.targetSets, reps: item.targetReps };
+    const plan = register.exercises.find((candidate) => candidate.name === item.exercise);
+    if (plan) return entryFor(plan, target);
+    return { exercise: item.exercise, name: item.exercise, machineId: null, targetReps: target.reps, rows: rowsOf({ kind: "NONE", sets: [] }, target) };
+  });
+}
+
+/** Replaces one exercise for this workout only, prefilled from the new exercise's own history. */
+export function swapExercise(entries: WorkoutExerciseEntry[], index: number, plan: ExercisePlanResponse): WorkoutExerciseEntry[] {
+  const old = entries[index];
+  const target = old ? { sets: old.rows.length, reps: old.targetReps ?? 0 } : null;
+  const next = entryFor(plan, target && target.reps > 0 ? target : null);
+  return entries.map((entry, position) => (position === index ? next : entry));
+}
+
+/** Adds any catalog exercise after the listed ones. */
+export function addExercise(entries: WorkoutExerciseEntry[], plan: ExercisePlanResponse): WorkoutExerciseEntry[] {
+  return [...entries, entryFor(plan, null)];
+}
+
+/**
+ * The request body: only the checked rows, each exercise on its machine; consecutive equal rows (same load, reps
+ * and side) become one entry with `sets = n`. An exercise with no checked row is left out.
+ */
+export function toRequest(values: WorkoutFormValues): RecordWorkoutRequest["body"] {
+  const sets: RecordSetRequest[] = [];
+  for (const entry of values.exercises) {
+    let last: RecordSetRequest | null = null;
+    for (const row of entry.rows.filter((candidate) => candidate.done)) {
+      const addedKg = parseKg(row.load);
+      const reps = parseKg(row.reps);
+      if (last && last.addedKg === addedKg && last.reps === reps && last.unilateral === row.unilateral) {
+        last.sets += 1;
+        continue;
+      }
+      last = { exercise: entry.exercise, machineId: entry.machineId, addedKg, sets: 1, reps, unilateral: row.unilateral };
+      sets.push(last);
+    }
+  }
+  return {
+    day: values.day,
+    gym: values.gym,
+    routine: values.routine === "" ? null : values.routine,
+    minutes: parseKg(values.minutes),
+    effort: parseKg(values.effort),
+    sets,
+  };
+}
