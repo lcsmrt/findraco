@@ -144,6 +144,44 @@
         },
         "type" : "object"
       },
+      "CreateGymRequest" : {
+        "properties" : {
+          "name" : {
+            "maxLength" : 60,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "name" ],
+        "type" : "object"
+      },
+      "CreateMachineRequest" : {
+        "properties" : {
+          "baseKg" : {
+            "format" : "double",
+            "maximum" : 500,
+            "minimum" : 0,
+            "type" : "number"
+          },
+          "exercise" : {
+            "maxLength" : 60,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "gym" : {
+            "maxLength" : 60,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "name" : {
+            "maxLength" : 60,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "exercise", "gym", "name" ],
+        "type" : "object"
+      },
       "DayNightResponse" : {
         "properties" : {
           "good" : {
@@ -1476,6 +1514,23 @@
         "required" : [ "companion" ],
         "type" : "object"
       },
+      "UpdateMachineRequest" : {
+        "properties" : {
+          "baseKg" : {
+            "format" : "double",
+            "maximum" : 500,
+            "minimum" : 0,
+            "type" : "number"
+          },
+          "name" : {
+            "maxLength" : 60,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "name" ],
+        "type" : "object"
+      },
       "UpdateProfileRequest" : {
         "properties" : {
           "birthDate" : {
@@ -2294,6 +2349,102 @@
           }
         },
         "summary" : "Reads Treino: gyms, routines, the last sessions with rendimento and the progression",
+        "tags" : [ "Training" ]
+      }
+    },
+    "/api/daruma/training/gyms" : {
+      "post" : {
+        "operationId" : "createGym",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CreateGymRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/GymResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Creates a gym by name, or answers the one that already has it",
+        "tags" : [ "Training" ]
+      }
+    },
+    "/api/daruma/training/machines" : {
+      "post" : {
+        "operationId" : "createMachine",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CreateMachineRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MachineResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Creates a machine of an exercise in a gym, with its base weight",
+        "tags" : [ "Training" ]
+      }
+    },
+    "/api/daruma/training/machines/{id}" : {
+      "patch" : {
+        "operationId" : "updateMachine",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/UpdateMachineRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MachineResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Renames a machine and changes its base weight",
         "tags" : [ "Training" ]
       }
     },

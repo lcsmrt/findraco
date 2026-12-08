@@ -36,6 +36,23 @@ public class TrainingConfigRepository {
         this.machines = machines;
     }
 
+    /** The name a gym is registered under. */
+    public String gymName(long gymId) {
+        return jdbc.sql("SELECT name FROM gyms WHERE id = :id")
+                .param("id", gymId)
+                .query(String.class)
+                .single();
+    }
+
+    /** The gym of that name (ignoring case), when there is one. */
+    public Optional<Long> findGym(long playerId, String name) {
+        return jdbc.sql("SELECT id FROM gyms WHERE player_id = :player AND lower(name) = lower(:name)")
+                .param("player", playerId)
+                .param("name", name)
+                .query(Long.class)
+                .optional();
+    }
+
     /** The gym of that name (ignoring case): its id, kept with the spelling now given. */
     public long gymNamed(long playerId, String name, Instant now) {
         Optional<Long> existing = jdbc.sql(

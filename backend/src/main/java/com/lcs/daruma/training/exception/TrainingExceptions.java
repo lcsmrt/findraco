@@ -48,4 +48,18 @@ public class TrainingExceptions {
                             + (held.isEmpty() ? " não tem máquinas." : " tem: " + String.join(", ", held) + "."));
         }
     }
+
+    /** A machine id that is not the player's (or does not exist): it answers like any record that is not there. */
+    public static class UnknownMachineException extends DarumaException {
+        public UnknownMachineException() {
+            super(DarumaProblemType.NOT_FOUND, HttpStatus.NOT_FOUND, "Máquina não encontrada.");
+        }
+    }
+
+    /** An equivalence that cannot be stored: the machines are not the player's or not of one exercise, or a load is 0. */
+    public static class EquivalenceInvalidException extends DarumaException {
+        public EquivalenceInvalidException(String detail) {
+            super(DarumaProblemType.EQUIVALENCE_INVALID, HttpStatus.UNPROCESSABLE_CONTENT, detail);
+        }
+    }
 }

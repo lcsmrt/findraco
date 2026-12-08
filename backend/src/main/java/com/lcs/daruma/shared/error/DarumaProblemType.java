@@ -24,6 +24,7 @@ public enum DarumaProblemType {
     GYM_NOT_FOUND("gym-not-found"),
     MACHINE_NAME_TAKEN("machine-name-taken"),
     MACHINE_NOT_FOUND("machine-not-found"),
+    EQUIVALENCE_INVALID("equivalence-invalid"),
     BOOK_NOT_FOUND("book-not-found"),
     NO_FOLGA_AVAILABLE("no-folga-available"),
     FOLGA_OUTSIDE_WINDOW("folga-outside-window"),

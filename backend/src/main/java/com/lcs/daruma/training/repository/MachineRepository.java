@@ -96,13 +96,21 @@ public class MachineRepository {
                 .single();
     }
 
-    /** Renames the machine and changes its base weight; the sets already recorded keep their own snapshot. */
-    public void update(long machineId, String name, double baseKg) {
-        jdbc.sql("UPDATE machines SET name = :name, base_kg = :base WHERE id = :id")
-                .param("id", machineId)
-                .param("name", name)
-                .param("base", baseKg)
-                .update();
+    /**
+     * Renames the machine and changes its base weight; the sets already recorded keep their own snapshot. A name the
+     * gym already uses for that exercise (ignoring case) on another machine is refused.
+     */
+    public void update(Machine machine, String name, double baseKg) {
+        try {
+            jdbc.sql("UPDATE machines SET name = :name, base_kg = :base WHERE id = :id")
+                    .param("id", machine.id())
+                    .param("name", name)
+                    .param("base", baseKg)
+                    .update();
+        } catch (DuplicateKeyException taken) {
+            throw new TrainingExceptions.MachineNameTakenException(
+                    name, machine.exercise().displayName());
+        }
     }
 
     /** Every equivalence between machines of the player. */

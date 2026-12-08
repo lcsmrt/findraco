@@ -363,8 +363,8 @@ T27 → T28 → T29 → T30 → T31
 
 **Done when**:
 
-- [ ] C4, C11, C12 tests green; a new gym by an existing name answers that gym
-- [ ] Gate check passes: quick
+- [x] C4, C11, C12 tests green; a new gym by an existing name answers that gym
+- [x] Gate check passes: quick
 
 **Tests**: integration
 **Gate**: quick

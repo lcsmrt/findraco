@@ -110,6 +110,18 @@ public class TrainingConfigService {
                 gym, machines.ofGym(gymId).stream().map(MachineResponse::of).toList());
     }
 
+    /** Creates the gym; one that already has the name (ignoring case) is answered as it is, machines and all. */
+    @DarumaTransactional
+    public GymResponse createGym(PlayerRef ref, String name) {
+        String gym = text("nome", name, NAME_MAX);
+        Instant now = clock.instant();
+        Player player = players.lockForWrite(ref, null, now);
+        long gymId = config.findGym(player.id(), gym).orElseGet(() -> config.gymNamed(player.id(), gym, now));
+        return new GymResponse(
+                config.gymName(gymId),
+                machines.ofGym(gymId).stream().map(MachineResponse::of).toList());
+    }
+
     /** Stores the routine and replaces the one that had the same code. */
     @DarumaTransactional
     public RoutineResponse saveRoutine(PlayerRef ref, String code, String name, List<RoutineEntry> exercises) {
