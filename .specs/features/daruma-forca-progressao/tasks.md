@@ -390,7 +390,7 @@ Proof: run daruma | ✓ RegisterWorkoutPage > a suggested load is only a prefill
 The feature's live state, written as it happens - a compaction gives no warning.
 
 **Settled mid-build:** T1 - a bodyweight lift is told by `Equipment.PESO_CORPORAL` (barra fixa), and its `SourceSet.kg` is the set's total (the station has no base, so it is the added load). Two record/progression fixtures at 60 kg × 12 moved to × 10, because v5's rep cap drops them until T2 makes records the heaviest set. `DarumaAccountIT` (folga seed and export), `DarumaToolScopeIT`, `DarumaMcpServerIT` and the `ver_catalogo` ruler list in `DarumaMcpToolsIT` follow v5 too. T4 - `PrefillPlanner.plan` takes the routines as `Map<String, List<RoutineEntry>>` (code to entries, in the routines' order). T5 - ratios show two decimals through a new `formatRatio` (0,54). The progression chart label reads "Evolução da carga de X". T6 - `PrefillResponse.suggestions` is required in `dtos.ts` (the backend always sends it), so test/story literals gained `suggestions: []`.
-**Dispatched:** B1 (T1-T4, opus) 2026-12-08; B2 (T5-T7, sonnet) 2026-12-08
+**Dispatched:** B1 (T1-T4, opus) 2026-12-08; B2 (T5-T7, sonnet) 2026-12-08; Verifier (sonnet) 2026-12-08
 **Walked:** none
 
 ---
