@@ -70,6 +70,26 @@ describe("WeekPage", () => {
     expect(screen.queryByRole("region", { name: "Sugestões" })).toBeNull();
   });
 
+  it("shows folgas used and earned, never kept, outside the current week", async () => {
+    const week = buildWeek();
+    await renderWeek({
+      ...week,
+      start: "2026-11-23",
+      current: false,
+      suggestions: [],
+      habits: [],
+      summary: week.summary && {
+        ...week.summary,
+        weekStart: "2026-11-23",
+        habits: [{ habit: "sleep", label: "Sono", name: "Sono", done: 5, target: 5, good: false, folgas: null, folgaUsed: 2, folgaEarned: 1 }],
+      },
+    });
+
+    const summary = screen.getByRole("region", { name: "Resumo da semana fechada" });
+    expect(within(summary).getByText("2 folgas usadas · folga ganha")).toBeTruthy();
+    expect(within(summary).queryByText(/guardada/)).toBeNull();
+  });
+
   it("expands and collapses a day's detail", async () => {
     await renderWeek();
     const user = userEvent.setup();

@@ -70,6 +70,18 @@ describe("AppRouter", () => {
     }
   });
 
+  it("gives every signed-in screen at most one primary button", async () => {
+    for (const route of Object.values(PATHS).filter((path) => path !== PATHS.login)) {
+      serveEveryScreen();
+      const { container, unmount } = renderWithProviders(<AppRouter />, { auth: signedIn, route });
+      await screen.findByRole("heading", { level: 1 });
+
+      const primaries = Array.from(container.querySelectorAll("button, a")).filter((el) => el.classList.contains("bg-action"));
+      expect(primaries.length, route).toBeLessThanOrEqual(1);
+      unmount();
+    }
+  });
+
   it("links secondary screens back to their parent", async () => {
     const backs = [
       [PATHS.night, "Voltar para Início", PATHS.home],

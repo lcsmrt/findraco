@@ -14,6 +14,13 @@ async function renderHome(overrides: Parameters<typeof buildHome>[0] = {}, recor
   return view;
 }
 
+/** The icon is decoration, so it is found by the rects its shape draws; the check's tick is at 6,2. */
+function iconRects(row: HTMLElement): string {
+  return Array.from(row.querySelectorAll("svg rect"))
+    .map((rect) => rect.getAttribute("x") + "," + rect.getAttribute("y"))
+    .join(" ");
+}
+
 function bar(name: string) {
   return screen.getByRole("progressbar", { name });
 }
@@ -148,7 +155,9 @@ describe("HomePage", () => {
     await renderHome();
 
     const today = screen.getByRole("region", { name: "Hoje" });
-    expect(within(today).getByRole("link", { name: "Noite de 06/12 · 3/3 · boa" }).getAttribute("href")).toBe("/noite");
+    const night = within(today).getByRole("link", { name: "Noite de 06/12 · 3/3 · boa" });
+    expect(night.getAttribute("href")).toBe("/noite");
+    expect(iconRects(night)).toContain("6,2");
     expect(within(today).getByRole("link", { name: "Corrigir" }).getAttribute("href")).toBe("/noite");
   });
 
@@ -178,7 +187,9 @@ describe("HomePage", () => {
     });
 
     const today = screen.getByRole("region", { name: "Hoje" });
-    expect(within(today).getByRole("link", { name: "Check-in feito" }).getAttribute("href")).toBe("/checkin");
+    const done = within(today).getByRole("link", { name: "Check-in feito" });
+    expect(done.getAttribute("href")).toBe("/checkin");
+    expect(iconRects(done)).toContain("6,2");
     expect(within(today).getByRole("link", { name: "Corrigir" }).getAttribute("href")).toBe("/checkin");
     expect(within(today).queryByRole("link", { name: /Fazer o check-in/ })).toBeNull();
   });

@@ -857,12 +857,14 @@ Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -Dit
 
 **C55** - Outside the current week every habit answers `folgas: null` with `folgaUsed`/`folgaEarned`; the current week answers the balance (UIR-06, AC 5)
 Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -Dit.test='WeekIT#otherWeeksCarryNoFolgaBalance' -Dsurefire.skip=true
+Proof: run daruma | ✓ WeekPage > shows folgas used and earned, never kept, outside the current week
 
 **C56** - Friday's night woken Saturday 06:25 answers `wokeAt` 06:25 and `wakeTarget` 08:00 (Saturday's), drift −95 (UIR-06, AC 6)
 Proof: cd backend && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -Dit.test='WeekIT#dayNightCarriesTheWakeTimeAndTargetOfTheWakeDay' -Dsurefire.skip=true
 
 **C57** - `weekGrid` marks ✓, ✗, the routine letter, "–" and "F" as U9 decides, and the wake line reads "acordou 06:25 · alvo 08:00 · 1 h 35 antes" (UIR-06, AC 7)
 Proof: run daruma | ✓ weekGrid > marks each column as decided
+Proof: run daruma | ✓ weekGrid > writes the wake line against the target of the day the player woke
 
 **C58** - Tapping a day expands its detail (`aria-expanded` true) and a second tap collapses it (UIR-06, AC 8)
 Proof: run daruma | ✓ WeekPage > expands and collapses a day's detail
@@ -938,6 +940,7 @@ Proof: run daruma | ✓ AccountPage > puts each section in a panel with delete i
 
 **C80** - Perfil's four section buttons are outline; no screen has more than one primary (UIR-10, AC 5)
 Proof: run daruma | ✓ ProfilePage > uses outline buttons for its four sections
+Proof: run daruma | ✓ AppRouter > gives every signed-in screen at most one primary button
 
 **C81** - The chosen companion is `aria-pressed` with the accent pressed style, never `bg-action` (UIR-10, AC 6)
 Proof: run daruma | ✓ SheetPage > marks the chosen companion pressed in accent
