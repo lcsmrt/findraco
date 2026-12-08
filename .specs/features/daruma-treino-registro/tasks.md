@@ -183,8 +183,8 @@ T27 → T28 → T29 → T30 → T31
 
 **Done when**:
 
-- [ ] C7, C8, C9, C14, C19 tests green
-- [ ] Gate check passes: quick
+- [x] C7, C8, C9, C14, C19 tests green
+- [x] Gate check passes: quick
 
 **Tests**: integration
 **Gate**: quick

@@ -94,7 +94,7 @@ class TrainingReadIT extends AbstractDarumaIT {
                 .containsExactly("Bulk", "Smart");
         assertThat(training.path("gyms")
                         .path(1)
-                        .path("equipment")
+                        .path("machines")
                         .path(0)
                         .path("baseKg")
                         .asDouble())

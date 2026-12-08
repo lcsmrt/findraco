@@ -12,9 +12,11 @@ import com.lcs.daruma.shared.error.InvalidValueException;
 import com.lcs.daruma.shared.security.PlayerRef;
 import com.lcs.daruma.training.exception.TrainingExceptions;
 import com.lcs.daruma.training.model.Exercise;
+import com.lcs.daruma.training.model.Machine;
 import com.lcs.daruma.training.model.RecordWorkoutCommand;
 import com.lcs.daruma.training.model.StoredWorkout;
 import com.lcs.daruma.training.model.WorkoutSetEntry;
+import com.lcs.daruma.training.repository.MachineRepository;
 import com.lcs.daruma.training.repository.WorkoutRepository;
 import com.lcs.daruma.training.repository.WorkoutRepository.Gym;
 import com.lcs.daruma.training.response.WorkoutRecordedResponse;
@@ -22,15 +24,15 @@ import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
 
 /**
- * Records a workout: the gym and the exercises must exist, each set entry snapshots the gym's base weight for its
- * exercise (0 when the gym holds none), so a later change of the gym never rewrites a past session. Recording with a
+ * Records a workout: the gym and the exercises must exist, each set lands on a machine of the gym and snapshots that
+ * machine's base weight, so a later change of the machine never rewrites a past session. Recording with a
  * known session key makes the new version the effective one and keeps the old rows.
  */
 @Service
@@ -38,13 +40,18 @@ public class WorkoutService {
 
     private static final int KEY_MAX = 64;
 
+    /** The stored shape that carries the machine and the unilateral mark (the first one had neither). */
+    static final int WORKOUT_SCHEMA_VERSION = 2;
+
     private final PlayerService players;
     private final WorkoutRepository workouts;
+    private final MachineRepository machines;
     private final Clock clock;
 
-    public WorkoutService(PlayerService players, WorkoutRepository workouts, Clock clock) {
+    public WorkoutService(PlayerService players, WorkoutRepository workouts, MachineRepository machines, Clock clock) {
         this.players = players;
         this.workouts = workouts;
+        this.machines = machines;
         this.clock = clock;
     }
 
@@ -79,19 +86,29 @@ public class WorkoutService {
         String sessionKey = command.sessionKey() != null
                 ? command.sessionKey()
                 : UUID.randomUUID().toString();
-        Map<Exercise, Double> bases = workouts.baseWeights(gym.id());
         List<SetInput> sets = new ArrayList<>();
         for (int i = 0; i < exercises.size(); i++) {
             WorkoutSetEntry entry = command.sets().get(i);
+            Machine machine = machineOf(player.id(), gym, exercises.get(i), entry, now);
             sets.add(new SetInput(
                     exercises.get(i),
-                    bases.getOrDefault(exercises.get(i), 0.0),
+                    machine.baseKg(),
                     entry.addedKg(),
                     entry.sets(),
-                    entry.reps()));
+                    entry.reps(),
+                    machine.id(),
+                    machine.name(),
+                    entry.unilateral()));
         }
         long sessionId = workouts.insertSession(
-                FactStamp.of(player.id(), sessionKey, now, player.zone(), command.source(), command.idempotencyKey()),
+                FactStamp.of(
+                        player.id(),
+                        sessionKey,
+                        now,
+                        player.zone(),
+                        command.source(),
+                        command.idempotencyKey(),
+                        WORKOUT_SCHEMA_VERSION),
                 day,
                 gym.id(),
                 command.routineCode() == null ? null : command.routineCode().strip(),
@@ -103,6 +120,50 @@ public class WorkoutService {
         return WorkoutRecordedResponse.of(new StoredWorkout(
                 new WorkoutInput(sessionKey, day, gym.name(), command.minutes(), command.effort(), sets),
                 command.routineCode() == null ? null : command.routineCode().strip()));
+    }
+
+    /**
+     * The machine a set lands on: the one told by id or by name (it must be the gym's, for that exercise), else the
+     * only one, else the one last used in the gym (the lowest id when none was), else a new one named after the
+     * exercise with base weight 0.
+     */
+    private Machine machineOf(long playerId, Gym gym, Exercise exercise, WorkoutSetEntry entry, Instant now) {
+        List<Machine> held = machines.ofGym(gym.id()).stream()
+                .filter(machine -> machine.exercise() == exercise)
+                .toList();
+        if (entry.machineId() != null) {
+            return held.stream()
+                    .filter(machine -> machine.id() == entry.machineId())
+                    .findFirst()
+                    .orElseThrow(() -> notFound(gym, exercise, String.valueOf(entry.machineId()), held));
+        }
+        if (entry.machine() != null) {
+            String wanted = entry.machine().strip();
+            return held.stream()
+                    .filter(machine -> machine.name().equalsIgnoreCase(wanted))
+                    .findFirst()
+                    .orElseThrow(() -> notFound(gym, exercise, wanted, held));
+        }
+        if (held.isEmpty()) {
+            return machines.create(gym.id(), exercise, exercise.displayName(), 0, now);
+        }
+        if (held.size() == 1) {
+            return held.getFirst();
+        }
+        Optional<Long> lastUsed = workouts.lastUsedMachine(playerId, gym.id(), exercise);
+        return held.stream()
+                .filter(machine -> lastUsed.isPresent() && machine.id() == lastUsed.get())
+                .findFirst()
+                .orElse(held.stream().min(Comparator.comparingLong(Machine::id)).orElseThrow());
+    }
+
+    private static TrainingExceptions.MachineNotFoundException notFound(
+            Gym gym, Exercise exercise, String wanted, List<Machine> held) {
+        return new TrainingExceptions.MachineNotFoundException(
+                gym.name(),
+                exercise.displayName(),
+                wanted,
+                held.stream().map(Machine::name).toList());
     }
 
     /** The effective session of each key, oldest first: what the engine reads. */

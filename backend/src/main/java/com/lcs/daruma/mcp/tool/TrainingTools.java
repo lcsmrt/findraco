@@ -181,10 +181,13 @@ public class TrainingTools implements DarumaToolSet {
                                             DarumaToolArguments.objects(arguments, "series").stream()
                                                     .map(item -> new WorkoutSetEntry(
                                                             DarumaToolArguments.requiredString(item, "exercicio"),
+                                                            null,
+                                                            null,
                                                             DarumaToolArguments.requiredDecimal(item, "carga_kg"),
                                                             DarumaToolArguments.requiredInteger(item, "series", 1, 20),
                                                             DarumaToolArguments.requiredInteger(
-                                                                    item, "repeticoes", 1, 100)))
+                                                                    item, "repeticoes", 1, 100),
+                                                            false))
                                                     .toList(),
                                             DarumaToolArguments.key(arguments),
                                             null,

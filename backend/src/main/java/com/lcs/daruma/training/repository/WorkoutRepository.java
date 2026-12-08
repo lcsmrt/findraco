@@ -9,7 +9,6 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.time.LocalDate;
 import java.util.ArrayList;
-import java.util.EnumMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -29,9 +28,13 @@ public class WorkoutRepository {
     public record Gym(long id, String name) {}
 
     private static final String SELECT = "SELECT e.id, e.entry_key, e.day, g.name AS gym, e.routine_code, e.minutes, "
-            + "e.effort, w.exercise, w.base_kg, w.added_kg, w.sets, w.reps FROM ";
+            + "e.effort, e.schema_version, w.exercise, w.base_kg, w.added_kg, w.sets, w.reps, w.machine_id, "
+            + "m.name AS machine, w.unilateral FROM ";
     private static final String JOINS = " JOIN gyms g ON g.id = e.gym_id LEFT JOIN workout_sets w "
-            + "ON w.session_id = e.id ORDER BY e.day, e.id, w.position";
+            + "ON w.session_id = e.id LEFT JOIN machines m ON m.id = w.machine_id ORDER BY e.day, e.id, w.position";
+
+    /** The first stored shape of a session: it had no unilateral mark, so its sets read bilateral. */
+    private static final int BILATERAL_ONLY_SCHEMA = 1;
 
     private final JdbcClient jdbc;
 
@@ -47,17 +50,21 @@ public class WorkoutRepository {
                 .optional();
     }
 
-    /** The base weight of each exercise the gym holds equipment for. */
-    public Map<Exercise, Double> baseWeights(long gymId) {
-        Map<Exercise, Double> weights = new EnumMap<>(Exercise.class);
-        jdbc.sql("SELECT exercise, base_kg FROM gym_equipment WHERE gym_id = :gym")
+    /** The machine the player last used for the exercise in the gym, by effective sessions; empty when none. */
+    public Optional<Long> lastUsedMachine(long playerId, long gymId, Exercise exercise) {
+        return jdbc.sql("WITH e AS (SELECT DISTINCT ON (s.entry_key) s.* FROM workout_sessions s "
+                        + "WHERE s.player_id = :player AND NOT EXISTS (SELECT 1 FROM record_removals r "
+                        + "WHERE r.player_id = s.player_id AND r.kind = 'workout' AND r.entry_key = s.entry_key "
+                        + "AND r.recorded_at > s.recorded_at) "
+                        + "ORDER BY s.entry_key, s.recorded_at DESC, s.id DESC) "
+                        + "SELECT w.machine_id FROM e JOIN workout_sets w ON w.session_id = e.id "
+                        + "WHERE e.gym_id = :gym AND w.exercise = :exercise AND w.machine_id IS NOT NULL "
+                        + "ORDER BY e.day DESC, e.id DESC, w.position DESC LIMIT 1")
+                .param("player", playerId)
                 .param("gym", gymId)
-                .query((rs, row) -> {
-                    weights.put(Exercise.valueOf(rs.getString("exercise")), rs.getDouble("base_kg"));
-                    return null;
-                })
-                .list();
-        return weights;
+                .param("exercise", exercise.name())
+                .query(Long.class)
+                .optional();
     }
 
     public long insertSession(
@@ -77,15 +84,18 @@ public class WorkoutRepository {
     }
 
     public void insertSet(long sessionId, int position, SetInput set) {
-        jdbc.sql("INSERT INTO workout_sets (session_id, position, exercise, base_kg, added_kg, sets, reps) "
-                        + "VALUES (:session, :position, :exercise, :base, :added, :sets, :reps)")
+        jdbc.sql("INSERT INTO workout_sets (session_id, position, exercise, machine_id, base_kg, added_kg, sets, "
+                        + "reps, unilateral) VALUES (:session, :position, :exercise, :machine, :base, :added, "
+                        + ":sets, :reps, :unilateral)")
                 .param("session", sessionId)
                 .param("position", position)
                 .param("exercise", set.exercise().name())
+                .param("machine", set.machineId())
                 .param("base", set.baseKg())
                 .param("added", set.addedKg())
                 .param("sets", set.sets())
                 .param("reps", set.reps())
+                .param("unilateral", set.unilateral())
                 .update();
     }
 
@@ -133,7 +143,12 @@ public class WorkoutRepository {
                         rs.getDouble("base_kg"),
                         rs.getDouble("added_kg"),
                         rs.getInt("sets"),
-                        rs.getInt("reps"));
+                        rs.getInt("reps"),
+                        rs.getLong("machine_id"),
+                        rs.getString("machine") == null
+                                ? Exercise.valueOf(exercise).displayName()
+                                : rs.getString("machine"),
+                        rs.getInt("schema_version") > BILATERAL_ONLY_SCHEMA && rs.getBoolean("unilateral"));
         return new Row(
                 rs.getLong("id"),
                 rs.getString("entry_key"),

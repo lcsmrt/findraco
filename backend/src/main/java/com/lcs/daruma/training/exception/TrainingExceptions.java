@@ -2,6 +2,7 @@ package com.lcs.daruma.training.exception;
 
 import com.lcs.daruma.shared.error.DarumaException;
 import com.lcs.daruma.shared.error.DarumaProblemType;
+import java.util.List;
 import org.springframework.http.HttpStatus;
 
 /** The refusals of the training configuration and of recording a workout; the details are the spec's texts. */
@@ -34,6 +35,17 @@ public class TrainingExceptions {
                     DarumaProblemType.MACHINE_NAME_TAKEN,
                     HttpStatus.CONFLICT,
                     "Já existe a máquina " + name + " para " + exercise + " nesta academia.");
+        }
+    }
+
+    /** A machine the gym does not hold for that exercise; the detail names the ones it does. */
+    public static class MachineNotFoundException extends DarumaException {
+        public MachineNotFoundException(String gym, String exercise, String wanted, List<String> held) {
+            super(
+                    DarumaProblemType.MACHINE_NOT_FOUND,
+                    HttpStatus.UNPROCESSABLE_CONTENT,
+                    "Máquina não encontrada: " + wanted + ". Em " + gym + ", " + exercise
+                            + (held.isEmpty() ? " não tem máquinas." : " tem: " + String.join(", ", held) + "."));
         }
     }
 }

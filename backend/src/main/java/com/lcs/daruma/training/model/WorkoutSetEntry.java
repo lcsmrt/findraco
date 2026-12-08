@@ -1,4 +1,17 @@
 package com.lcs.daruma.training.model;
 
-/** One set entry as told: the exercise (catalog code or Portuguese name), the load added to the base and the sets x reps. */
-public record WorkoutSetEntry(String exercise, double addedKg, int sets, int reps) {}
+import org.jspecify.annotations.Nullable;
+
+/**
+ * One set entry as told: the exercise (catalog code or Portuguese name), the machine by id or by name (neither: the
+ * gym's own choice), the load added to the base, the sets x reps and whether they were done one side at a time (load
+ * and reps per side).
+ */
+public record WorkoutSetEntry(
+        String exercise,
+        @Nullable Long machineId,
+        @Nullable String machine,
+        double addedKg,
+        int sets,
+        int reps,
+        boolean unilateral) {}

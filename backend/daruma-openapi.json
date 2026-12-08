@@ -1427,6 +1427,9 @@
           "exercise" : {
             "type" : "string"
           },
+          "machine" : {
+            "type" : "string"
+          },
           "reps" : {
             "format" : "int32",
             "type" : "integer"
@@ -1438,6 +1441,9 @@
           "totalKg" : {
             "format" : "double",
             "type" : "number"
+          },
+          "unilateral" : {
+            "type" : "boolean"
           }
         },
         "type" : "object"
