@@ -121,6 +121,63 @@ class TrainingRegisterIT extends AbstractDarumaIT {
     }
 
     @Test
+    void ownPrefillCarriesTheRoutinesNextLoadSuggestion() throws Exception {
+        String player = PLAYER + "-next";
+        call(
+                player,
+                "cadastrar_academia",
+                Map.of(
+                        "nome",
+                        "Bulk",
+                        "equipamentos",
+                        List.of(Map.of("exercicio", "Puxada frontal", "maquina", "Puxada", "peso_base_kg", 0))));
+        call(
+                player,
+                "definir_rotina",
+                Map.of(
+                        "codigo",
+                        "A",
+                        "nome",
+                        "Costas",
+                        "exercicios",
+                        List.of(Map.of("exercicio", "Puxada frontal", "series", 3, "repeticoes", 10))));
+        call(
+                player,
+                "registrar_treino",
+                Map.of(
+                        "academia",
+                        "Bulk",
+                        "minutos",
+                        50,
+                        "esforco",
+                        7,
+                        "dia",
+                        gameToday().minusDays(3).toString(),
+                        "series",
+                        List.of(Map.of("exercicio", "Puxada frontal", "carga_kg", 30, "series", 3, "repeticoes", 10))));
+
+        JsonNode prefill = exercise(register(player, ""), "PUXADA_FRONTAL")
+                .path("machines")
+                .path(0)
+                .path("prefill");
+
+        assertThat(prefill.path("kind").asString()).isEqualTo("OWN");
+        assertThat(prefill.path("sets")
+                        .valueStream()
+                        .map(row -> row.path("addedKg").asDouble()))
+                .containsExactly(30.0, 30.0, 30.0);
+        JsonNode suggestion = prefill.path("suggestions").path(0);
+        assertThat(prefill.path("suggestions")).hasSize(1);
+        assertThat(suggestion.path("routine").asString()).isEqualTo("A");
+        assertThat(suggestion
+                        .path("sets")
+                        .valueStream()
+                        .map(row -> row.path("addedKg").asDouble()))
+                .containsExactly(32.5, 32.5, 32.5);
+        assertThat(suggestion.path("line").asString()).isEqualTo("Bateu 3×10 com 30 kg: sobe para 32,5 kg");
+    }
+
+    @Test
     void aGymNameOverTheLimitAnswersValidationFailed() throws Exception {
         mockMvc.perform(get(TrainingRoutes.REGISTER + "?gym=" + "g".repeat(61)).with(asPlayer(PLAYER)))
                 .andExpect(problem(HttpStatus.UNPROCESSABLE_CONTENT, "validation-failed"));

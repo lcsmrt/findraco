@@ -2,14 +2,20 @@ package com.lcs.daruma.training.model;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.lcs.daruma.character.model.Rules;
 import com.lcs.daruma.character.model.SetInput;
 import com.lcs.daruma.character.model.WorkoutInput;
 import com.lcs.daruma.training.model.PrefillPlanner.ExercisePlan;
 import com.lcs.daruma.training.model.PrefillPlanner.Kind;
 import com.lcs.daruma.training.model.PrefillPlanner.Prefill;
 import com.lcs.daruma.training.model.PrefillPlanner.PrefillSet;
+import com.lcs.daruma.training.model.PrefillPlanner.RoutineSuggestion;
 import java.time.LocalDate;
+import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 import org.junit.jupiter.api.Test;
 
 class PrefillPlannerTest {
@@ -34,6 +40,11 @@ class PrefillPlannerTest {
         return new WorkoutInput("w-" + day + at.id(), LocalDate.parse(day), at.gym(), 60, 7, List.of(sets));
     }
 
+    private static List<ExercisePlan> plan(
+            long gymId, List<Machine> machines, List<WorkoutInput> history, List<Equivalence> equivalences) {
+        return PrefillPlanner.plan(gymId, machines, history, equivalences, Map.of(), Optional.empty(), Rules.CURRENT);
+    }
+
     private static ExercisePlan planOf(List<ExercisePlan> plans, Exercise exercise) {
         return plans.stream().filter(p -> p.exercise() == exercise).findFirst().orElseThrow();
     }
@@ -54,8 +65,7 @@ class PrefillPlannerTest {
                 session("2026-11-08", flexora, set(flexora, 42.5, 2, 10, false), set(flexora, 20, 1, 8, true)));
 
         Prefill prefill = prefillOf(
-                planOf(PrefillPlanner.plan(BERNAL, List.of(flexora), history, List.of()), Exercise.CADEIRA_FLEXORA),
-                flexora);
+                planOf(plan(BERNAL, List.of(flexora), history, List.of()), Exercise.CADEIRA_FLEXORA), flexora);
 
         assertThat(prefill.kind()).isEqualTo(Kind.OWN);
         assertThat(prefill.sets())
@@ -75,9 +85,8 @@ class PrefillPlannerTest {
                 session("2026-11-09", mesa, set(mesa, 30, 3, 10, false)),
                 session("2026-11-10", elsewhere, set(elsewhere, 35, 3, 10, false)));
 
-        ExercisePlan plan = planOf(
-                PrefillPlanner.plan(BERNAL, List.of(cadeira, mesa, elsewhere), history, List.of()),
-                Exercise.CADEIRA_FLEXORA);
+        ExercisePlan plan =
+                planOf(plan(BERNAL, List.of(cadeira, mesa, elsewhere), history, List.of()), Exercise.CADEIRA_FLEXORA);
 
         assertThat(plan.machines()).extracting(m -> m.machine().id()).containsExactly(10L, 11L);
         assertThat(plan.defaultMachineId()).isEqualTo(11L);
@@ -94,10 +103,7 @@ class PrefillPlannerTest {
         List<Equivalence> equivalences = List.of(new Equivalence(30, 20, 10, 31, 15, 10));
 
         Prefill prefill = prefillOf(
-                planOf(
-                        PrefillPlanner.plan(BULK, List.of(bernal, bulk), history, equivalences),
-                        Exercise.CADEIRA_EXTENSORA),
-                bulk);
+                planOf(plan(BULK, List.of(bernal, bulk), history, equivalences), Exercise.CADEIRA_EXTENSORA), bulk);
 
         assertThat(prefill.kind()).isEqualTo(Kind.CHAIN);
         assertThat(prefill.sets())
@@ -118,9 +124,8 @@ class PrefillPlannerTest {
                 session("2026-11-01", bernal, set(bernal, 10, 3, 12, false)),
                 session("2026-11-08", bernal, set(bernal, 14, 2, 10, false)));
 
-        Prefill prefill = prefillOf(
-                planOf(PrefillPlanner.plan(BULK, List.of(bernal, bulk), history, List.of()), Exercise.ROSCA_MARTELO),
-                bulk);
+        Prefill prefill =
+                prefillOf(planOf(plan(BULK, List.of(bernal, bulk), history, List.of()), Exercise.ROSCA_MARTELO), bulk);
 
         assertThat(prefill.kind()).isEqualTo(Kind.CARRY);
         assertThat(prefill.sets()).containsExactly(new PrefillSet(14.0, 10, false), new PrefillSet(14.0, 10, false));
@@ -132,7 +137,7 @@ class PrefillPlannerTest {
         Machine bulk = machine(51, BULK, Exercise.CADEIRA_FLEXORA, "Flexora");
         List<WorkoutInput> history = List.of(session("2026-11-08", bernal, set(bernal, 40, 3, 10, false)));
 
-        List<ExercisePlan> plans = PrefillPlanner.plan(BULK, List.of(bernal, bulk), history, List.of());
+        List<ExercisePlan> plans = plan(BULK, List.of(bernal, bulk), history, List.of());
         ExercisePlan plan = planOf(plans, Exercise.CADEIRA_FLEXORA);
         Prefill prefill = prefillOf(plan, bulk);
 
@@ -143,5 +148,84 @@ class PrefillPlannerTest {
         assertThat(prefill.hint()).isEqualTo("Última vez: 40 kg em Cadeira flexora (Bernal Espaço Fitness)");
         assertThat(plan.newMachine().kind()).isEqualTo(Kind.HINT);
         assertThat(planOf(plans, Exercise.LEG_PRESS).newMachine().kind()).isEqualTo(Kind.NONE);
+    }
+
+    private static Map<String, List<RoutineEntry>> routines() {
+        Map<String, List<RoutineEntry>> routines = new LinkedHashMap<>();
+        routines.put(
+                "A",
+                List.of(
+                        new RoutineEntry("Puxada frontal", 3, 10),
+                        new RoutineEntry("Cadeira flexora", 3, 10),
+                        new RoutineEntry("Cadeira extensora", 3, 10)));
+        routines.put("B", List.of(new RoutineEntry("PUXADA_FRONTAL", 3, 12), new RoutineEntry("Leg press", 3, 10)));
+        routines.put(
+                "C", List.of(new RoutineEntry("Remada baixa", 3, 10), new RoutineEntry("Exercício inventado", 3, 8)));
+        return routines;
+    }
+
+    @Test
+    void suggestionsOnlyForRoutinesThatListTheExercise() {
+        Machine puxada = machine(60, BERNAL, Exercise.PUXADA_FRONTAL, "Puxada frontal");
+        List<WorkoutInput> history = List.of(session("2026-11-08", puxada, set(puxada, 30, 3, 10, false)));
+
+        Prefill prefill = prefillOf(
+                planOf(
+                        PrefillPlanner.plan(
+                                BERNAL,
+                                List.of(puxada),
+                                history,
+                                List.of(),
+                                routines(),
+                                Optional.empty(),
+                                Rules.CURRENT),
+                        Exercise.PUXADA_FRONTAL),
+                puxada);
+
+        // The prefill's own rows stay the last session; each routine that lists it proposes from its own target.
+        assertThat(prefill.sets()).containsExactlyElementsOf(Collections.nCopies(3, new PrefillSet(30.0, 10, false)));
+        assertThat(prefill.suggestions())
+                .containsExactly(
+                        new RoutineSuggestion(
+                                "A",
+                                Collections.nCopies(3, new PrefillSet(32.5, 10, false)),
+                                "Bateu 3×10 com 30 kg: sobe para 32,5 kg"),
+                        new RoutineSuggestion(
+                                "B",
+                                Collections.nCopies(3, new PrefillSet(30.0, 10, false)),
+                                "Mantém 30 kg e busca 12 repetições"));
+    }
+
+    @Test
+    void chainHintAndNonePrefillsCarryNoSuggestion() {
+        Machine extensoraBernal = machine(70, BERNAL, Exercise.CADEIRA_EXTENSORA, "Cadeira extensora", 5);
+        Machine extensoraBulk = machine(71, BULK, Exercise.CADEIRA_EXTENSORA, "Cadeira extensora", 4);
+        Machine flexoraBernal = machine(72, BERNAL, Exercise.CADEIRA_FLEXORA, "Cadeira flexora");
+        Machine flexoraBulk = machine(73, BULK, Exercise.CADEIRA_FLEXORA, "Flexora");
+        Machine legPress = machine(74, BULK, Exercise.LEG_PRESS, "Leg press");
+        List<WorkoutInput> history = List.of(
+                session("2026-11-08", extensoraBernal, set(extensoraBernal, 15, 3, 10, false)),
+                session("2026-11-08", flexoraBernal, set(flexoraBernal, 40, 3, 10, false)));
+        List<Equivalence> equivalences = List.of(new Equivalence(70, 20, 10, 71, 15, 10));
+
+        List<ExercisePlan> plans = PrefillPlanner.plan(
+                BULK,
+                List.of(extensoraBernal, extensoraBulk, flexoraBernal, flexoraBulk, legPress),
+                history,
+                equivalences,
+                routines(),
+                Optional.empty(),
+                Rules.CURRENT);
+
+        Prefill chain = prefillOf(planOf(plans, Exercise.CADEIRA_EXTENSORA), extensoraBulk);
+        Prefill hint = prefillOf(planOf(plans, Exercise.CADEIRA_FLEXORA), flexoraBulk);
+        Prefill none = prefillOf(planOf(plans, Exercise.LEG_PRESS), legPress);
+        assertThat(chain.kind()).isEqualTo(Kind.CHAIN);
+        assertThat(hint.kind()).isEqualTo(Kind.HINT);
+        assertThat(none.kind()).isEqualTo(Kind.NONE);
+        assertThat(List.of(chain, hint, none))
+                .allSatisfy(p -> assertThat(p.suggestions()).isEmpty());
+        assertThat(planOf(plans, Exercise.CADEIRA_FLEXORA).newMachine().suggestions())
+                .isEmpty();
     }
 }

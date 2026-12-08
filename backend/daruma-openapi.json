@@ -709,6 +709,12 @@
               "$ref" : "#/components/schemas/PrefillSetResponse"
             },
             "type" : "array"
+          },
+          "suggestions" : {
+            "items" : {
+              "$ref" : "#/components/schemas/SuggestionResponse"
+            },
+            "type" : "array"
           }
         },
         "type" : "object"
@@ -1370,6 +1376,23 @@
           },
           "text" : {
             "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "SuggestionResponse" : {
+        "properties" : {
+          "line" : {
+            "type" : "string"
+          },
+          "routine" : {
+            "type" : "string"
+          },
+          "sets" : {
+            "items" : {
+              "$ref" : "#/components/schemas/PrefillSetResponse"
+            },
+            "type" : "array"
           }
         },
         "type" : "object"
