@@ -285,8 +285,8 @@ T20 → T21 → T22
 
 **Done when**:
 
-- [ ] ITs for each Check below assigned to T8
-- [ ] OpenAPI snapshot regenerated
+- [x] ITs for each Check below assigned to T8
+- [x] OpenAPI snapshot regenerated
 
 **Tests**: integration
 **Gate**: quick
