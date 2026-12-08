@@ -13,7 +13,7 @@ type AgendaPanelProps = {
 };
 
 const COLUMNS = ["night", "checkin", "training", "reading"] as const;
-const ROW_GRID = "grid grid-cols-[4.5rem_repeat(4,1fr)_1.5rem] items-center gap-2";
+const ROW_GRID = "grid grid-cols-[4rem_repeat(4,minmax(0,1fr))_1.5rem] items-center gap-2";
 
 function DayRow({ row }: { row: GridRow }) {
   const [open, setOpen] = useState(false);
@@ -56,7 +56,7 @@ export function AgendaPanel({ days, gameDay }: AgendaPanelProps) {
       <div aria-hidden className={`${ROW_GRID} text-ink-muted`}>
         <span />
         {COLUMNS.map((column) => (
-          <Text key={column} variant="caption" className="text-center">
+          <Text key={column} variant="caption" className="whitespace-nowrap text-center">
             {copy.week.columns[column]}
           </Text>
         ))}

@@ -30,6 +30,9 @@ describe("WeekPage", () => {
     expect(monday.textContent).toBe("seg 30Noite ✓Check-in ✓Treino ✓Leitura –");
     expect(within(agenda).getByRole("button", { name: /qua 02/ }).textContent).toBe("qua 02Noite FCheck-in –Treino BLeitura ✓");
     expect(within(agenda).getAllByRole("button")).toHaveLength(7);
+    const header = within(agenda).getAllByText("Check-in", { ignore: ".sr-only" })[0];
+    expect(header?.className).toContain("whitespace-nowrap");
+    expect(within(monday).getByText("Check-in", { selector: ".sr-only" })).toBeTruthy();
 
     const habits = screen.getByRole("region", { name: "Hábitos da semana" });
     expect(within(habits).getByRole("progressbar", { name: "Sono" }).getAttribute("value")).toBe("1");
@@ -40,7 +43,7 @@ describe("WeekPage", () => {
     expect(within(screen.getByRole("region", { name: "Sugestões" })).getByText(/rotina B/)).toBeTruthy();
 
     const summary = screen.getByRole("region", { name: "Semana passada (23/11)" });
-    expect(within(summary).getByText("Semana de 23/11")).toBeTruthy();
+    expect(within(summary).queryByText(/Semana de/)).toBeNull();
     expect(within(summary).getByText("Saúde +5 → 93/100")).toBeTruthy();
     expect(within(summary).getByText("Sono: 4 semanas boas seguidas")).toBeTruthy();
     expect(screen.queryByText("Segunda começa uma semana nova.")).toBeNull();
