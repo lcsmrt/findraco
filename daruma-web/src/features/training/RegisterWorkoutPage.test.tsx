@@ -318,7 +318,7 @@ describe("RegisterWorkoutPage", () => {
     const training = buildTraining();
     server.use(trainingHandlers.get({ ...training, sessions: [{ ...training.sessions[0], sessionKey: "s-3", day: "2026-12-08", minutes: 60 }, ...training.sessions] }));
     const requests = recordRequests();
-    const { user } = await renderRegister();
+    const { user, queryClient } = await renderRegister();
 
     await user.click(screen.getAllByRole("button", { name: "Feita" })[0]);
     await user.type(screen.getByLabelText("Minutos"), "60");
@@ -337,6 +337,8 @@ describe("RegisterWorkoutPage", () => {
     });
     const sessions = await screen.findByRole("region", { name: "Sessões recentes" });
     expect(sessions.querySelector("h3")?.textContent).toBe("08/12 · Smart Fit · rotina A");
+    // Saving invalidates Treino; its refetch must land before the handlers reset.
+    await waitFor(() => expect(queryClient.isFetching()).toBe(0));
   });
 
   it("marks each out-of-bounds field and sends nothing", async () => {
