@@ -158,8 +158,8 @@ T5 → T6 → T7
 
 **Done when**:
 
-- [ ] C8-C13 tests green
-- [ ] Gate check passes: build (phase end, full `./mvnw -B verify`)
+- [x] C8-C13 tests green
+- [x] Gate check passes: build (phase end, full `./mvnw -B verify`)
 
 **Tests**: unit
 **Gate**: build

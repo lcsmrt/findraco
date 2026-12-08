@@ -121,11 +121,9 @@ class TrainingReadIT extends AbstractDarumaIT {
                 .containsExactlyInAnyOrder("Bulk", "Smart");
         for (JsonNode exercise : progression) {
             assertThat(exercise.path("name").asString()).isEqualTo("Remada baixa");
-            double expected =
-                    "Bulk".equals(exercise.path("gym").asString()) ? 40 * (1 + 10 / 30.0) : 50 * (1 + 10 / 30.0);
+            double expected = "Bulk".equals(exercise.path("gym").asString()) ? 40 : 50;
             assertThat(exercise.path("points")).hasSize(1);
-            assertThat(exercise.path("points").path(0).path("e1rm").asDouble())
-                    .isEqualTo(expected, org.assertj.core.api.Assertions.within(0.01));
+            assertThat(exercise.path("points").path(0).path("kg").asDouble()).isEqualTo(expected);
         }
     }
 }

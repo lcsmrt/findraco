@@ -1,5 +1,6 @@
 package com.lcs.daruma.character.model;
 
+import com.lcs.daruma.training.model.Kg;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -151,7 +152,7 @@ public final class CharacterEngine {
             // The good-night run grows nightly while it lasts; good weeks and streak milestones celebrate it instead.
             if (record.kind() != RecordKind.GOOD_NIGHT_RUN
                     && old != null
-                    && record.value() > old.value()
+                    && AttributeEngine.heavier(record.value(), record.reps(), old.value(), old.reps())
                     && !record.date().isBefore(since)) {
                 achievements.add(new Achievement(AchievementKind.RECORD, recordText(record), record.date()));
             }
@@ -166,7 +167,9 @@ public final class CharacterEngine {
 
     private static String recordText(PersonalRecord record) {
         return switch (record.kind()) {
-            case E1RM -> "Recorde em " + record.exercise().displayName() + ": " + Math.round(record.value()) + " kg.";
+            case HEAVIEST_SET ->
+                "Recorde em " + record.exercise().displayName() + ": " + Kg.format(record.value()) + " kg × "
+                        + record.reps() + ".";
             case GOOD_NIGHT_RUN -> "Recorde: " + Math.round(record.value()) + " boas noites seguidas.";
             case PAGES_IN_A_DAY -> "Recorde: " + Math.round(record.value()) + " páginas em um dia.";
         };

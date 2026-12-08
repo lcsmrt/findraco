@@ -409,7 +409,7 @@ class AttributeEngineTest {
     }
 
     @Test
-    void recordsHoldTheBestE1rmPerExerciseAndPerGymOffTheRulerTheLongestGoodRunAndTheMostPages() {
+    void recordsHoldTheHeaviestSetPerExerciseAndPerGymOffTheRulerTheLongestGoodRunAndTheMostPages() {
         List<WorkoutInput> sessions = List.of(
                 session("2026-11-01", "Bulk", set(Exercise.SUPINO_RETO_BARRA, 20, 40, 3, 5)),
                 session("2026-11-20", "Bernal", set(Exercise.SUPINO_RETO_BARRA, 10, 60, 3, 5)),
@@ -437,7 +437,8 @@ class AttributeEngineTest {
                 .singleElement()
                 .satisfies(r -> {
                     assertThat(r.gym()).isNull();
-                    assertThat(r.value()).isCloseTo(70 * (1 + 5 / 30.0), within(1e-9));
+                    assertThat(r.value()).isEqualTo(70.0);
+                    assertThat(r.reps()).isEqualTo(5);
                     assertThat(r.date()).isEqualTo(d("2026-11-20"));
                 });
         assertThat(records).filteredOn(r -> r.exercise() == Exercise.LEG_PRESS).hasSize(2);
@@ -477,9 +478,7 @@ class AttributeEngineTest {
                 .singleElement()
                 .satisfies(p -> {
                     assertThat(p.gym()).isNull();
-                    assertThat(p.points())
-                            .extracting(ProgressPoint::e1rm)
-                            .containsExactly(30 * (1 + 5 / 30.0), 30 * (1 + 5 / 30.0));
+                    assertThat(p.points()).extracting(ProgressPoint::kg).containsExactly(30.0, 30.0);
                 });
         assertThat(progression)
                 .filteredOn(p -> p.exercise() == Exercise.LEG_PRESS)
@@ -527,7 +526,7 @@ class AttributeEngineTest {
                 "2026-11-10",
                 "Bernal",
                 on(5, "Panturrilha em pé", Exercise.PANTURRILHA_EM_PE, 40, 1, 8, true),
-                on(5, "Panturrilha em pé", Exercise.PANTURRILHA_EM_PE, 60, 2, 10, false)));
+                on(5, "Panturrilha em pé", Exercise.PANTURRILHA_EM_PE, 60, 2, 12, false)));
 
         List<ExerciseProgression> progression =
                 engine(MAN_OF_30, sessions, List.of(), List.of()).progression();
@@ -538,15 +537,11 @@ class AttributeEngineTest {
                 .satisfiesExactlyInAnyOrder(
                         p -> {
                             assertThat(p.unilateral()).isTrue();
-                            assertThat(p.points())
-                                    .extracting(ProgressPoint::e1rm)
-                                    .containsExactly(40 * (1 + 8 / 30.0));
+                            assertThat(p.points()).extracting(ProgressPoint::kg).containsExactly(40.0);
                         },
                         p -> {
                             assertThat(p.unilateral()).isFalse();
-                            assertThat(p.points())
-                                    .extracting(ProgressPoint::e1rm)
-                                    .containsExactly(60 * (1 + 10 / 30.0));
+                            assertThat(p.points()).extracting(ProgressPoint::kg).containsExactly(60.0);
                         });
     }
 
@@ -580,7 +575,7 @@ class AttributeEngineTest {
                         "2026-11-04",
                         "Bernal",
                         on(5, "Panturrilha em pé", Exercise.PANTURRILHA_EM_PE, 40, 1, 8, true),
-                        on(5, "Panturrilha em pé", Exercise.PANTURRILHA_EM_PE, 60, 2, 10, false)),
+                        on(5, "Panturrilha em pé", Exercise.PANTURRILHA_EM_PE, 60, 2, 12, false)),
                 session(
                         "2026-11-05",
                         "Bulk",
@@ -607,9 +602,80 @@ class AttributeEngineTest {
                 .satisfies(r -> {
                     assertThat(r.gym()).isNull();
                     assertThat(r.machine()).isNull();
-                    assertThat(r.value()).isCloseTo(50 * (1 + 5 / 30.0), within(1e-9));
+                    assertThat(r.value()).isEqualTo(50.0);
                     assertThat(r.date()).isEqualTo(d("2026-11-07"));
                 });
+    }
+
+    @Test
+    void recordIsTheHeaviestSetWithTiesBrokenByMoreReps() {
+        List<WorkoutInput> sessions = List.of(
+                session(
+                        "2026-11-04",
+                        "Bernal",
+                        on(5, "Panturrilha em pé", Exercise.PANTURRILHA_EM_PE, 50, 3, 15, false),
+                        on(5, "Panturrilha em pé", Exercise.PANTURRILHA_EM_PE, 60, 2, 10, false),
+                        on(5, "Panturrilha em pé", Exercise.PANTURRILHA_EM_PE, 40, 1, 8, true)),
+                session(
+                        "2026-11-30",
+                        "Bernal",
+                        on(5, "Panturrilha em pé", Exercise.PANTURRILHA_EM_PE, 60, 2, 12, false),
+                        on(6, "Panturrilha em pé 2", Exercise.PANTURRILHA_EM_PE, 90, 3, 10, false)),
+                session(
+                        "2026-12-02",
+                        "Bernal",
+                        on(5, "Panturrilha em pé", Exercise.PANTURRILHA_EM_PE, 60, 2, 11, false),
+                        on(5, "Panturrilha em pé", Exercise.PANTURRILHA_EM_PE, 40, 1, 6, true)));
+
+        List<PersonalRecord> records =
+                engine(MAN_OF_30, sessions, List.of(), List.of()).records(TODAY);
+
+        // 60 x 12 beats 60 x 10 and the lighter 50 x 15; 60 x 11 later does not beat it. The other machine and the
+        // unilateral side keep their own records.
+        assertThat(records)
+                .filteredOn(r -> r.exercise() == Exercise.PANTURRILHA_EM_PE)
+                .extracting(
+                        PersonalRecord::kind,
+                        PersonalRecord::machine,
+                        PersonalRecord::unilateral,
+                        PersonalRecord::value,
+                        PersonalRecord::reps,
+                        PersonalRecord::date)
+                .containsExactlyInAnyOrder(
+                        tuple(RecordKind.HEAVIEST_SET, "Panturrilha em pé", false, 60.0, 12, d("2026-11-30")),
+                        tuple(RecordKind.HEAVIEST_SET, "Panturrilha em pé", true, 40.0, 8, d("2026-11-04")),
+                        tuple(RecordKind.HEAVIEST_SET, "Panturrilha em pé 2", false, 90.0, 10, d("2026-11-30")));
+    }
+
+    @Test
+    void progressionIsTheHeaviestLoadPerSessionPerMachineAndSide() {
+        List<WorkoutInput> sessions = List.of(
+                session(
+                        "2026-11-04",
+                        "Bernal",
+                        on(5, "Panturrilha em pé", Exercise.PANTURRILHA_EM_PE, 50, 3, 15, false),
+                        on(5, "Panturrilha em pé", Exercise.PANTURRILHA_EM_PE, 55, 2, 10, false),
+                        on(5, "Panturrilha em pé", Exercise.PANTURRILHA_EM_PE, 30, 1, 8, true)),
+                session(
+                        "2026-11-30",
+                        "Bernal",
+                        on(5, "Panturrilha em pé", Exercise.PANTURRILHA_EM_PE, 60, 2, 12, false),
+                        on(5, "Panturrilha em pé", Exercise.PANTURRILHA_EM_PE, 40, 1, 8, true),
+                        on(6, "Panturrilha em pé 2", Exercise.PANTURRILHA_EM_PE, 90, 3, 10, false)));
+
+        List<ExerciseProgression> progression =
+                engine(MAN_OF_30, sessions, List.of(), List.of()).progression();
+
+        assertThat(progression)
+                .filteredOn(p -> p.exercise() == Exercise.PANTURRILHA_EM_PE)
+                .extracting(
+                        ExerciseProgression::machine,
+                        ExerciseProgression::unilateral,
+                        p -> p.points().stream().map(ProgressPoint::kg).toList())
+                .containsExactlyInAnyOrder(
+                        tuple("Panturrilha em pé", false, List.of(55.0, 60.0)),
+                        tuple("Panturrilha em pé", true, List.of(30.0, 40.0)),
+                        tuple("Panturrilha em pé 2", false, List.of(90.0)));
     }
 
     @Test

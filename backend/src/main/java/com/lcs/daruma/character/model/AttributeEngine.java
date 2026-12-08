@@ -285,8 +285,8 @@ public final class AttributeEngine {
     }
 
     /**
-     * Best e1RM per progression line (exercise, machine and side; a bilateral ruler lift across gyms), the longest run
-     * of good nights and the most pages in a day.
+     * The heaviest set per progression line (exercise, machine and side; a bilateral ruler lift across gyms), ties
+     * broken by more reps, the longest run of good nights and the most pages in a day.
      */
     public List<PersonalRecord> records(LocalDate asOf) {
         Map<Line, PersonalRecord> best = new LinkedHashMap<>();
@@ -295,18 +295,19 @@ public final class AttributeEngine {
                 .sorted(Comparator.comparing(WorkoutInput::day))
                 .toList();
         for (WorkoutInput session : ordered) {
-            bestPerLine(session).forEach((line, value) -> {
+            bestPerLine(session).forEach((line, set) -> {
                 PersonalRecord current = best.get(line);
-                if (current == null || value > current.value()) {
+                if (current == null || heavier(set.kg(), set.reps(), current.value(), current.reps())) {
                     best.put(
                             line,
                             new PersonalRecord(
-                                    RecordKind.E1RM,
+                                    RecordKind.HEAVIEST_SET,
                                     line.exercise(),
                                     line.gym(),
                                     line.machine(),
                                     line.unilateral(),
-                                    value,
+                                    set.kg(),
+                                    set.reps(),
                                     session.day()));
                 }
             });
@@ -319,6 +320,11 @@ public final class AttributeEngine {
         longestGoodRun(asOf).ifPresent(records::add);
         mostPagesInADay(asOf).ifPresent(records::add);
         return records;
+    }
+
+    /** Whether a set beats another: a heavier total load or, at the same load, more reps. */
+    public static boolean heavier(double kg, int reps, double otherKg, int otherReps) {
+        return kg > otherKg || (kg == otherKg && reps > otherReps);
     }
 
     /**
@@ -340,15 +346,20 @@ public final class AttributeEngine {
         }
     }
 
-    /** The session's best e1RM per line, unilateral sets on lines of their own. */
-    private Map<Line, Double> bestPerLine(WorkoutInput session) {
-        Map<Line, Double> best = new LinkedHashMap<>();
+    /** A set as lifted: its total load and reps. */
+    private record Lifted(double kg, int reps) {}
+
+    /** The session's heaviest set per line, ties broken by more reps; unilateral sets on lines of their own. */
+    private static Map<Line, Lifted> bestPerLine(WorkoutInput session) {
+        Map<Line, Lifted> best = new LinkedHashMap<>();
         for (SetInput set : session.sets()) {
-            double value = epley(set.totalKg(), set.reps(), rules.attributes().epleyMaxReps())
-                    .orElse(0);
-            if (value > 0) {
-                best.merge(Line.of(session, set), value, Math::max);
+            if (set.totalKg() <= 0) {
+                continue;
             }
+            best.merge(
+                    Line.of(session, set),
+                    new Lifted(set.totalKg(), set.reps()),
+                    (a, c) -> heavier(c.kg(), c.reps(), a.kg(), a.reps()) ? c : a);
         }
         return best;
     }
@@ -373,7 +384,7 @@ public final class AttributeEngine {
         return bestLength == 0
                 ? Optional.empty()
                 : Optional.of(
-                        new PersonalRecord(RecordKind.GOOD_NIGHT_RUN, null, null, null, false, bestLength, bestEnd));
+                        new PersonalRecord(RecordKind.GOOD_NIGHT_RUN, null, null, null, false, bestLength, 0, bestEnd));
     }
 
     private Optional<PersonalRecord> mostPagesInADay(LocalDate asOf) {
@@ -385,7 +396,7 @@ public final class AttributeEngine {
         for (Map.Entry<LocalDate, Integer> day : perDay.entrySet()) {
             if (best == null || day.getValue() > best.value()) {
                 best = new PersonalRecord(
-                        RecordKind.PAGES_IN_A_DAY, null, null, null, false, day.getValue(), day.getKey());
+                        RecordKind.PAGES_IN_A_DAY, null, null, null, false, day.getValue(), 0, day.getKey());
             }
         }
         return Optional.ofNullable(best);
@@ -422,20 +433,20 @@ public final class AttributeEngine {
     }
 
     /**
-     * Best e1RM per session day of each exercise, one line per machine and side; a bilateral ruler lift keeps one line
-     * across gyms (TRR-02 AC6, TRR-03 AC2).
+     * The heaviest total load per session day of each exercise, one line per machine and side; a bilateral ruler lift
+     * keeps one line across gyms (TRR-02 AC6, TRR-03 AC2).
      */
     public List<ExerciseProgression> progression() {
         Map<Line, Map<LocalDate, Double>> series = new LinkedHashMap<>();
         for (WorkoutInput session : sessions) {
             bestPerLine(session)
-                    .forEach((line, value) ->
-                            series.computeIfAbsent(line, k -> new TreeMap<>()).merge(session.day(), value, Math::max));
+                    .forEach((line, set) -> series.computeIfAbsent(line, k -> new TreeMap<>())
+                            .merge(session.day(), set.kg(), Math::max));
         }
         List<ExerciseProgression> result = new ArrayList<>();
         series.forEach((line, days) -> {
             List<ProgressPoint> points = new ArrayList<>();
-            days.forEach((day, value) -> points.add(new ProgressPoint(day, value)));
+            days.forEach((day, kg) -> points.add(new ProgressPoint(day, kg)));
             result.add(new ExerciseProgression(line.exercise(), line.gym(), line.machine(), line.unilateral(), points));
         });
         result.sort(Comparator.comparing(ExerciseProgression::exercise)

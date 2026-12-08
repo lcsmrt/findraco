@@ -774,7 +774,7 @@
             "format" : "date",
             "type" : "string"
           },
-          "e1rm" : {
+          "kg" : {
             "format" : "double",
             "type" : "number"
           }
@@ -855,7 +855,7 @@
         "type" : "object"
       },
       "RecordKind" : {
-        "enum" : [ "E1RM", "GOOD_NIGHT_RUN", "PAGES_IN_A_DAY" ],
+        "enum" : [ "HEAVIEST_SET", "GOOD_NIGHT_RUN", "PAGES_IN_A_DAY" ],
         "type" : "string"
       },
       "RecordResponse" : {
@@ -869,6 +869,10 @@
           },
           "label" : {
             "type" : "string"
+          },
+          "reps" : {
+            "format" : "int32",
+            "type" : "integer"
           },
           "unit" : {
             "type" : "string"

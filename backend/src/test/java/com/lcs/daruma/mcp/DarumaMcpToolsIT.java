@@ -465,6 +465,60 @@ class DarumaMcpToolsIT extends AbstractDarumaIT {
     }
 
     @Test
+    void verFichaNarratesRatiosAndRecordsWithoutEstimatedKg() throws Exception {
+        LocalDate day = gameToday().minusDays(3);
+        gym();
+        call(
+                "cadastrar_academia",
+                Map.of(
+                        "nome",
+                        "Bernal",
+                        "equipamentos",
+                        List.of(Map.of("exercicio", "Panturrilha em pé", "peso_base_kg", 0))));
+        call(
+                "registrar_treino",
+                Map.of(
+                        "academia",
+                        "Bulk",
+                        "minutos",
+                        60,
+                        "esforco",
+                        7,
+                        "dia",
+                        day.toString(),
+                        "series",
+                        List.of(Map.of(
+                                "exercicio", "Supino reto com barra", "carga_kg", 5, "series", 3, "repeticoes", 10))));
+        call(
+                "registrar_treino",
+                Map.of(
+                        "academia",
+                        "Bernal",
+                        "minutos",
+                        45,
+                        "esforco",
+                        7,
+                        "dia",
+                        day.toString(),
+                        "series",
+                        List.of(Map.of(
+                                "exercicio", "Panturrilha em pé", "carga_kg", 60, "series", 2, "repeticoes", 12))));
+        call(
+                "configurar_perfil",
+                Map.of("nascimento", gameToday().minusYears(28).toString(), "sexo", "M"));
+        call("registrar_peso", Map.of("kg", 62, "dia", day.toString()));
+
+        String narration = call("ver_ficha", Map.of()).path("narracao").asString();
+
+        // The estimates 33,3 kg (25 x 10) and 84 kg (60 x 12) are never said.
+        assertThat(narration)
+                .contains("Supino reto com barra ×0,54 do peso (Iniciante), estimado de 25 kg × 10")
+                .contains("Panturrilha em pé (Bernal) 60 kg × 12 em ")
+                .doesNotContain("33,3")
+                .doesNotContain("84");
+    }
+
+    @Test
     void catalogListsExercisesGroupsRulerLiftsAndAreas() throws Exception {
         JsonNode reply = mcpClient(PLAYER, READ_WRITE).callJson("ver_catalogo", Map.of());
 

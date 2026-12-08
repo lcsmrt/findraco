@@ -7,7 +7,11 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import com.lcs.daruma.character.controller.CharacterRoutes;
 import com.lcs.daruma.support.AbstractDarumaIT;
+import com.lcs.daruma.training.controller.TrainingRoutes;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
@@ -109,6 +113,99 @@ class SheetIT extends AbstractDarumaIT {
         assertThat(lift.path("bodyweight").asBoolean()).isFalse();
         assertThat(lift.path("needsShortSet").asBoolean()).isFalse();
         assertThat(lift.has("e1rm")).isFalse();
+    }
+
+    /** A calf session: 60 kg x 12 on both legs and 40 kg x 8 on one, whose 12-rep estimate would read 84 kg. */
+    private void calfSession(LocalDate day) throws Exception {
+        call(
+                "cadastrar_academia",
+                Map.of(
+                        "nome",
+                        "Bernal",
+                        "equipamentos",
+                        List.of(Map.of("exercicio", "Panturrilha em pé", "peso_base_kg", 0))));
+        call(
+                "registrar_treino",
+                Map.of(
+                        "academia",
+                        "Bernal",
+                        "minutos",
+                        45,
+                        "esforco",
+                        7,
+                        "dia",
+                        day.toString(),
+                        "series",
+                        List.of(
+                                Map.of("exercicio", "Panturrilha em pé", "carga_kg", 60, "series", 2, "repeticoes", 12),
+                                Map.of(
+                                        "exercicio",
+                                        "Panturrilha em pé",
+                                        "carga_kg",
+                                        40,
+                                        "series",
+                                        1,
+                                        "repeticoes",
+                                        8,
+                                        "unilateral",
+                                        true))));
+    }
+
+    private String body(String route) throws Exception {
+        return mockMvc.perform(get(route).with(asPlayer(PLAYER)))
+                .andExpect(status().isOk())
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
+    }
+
+    @Test
+    void recordsAreTheHeaviestSetsWithTheirReps() throws Exception {
+        LocalDate day = gameToday().minusDays(3);
+        calfSession(day);
+
+        JsonNode sheet = sheet();
+
+        assertThat(sheet.path("records")
+                        .valueStream()
+                        .filter(r -> "HEAVIEST_SET".equals(r.path("kind").asString()))
+                        .map(r -> r.path("label").asString() + " "
+                                + r.path("value").asDouble() + " "
+                                + r.path("unit").asString() + " x "
+                                + r.path("reps").asInt() + " "
+                                + r.path("date").asString()))
+                .containsExactlyInAnyOrder(
+                        "Panturrilha em pé (Bernal) 60.0 kg x 12 " + day,
+                        "Panturrilha em pé (Bernal) · unilateral 40.0 kg x 8 " + day);
+        assertThat(sheet.toString()).doesNotContain("84");
+    }
+
+    @Test
+    void noResponseCarriesAnEstimatedOneRepMax() throws Exception {
+        LocalDate day = gameToday().minusDays(3);
+        benchSession(day, 5, 10);
+        calfSession(day);
+
+        for (String route : List.of(CharacterRoutes.SHEET, CharacterRoutes.HOME, TrainingRoutes.TRAINING)) {
+            assertThat(fieldNames(objectMapper.readTree(body(route))))
+                    .as("fields of %s", route)
+                    .isNotEmpty()
+                    .noneMatch(name -> name.equalsIgnoreCase("e1rm"));
+        }
+        assertThat(Files.readString(Path.of("daruma-openapi.json"))).doesNotContainIgnoringCase("e1rm");
+    }
+
+    private static List<String> fieldNames(JsonNode node) {
+        List<String> names = new ArrayList<>();
+        if (node.isObject()) {
+            node.properties().forEach(field -> {
+                names.add(field.getKey());
+                names.addAll(fieldNames(field.getValue()));
+            });
+        } else if (node.isArray()) {
+            node.valueStream().forEach(item -> names.addAll(fieldNames(item)));
+        }
+        return names;
     }
 
     @Test

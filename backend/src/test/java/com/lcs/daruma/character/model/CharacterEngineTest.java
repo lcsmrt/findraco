@@ -152,7 +152,10 @@ class CharacterEngineTest {
             assertThat(state.records())
                     .filteredOn(r -> r.exercise() == Exercise.SUPINO_RETO_BARRA)
                     .singleElement()
-                    .satisfies(r -> assertThat(r.value()).isCloseTo(70.0, within(1e-9)));
+                    .satisfies(r -> {
+                        assertThat(r.value()).isEqualTo(60.0);
+                        assertThat(r.reps()).isEqualTo(5);
+                    });
         }
     }
 
@@ -290,6 +293,24 @@ class CharacterEngineTest {
             assertThat(a.text()).contains("Supino reto com barra");
         });
         assertThat(state.mood()).isEqualTo(Mood.ORGULHOSO);
+    }
+
+    @Test
+    void recordAchievementNamesTheSetLoadAndReps() {
+        List<WorkoutInput> sessions = List.of(
+                session("2026-11-20", 7, 60, set(Exercise.SUPINO_RETO_BARRA, 10, 3, 6)),
+                session("2026-12-03", 7, 60, set(Exercise.SUPINO_RETO_BARRA, 10, 3, 8)),
+                session("2026-12-03", 8, 60, set(Exercise.LEG_PRESS, 80, 3, 12)),
+                session("2026-12-04", 7, 60, set(Exercise.LEG_PRESS, 60, 3, 15)));
+
+        CharacterState state =
+                compute(with(input(FRIDAY, List.of()), List.of(), List.of(), List.of(), sessions, List.of()));
+
+        // 30 kg x 8 beats 30 kg x 6 on reps at the same load; the lighter leg press with more reps is no record.
+        assertThat(state.achievements())
+                .filteredOn(a -> a.kind() == AchievementKind.RECORD)
+                .extracting(Achievement::text)
+                .containsExactly("Recorde em Supino reto com barra: 30 kg × 8.");
     }
 
     @Test

@@ -288,8 +288,11 @@ public final class DarumaNarration {
         if (!sheet.records().isEmpty()) {
             text += " Recordes: "
                     + sheet.records().stream()
-                            .map(record -> record.label() + " " + decimal(record.value()) + " " + record.unit() + " em "
-                                    + dayAndMonth(record.date()))
+                            .map(record -> record.label() + " "
+                                    + (record.reps() == null
+                                            ? decimal(record.value()) + " " + record.unit()
+                                            : Kg.format(record.value()) + " kg × " + record.reps())
+                                    + " em " + dayAndMonth(record.date()))
                             .collect(Collectors.joining(", "))
                     + ".";
         }
