@@ -243,8 +243,8 @@ T27 → T28 → T29 → T30 → T31
 
 **Done when**:
 
-- [ ] C53, C54, C62 tests green; `WorkingLoadTest` covers the 17.5/27.5/20/20 example (20 kg x10) and both ties
-- [ ] Gate check passes: quick
+- [x] C53, C54, C62 tests green; `WorkingLoadTest` covers the 17.5/27.5/20/20 example (20 kg x10) and both ties
+- [x] Gate check passes: quick
 
 **Tests**: unit
 **Gate**: quick
