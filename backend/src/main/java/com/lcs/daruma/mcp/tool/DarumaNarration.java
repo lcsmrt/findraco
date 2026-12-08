@@ -103,10 +103,12 @@ public final class DarumaNarration {
 
     /** A gym stored with its base weights. */
     public static String gym(GymResponse gym) {
-        String equipment = gym.equipment().isEmpty()
+        String equipment = gym.machines().isEmpty()
                 ? "sem equipamentos"
-                : gym.equipment().stream()
-                        .map(item -> item.exercise() + " " + decimal(item.baseKg()) + " kg")
+                : gym.machines().stream()
+                        .map(item -> item.exercise()
+                                + (item.name().equals(item.exercise()) ? "" : " (" + item.name() + ")")
+                                + " " + decimal(item.baseKg()) + " kg")
                         .collect(Collectors.joining(", "));
         return "Academia " + gym.name() + " salva: " + equipment + ".";
     }

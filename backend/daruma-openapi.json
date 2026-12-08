@@ -193,7 +193,7 @@
         "type" : "object"
       },
       "Exercise" : {
-        "enum" : [ "AGACHAMENTO_LIVRE", "SUPINO_RETO_BARRA", "LEVANTAMENTO_TERRA", "DESENVOLVIMENTO_BARRA", "REMADA_CURVADA_BARRA", "SUPINO_INCLINADO_HALTERES", "SUPINO_RETO_HALTERES", "CRUCIFIXO_MAQUINA", "PUXADA_FRONTAL", "REMADA_BAIXA", "REMADA_UNILATERAL_HALTER", "BARRA_FIXA", "ELEVACAO_LATERAL", "DESENVOLVIMENTO_HALTERES", "ROSCA_DIRETA", "ROSCA_ALTERNADA", "TRICEPS_CORDA", "TRICEPS_TESTA", "MERGULHO", "LEG_PRESS", "CADEIRA_EXTENSORA", "CADEIRA_FLEXORA", "MESA_FLEXORA", "STIFF", "ELEVACAO_PELVICA", "AFUNDO", "PANTURRILHA_EM_PE", "ABDOMINAL_SUPRA", "PRANCHA" ],
+        "enum" : [ "AGACHAMENTO_LIVRE", "SUPINO_RETO_BARRA", "LEVANTAMENTO_TERRA", "DESENVOLVIMENTO_BARRA", "REMADA_CURVADA_BARRA", "SUPINO_INCLINADO_HALTERES", "SUPINO_RETO_HALTERES", "CRUCIFIXO_MAQUINA", "PUXADA_FRONTAL", "REMADA_BAIXA", "REMADA_UNILATERAL_HALTER", "BARRA_FIXA", "ELEVACAO_LATERAL", "DESENVOLVIMENTO_HALTERES", "ROSCA_DIRETA", "ROSCA_ALTERNADA", "TRICEPS_CORDA", "TRICEPS_TESTA", "MERGULHO", "LEG_PRESS", "CADEIRA_EXTENSORA", "CADEIRA_FLEXORA", "MESA_FLEXORA", "STIFF", "ELEVACAO_PELVICA", "AFUNDO", "PANTURRILHA_EM_PE", "ABDOMINAL_SUPRA", "PRANCHA", "DESENVOLVIMENTO_MAQUINA", "SUPINO_MAQUINA", "ROSCA_MARTELO", "ROSCA_DIRETA_HALTERES", "ABDOMINAL_INFRA", "ABDOMINAL_MAQUINA", "ABDOMINAL_ARGOLAS", "PANTURRILHA_SENTADA" ],
         "type" : "string"
       },
       "ExportFactResponse" : {
@@ -276,23 +276,11 @@
         },
         "type" : "object"
       },
-      "GymEquipmentResponse" : {
-        "properties" : {
-          "baseKg" : {
-            "format" : "double",
-            "type" : "number"
-          },
-          "exercise" : {
-            "type" : "string"
-          }
-        },
-        "type" : "object"
-      },
       "GymResponse" : {
         "properties" : {
-          "equipment" : {
+          "machines" : {
             "items" : {
-              "$ref" : "#/components/schemas/GymEquipmentResponse"
+              "$ref" : "#/components/schemas/MachineResponse"
             },
             "type" : "array"
           },
@@ -456,6 +444,28 @@
           }
         },
         "required" : [ "email", "password" ],
+        "type" : "object"
+      },
+      "MachineResponse" : {
+        "properties" : {
+          "baseKg" : {
+            "format" : "double",
+            "type" : "number"
+          },
+          "exercise" : {
+            "type" : "string"
+          },
+          "gym" : {
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "name" : {
+            "type" : "string"
+          }
+        },
         "type" : "object"
       },
       "MilestoneResponse" : {

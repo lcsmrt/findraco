@@ -162,9 +162,9 @@ T27 → T28 → T29 → T30 → T31
 
 **Done when**:
 
-- [ ] C13 test green
-- [ ] `DarumaOpenApiSnapshotIT` green with the regenerated snapshot
-- [ ] Gate check passes: quick
+- [x] C13 test green
+- [x] `DarumaOpenApiSnapshotIT` green with the regenerated snapshot
+- [x] Gate check passes: quick
 
 **Tests**: integration
 **Gate**: quick

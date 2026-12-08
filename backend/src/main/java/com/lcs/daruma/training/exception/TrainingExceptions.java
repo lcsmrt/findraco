@@ -26,4 +26,14 @@ public class TrainingExceptions {
                     "Academia não cadastrada: " + name + ".");
         }
     }
+
+    /** A machine name the gym already uses for that exercise (ignoring case). */
+    public static class MachineNameTakenException extends DarumaException {
+        public MachineNameTakenException(String name, String exercise) {
+            super(
+                    DarumaProblemType.MACHINE_NAME_TAKEN,
+                    HttpStatus.CONFLICT,
+                    "Já existe a máquina " + name + " para " + exercise + " nesta academia.");
+        }
+    }
 }

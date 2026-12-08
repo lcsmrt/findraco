@@ -29,9 +29,12 @@ public class TrainingTools implements DarumaToolSet {
 
     private static final String GYM_SCHEMA = "{\"type\":\"object\",\"properties\":{"
             + "\"nome\":{\"type\":\"string\",\"minLength\":1,\"maxLength\":60,\"description\":\"O nome da academia.\"},"
-            + "\"equipamentos\":{\"type\":\"array\",\"maxItems\":40,\"description\":\"O peso base de cada barra ou "
-            + "máquina; substitui os pesos que a academia já tinha.\",\"items\":{\"type\":\"object\",\"properties\":{"
+            + "\"equipamentos\":{\"type\":\"array\",\"maxItems\":40,\"description\":\"As máquinas e barras da "
+            + "academia, cada uma com seu peso base. Cria a máquina ou atualiza a que tem o mesmo nome; nunca remove "
+            + "uma máquina.\",\"items\":{\"type\":\"object\",\"properties\":{"
             + "\"exercicio\":" + EXERCISE.formatted(CATALOG_HINT) + ","
+            + "\"maquina\":{\"type\":\"string\",\"minLength\":1,\"maxLength\":60,\"description\":\"O nome da "
+            + "máquina nesta academia (\\\"Flexora azul\\\"). Sem nome, vale o nome do exercício.\"},"
             + "\"peso_base_kg\":{\"type\":\"number\",\"minimum\":0,\"maximum\":500,\"description\":\"O peso da barra "
             + "ou da máquina vazia, em kg.\"}},\"required\":[\"exercicio\",\"peso_base_kg\"],"
             + "\"additionalProperties\":false}}},\"required\":[\"nome\",\"equipamentos\"],"
@@ -99,9 +102,11 @@ public class TrainingTools implements DarumaToolSet {
                         "cadastrar_academia",
                         DarumaTool.WRITE,
                         "Cadastrar academia",
-                        "Cadastra uma academia com o peso base de cada barra ou máquina (a barra do supino de 20 kg, "
-                                + "por exemplo). Cadastrar de novo a mesma academia substitui os pesos. O peso base "
-                                + "entra no peso total de cada série, para comparar a progressão entre academias.",
+                        "Cadastra uma academia com suas máquinas e o peso base de cada uma (a barra do supino de 20 kg, "
+                                + "por exemplo); duas máquinas do mesmo exercício têm nomes diferentes. Cadastrar de "
+                                + "novo a mesma academia cria as máquinas novas e atualiza as de mesmo nome; nunca "
+                                + "remove uma. O peso base entra no peso total de cada série, para comparar a "
+                                + "progressão entre academias.",
                         false,
                         GYM_SCHEMA,
                         arguments -> runner.run("cadastrar_academia", player -> {
@@ -111,6 +116,7 @@ public class TrainingTools implements DarumaToolSet {
                                     DarumaToolArguments.objects(arguments, "equipamentos").stream()
                                             .map(item -> new EquipmentEntry(
                                                     DarumaToolArguments.requiredString(item, "exercicio"),
+                                                    DarumaToolArguments.string(item, "maquina"),
                                                     DarumaToolArguments.requiredDecimal(item, "peso_base_kg")))
                                             .toList());
                             return new McpNarratedResponse<>(gym, DarumaNarration.gym(gym));

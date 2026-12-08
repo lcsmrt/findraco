@@ -29,22 +29,77 @@ class TrainingConfigIT extends AbstractDarumaIT {
         return darumaJdbc.sql(sql).query(String.class).list();
     }
 
+    private static Map<String, Object> machine(String exercise, String name, double kg) {
+        return Map.of("exercicio", exercise, "maquina", name, "peso_base_kg", kg);
+    }
+
     @Test
-    void gymReplacesItsBaseWeights() throws Exception {
+    void cadastrarAcademiaUpsertsMachinesByNameAndNeverRemoves() throws Exception {
         JsonNode first = call(
                 "cadastrar_academia",
                 Map.of(
                         "nome",
                         "Bulk",
                         "equipamentos",
-                        List.of(equipment("Supino reto com barra", 20), equipment("leg press", 0))));
-        call("cadastrar_academia", Map.of("nome", "bulk", "equipamentos", List.of(equipment("SUPINO_RETO_BARRA", 15))));
+                        List.of(
+                                equipment("Supino reto com barra", 20),
+                                machine("Cadeira flexora", "Flexora azul", 10),
+                                machine("Cadeira flexora", "Flexora verde", 15))));
+        call(
+                "registrar_treino",
+                Map.of(
+                        "academia",
+                        "Bulk",
+                        "minutos",
+                        60,
+                        "esforco",
+                        7,
+                        "dia",
+                        "2026-11-20",
+                        "series",
+                        List.of(Map.of(
+                                "exercicio", "Supino reto com barra", "carga_kg", 10, "series", 3, "repeticoes", 8))));
+        JsonNode second = call(
+                "cadastrar_academia",
+                Map.of(
+                        "nome",
+                        "bulk",
+                        "equipamentos",
+                        List.of(machine("Cadeira flexora", "flexora AZUL", 12), equipment("leg press", 0))));
 
         assertThat(first.path("narracao").asString())
-                .isEqualTo("Academia Bulk salva: Supino reto com barra 20,0 kg, Leg press 0,0 kg.");
+                .isEqualTo("Academia Bulk salva: Cadeira flexora (Flexora azul) 10,0 kg, "
+                        + "Cadeira flexora (Flexora verde) 15,0 kg, Supino reto com barra 20,0 kg.");
+        assertThat(second.path("narracao").asString())
+                .isEqualTo("Academia bulk salva: Cadeira flexora (flexora AZUL) 12,0 kg, "
+                        + "Cadeira flexora (Flexora verde) 15,0 kg, Leg press 0,0 kg, Supino reto com barra 20,0 kg.");
         assertThat(count("gyms")).isOne();
-        assertThat(rows("SELECT exercise || ' ' || base_kg::text FROM gym_equipment"))
-                .containsExactly("SUPINO_RETO_BARRA 15.00");
+        assertThat(rows("SELECT exercise || ' ' || name || ' ' || base_kg::text FROM machines "
+                        + "ORDER BY exercise, lower(name)"))
+                .containsExactly(
+                        "CADEIRA_FLEXORA flexora AZUL 12.00",
+                        "CADEIRA_FLEXORA Flexora verde 15.00",
+                        "LEG_PRESS Leg press 0.00",
+                        "SUPINO_RETO_BARRA Supino reto com barra 20.00");
+        assertThat(count("workout_sets")).isOne();
+    }
+
+    @Test
+    void aMachineRepeatedInOneCallIsRefusedAndNothingIsStored() throws Exception {
+        JsonNode reply = mcpClient(PLAYER, READ_WRITE)
+                .callTool(
+                        "cadastrar_academia",
+                        Map.of(
+                                "nome",
+                                "Bulk",
+                                "equipamentos",
+                                List.of(
+                                        machine("Cadeira flexora", "Azul", 10),
+                                        machine("Cadeira flexora", "azul", 12))));
+
+        assertThat(errorText(reply)).contains("Máquina repetida: azul");
+        assertThat(count("gyms")).isZero();
+        assertThat(count("machines")).isZero();
     }
 
     @Test
@@ -91,7 +146,7 @@ class TrainingConfigIT extends AbstractDarumaIT {
         assertThat(errorText(gym)).isEqualTo("Exercício fora do catálogo: Supino na lua.");
         assertThat(errorText(routine)).isEqualTo("Exercício fora do catálogo: Remada fantasma.");
         assertThat(count("gyms")).isZero();
-        assertThat(count("gym_equipment")).isZero();
+        assertThat(count("machines")).isZero();
         assertThat(count("routines")).isZero();
         assertThat(count("routine_items")).isZero();
     }
