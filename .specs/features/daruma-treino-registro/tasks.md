@@ -141,9 +141,9 @@ T27 → T28 → T29 → T30 → T31
 
 **Done when**:
 
-- [ ] C5 test green
-- [ ] Every existing IT still green (the columns are additive)
-- [ ] Gate check passes: quick
+- [x] C5 test green
+- [x] Every existing IT still green (the columns are additive)
+- [x] Gate check passes: quick
 
 **Tests**: integration
 **Gate**: quick
