@@ -193,8 +193,8 @@ T20 → T21 → T22
 
 **Done when**:
 
-- [ ] Both APIs build and their suites pass on their own
-- [ ] `DarumaOpenApiSnapshotIT` unchanged
+- [x] Both APIs build and their suites pass on their own
+- [x] `DarumaOpenApiSnapshotIT` unchanged
 
 **Tests**: integration
 **Gate**: quick

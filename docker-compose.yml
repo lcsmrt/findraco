@@ -23,7 +23,7 @@ services:
       - MCP_RESOURCE=${MCP_RESOURCE:?set MCP_RESOURCE to the public /mcp URL, see DEPLOY.md}
       - OAUTH_SIGNING_KEY=${OAUTH_SIGNING_KEY:?set OAUTH_SIGNING_KEY to the mounted key path, see DEPLOY.md}
       # Daruma: its public origin (the audience of its tokens) and its own database role, created once with
-      # findraco/api/scripts/daruma-roles.sql. No defaults, for the same reason as above.
+      # daruma/api/scripts/daruma-roles.sql. No defaults, for the same reason as above.
       - DARUMA_ORIGIN=${DARUMA_ORIGIN:?set DARUMA_ORIGIN to the public Daruma origin, see DEPLOY.md}
       - DARUMA_DATASOURCE_USERNAME=${DARUMA_DATASOURCE_USERNAME:?set DARUMA_DATASOURCE_USERNAME to the daruma role}
       - DARUMA_DATASOURCE_PASSWORD=${DARUMA_DATASOURCE_PASSWORD:?set DARUMA_DATASOURCE_PASSWORD to the daruma role password}

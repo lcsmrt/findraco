@@ -10,25 +10,25 @@ import org.springframework.core.annotation.AnnotatedElementUtils;
 import org.springframework.web.bind.annotation.RequestMapping;
 
 /**
- * Daruma's endpoints and the Daruma sign-in are their own API document ({@code /v3/api-docs/daruma}, snapshot {@code
- * findraco/api/daruma-openapi.json}), and findraco's document does not list them. The exclusion is a plain customizer, not
+ * The Daruma sign-in, which findraco still serves, is its own API document ({@code /v3/api-docs/daruma}, snapshot {@code
+ * findraco/api/daruma-openapi.json}), and findraco's document does not list it. The exclusion is a plain customizer, not
  * {@code springdoc.paths-to-exclude}: plain customizer beans apply to the default document only, while the property
  * is global and would empty the Daruma group too.
  */
 @Configuration(proxyBeanMethods = false)
 public class DarumaOpenApi {
 
-    static final String[] PATHS = {"/api/daruma/", "/api/account/"};
+    static final String[] PATHS = {"/api/account/"};
 
     @Bean
     public GroupedOpenApi darumaApi() {
         return GroupedOpenApi.builder()
                 .group("daruma")
-                .pathsToMatch("/api/daruma/**", "/api/account/**")
+                .pathsToMatch("/api/account/**")
                 .build();
     }
 
-    /** Drops a Daruma handler (and the schemas only it uses) from findraco's document. */
+    /** Drops a Daruma sign-in handler (and the schemas only it uses) from findraco's document. */
     @Bean
     public OperationCustomizer findracoDocumentWithoutDarumaOperations() {
         return (operation, handlerMethod) -> {

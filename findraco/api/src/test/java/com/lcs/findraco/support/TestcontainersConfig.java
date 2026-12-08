@@ -13,10 +13,8 @@ public class TestcontainersConfig {
 
     // One container for the whole JVM, shared by every cached context. It is never stopped
     // explicitly: the Ryuk reaper removes it when the JVM exits.
-    private static final PostgreSQLContainer POSTGRES = new PostgreSQLContainer(
-                    DockerImageName.parse("postgres:16-alpine"))
-            .withDatabaseName(DATABASE_NAME)
-            .withInitScript("daruma/roles-test.sql");
+    private static final PostgreSQLContainer POSTGRES =
+            new PostgreSQLContainer(DockerImageName.parse("postgres:16-alpine")).withDatabaseName(DATABASE_NAME);
 
     static {
         POSTGRES.start();

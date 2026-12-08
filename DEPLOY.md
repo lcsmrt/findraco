@@ -165,7 +165,7 @@ backup.
 ### Before the first deploy that carries Daruma
 
 - [ ] **Database role.** As a superuser on the production Postgres, run
-  `psql -v ON_ERROR_STOP=1 -v daruma_password='<new password>' -v findraco_role='<the findraco API role>' -d <database> -f findraco/api/scripts/daruma-roles.sql`.
+  `psql -v ON_ERROR_STOP=1 -v daruma_password='<new password>' -v findraco_role='<the findraco API role>' -d <database> -f daruma/api/scripts/daruma-roles.sql`.
   It creates role `daruma` and schema `daruma`, and keeps the default `PUBLIC` privileges on `public` from
   letting the Daruma role read findraco's tables. Read the line it prints: if `findraco_role_is_superuser` is
   `t`, that role can read schema `daruma` (risk R7) and Daruma's isolation is only as strong as that role.

@@ -37,19 +37,12 @@ public final class McpClient {
 
     private final MockMvc mockMvc;
     private final String token;
-    private final String path;
     private String sessionId;
     private int nextId = 1;
 
     public McpClient(MockMvc mockMvc, String token) {
-        this(mockMvc, token, "/mcp");
-    }
-
-    /** A client of another MCP endpoint of the same application (Daruma's, at {@code /daruma/mcp}). */
-    public McpClient(MockMvc mockMvc, String token, String path) {
         this.mockMvc = mockMvc;
         this.token = token;
-        this.path = path;
     }
 
     /** An access token as the authorization server signs it, with the given audience and scope. */
@@ -76,7 +69,7 @@ public final class McpClient {
 
     /** The raw request, for the cases where the chain answers before MCP does. */
     public MockHttpServletRequestBuilder request(String body) {
-        MockHttpServletRequestBuilder request = post(path)
+        MockHttpServletRequestBuilder request = post("/mcp")
                 .header(HttpHeaders.AUTHORIZATION, "Bearer " + token)
                 .contentType(MediaType.APPLICATION_JSON)
                 .accept(MediaType.APPLICATION_JSON, MediaType.TEXT_EVENT_STREAM)

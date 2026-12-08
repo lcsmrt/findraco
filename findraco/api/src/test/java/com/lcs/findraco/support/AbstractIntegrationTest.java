@@ -46,7 +46,7 @@ public abstract class AbstractIntegrationTest {
 
         List<String> tables = jdbcTemplate.queryForList(
                 "SELECT table_schema || '.' || table_name FROM information_schema.tables "
-                        + "WHERE table_schema IN ('public', 'daruma') AND table_type = 'BASE TABLE' "
+                        + "WHERE table_schema = 'public' AND table_type = 'BASE TABLE' "
                         + "AND table_name <> 'flyway_schema_history'",
                 String.class);
         if (tables.isEmpty()) {
