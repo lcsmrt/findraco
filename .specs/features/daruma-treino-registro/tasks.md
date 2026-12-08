@@ -443,8 +443,8 @@ T27 → T28 → T29 → T30 → T31
 
 **Done when**:
 
-- [ ] `recordError.test.ts` covers 409 with and without a Daruma detail
-- [ ] Gate check passes: quick
+- [x] `recordError.test.ts` covers 409 with and without a Daruma detail
+- [x] Gate check passes: quick
 
 **Tests**: unit
 **Gate**: quick

@@ -29,6 +29,17 @@ describe("recordErrorMessage", () => {
     expect(recordErrorMessage(refusedWith(422, problem))).toBe("Essa noite ainda não terminou.");
   });
 
+  it("shows the detail of a Daruma clash, such as a taken machine name (TRR-02 AC 8)", () => {
+    const problem = { type: "urn:daruma:problem:machine-name-taken", status: 409, detail: "Já existe uma máquina com esse nome." };
+
+    expect(recordErrorMessage(refusedWith(409, problem))).toBe("Já existe uma máquina com esse nome.");
+  });
+
+  it("keeps the generic line for a 409 without a Daruma detail", () => {
+    expect(recordErrorMessage(refusedWith(409, { status: 409, detail: "Conflict" }))).toBe(copy.record.errors.unknown);
+    expect(recordErrorMessage(refusedWith(409, "conflict"))).toBe(copy.record.errors.unknown);
+  });
+
   it("falls back to a generic line for any other answer", () => {
     expect(recordErrorMessage(refusedWith(500, { type: "urn:daruma:problem:internal", status: 500, detail: "Unexpected error." }))).toBe(
       copy.record.errors.unknown,
