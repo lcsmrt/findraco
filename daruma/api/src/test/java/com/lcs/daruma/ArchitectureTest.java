@@ -13,6 +13,7 @@ import com.tngtech.archunit.core.domain.JavaCall;
 import com.tngtech.archunit.core.domain.JavaClass;
 import com.tngtech.archunit.core.domain.JavaClasses;
 import com.tngtech.archunit.core.domain.JavaModifier;
+import com.tngtech.archunit.core.importer.ClassFileImporter;
 import com.tngtech.archunit.core.importer.ImportOption;
 import com.tngtech.archunit.junit.AnalyzeClasses;
 import com.tngtech.archunit.junit.ArchTest;
@@ -306,6 +307,24 @@ class ArchitectureTest {
     private static DescribedPredicate<JavaCall<?>> inSourceCode() {
         return DescribedPredicate.describe(
                 "in source code", call -> !call.getOrigin().getModifiers().contains(JavaModifier.SYNTHETIC));
+    }
+
+    /**
+     * Each app is its own process with its own release: it meets the others through tokens and HTTP, never by
+     * importing their code. Tests count, so a test helper cannot smuggle the other app's classes in.
+     */
+    @Test
+    void importsNothingFromOtherApps() {
+        JavaClasses withTests = new ClassFileImporter().importPackages(ROOT);
+
+        noClasses()
+                .that()
+                .resideInAPackage(ROOT + "..")
+                .should()
+                .dependOnClassesThat()
+                .resideInAnyPackage("com.lcs.findraco..", "com.lcs.account..")
+                .because("an app reaches another only through its public interface, never its code")
+                .check(withTests);
     }
 
     /**

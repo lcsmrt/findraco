@@ -211,7 +211,7 @@ T20 → T21 → T22
 
 **Done when**:
 
-- [ ] A planted cross-import makes the test fail (checked once, not committed)
+- [x] A planted cross-import makes the test fail (checked once, not committed)
 
 **Tests**: unit
 **Gate**: quick
