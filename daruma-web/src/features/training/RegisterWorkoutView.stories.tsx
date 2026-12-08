@@ -27,7 +27,7 @@ const triceps: ExercisePlanResponse = {
 const register: RegisterResponse = {
   gameDay: "2026-12-08",
   gym: "Smart Fit",
-  gyms: [{ name: "Smart Fit", machines: [{ id: 1, gym: "Smart Fit", exercise: "Supino reto com barra", name: "Barra olímpica", baseKg: 20 }] }],
+  gyms: [{ name: "Smart Fit", machines: [{ id: 1, gym: "Smart Fit", exercise: "Supino reto com barra", equipment: "BARRA_LIVRE", name: "Barra olímpica", baseKg: 20 }] }],
   routines: [
     {
       code: "A",

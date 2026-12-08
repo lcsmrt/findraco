@@ -243,7 +243,14 @@ export type TrainingSetResponse = {
   unilateral: boolean;
 };
 
-export type MachineResponse = { id: number; gym: string; exercise: string; name: string; baseKg: number };
+export type MachineResponse = {
+  id: number;
+  gym: string;
+  exercise: string;
+  equipment: "BARRA_LIVRE" | "HALTER" | "MAQUINA" | "CABO" | "PESO_CORPORAL";
+  name: string;
+  baseKg: number;
+};
 
 export type GymResponse = { name: string; machines: MachineResponse[] };
 

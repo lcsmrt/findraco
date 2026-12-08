@@ -13,15 +13,18 @@ const twoMachines = {
   machines: [...bench!.machines, { id: 2, name: "Smith", baseKg: 15, prefill: { kind: "NONE" as const, sets: [], hint: null, suggestions: [] } }],
 };
 
-function Harness({ onMachineChange, onSwap }: { onMachineChange: (id: number) => void; onSwap: (code: string) => void }) {
+type HarnessProps = { onMachineChange: (id: number) => void; onSwap: (code: string) => void; equipment?: "HALTER" };
+
+function Harness({ onMachineChange, onSwap, equipment }: HarnessProps) {
+  const plan = equipment ? { ...twoMachines, equipment } : twoMachines;
   const { control } = useForm<WorkoutFormValues>({
-    defaultValues: { day: "", gym: "", routine: "", minutes: "", effort: "", exercises: [entryFor(twoMachines, { sets: 3, reps: 8 })] },
+    defaultValues: { day: "", gym: "", routine: "", minutes: "", effort: "", exercises: [entryFor(plan, { sets: 3, reps: 8 })] },
   });
   return (
     <ExerciseCard
       control={control}
       index={0}
-      plan={twoMachines}
+      plan={plan}
       catalog={register.exercises}
       onMachineChange={onMachineChange}
       onOtherMachine={() => undefined}
@@ -49,5 +52,11 @@ describe("ExerciseCard", () => {
     await userEvent.click(screen.getByRole("button", { name: "Trocar exercício" }));
     await userEvent.selectOptions(screen.getByLabelText("Trocar por"), "TRICEPS_CORDA");
     expect(onSwap).toHaveBeenCalledWith("TRICEPS_CORDA");
+  });
+
+  it("hides the machine buttons for a dumbbell exercise", () => {
+    render(<Harness onMachineChange={vi.fn()} onSwap={vi.fn()} equipment="HALTER" />);
+    expect(screen.queryByRole("button", { name: "Outra máquina" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Editar máquina" })).toBeNull();
   });
 });
