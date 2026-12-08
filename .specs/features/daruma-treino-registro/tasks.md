@@ -523,8 +523,8 @@ T27 → T28 → T29 → T30 → T31
 
 **Done when**:
 
-- [ ] `workoutDraft.test.ts` covers save/load round trip, the kept key, clear, malformed and a throwing storage
-- [ ] Gate check passes: quick
+- [x] `workoutDraft.test.ts` covers save/load round trip, the kept key, clear, malformed and a throwing storage
+- [x] Gate check passes: quick
 
 **Tests**: unit
 **Gate**: quick
