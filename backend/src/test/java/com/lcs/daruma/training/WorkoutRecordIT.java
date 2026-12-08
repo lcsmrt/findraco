@@ -1,11 +1,16 @@
 package com.lcs.daruma.training;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.tuple;
 
 import com.lcs.daruma.character.model.SetInput;
+import com.lcs.daruma.night.model.NightSource;
+import com.lcs.daruma.shared.security.PlayerRef;
 import com.lcs.daruma.support.AbstractDarumaIT;
 import com.lcs.daruma.training.model.Exercise;
+import com.lcs.daruma.training.model.RecordWorkoutCommand;
 import com.lcs.daruma.training.model.StoredWorkout;
+import com.lcs.daruma.training.model.WorkoutSetEntry;
 import com.lcs.daruma.training.service.WorkoutService;
 import java.util.List;
 import java.util.Map;
@@ -60,7 +65,8 @@ class WorkoutRecordIT extends AbstractDarumaIT {
         assertThat(reply.path("result").path("sets").path(1).path("totalKg").asDouble())
                 .isEqualTo(100.0);
         assertThat(reply.path("narracao").asString())
-                .startsWith("Treino de 20/11 registrado em Bulk: 60 min, esforço 8, carga 480, 2 exercícios.");
+                .startsWith("Treino de 20/11 registrado em Bulk: 60 min, esforço 8, carga 480, 2 exercícios "
+                        + "(Supino reto com barra 10 kg 3x8, Leg press 100 kg 3x12).");
         assertThat(darumaJdbc
                         .sql("SELECT s.day::text || ' ' || s.minutes || ' ' || s.effort || ' ' || w.position || ' ' "
                                 + "|| w.exercise || ' ' || w.base_kg || ' ' || w.added_kg || ' ' || w.sets || 'x' "
@@ -114,9 +120,17 @@ class WorkoutRecordIT extends AbstractDarumaIT {
         List<StoredWorkout> effective = workouts.sessionsOf(player(PLAYER));
         assertThat(effective).hasSize(1);
         assertThat(effective.getFirst().workout().sets())
+                .extracting(
+                        SetInput::exercise,
+                        SetInput::machine,
+                        SetInput::baseKg,
+                        SetInput::addedKg,
+                        SetInput::sets,
+                        SetInput::reps,
+                        SetInput::unilateral)
                 .containsExactly(
-                        new SetInput(Exercise.SUPINO_RETO_BARRA, 20, 12.5, 4, 6),
-                        new SetInput(Exercise.REMADA_BAIXA, 0, 40, 3, 10));
+                        tuple(Exercise.SUPINO_RETO_BARRA, "Supino reto com barra", 20.0, 12.5, 4, 6, false),
+                        tuple(Exercise.REMADA_BAIXA, "Remada baixa", 0.0, 40.0, 3, 10, false));
     }
 
     @Test
@@ -143,5 +157,122 @@ class WorkoutRecordIT extends AbstractDarumaIT {
 
         assertThat(retry).isEqualTo(first);
         assertThat(count("workout_sessions")).isOne();
+    }
+
+    private void flexoras() throws Exception {
+        call(
+                "cadastrar_academia",
+                Map.of(
+                        "nome",
+                        "Bernal",
+                        "equipamentos",
+                        List.of(
+                                Map.of("exercicio", "Cadeira flexora", "maquina", "Flexora azul", "peso_base_kg", 10),
+                                Map.of(
+                                        "exercicio",
+                                        "Cadeira flexora",
+                                        "maquina",
+                                        "Flexora verde",
+                                        "peso_base_kg",
+                                        15))));
+    }
+
+    private void recordAs(String gym, WorkoutSetEntry entry) {
+        workouts.record(
+                new PlayerRef(ISSUER, PLAYER),
+                new RecordWorkoutCommand(null, null, gym, null, 60, 8, List.of(entry), null, null, NightSource.MCP));
+    }
+
+    private List<String> setMachines() {
+        return darumaJdbc
+                .sql("SELECT m.name || ' ' || w.base_kg || ' ' || w.unilateral FROM workout_sets w "
+                        + "JOIN machines m ON m.id = w.machine_id ORDER BY w.id")
+                .query(String.class)
+                .list();
+    }
+
+    @Test
+    void setGoesToTheOnlyMachineOfItsExercise() throws Exception {
+        bulk(20);
+
+        call("registrar_treino", session("Bulk", List.of(set("Supino reto com barra", 10, 3, 8))));
+
+        assertThat(count("machines")).isOne();
+        assertThat(setMachines()).containsExactly("Supino reto com barra 20.00 false");
+    }
+
+    @Test
+    void claudeWithoutMachineUsesTheLastUsedInThatGym() throws Exception {
+        flexoras();
+        recordAs("Bernal", new WorkoutSetEntry("Cadeira flexora", null, "Flexora verde", 30, 3, 10, false));
+
+        call("registrar_treino", session("Bernal", List.of(set("Cadeira flexora", 32.5, 3, 10))));
+
+        assertThat(setMachines()).containsExactly("Flexora verde 15.00 false", "Flexora verde 15.00 false");
+        assertThat(count("machines")).isEqualTo(2);
+    }
+
+    @Test
+    void firstSetOfAnExerciseWithoutMachineCreatesOneWithBaseZero() throws Exception {
+        bulk(20);
+
+        call("registrar_treino", session("Bulk", List.of(set("Leg press", 100, 3, 12))));
+
+        assertThat(darumaJdbc
+                        .sql("SELECT name || ' ' || base_kg FROM machines WHERE exercise = 'LEG_PRESS'")
+                        .query(String.class)
+                        .list())
+                .containsExactly("Leg press 0.00");
+        assertThat(setMachines()).containsExactly("Leg press 0.00 false");
+    }
+
+    @Test
+    void unilateralSetIsStoredPerSide() throws Exception {
+        bulk(20);
+
+        recordAs("Bulk", new WorkoutSetEntry("Supino reto com barra", null, null, 12.5, 3, 10, true));
+
+        assertThat(darumaJdbc
+                        .sql("SELECT unilateral || ' ' || added_kg || ' ' || sets || 'x' || reps FROM workout_sets")
+                        .query(String.class)
+                        .list())
+                .containsExactly("true 12.50 3x10");
+        assertThat(workouts.sessionsOf(player(PLAYER)).getFirst().workout().sets())
+                .extracting(SetInput::unilateral, SetInput::addedKg, SetInput::reps)
+                .containsExactly(tuple(true, 12.5, 10));
+    }
+
+    @Test
+    void schemaVersionOneSetsReadAsBilateral() throws Exception {
+        bulk(20);
+        long playerId = player(PLAYER);
+        darumaJdbc
+                .sql("INSERT INTO workout_sessions (player_id, entry_key, recorded_at, time_zone, schema_version, "
+                        + "rules_version, source, day, gym_id, minutes, effort) SELECT :player, 'old', now(), "
+                        + "'America/Sao_Paulo', 1, 1, 'mcp', date '2026-11-01', id, 60, 7 FROM gyms")
+                .param("player", playerId)
+                .update();
+        darumaJdbc
+                .sql("INSERT INTO workout_sets (session_id, position, exercise, machine_id, base_kg, added_kg, "
+                        + "sets, reps, unilateral) SELECT s.id, 0, 'SUPINO_RETO_BARRA', m.id, 20, 10, 3, 8, true "
+                        + "FROM workout_sessions s, machines m WHERE s.entry_key = 'old'")
+                .update();
+
+        call("registrar_treino", session("Bulk", List.of(set("Supino reto com barra", 10, 3, 8))));
+
+        assertThat(workouts.sessionsOf(playerId))
+                .flatExtracting(w -> w.workout().sets())
+                .extracting(SetInput::unilateral)
+                .containsExactly(false, false);
+        assertThat(darumaJdbc
+                        .sql("SELECT schema_version FROM workout_sessions WHERE entry_key = 'old'")
+                        .query(Integer.class)
+                        .single())
+                .isOne();
+        assertThat(darumaJdbc
+                        .sql("SELECT schema_version FROM workout_sessions WHERE entry_key <> 'old'")
+                        .query(Integer.class)
+                        .single())
+                .isEqualTo(2);
     }
 }

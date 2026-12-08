@@ -144,6 +144,44 @@
         },
         "type" : "object"
       },
+      "CreateGymRequest" : {
+        "properties" : {
+          "name" : {
+            "maxLength" : 60,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "name" ],
+        "type" : "object"
+      },
+      "CreateMachineRequest" : {
+        "properties" : {
+          "baseKg" : {
+            "format" : "double",
+            "maximum" : 500,
+            "minimum" : 0,
+            "type" : "number"
+          },
+          "exercise" : {
+            "maxLength" : 60,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "gym" : {
+            "maxLength" : 60,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "name" : {
+            "maxLength" : 60,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "exercise", "gym", "name" ],
+        "type" : "object"
+      },
       "DayNightResponse" : {
         "properties" : {
           "good" : {
@@ -192,9 +230,128 @@
         },
         "type" : "object"
       },
-      "Exercise" : {
-        "enum" : [ "AGACHAMENTO_LIVRE", "SUPINO_RETO_BARRA", "LEVANTAMENTO_TERRA", "DESENVOLVIMENTO_BARRA", "REMADA_CURVADA_BARRA", "SUPINO_INCLINADO_HALTERES", "SUPINO_RETO_HALTERES", "CRUCIFIXO_MAQUINA", "PUXADA_FRONTAL", "REMADA_BAIXA", "REMADA_UNILATERAL_HALTER", "BARRA_FIXA", "ELEVACAO_LATERAL", "DESENVOLVIMENTO_HALTERES", "ROSCA_DIRETA", "ROSCA_ALTERNADA", "TRICEPS_CORDA", "TRICEPS_TESTA", "MERGULHO", "LEG_PRESS", "CADEIRA_EXTENSORA", "CADEIRA_FLEXORA", "MESA_FLEXORA", "STIFF", "ELEVACAO_PELVICA", "AFUNDO", "PANTURRILHA_EM_PE", "ABDOMINAL_SUPRA", "PRANCHA" ],
+      "Equipment" : {
+        "enum" : [ "BARRA_LIVRE", "HALTER", "MAQUINA", "CABO", "PESO_CORPORAL" ],
         "type" : "string"
+      },
+      "EquivalenceProposalResponse" : {
+        "properties" : {
+          "exercise" : {
+            "type" : "string"
+          },
+          "fromGym" : {
+            "type" : "string"
+          },
+          "fromMachine" : {
+            "type" : "string"
+          },
+          "fromMachineId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "loadA" : {
+            "format" : "double",
+            "type" : "number"
+          },
+          "loadB" : {
+            "format" : "double",
+            "type" : "number"
+          },
+          "repsA" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "repsB" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "toMachine" : {
+            "type" : "string"
+          },
+          "toMachineId" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "type" : "object"
+      },
+      "EquivalenceResponse" : {
+        "properties" : {
+          "exercise" : {
+            "type" : "string"
+          },
+          "gymA" : {
+            "type" : "string"
+          },
+          "gymB" : {
+            "type" : "string"
+          },
+          "loadA" : {
+            "format" : "double",
+            "type" : "number"
+          },
+          "loadB" : {
+            "format" : "double",
+            "type" : "number"
+          },
+          "machineA" : {
+            "type" : "string"
+          },
+          "machineAId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "machineB" : {
+            "type" : "string"
+          },
+          "machineBId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "repsA" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "repsB" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "type" : "object"
+      },
+      "Exercise" : {
+        "enum" : [ "AGACHAMENTO_LIVRE", "SUPINO_RETO_BARRA", "LEVANTAMENTO_TERRA", "DESENVOLVIMENTO_BARRA", "REMADA_CURVADA_BARRA", "SUPINO_INCLINADO_HALTERES", "SUPINO_RETO_HALTERES", "CRUCIFIXO_MAQUINA", "PUXADA_FRONTAL", "REMADA_BAIXA", "REMADA_UNILATERAL_HALTER", "BARRA_FIXA", "ELEVACAO_LATERAL", "DESENVOLVIMENTO_HALTERES", "ROSCA_DIRETA", "ROSCA_ALTERNADA", "TRICEPS_CORDA", "TRICEPS_TESTA", "MERGULHO", "LEG_PRESS", "CADEIRA_EXTENSORA", "CADEIRA_FLEXORA", "MESA_FLEXORA", "STIFF", "ELEVACAO_PELVICA", "AFUNDO", "PANTURRILHA_EM_PE", "ABDOMINAL_SUPRA", "PRANCHA", "DESENVOLVIMENTO_MAQUINA", "SUPINO_MAQUINA", "ROSCA_MARTELO", "ROSCA_DIRETA_HALTERES", "ABDOMINAL_INFRA", "ABDOMINAL_MAQUINA", "ABDOMINAL_ARGOLAS", "PANTURRILHA_SENTADA" ],
+        "type" : "string"
+      },
+      "ExercisePlanResponse" : {
+        "properties" : {
+          "code" : {
+            "$ref" : "#/components/schemas/Exercise"
+          },
+          "convertible" : {
+            "type" : "boolean"
+          },
+          "defaultMachineId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "equipment" : {
+            "$ref" : "#/components/schemas/Equipment"
+          },
+          "machines" : {
+            "items" : {
+              "$ref" : "#/components/schemas/MachinePlanResponse"
+            },
+            "type" : "array"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "newMachine" : {
+            "$ref" : "#/components/schemas/PrefillResponse"
+          }
+        },
+        "type" : "object"
       },
       "ExportFactResponse" : {
         "properties" : {
@@ -276,23 +433,11 @@
         },
         "type" : "object"
       },
-      "GymEquipmentResponse" : {
-        "properties" : {
-          "baseKg" : {
-            "format" : "double",
-            "type" : "number"
-          },
-          "exercise" : {
-            "type" : "string"
-          }
-        },
-        "type" : "object"
-      },
       "GymResponse" : {
         "properties" : {
-          "equipment" : {
+          "machines" : {
             "items" : {
-              "$ref" : "#/components/schemas/GymEquipmentResponse"
+              "$ref" : "#/components/schemas/MachineResponse"
             },
             "type" : "array"
           },
@@ -397,6 +542,10 @@
         },
         "type" : "object"
       },
+      "Kind" : {
+        "enum" : [ "OWN", "CHAIN", "CARRY", "HINT", "NONE" ],
+        "type" : "string"
+      },
       "KnowledgeArea" : {
         "enum" : [ "FILOSOFIA", "HISTORIA", "CIENCIA", "TECNOLOGIA", "PSICOLOGIA", "ECONOMIA_NEGOCIOS", "SAUDE", "ARTE", "LITERATURA", "ESPIRITUALIDADE", "POLITICA_SOCIEDADE", "OUTRA" ],
         "type" : "string"
@@ -458,6 +607,47 @@
         "required" : [ "email", "password" ],
         "type" : "object"
       },
+      "MachinePlanResponse" : {
+        "properties" : {
+          "baseKg" : {
+            "format" : "double",
+            "type" : "number"
+          },
+          "id" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "prefill" : {
+            "$ref" : "#/components/schemas/PrefillResponse"
+          }
+        },
+        "type" : "object"
+      },
+      "MachineResponse" : {
+        "properties" : {
+          "baseKg" : {
+            "format" : "double",
+            "type" : "number"
+          },
+          "exercise" : {
+            "type" : "string"
+          },
+          "gym" : {
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "name" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
       "MilestoneResponse" : {
         "properties" : {
           "goodWeeks" : {
@@ -492,6 +682,39 @@
           },
           "name" : {
             "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "PrefillResponse" : {
+        "properties" : {
+          "hint" : {
+            "type" : "string"
+          },
+          "kind" : {
+            "$ref" : "#/components/schemas/Kind"
+          },
+          "sets" : {
+            "items" : {
+              "$ref" : "#/components/schemas/PrefillSetResponse"
+            },
+            "type" : "array"
+          }
+        },
+        "type" : "object"
+      },
+      "PrefillSetResponse" : {
+        "properties" : {
+          "addedKg" : {
+            "format" : "double",
+            "type" : "number"
+          },
+          "reps" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "unilateral" : {
+            "type" : "boolean"
           }
         },
         "type" : "object"
@@ -556,6 +779,9 @@
           "gym" : {
             "type" : "string"
           },
+          "machine" : {
+            "type" : "string"
+          },
           "name" : {
             "type" : "string"
           },
@@ -564,6 +790,9 @@
               "$ref" : "#/components/schemas/ProgressPointResponse"
             },
             "type" : "array"
+          },
+          "unilateral" : {
+            "type" : "boolean"
           }
         },
         "type" : "object"
@@ -641,6 +870,42 @@
         },
         "type" : "object"
       },
+      "RecordSetRequest" : {
+        "properties" : {
+          "addedKg" : {
+            "format" : "double",
+            "maximum" : 500,
+            "minimum" : 0,
+            "type" : "number"
+          },
+          "exercise" : {
+            "maxLength" : 60,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "machineId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "reps" : {
+            "format" : "int32",
+            "maximum" : 100,
+            "minimum" : 1,
+            "type" : "integer"
+          },
+          "sets" : {
+            "format" : "int32",
+            "maximum" : 20,
+            "minimum" : 1,
+            "type" : "integer"
+          },
+          "unilateral" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "exercise" ],
+        "type" : "object"
+      },
       "RecordSleepRequest" : {
         "properties" : {
           "idempotencyKey" : {
@@ -708,6 +973,81 @@
           }
         },
         "required" : [ "kg" ],
+        "type" : "object"
+      },
+      "RecordWorkoutRequest" : {
+        "properties" : {
+          "day" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "effort" : {
+            "format" : "int32",
+            "maximum" : 10,
+            "minimum" : 0,
+            "type" : "integer"
+          },
+          "gym" : {
+            "maxLength" : 60,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "idempotencyKey" : {
+            "maxLength" : 64,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "minutes" : {
+            "format" : "int32",
+            "maximum" : 600,
+            "minimum" : 1,
+            "type" : "integer"
+          },
+          "routine" : {
+            "maxLength" : 8,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "sets" : {
+            "items" : {
+              "$ref" : "#/components/schemas/RecordSetRequest"
+            },
+            "maxItems" : 60,
+            "minItems" : 0,
+            "type" : "array"
+          }
+        },
+        "required" : [ "gym", "sets" ],
+        "type" : "object"
+      },
+      "RegisterResponse" : {
+        "properties" : {
+          "exercises" : {
+            "items" : {
+              "$ref" : "#/components/schemas/ExercisePlanResponse"
+            },
+            "type" : "array"
+          },
+          "gameDay" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "gym" : {
+            "type" : "string"
+          },
+          "gyms" : {
+            "items" : {
+              "$ref" : "#/components/schemas/GymResponse"
+            },
+            "type" : "array"
+          },
+          "routines" : {
+            "items" : {
+              "$ref" : "#/components/schemas/RoutineResponse"
+            },
+            "type" : "array"
+          }
+        },
         "type" : "object"
       },
       "ResistenciaResponse" : {
@@ -790,6 +1130,43 @@
           },
           "totalPages" : {
             "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "type" : "object"
+      },
+      "SaveEquivalenceRequest" : {
+        "properties" : {
+          "loadA" : {
+            "format" : "double",
+            "maximum" : 1000,
+            "minimum" : 0,
+            "type" : "number"
+          },
+          "loadB" : {
+            "format" : "double",
+            "maximum" : 1000,
+            "minimum" : 0,
+            "type" : "number"
+          },
+          "machineA" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "machineB" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "repsA" : {
+            "format" : "int32",
+            "maximum" : 100,
+            "minimum" : 1,
+            "type" : "integer"
+          },
+          "repsB" : {
+            "format" : "int32",
+            "maximum" : 100,
+            "minimum" : 1,
             "type" : "integer"
           }
         },
@@ -1093,6 +1470,12 @@
       },
       "TrainingResponse" : {
         "properties" : {
+          "equivalences" : {
+            "items" : {
+              "$ref" : "#/components/schemas/EquivalenceResponse"
+            },
+            "type" : "array"
+          },
           "gyms" : {
             "items" : {
               "$ref" : "#/components/schemas/GymResponse"
@@ -1174,6 +1557,23 @@
           }
         },
         "required" : [ "companion" ],
+        "type" : "object"
+      },
+      "UpdateMachineRequest" : {
+        "properties" : {
+          "baseKg" : {
+            "format" : "double",
+            "maximum" : 500,
+            "minimum" : 0,
+            "type" : "number"
+          },
+          "name" : {
+            "maxLength" : 60,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "name" ],
         "type" : "object"
       },
       "UpdateProfileRequest" : {
@@ -1404,6 +1804,56 @@
         },
         "type" : "object"
       },
+      "WorkoutRecordedResponse" : {
+        "properties" : {
+          "day" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "effort" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "gym" : {
+            "type" : "string"
+          },
+          "load" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "minutes" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "routine" : {
+            "type" : "string"
+          },
+          "sessionKey" : {
+            "type" : "string"
+          },
+          "sets" : {
+            "items" : {
+              "$ref" : "#/components/schemas/WorkoutSetResponse"
+            },
+            "type" : "array"
+          }
+        },
+        "type" : "object"
+      },
+      "WorkoutSavedResponse" : {
+        "properties" : {
+          "proposals" : {
+            "items" : {
+              "$ref" : "#/components/schemas/EquivalenceProposalResponse"
+            },
+            "type" : "array"
+          },
+          "session" : {
+            "$ref" : "#/components/schemas/WorkoutRecordedResponse"
+          }
+        },
+        "type" : "object"
+      },
       "WorkoutSetResponse" : {
         "properties" : {
           "addedKg" : {
@@ -1417,6 +1867,9 @@
           "exercise" : {
             "type" : "string"
           },
+          "machine" : {
+            "type" : "string"
+          },
           "reps" : {
             "format" : "int32",
             "type" : "integer"
@@ -1428,6 +1881,9 @@
           "totalKg" : {
             "format" : "double",
             "type" : "number"
+          },
+          "unilateral" : {
+            "type" : "boolean"
           }
         },
         "type" : "object"
@@ -1938,6 +2394,204 @@
           }
         },
         "summary" : "Reads Treino: gyms, routines, the last sessions with rendimento and the progression",
+        "tags" : [ "Training" ]
+      }
+    },
+    "/api/daruma/training/equivalences" : {
+      "put" : {
+        "operationId" : "saveEquivalence",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SaveEquivalenceRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/EquivalenceResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Stores the de-para between two machines of one exercise, replacing the pair's earlier one",
+        "tags" : [ "Training" ]
+      }
+    },
+    "/api/daruma/training/gyms" : {
+      "post" : {
+        "operationId" : "createGym",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CreateGymRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/GymResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Creates a gym by name, or answers the one that already has it",
+        "tags" : [ "Training" ]
+      }
+    },
+    "/api/daruma/training/machines" : {
+      "post" : {
+        "operationId" : "createMachine",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CreateMachineRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MachineResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Creates a machine of an exercise in a gym, with its base weight",
+        "tags" : [ "Training" ]
+      }
+    },
+    "/api/daruma/training/machines/{id}" : {
+      "patch" : {
+        "operationId" : "updateMachine",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/UpdateMachineRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MachineResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Renames a machine and changes its base weight",
+        "tags" : [ "Training" ]
+      }
+    },
+    "/api/daruma/training/register" : {
+      "get" : {
+        "operationId" : "getRegister",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "gym",
+          "required" : false,
+          "schema" : {
+            "maxLength" : 60,
+            "minLength" : 0,
+            "type" : [ "string", "null" ]
+          }
+        }, {
+          "in" : "header",
+          "name" : "Time-Zone",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/RegisterResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Opens the register screen: the gym, its machines and the prefill of every exercise",
+        "tags" : [ "Training" ]
+      }
+    },
+    "/api/daruma/training/workouts" : {
+      "post" : {
+        "operationId" : "recordWorkout",
+        "parameters" : [ {
+          "in" : "header",
+          "name" : "Time-Zone",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/RecordWorkoutRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/WorkoutSavedResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Records a workout (or corrects it) and answers it with the equivalences to confirm",
         "tags" : [ "Training" ]
       }
     },

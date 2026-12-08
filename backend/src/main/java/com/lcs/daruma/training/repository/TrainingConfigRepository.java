@@ -1,8 +1,9 @@
 package com.lcs.daruma.training.repository;
 
 import com.lcs.daruma.training.model.Exercise;
-import com.lcs.daruma.training.response.GymEquipmentResponse;
+import com.lcs.daruma.training.model.Machine;
 import com.lcs.daruma.training.response.GymResponse;
+import com.lcs.daruma.training.response.MachineResponse;
 import com.lcs.daruma.training.response.RoutineItemResponse;
 import com.lcs.daruma.training.response.RoutineResponse;
 import java.time.Instant;
@@ -28,9 +29,28 @@ public class TrainingConfigRepository {
     public record Line(Exercise exercise, double baseKg, int sets, int reps) {}
 
     private final JdbcClient jdbc;
+    private final MachineRepository machines;
 
-    public TrainingConfigRepository(@Qualifier("daruma") JdbcClient jdbc) {
+    public TrainingConfigRepository(@Qualifier("daruma") JdbcClient jdbc, MachineRepository machines) {
         this.jdbc = jdbc;
+        this.machines = machines;
+    }
+
+    /** The name a gym is registered under. */
+    public String gymName(long gymId) {
+        return jdbc.sql("SELECT name FROM gyms WHERE id = :id")
+                .param("id", gymId)
+                .query(String.class)
+                .single();
+    }
+
+    /** The gym of that name (ignoring case), when there is one. */
+    public Optional<Long> findGym(long playerId, String name) {
+        return jdbc.sql("SELECT id FROM gyms WHERE player_id = :player AND lower(name) = lower(:name)")
+                .param("player", playerId)
+                .param("name", name)
+                .query(Long.class)
+                .optional();
     }
 
     /** The gym of that name (ignoring case): its id, kept with the spelling now given. */
@@ -54,20 +74,6 @@ public class TrainingConfigRepository {
                 .param("now", now.atOffset(ZoneOffset.UTC))
                 .query(Long.class)
                 .single();
-    }
-
-    /** Replaces the equipment of the gym: what is not named is gone. */
-    public void replaceEquipment(long gymId, List<Line> equipment) {
-        jdbc.sql("DELETE FROM gym_equipment WHERE gym_id = :gym")
-                .param("gym", gymId)
-                .update();
-        for (Line line : equipment) {
-            jdbc.sql("INSERT INTO gym_equipment (gym_id, exercise, base_kg) VALUES (:gym, :exercise, :kg)")
-                    .param("gym", gymId)
-                    .param("exercise", line.exercise().name())
-                    .param("kg", line.baseKg())
-                    .update();
-        }
     }
 
     /** The routine with that code, created or renamed; its id. */
@@ -125,24 +131,16 @@ public class TrainingConfigRepository {
         return plans;
     }
 
-    /** The gyms with their base weights, by name. */
+    /** The gyms with their machines, by name. */
     public List<GymResponse> gyms(long playerId) {
-        Map<String, List<GymEquipmentResponse>> byGym = new LinkedHashMap<>();
-        jdbc.sql("SELECT g.name, e.exercise, e.base_kg FROM gyms g LEFT JOIN gym_equipment e ON e.gym_id = g.id "
-                        + "WHERE g.player_id = :player ORDER BY lower(g.name), e.exercise")
+        Map<String, List<MachineResponse>> byGym = new LinkedHashMap<>();
+        jdbc.sql("SELECT name FROM gyms WHERE player_id = :player ORDER BY lower(name)")
                 .param("player", playerId)
-                .query((rs, row) -> {
-                    List<GymEquipmentResponse> equipment =
-                            byGym.computeIfAbsent(rs.getString("name"), name -> new ArrayList<>());
-                    String exercise = rs.getString("exercise");
-                    if (exercise != null) {
-                        equipment.add(new GymEquipmentResponse(
-                                Exercise.valueOf(exercise).displayName(),
-                                rs.getBigDecimal("base_kg").doubleValue()));
-                    }
-                    return exercise;
-                })
+                .query((rs, row) -> byGym.put(rs.getString("name"), new ArrayList<>()))
                 .list();
+        for (Machine machine : machines.ofPlayer(playerId)) {
+            byGym.get(machine.gym()).add(MachineResponse.of(machine));
+        }
         return byGym.entrySet().stream()
                 .map(gym -> new GymResponse(gym.getKey(), gym.getValue()))
                 .toList();

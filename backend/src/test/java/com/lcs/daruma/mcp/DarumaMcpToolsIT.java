@@ -3,14 +3,18 @@ package com.lcs.daruma.mcp;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.lcs.daruma.support.AbstractDarumaIT;
+import com.lcs.daruma.training.model.Equivalence;
 import com.lcs.daruma.training.model.Exercise;
+import com.lcs.daruma.training.repository.MachineRepository;
 import java.time.DayOfWeek;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.time.temporal.TemporalAdjusters;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
 import tools.jackson.databind.JsonNode;
 
 /** The tools Claude reads and writes with: what they list, what they answer and what the narration says. */
@@ -36,6 +40,9 @@ class DarumaMcpToolsIT extends AbstractDarumaIT {
 
     private static final List<String> READ_TOOLS =
             List.of("ver_personagem", "ver_ficha", "ver_semana", "ver_treino", "ver_catalogo");
+
+    @Autowired
+    private MachineRepository machines;
 
     private JsonNode call(String tool, Map<String, Object> arguments) throws Exception {
         return mcpClient(PLAYER, READ_WRITE).callJson(tool, arguments);
@@ -288,6 +295,173 @@ class DarumaMcpToolsIT extends AbstractDarumaIT {
         assertThat(home().path("today").path("pages").asInt()).isEqualTo(12);
         assertThat(count("record_removals")).isEqualTo(1);
         assertThat(count("reading_facts")).isEqualTo(2);
+    }
+
+    @Test
+    void verTreinoListsMachinesAndEquivalences() throws Exception {
+        call(
+                "cadastrar_academia",
+                Map.of(
+                        "nome",
+                        "Bernal",
+                        "equipamentos",
+                        List.of(
+                                Map.of("exercicio", "Cadeira extensora", "peso_base_kg", 0),
+                                Map.of("exercicio", "Cadeira flexora", "maquina", "Mesa flexora", "peso_base_kg", 5))));
+        call(
+                "cadastrar_academia",
+                Map.of(
+                        "nome",
+                        "Bulk",
+                        "equipamentos",
+                        List.of(Map.of("exercicio", "Cadeira extensora", "peso_base_kg", 10))));
+        List<Long> extensoras = darumaJdbc
+                .sql("SELECT m.id FROM machines m JOIN gyms g ON g.id = m.gym_id "
+                        + "WHERE m.exercise = 'CADEIRA_EXTENSORA' ORDER BY g.name")
+                .query(Long.class)
+                .list();
+        machines.upsertEquivalence(
+                new Equivalence(extensoras.get(0), 20, 10, extensoras.get(1), 15, 10), Instant.now());
+
+        JsonNode reply = call("ver_treino", Map.of());
+
+        JsonNode bernal = reply.path("result")
+                .path("gyms")
+                .valueStream()
+                .filter(g -> "Bernal".equals(g.path("name").asString()))
+                .findFirst()
+                .orElseThrow();
+        assertThat(bernal.path("machines")
+                        .valueStream()
+                        .map(m -> m.path("name").asString() + " "
+                                + m.path("baseKg").asDouble()))
+                .containsExactlyInAnyOrder("Cadeira extensora 0.0", "Mesa flexora 5.0");
+        JsonNode equivalence = reply.path("result").path("equivalences").get(0);
+        assertThat(equivalence.path("exercise").asString()).isEqualTo("Cadeira extensora");
+        assertThat(equivalence.path("gymA").asString()).isEqualTo("Bernal");
+        assertThat(equivalence.path("loadA").asDouble()).isEqualTo(20.0);
+        assertThat(equivalence.path("gymB").asString()).isEqualTo("Bulk");
+        assertThat(equivalence.path("loadB").asDouble()).isEqualTo(15.0);
+        assertThat(reply.path("narracao").asString())
+                .contains("Bernal (Cadeira extensora base 0 kg, Cadeira flexora Mesa flexora base 5 kg)")
+                .contains("Bulk (Cadeira extensora base 10 kg)")
+                .contains("Cadeira extensora: 20 kg x10 em Cadeira extensora (Bernal) ≈ 15 kg x10 em Cadeira extensora "
+                        + "(Bulk)");
+    }
+
+    private void tableGym() throws Exception {
+        call(
+                "cadastrar_academia",
+                Map.of(
+                        "nome",
+                        "Bernal Mesas",
+                        "equipamentos",
+                        List.of(
+                                Map.of("exercicio", "Mesa flexora", "maquina", "Mesa azul", "peso_base_kg", 10),
+                                Map.of("exercicio", "Mesa flexora", "maquina", "Mesa preta", "peso_base_kg", 5))));
+    }
+
+    private Map<String, Object> tableSet(String machine, boolean unilateral, String key) {
+        Map<String, Object> set = new java.util.HashMap<>();
+        set.put("exercicio", "Mesa flexora");
+        set.put("carga_kg", 20);
+        set.put("series", 3);
+        set.put("repeticoes", 10);
+        if (machine != null) {
+            set.put("maquina", machine);
+        }
+        if (unilateral) {
+            set.put("unilateral", true);
+        }
+        return Map.of("academia", "Bernal Mesas", "minutos", 45, "esforco", 7, "series", List.of(set), "chave", key);
+    }
+
+    private List<Map<String, Object>> tableSets() {
+        return darumaJdbc
+                .sql(
+                        "SELECT m.name AS machine, w.unilateral FROM workout_sets w JOIN machines m ON m.id = w.machine_id "
+                                + "JOIN gyms g ON g.id = m.gym_id WHERE g.name = 'Bernal Mesas' ORDER BY w.id")
+                .query()
+                .listOfRows();
+    }
+
+    @Test
+    void registrarTreinoDescribesTheLoadConvention() throws Exception {
+        JsonNode set = mcpClient(PLAYER, READ_WRITE)
+                .listTools()
+                .valueStream()
+                .filter(candidate -> candidate.path("name").asString().equals("registrar_treino"))
+                .findFirst()
+                .orElseThrow();
+        JsonNode properties = set.path("inputSchema")
+                .path("properties")
+                .path("series")
+                .path("items")
+                .path("properties");
+
+        assertThat(properties.path("carga_kg").path("description").asString())
+                .startsWith("A carga por halter nos exercícios de halter; nos de barra ou máquina, o que foi "
+                        + "colocado além do peso base");
+        assertThat(properties.path("maquina").path("maxLength").asInt()).isEqualTo(60);
+        assertThat(properties.path("unilateral").path("type").asString()).isEqualTo("boolean");
+        assertThat(set.path("description").asString())
+                .contains("sem 'maquina' vai para a máquina usada por último naquela academia");
+    }
+
+    @Test
+    void registrarTreinoAttachesTheNamedMachine() throws Exception {
+        tableGym();
+
+        JsonNode reply = call("registrar_treino", tableSet("mesa PRETA", false, "chave-maquina-nomeada"));
+
+        assertThat(tableSets()).hasSize(1);
+        assertThat(tableSets().getFirst().get("machine")).isEqualTo("Mesa preta");
+        assertThat(reply.path("narracao").asString()).contains("em Mesa preta");
+    }
+
+    @Test
+    void unknownMachineNameRefusesNamingTheGymMachines() throws Exception {
+        tableGym();
+        long before = count("workout_sessions");
+
+        JsonNode reply = mcpClient(PLAYER, READ_WRITE)
+                .callTool("registrar_treino", tableSet("Mesa verde", false, "chave-maquina-errada"));
+
+        assertThat(errorText(reply))
+                .isEqualTo("Máquina não encontrada: Mesa verde. Em Bernal Mesas, Mesa flexora tem: Mesa azul, "
+                        + "Mesa preta.");
+        assertThat(count("workout_sessions")).isEqualTo(before);
+    }
+
+    @Test
+    void registrarTreinoStoresUnilateral() throws Exception {
+        tableGym();
+
+        JsonNode reply = call("registrar_treino", tableSet("Mesa azul", true, "chave-unilateral"));
+
+        assertThat(tableSets()).hasSize(1);
+        assertThat(tableSets().getFirst().get("unilateral")).isEqualTo(true);
+        assertThat(reply.path("narracao").asString()).contains("por lado");
+    }
+
+    @Test
+    void verCatalogoListsTheNewExercises() throws Exception {
+        JsonNode reply = mcpClient(PLAYER, READ_WRITE).callJson("ver_catalogo", Map.of());
+
+        JsonNode hammer = reply.path("result")
+                .path("exercises")
+                .valueStream()
+                .filter(e -> "Rosca martelo".equals(e.path("name").asString()))
+                .findFirst()
+                .orElseThrow();
+        assertThat(hammer.path("muscleGroupLabel").asString()).isEqualTo("Bíceps");
+        assertThat(hammer.path("rulerLift").asBoolean()).isFalse();
+        assertThat(reply.path("result")
+                        .path("exercises")
+                        .valueStream()
+                        .map(e -> e.path("name").asString()))
+                .contains("Supino reto com barra", "Rosca direta", "Rosca martelo");
+        assertThat(reply.path("narracao").asString()).contains("Rosca martelo (Halter)");
     }
 
     @Test

@@ -141,6 +141,14 @@ final class DarumaToolArguments {
         throw new DarumaMcpExceptions.InvalidArgumentException(name, "'" + name + "' deve ser true ou false.");
     }
 
+    /** A boolean argument; {@code false} when absent. */
+    static boolean booleanOrFalse(Map<String, Object> arguments, String name) {
+        if (arguments.get(name) == null) {
+            return false;
+        }
+        return requiredBoolean(arguments, name);
+    }
+
     /** The items of an array argument, each an object; empty when absent. */
     static List<Map<String, Object>> objects(Map<String, Object> arguments, String name) {
         Object value = arguments.get(name);

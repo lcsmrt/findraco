@@ -49,6 +49,8 @@ class DarumaMigrationsIT extends AbstractIntegrationTest {
                         + "WHERE table_schema = 'daruma' AND data_type = 'timestamp with time zone'"))
                 .containsExactlyInAnyOrder(
                         "players.created_at",
+                        "machines.created_at",
+                        "machine_equivalences.recorded_at",
                         "night_facts.recorded_at",
                         "player_profile.updated_at",
                         "player_settings.recorded_at",

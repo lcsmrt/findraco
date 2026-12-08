@@ -9,7 +9,7 @@ import { copy } from "@/copy/pt-BR";
 import { buildHome } from "@/test/homeFixture";
 import { buildProfile } from "@/test/profileFixture";
 import { buildSheet } from "@/test/sheetFixture";
-import { buildTraining } from "@/test/trainingFixture";
+import { buildRegister, buildTraining } from "@/test/trainingFixture";
 import { buildWeek } from "@/test/weekFixture";
 import { recordRequests } from "@/test/recordRequests";
 import { renderWithProviders } from "@/test/renderWithProviders";
@@ -27,6 +27,7 @@ function serveEveryScreen() {
     sheetHandlers.get(buildSheet()),
     weekHandlers.get(buildWeek()),
     trainingHandlers.get(buildTraining()),
+    trainingHandlers.getRegister(buildRegister()),
     profileHandlers.get(buildProfile()),
   );
 }
@@ -58,6 +59,7 @@ describe("AppRouter", () => {
       [PATHS.account, "Conta"],
       [PATHS.training, "Treino"],
       [PATHS.profile, "Perfil"],
+      [PATHS.registerWorkout, "Registrar treino"],
       [PATHS.night, "Registrar a noite"],
       [PATHS.checkin, "Check-in"],
     ];
@@ -92,6 +94,7 @@ describe("AppRouter", () => {
       [PATHS.night, "Voltar para Início", PATHS.home],
       [PATHS.checkin, "Voltar para Início", PATHS.home],
       [PATHS.training, "Voltar para Ficha", PATHS.sheet],
+      [PATHS.registerWorkout, "Voltar para Treino", PATHS.training],
       [PATHS.profile, "Voltar para Conta", PATHS.account],
     ];
     for (const [route, name, parent] of backs) {

@@ -98,6 +98,7 @@ assistive technology unless it has a `label`.
 | `FormField`, `SelectField`, `TimeField` | `control`, `name`, `label`, `disabled?` | text, choice and time inputs on parchment |
 | `RatingField` | `max`, `anchors`, `goodEnd` min / max | a numbered scale; the good end is written green with its words |
 | `YesNoField` | `label` | a two-choice question |
+| `CheckToggle` | `label`, `checked`, `onChange`, `disabled?` | a 44 px square, raised off and pressed with a check on, for something done |
 | `PageHeader` | `title`, `back?` | the page h1 and the way back when the screen is a child |
 | `NavBar`, `activeTab` | `tabs`, `activeTo`; `activeTab(pathname)` | the fixed bottom tabs; child routes light their parent tab |
 | `ActionRow` | `to`, `label`, `detail?`, `status` done / todo, `secondaryAction?` | one thing to do today; the whole row is the link |

@@ -38,7 +38,15 @@ public enum Exercise {
     AFUNDO("Afundo", MuscleGroup.GLUTEOS, Equipment.HALTER, false),
     PANTURRILHA_EM_PE("Panturrilha em pé", MuscleGroup.PANTURRILHAS, Equipment.MAQUINA, false),
     ABDOMINAL_SUPRA("Abdominal supra", MuscleGroup.ABDOMEN, Equipment.PESO_CORPORAL, false),
-    PRANCHA("Prancha", MuscleGroup.ABDOMEN, Equipment.PESO_CORPORAL, false);
+    PRANCHA("Prancha", MuscleGroup.ABDOMEN, Equipment.PESO_CORPORAL, false),
+    DESENVOLVIMENTO_MAQUINA("Desenvolvimento na máquina", MuscleGroup.OMBROS, Equipment.MAQUINA, false),
+    SUPINO_MAQUINA("Supino na máquina", MuscleGroup.PEITO, Equipment.MAQUINA, false),
+    ROSCA_MARTELO("Rosca martelo", MuscleGroup.BICEPS, Equipment.HALTER, false),
+    ROSCA_DIRETA_HALTERES("Rosca direta com halteres", MuscleGroup.BICEPS, Equipment.HALTER, false),
+    ABDOMINAL_INFRA("Abdominal infra", MuscleGroup.ABDOMEN, Equipment.PESO_CORPORAL, false),
+    ABDOMINAL_MAQUINA("Abdominal na máquina", MuscleGroup.ABDOMEN, Equipment.MAQUINA, false),
+    ABDOMINAL_ARGOLAS("Abdominal nas argolas", MuscleGroup.ABDOMEN, Equipment.PESO_CORPORAL, false),
+    PANTURRILHA_SENTADA("Panturrilha sentada", MuscleGroup.PANTURRILHAS, Equipment.MAQUINA, false);
 
     private final String displayName;
     private final MuscleGroup muscleGroup;

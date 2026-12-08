@@ -200,6 +200,21 @@ describe("HomePage", () => {
     expect(screen.getByRole("link", { name: "Hoje: rotina A · Empurrar" }).getAttribute("href")).toBe("/treino");
   });
 
+  it("offers Registrar treino on the planned routine with its routine and day", async () => {
+    await renderHome({ today: { ...buildHome().today, routine: { code: "B", name: "Puxar" } } });
+
+    const today = screen.getByRole("region", { name: "Hoje" });
+    expect(within(today).getByRole("link", { name: "Registrar treino" }).getAttribute("href")).toBe(
+      "/treino/registrar?rotina=B&dia=2026-12-07",
+    );
+  });
+
+  it("offers no Registrar treino when no routine is planned", async () => {
+    await renderHome();
+
+    expect(screen.queryByRole("link", { name: "Registrar treino" })).toBeNull();
+  });
+
   it("fills each bar with its meaning", async () => {
     await renderHome({
       fadiga: { value: 61 },

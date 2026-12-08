@@ -46,7 +46,19 @@ public record FactStamp(
             ZoneId zone,
             NightSource source,
             @Nullable String idempotencyKey) {
+        return of(playerId, entryKey, recordedAt, zone, source, idempotencyKey, SCHEMA_VERSION);
+    }
+
+    /** The stamp of a fact whose stored shape is not the first one. */
+    public static FactStamp of(
+            long playerId,
+            String entryKey,
+            Instant recordedAt,
+            ZoneId zone,
+            NightSource source,
+            @Nullable String idempotencyKey,
+            int schemaVersion) {
         return new FactStamp(
-                playerId, entryKey, recordedAt, zone, SCHEMA_VERSION, Rules.CURRENT.version(), source, idempotencyKey);
+                playerId, entryKey, recordedAt, zone, schemaVersion, Rules.CURRENT.version(), source, idempotencyKey);
     }
 }

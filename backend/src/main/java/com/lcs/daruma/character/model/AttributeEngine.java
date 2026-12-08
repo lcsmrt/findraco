@@ -15,6 +15,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalDouble;
 import java.util.TreeMap;
+import org.jspecify.annotations.Nullable;
 
 /**
  * The attributes that move in months, each computed as of a day so the 30-day change and the 12-month series reuse the
@@ -161,10 +162,11 @@ public final class AttributeEngine {
         return Optional.of(new double[] {best * factor, lastDay.toEpochDay()});
     }
 
+    /** The session's best e1RM of a ruler lift for Força, unilateral sets left out (TRR-03 AC3). */
     private double bestE1rm(WorkoutInput session, Exercise exercise) {
         double best = 0;
         for (SetInput set : session.sets()) {
-            if (set.exercise() == exercise) {
+            if (set.exercise() == exercise && !set.unilateral()) {
                 best = Math.max(
                         best,
                         epley(set.totalKg(), set.reps(), rules.attributes().epleyMaxReps())
@@ -232,32 +234,73 @@ public final class AttributeEngine {
         return new Sabedoria(total, byArea, finished);
     }
 
-    /** Best e1RM per exercise (per gym off the ruler), the longest run of good nights and the most pages in a day. */
+    /**
+     * Best e1RM per progression line (exercise, machine and side; a bilateral ruler lift across gyms), the longest run
+     * of good nights and the most pages in a day.
+     */
     public List<PersonalRecord> records(LocalDate asOf) {
-        Map<String, PersonalRecord> best = new LinkedHashMap<>();
+        Map<Line, PersonalRecord> best = new LinkedHashMap<>();
         List<WorkoutInput> ordered = sessions.stream()
                 .filter(s -> !s.day().isAfter(asOf))
                 .sorted(Comparator.comparing(WorkoutInput::day))
                 .toList();
         for (WorkoutInput session : ordered) {
-            for (Exercise exercise : Exercise.values()) {
-                double value = bestE1rm(session, exercise);
-                if (value <= 0) {
-                    continue;
-                }
-                String gym = exercise.rulerLift() ? null : session.gym();
-                String key = exercise.name() + "|" + gym;
-                PersonalRecord current = best.get(key);
+            bestPerLine(session).forEach((line, value) -> {
+                PersonalRecord current = best.get(line);
                 if (current == null || value > current.value()) {
-                    best.put(key, new PersonalRecord(RecordKind.E1RM, exercise, gym, value, session.day()));
+                    best.put(
+                            line,
+                            new PersonalRecord(
+                                    RecordKind.E1RM,
+                                    line.exercise(),
+                                    line.gym(),
+                                    line.machine(),
+                                    line.unilateral(),
+                                    value,
+                                    session.day()));
                 }
-            }
+            });
         }
         List<PersonalRecord> records = new ArrayList<>(best.values());
-        records.sort(Comparator.comparing(PersonalRecord::exercise).thenComparing(r -> String.valueOf(r.gym())));
+        records.sort(Comparator.comparing(PersonalRecord::exercise)
+                .thenComparing(r -> String.valueOf(r.gym()))
+                .thenComparing(r -> String.valueOf(r.machine()))
+                .thenComparing(PersonalRecord::unilateral));
         longestGoodRun(asOf).ifPresent(records::add);
         mostPagesInADay(asOf).ifPresent(records::add);
         return records;
+    }
+
+    /**
+     * One progression line: an exercise on one machine and side; a bilateral ruler lift is one line across gyms
+     * ({@code gym}, {@code machineId} and {@code machine} unset) (TRR-02 AC6, TRR-03 AC2, D17).
+     */
+    private record Line(
+            Exercise exercise,
+            @Nullable String gym,
+            long machineId,
+            @Nullable String machine,
+            boolean unilateral) {
+
+        static Line of(WorkoutInput session, SetInput set) {
+            if (set.exercise().rulerLift() && !set.unilateral()) {
+                return new Line(set.exercise(), null, 0, null, false);
+            }
+            return new Line(set.exercise(), session.gym(), set.machineId(), set.machine(), set.unilateral());
+        }
+    }
+
+    /** The session's best e1RM per line, unilateral sets on lines of their own. */
+    private Map<Line, Double> bestPerLine(WorkoutInput session) {
+        Map<Line, Double> best = new LinkedHashMap<>();
+        for (SetInput set : session.sets()) {
+            double value = epley(set.totalKg(), set.reps(), rules.attributes().epleyMaxReps())
+                    .orElse(0);
+            if (value > 0) {
+                best.merge(Line.of(session, set), value, Math::max);
+            }
+        }
+        return best;
     }
 
     private Optional<PersonalRecord> longestGoodRun(LocalDate asOf) {
@@ -279,7 +322,8 @@ public final class AttributeEngine {
         }
         return bestLength == 0
                 ? Optional.empty()
-                : Optional.of(new PersonalRecord(RecordKind.GOOD_NIGHT_RUN, null, null, bestLength, bestEnd));
+                : Optional.of(
+                        new PersonalRecord(RecordKind.GOOD_NIGHT_RUN, null, null, null, false, bestLength, bestEnd));
     }
 
     private Optional<PersonalRecord> mostPagesInADay(LocalDate asOf) {
@@ -290,7 +334,8 @@ public final class AttributeEngine {
         PersonalRecord best = null;
         for (Map.Entry<LocalDate, Integer> day : perDay.entrySet()) {
             if (best == null || day.getValue() > best.value()) {
-                best = new PersonalRecord(RecordKind.PAGES_IN_A_DAY, null, null, day.getValue(), day.getKey());
+                best = new PersonalRecord(
+                        RecordKind.PAGES_IN_A_DAY, null, null, null, false, day.getValue(), day.getKey());
             }
         }
         return Optional.ofNullable(best);
@@ -326,31 +371,27 @@ public final class AttributeEngine {
         return new MonthlySeries(vigor, forca, resistencia);
     }
 
-    /** Best e1RM per session day of each exercise; the same gym only, except ruler lifts across gyms. */
+    /**
+     * Best e1RM per session day of each exercise, one line per machine and side; a bilateral ruler lift keeps one line
+     * across gyms (TRR-02 AC6, TRR-03 AC2).
+     */
     public List<ExerciseProgression> progression() {
-        Map<String, Map<LocalDate, Double>> series = new LinkedHashMap<>();
-        Map<String, Exercise> exercises = new HashMap<>();
-        Map<String, String> gyms = new HashMap<>();
+        Map<Line, Map<LocalDate, Double>> series = new LinkedHashMap<>();
         for (WorkoutInput session : sessions) {
-            for (Exercise exercise : Exercise.values()) {
-                double value = bestE1rm(session, exercise);
-                if (value <= 0) {
-                    continue;
-                }
-                String gym = exercise.rulerLift() ? null : session.gym();
-                String key = exercise.name() + "|" + gym;
-                exercises.put(key, exercise);
-                gyms.put(key, gym);
-                series.computeIfAbsent(key, k -> new TreeMap<>()).merge(session.day(), value, Math::max);
-            }
+            bestPerLine(session)
+                    .forEach((line, value) ->
+                            series.computeIfAbsent(line, k -> new TreeMap<>()).merge(session.day(), value, Math::max));
         }
         List<ExerciseProgression> result = new ArrayList<>();
-        series.forEach((key, days) -> {
+        series.forEach((line, days) -> {
             List<ProgressPoint> points = new ArrayList<>();
             days.forEach((day, value) -> points.add(new ProgressPoint(day, value)));
-            result.add(new ExerciseProgression(exercises.get(key), gyms.get(key), points));
+            result.add(new ExerciseProgression(line.exercise(), line.gym(), line.machine(), line.unilateral(), points));
         });
-        result.sort(Comparator.comparing(ExerciseProgression::exercise).thenComparing(p -> String.valueOf(p.gym())));
+        result.sort(Comparator.comparing(ExerciseProgression::exercise)
+                .thenComparing(p -> String.valueOf(p.gym()))
+                .thenComparing(p -> String.valueOf(p.machine()))
+                .thenComparing(ExerciseProgression::unilateral));
         return result;
     }
 

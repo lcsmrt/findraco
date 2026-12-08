@@ -30,10 +30,11 @@ public class AccountExportRepository {
         TABLES.put("checkin_facts", own("checkin_facts", "t.id"));
         TABLES.put("condition_answers", own("condition_answers", "t.id"));
         TABLES.put("gyms", own("gyms", "t.id"));
+        TABLES.put("machines", "machines t JOIN gyms p ON p.id = t.gym_id WHERE p.player_id = :player ORDER BY t.id");
         TABLES.put(
-                "gym_equipment",
-                "gym_equipment t JOIN gyms p ON p.id = t.gym_id WHERE p.player_id = :player "
-                        + "ORDER BY t.gym_id, t.exercise");
+                "machine_equivalences",
+                "machine_equivalences t JOIN machines m ON m.id = t.machine_a_id JOIN gyms p ON p.id = m.gym_id "
+                        + "WHERE p.player_id = :player ORDER BY t.id");
         TABLES.put("routines", own("routines", "t.id"));
         TABLES.put(
                 "routine_items",

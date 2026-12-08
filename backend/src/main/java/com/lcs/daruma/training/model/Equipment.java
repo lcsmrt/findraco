@@ -17,4 +17,9 @@ public enum Equipment {
     public String label() {
         return label;
     }
+
+    /** Machines and cables differ from gym to gym, so a load on one does not read on another (equivalences). */
+    public boolean convertible() {
+        return this == MAQUINA || this == CABO;
+    }
 }

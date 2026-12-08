@@ -63,12 +63,20 @@ class CharacterPerformanceIT extends AbstractDarumaIT {
                 .param("sessions", SESSIONS)
                 .update();
         darumaJdbc
-                .sql("INSERT INTO workout_sets (session_id, position, exercise, base_kg, added_kg, sets, reps) "
-                        + "SELECT s.id, p.position, p.exercise, 20, 20 + s.id % 60, 3, 5 + s.id % 8 "
+                .sql("INSERT INTO machines (gym_id, exercise, name, base_kg, created_at) "
+                        + "SELECT :gym, e, e, 20, now() FROM unnest(ARRAY['AGACHAMENTO_LIVRE', 'SUPINO_RETO_BARRA', "
+                        + "'LEVANTAMENTO_TERRA', 'DESENVOLVIMENTO_BARRA', 'REMADA_BAIXA', 'LEG_PRESS', "
+                        + "'PUXADA_FRONTAL', 'ROSCA_DIRETA']) AS e")
+                .param("gym", gym)
+                .update();
+        darumaJdbc
+                .sql("INSERT INTO workout_sets (session_id, position, exercise, machine_id, base_kg, added_kg, sets, "
+                        + "reps) SELECT s.id, p.position, p.exercise, m.id, 20, 20 + s.id % 60, 3, 5 + s.id % 8 "
                         + "FROM workout_sessions s CROSS JOIN (VALUES "
                         + "(0, 'AGACHAMENTO_LIVRE'), (1, 'SUPINO_RETO_BARRA'), (2, 'LEVANTAMENTO_TERRA'), "
                         + "(3, 'DESENVOLVIMENTO_BARRA'), (4, 'REMADA_BAIXA'), (5, 'LEG_PRESS'), "
                         + "(6, 'PUXADA_FRONTAL'), (7, 'ROSCA_DIRETA')) AS p(position, exercise) "
+                        + "JOIN machines m ON m.gym_id = s.gym_id AND m.exercise = p.exercise "
                         + "WHERE s.player_id = :player")
                 .param("player", player)
                 .update();

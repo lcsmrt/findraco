@@ -224,17 +224,45 @@ export type WeekResponse = {
 
 export type TrainingSetResponse = {
   exercise: string;
+  /** The machine the set was done on. */
+  machine: string;
   baseKg: number;
   addedKg: number;
   totalKg: number;
   sets: number;
   reps: number;
+  /** Done one side at a time: the load is per side. */
+  unilateral: boolean;
+};
+
+export type MachineResponse = { id: number; gym: string; exercise: string; name: string; baseKg: number };
+
+export type GymResponse = { name: string; machines: MachineResponse[] };
+
+export type RoutineResponse = {
+  code: string;
+  name: string;
+  items: { exercise: string; targetSets: number; targetReps: number }[];
+};
+
+export type EquivalenceResponse = {
+  exercise: string;
+  machineAId: number;
+  machineA: string;
+  gymA: string;
+  loadA: number;
+  repsA: number;
+  machineBId: number;
+  machineB: string;
+  gymB: string;
+  loadB: number;
+  repsB: number;
 };
 
 export type TrainingResponse = {
   rulesVersion: number;
-  gyms: { name: string; equipment: { exercise: string; baseKg: number }[] }[];
-  routines: { code: string; name: string; items: { exercise: string; targetSets: number; targetReps: number }[] }[];
+  gyms: GymResponse[];
+  routines: RoutineResponse[];
   sessions: {
     sessionKey: string;
     day: string;
@@ -249,9 +277,98 @@ export type TrainingResponse = {
   progression: {
     exercise: string;
     name: string;
+    machine?: string | null;
     gym?: string | null;
+    unilateral: boolean;
     points: { day: string; e1rm: number }[];
   }[];
+  equivalences: EquivalenceResponse[];
+};
+
+export type PrefillKind = "OWN" | "CHAIN" | "CARRY" | "HINT" | "NONE";
+
+export type PrefillSetResponse = { addedKg?: number | null; reps: number; unilateral: boolean };
+
+export type PrefillResponse = { kind: PrefillKind; sets: PrefillSetResponse[]; hint?: string | null };
+
+export type MachinePlanResponse = { id: number; name: string; baseKg: number; prefill: PrefillResponse };
+
+export type ExercisePlanResponse = {
+  /** The catalog code, such as SUPINO_RETO_BARRA. */
+  code: string;
+  name: string;
+  equipment: "BARRA_LIVRE" | "HALTER" | "MAQUINA" | "CABO" | "PESO_CORPORAL";
+  /** Whether the load can be carried from another machine through an equivalence. */
+  convertible: boolean;
+  defaultMachineId?: number | null;
+  machines: MachinePlanResponse[];
+  newMachine: PrefillResponse;
+};
+
+export type RegisterResponse = {
+  gameDay: string;
+  gym?: string | null;
+  gyms: GymResponse[];
+  routines: RoutineResponse[];
+  exercises: ExercisePlanResponse[];
+};
+
+export type RecordSetRequest = {
+  /** A catalog code or an exercise name. */
+  exercise: string;
+  machineId?: number | null;
+  addedKg: number;
+  sets: number;
+  reps: number;
+  unilateral: boolean;
+};
+
+export type RecordWorkoutRequest = {
+  body: {
+    day?: string;
+    gym: string;
+    routine?: string | null;
+    minutes: number;
+    effort: number;
+    sets: RecordSetRequest[];
+    idempotencyKey?: string;
+  };
+};
+
+export type WorkoutRecordedResponse = {
+  sessionKey: string;
+  day: string;
+  gym: string;
+  routine?: string | null;
+  minutes: number;
+  effort: number;
+  load: number;
+  sets: TrainingSetResponse[];
+};
+
+export type EquivalenceProposalResponse = {
+  exercise: string;
+  fromMachineId: number;
+  fromMachine: string;
+  fromGym: string;
+  loadA: number;
+  repsA: number;
+  toMachineId: number;
+  toMachine: string;
+  loadB: number;
+  repsB: number;
+};
+
+export type WorkoutSavedResponse = { session: WorkoutRecordedResponse; proposals: EquivalenceProposalResponse[] };
+
+export type CreateGymRequest = { body: { name: string } };
+
+export type CreateMachineRequest = { body: { gym: string; exercise: string; name: string; baseKg: number } };
+
+export type UpdateMachineRequest = { id: number; body: { name: string; baseKg: number } };
+
+export type SaveEquivalenceRequest = {
+  body: { machineA: number; loadA: number; repsA: number; machineB: number; loadB: number; repsB: number };
 };
 
 export type RecordSleepRequest = {

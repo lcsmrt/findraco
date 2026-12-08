@@ -5,8 +5,12 @@ type RatingFieldProps<TValues extends FieldValues> = {
   control: Control<TValues>;
   name: Path<TValues>;
   label: string;
-  /** The values to pick from, 1 to `max`. */
+  /** The values to pick from, `min` to `max`. */
   max: number;
+  /** The lowest value; 1 unless the scale starts at zero. */
+  min?: number;
+  /** The field holds the chosen digit as text (an input that is typed elsewhere too) instead of a number. */
+  asText?: boolean;
   /** What the lowest and the highest value mean. */
   anchors: { min: string; max: string };
   /** Which end of the scale is the good one: its anchor is written in green, in words as well. */
@@ -14,7 +18,7 @@ type RatingFieldProps<TValues extends FieldValues> = {
 };
 
 /** A row of numbered choices, with what the two ends mean written under them. */
-export function RatingField<TValues extends FieldValues>({ control, name, label, max, anchors, goodEnd }: RatingFieldProps<TValues>) {
+export function RatingField<TValues extends FieldValues>({ control, name, label, max, min = 1, asText = false, anchors, goodEnd }: RatingFieldProps<TValues>) {
   return (
     <Controller
       control={control}
@@ -25,14 +29,14 @@ export function RatingField<TValues extends FieldValues>({ control, name, label,
             {label}
           </Text>
           <div className="flex gap-2">
-            {Array.from({ length: max }, (_, index) => index + 1).map((value) => (
+            {Array.from({ length: max - min + 1 }, (_, index) => index + min).map((value) => (
               <label key={value} className="flex-1">
                 <input
                   type="radio"
                   name={field.name}
                   value={value}
-                  checked={field.value === value}
-                  onChange={() => field.onChange(value)}
+                  checked={String(field.value) === String(value)}
+                  onChange={() => field.onChange(asText ? String(value) : value)}
                   onBlur={field.onBlur}
                   className="peer sr-only"
                 />

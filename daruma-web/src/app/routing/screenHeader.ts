@@ -9,6 +9,7 @@ const HEADERS: Record<string, ScreenHeader> = {
   [PATHS.week]: { title: copy.week.title },
   [PATHS.account]: { title: copy.account.title },
   [PATHS.training]: { title: copy.training.title, back: { to: PATHS.sheet, label: copy.app.nav.sheet } },
+  [PATHS.registerWorkout]: { title: copy.training.register, back: { to: PATHS.training, label: copy.training.title } },
   [PATHS.night]: { title: copy.sleep.title, back: { to: PATHS.home, label: copy.app.nav.home } },
   [PATHS.checkin]: { title: copy.checkin.title, back: { to: PATHS.home, label: copy.app.nav.home } },
   [PATHS.profile]: { title: copy.profile.title, back: { to: PATHS.account, label: copy.app.nav.account } },

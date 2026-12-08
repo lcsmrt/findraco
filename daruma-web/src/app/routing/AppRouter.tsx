@@ -2,6 +2,7 @@ import { Navigate, Route, Routes } from "react-router-dom";
 import { AccountPage } from "@/features/account/AccountPage";
 import { CheckinFormPage } from "@/features/checkin/CheckinFormPage";
 import { SheetPage } from "@/features/sheet/SheetPage";
+import { RegisterWorkoutPage } from "@/features/training/RegisterWorkoutPage";
 import { TrainingPage } from "@/features/training/TrainingPage";
 import { WeekPage } from "@/features/week/WeekPage";
 import { ProfilePage } from "@/features/profile/ProfilePage";
@@ -25,6 +26,7 @@ export function AppRouter() {
           <Route path={PATHS.sheet} element={<SheetPage />} />
           <Route path={PATHS.week} element={<WeekPage />} />
           <Route path={PATHS.training} element={<TrainingPage />} />
+          <Route path={PATHS.registerWorkout} element={<RegisterWorkoutPage />} />
           <Route path={PATHS.night} element={<NightFormPage />} />
           <Route path={PATHS.checkin} element={<CheckinFormPage />} />
           <Route path={PATHS.profile} element={<ProfilePage />} />

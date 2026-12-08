@@ -37,4 +37,24 @@ describe("RatingField", () => {
     expect(face?.className).toContain("peer-checked:pixel-pressed");
     expect(face?.className).toContain("peer-checked:bg-accent");
   });
+
+  it("starts at the given minimum and keeps the digit as text when asked", async () => {
+    function ZeroBased() {
+      const { control, watch } = useForm<{ effort: string }>({ defaultValues: { effort: "" } });
+      return (
+        <>
+          <RatingField control={control} name="effort" label="Esforço" min={0} max={10} asText anchors={{ min: "leve", max: "máximo" }} goodEnd="min" />
+          <output>{`valor:${watch("effort")}`}</output>
+        </>
+      );
+    }
+    render(<ZeroBased />);
+    const radios = screen.getAllByRole("radio") as HTMLInputElement[];
+    expect(radios.map((radio) => radio.value)).toEqual(["0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10"]);
+
+    await userEvent.setup().click(screen.getByRole("radio", { name: "0" }));
+
+    expect(screen.getByText("valor:0")).toBeTruthy();
+    expect(radios[0].checked).toBe(true);
+  });
 });

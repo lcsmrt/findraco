@@ -79,9 +79,10 @@ public class DarumaCharacterTools implements DarumaToolSet {
                         "ver_treino",
                         DarumaTool.READ,
                         "Ver treino",
-                        "Mostra o Treino: as academias com o peso base de cada equipamento, as rotinas com seus "
-                                + "exercícios, as últimas 20 sessões (carga, esforço, rendimento e séries) e a "
-                                + "progressão de cada exercício na mesma academia.",
+                        "Mostra o Treino: as academias com suas máquinas e o peso base de cada uma, as rotinas "
+                                + "com seus exercícios, as últimas 20 sessões (carga, esforço, rendimento e séries, "
+                                + "\"por lado\" nas unilaterais), a progressão de cada exercício por máquina e lado e "
+                                + "as equivalências entre máquinas.",
                         true,
                         DarumaTool.NO_ARGUMENTS,
                         arguments -> runner.run("ver_treino", player -> {

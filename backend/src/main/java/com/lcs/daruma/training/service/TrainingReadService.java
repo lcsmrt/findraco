@@ -6,7 +6,10 @@ import com.lcs.daruma.night.model.Player;
 import com.lcs.daruma.night.service.PlayerService;
 import com.lcs.daruma.shared.config.DarumaTransactional;
 import com.lcs.daruma.shared.security.PlayerRef;
+import com.lcs.daruma.training.model.Machine;
 import com.lcs.daruma.training.model.StoredWorkout;
+import com.lcs.daruma.training.repository.MachineRepository;
+import com.lcs.daruma.training.response.EquivalenceResponse;
 import com.lcs.daruma.training.response.GymResponse;
 import com.lcs.daruma.training.response.ProgressionResponse;
 import com.lcs.daruma.training.response.RoutineResponse;
@@ -16,10 +19,15 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 import org.jspecify.annotations.Nullable;
 import org.springframework.stereotype.Service;
 
-/** Treino: the configuration, the last sessions with the rendimento each was worth, and the progression. */
+/**
+ * Treino: the configuration, the last sessions with the rendimento each was worth, the progression and the
+ * equivalences.
+ */
 @Service
 public class TrainingReadService {
 
@@ -29,13 +37,19 @@ public class TrainingReadService {
     private final CharacterService characters;
     private final TrainingConfigService config;
     private final WorkoutService workouts;
+    private final MachineRepository machines;
 
     public TrainingReadService(
-            PlayerService players, CharacterService characters, TrainingConfigService config, WorkoutService workouts) {
+            PlayerService players,
+            CharacterService characters,
+            TrainingConfigService config,
+            WorkoutService workouts,
+            MachineRepository machines) {
         this.players = players;
         this.characters = characters;
         this.config = config;
         this.workouts = workouts;
+        this.machines = machines;
     }
 
     @DarumaTransactional(readOnly = true)
@@ -43,7 +57,8 @@ public class TrainingReadService {
         CharacterView view = characters.view(ref, zoneHeader);
         Optional<Player> player = players.find(ref);
         if (player.isEmpty()) {
-            return new TrainingResponse(view.state().rulesVersion(), List.of(), List.of(), List.of(), List.of());
+            return new TrainingResponse(
+                    view.state().rulesVersion(), List.of(), List.of(), List.of(), List.of(), List.of());
         }
         long id = player.get().id();
         List<GymResponse> gyms = config.gymsOf(id);
@@ -59,6 +74,11 @@ public class TrainingReadService {
                 .toList();
         List<ProgressionResponse> progression =
                 view.state().progression().stream().map(ProgressionResponse::of).toList();
-        return new TrainingResponse(view.state().rulesVersion(), gyms, routines, sessions, progression);
+        Map<Long, Machine> byId =
+                machines.ofPlayer(id).stream().collect(Collectors.toMap(Machine::id, Function.identity()));
+        List<EquivalenceResponse> equivalences = machines.equivalences(id).stream()
+                .map(equivalence -> EquivalenceResponse.of(equivalence, byId))
+                .toList();
+        return new TrainingResponse(view.state().rulesVersion(), gyms, routines, sessions, progression, equivalences);
     }
 }

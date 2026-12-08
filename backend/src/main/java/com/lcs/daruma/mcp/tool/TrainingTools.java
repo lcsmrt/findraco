@@ -29,9 +29,12 @@ public class TrainingTools implements DarumaToolSet {
 
     private static final String GYM_SCHEMA = "{\"type\":\"object\",\"properties\":{"
             + "\"nome\":{\"type\":\"string\",\"minLength\":1,\"maxLength\":60,\"description\":\"O nome da academia.\"},"
-            + "\"equipamentos\":{\"type\":\"array\",\"maxItems\":40,\"description\":\"O peso base de cada barra ou "
-            + "máquina; substitui os pesos que a academia já tinha.\",\"items\":{\"type\":\"object\",\"properties\":{"
+            + "\"equipamentos\":{\"type\":\"array\",\"maxItems\":40,\"description\":\"As máquinas e barras da "
+            + "academia, cada uma com seu peso base. Cria a máquina ou atualiza a que tem o mesmo nome; nunca remove "
+            + "uma máquina.\",\"items\":{\"type\":\"object\",\"properties\":{"
             + "\"exercicio\":" + EXERCISE.formatted(CATALOG_HINT) + ","
+            + "\"maquina\":{\"type\":\"string\",\"minLength\":1,\"maxLength\":60,\"description\":\"O nome da "
+            + "máquina nesta academia (\\\"Flexora azul\\\"). Sem nome, vale o nome do exercício.\"},"
             + "\"peso_base_kg\":{\"type\":\"number\",\"minimum\":0,\"maximum\":500,\"description\":\"O peso da barra "
             + "ou da máquina vazia, em kg.\"}},\"required\":[\"exercicio\",\"peso_base_kg\"],"
             + "\"additionalProperties\":false}}},\"required\":[\"nome\",\"equipamentos\"],"
@@ -67,8 +70,14 @@ public class TrainingTools implements DarumaToolSet {
             + "\"series\":{\"type\":\"array\",\"maxItems\":60,\"description\":\"O que foi feito; pode incluir "
             + "exercícios fora da rotina.\",\"items\":{\"type\":\"object\",\"properties\":{"
             + "\"exercicio\":" + EXERCISE.formatted(CATALOG_HINT) + ","
-            + "\"carga_kg\":{\"type\":\"number\",\"minimum\":0,\"maximum\":500,\"description\":\"A carga "
-            + "colocada, somando os dois lados; o peso base da academia é somado pelo sistema.\"},"
+            + "\"maquina\":{\"type\":\"string\",\"minLength\":1,\"maxLength\":60,\"description\":\"O nome da "
+            + "máquina da academia onde a série foi feita. Sem ele, vale a máquina usada por último ali para o "
+            + "exercício.\"},"
+            + "\"carga_kg\":{\"type\":\"number\",\"minimum\":0,\"maximum\":500,\"description\":\"A carga por "
+            + "halter nos exercícios de halter; nos de barra ou máquina, o que foi colocado além do peso base (a "
+            + "barra ou a máquina vazia, que o sistema soma).\"},"
+            + "\"unilateral\":{\"type\":\"boolean\",\"description\":\"true quando a série foi feita um lado de "
+            + "cada vez: carga e repetições valem por lado. Sem ele, vale false.\"},"
             + "\"series\":{\"type\":\"integer\",\"minimum\":1,\"maximum\":20},"
             + "\"repeticoes\":{\"type\":\"integer\",\"minimum\":1,\"maximum\":100}},"
             + "\"required\":[\"exercicio\",\"carga_kg\",\"series\",\"repeticoes\"],"
@@ -99,9 +108,11 @@ public class TrainingTools implements DarumaToolSet {
                         "cadastrar_academia",
                         DarumaTool.WRITE,
                         "Cadastrar academia",
-                        "Cadastra uma academia com o peso base de cada barra ou máquina (a barra do supino de 20 kg, "
-                                + "por exemplo). Cadastrar de novo a mesma academia substitui os pesos. O peso base "
-                                + "entra no peso total de cada série, para comparar a progressão entre academias.",
+                        "Cadastra uma academia com suas máquinas e o peso base de cada uma (a barra do supino de 20 kg, "
+                                + "por exemplo); duas máquinas do mesmo exercício têm nomes diferentes. Cadastrar de "
+                                + "novo a mesma academia cria as máquinas novas e atualiza as de mesmo nome; nunca "
+                                + "remove uma. O peso base entra no peso total de cada série, para comparar a "
+                                + "progressão entre academias.",
                         false,
                         GYM_SCHEMA,
                         arguments -> runner.run("cadastrar_academia", player -> {
@@ -111,6 +122,7 @@ public class TrainingTools implements DarumaToolSet {
                                     DarumaToolArguments.objects(arguments, "equipamentos").stream()
                                             .map(item -> new EquipmentEntry(
                                                     DarumaToolArguments.requiredString(item, "exercicio"),
+                                                    DarumaToolArguments.string(item, "maquina"),
                                                     DarumaToolArguments.requiredDecimal(item, "peso_base_kg")))
                                             .toList());
                             return new McpNarratedResponse<>(gym, DarumaNarration.gym(gym));
@@ -158,8 +170,10 @@ public class TrainingTools implements DarumaToolSet {
                         "Registrar treino",
                         "Registra um treino: a academia, a duração, o esforço (0 a 10) e as séries feitas, cada uma "
                                 + "com a carga colocada. Cada série guarda o peso base da academia naquele "
-                                + "exercício, então trocar de academia não distorce a progressão. A resposta traz a "
-                                + "chave da sessão; mandá-la de novo em 'sessao' corrige a sessão.",
+                                + "exercício, então trocar de academia não distorce a progressão. Uma série sem "
+                                + "'maquina' vai para a máquina usada por último naquela academia para o exercício; "
+                                + "um nome que a academia não tem recusa o treino. A resposta traz a chave da "
+                                + "sessão; mandá-la de novo em 'sessao' corrige a sessão.",
                         false,
                         WORKOUT_SCHEMA,
                         arguments -> runner.run("registrar_treino", player -> {
@@ -175,10 +189,13 @@ public class TrainingTools implements DarumaToolSet {
                                             DarumaToolArguments.objects(arguments, "series").stream()
                                                     .map(item -> new WorkoutSetEntry(
                                                             DarumaToolArguments.requiredString(item, "exercicio"),
+                                                            null,
+                                                            DarumaToolArguments.string(item, "maquina"),
                                                             DarumaToolArguments.requiredDecimal(item, "carga_kg"),
                                                             DarumaToolArguments.requiredInteger(item, "series", 1, 20),
                                                             DarumaToolArguments.requiredInteger(
-                                                                    item, "repeticoes", 1, 100)))
+                                                                    item, "repeticoes", 1, 100),
+                                                            DarumaToolArguments.booleanOrFalse(item, "unilateral")))
                                                     .toList(),
                                             DarumaToolArguments.key(arguments),
                                             null,
