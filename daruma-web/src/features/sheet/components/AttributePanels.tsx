@@ -3,7 +3,8 @@ import { Text } from "@/components/typography/Text";
 import { copy } from "@/copy/pt-BR";
 import { fullDate, monthName } from "@/lib/dates";
 import { formatNumber } from "@/lib/numbers";
-import { AreaChart } from "@/components/chart/AreaChart";
+import { Sparkline } from "@/components/chart/Sparkline";
+import { trimSeries } from "@/components/chart/trimSeries";
 import { AttributeCard } from "./AttributeCard";
 
 type SheetPart = { sheet: SheetResponse };
@@ -13,10 +14,18 @@ export function VigorCard({ sheet }: SheetPart) {
   return (
     <AttributeCard
       title={copy.sheet.attributes.vigor}
-      summary={vigor.value == null ? copy.sheet.noTier : copy.sheet.vigor.value(formatNumber(vigor.value), vigor.nights)}
+      summary={
+        vigor.value == null
+          ? { after: copy.sheet.noTier }
+          : {
+              before: `${copy.sheet.vigor.name} `,
+              hero: formatNumber(vigor.value),
+              after: `${copy.sheet.vigor.outOf}${copy.sheet.vigor.nights(vigor.nights)}`,
+            }
+      }
       attribute={vigor}
     >
-      <AreaChart label={copy.sheet.chart.label(copy.sheet.attributes.vigor)} labels={series.months.map(monthName)} values={series.vigor} />
+      <Sparkline name={copy.sheet.attributes.vigor} label={copy.sheet.chart.label(copy.sheet.attributes.vigor)} points={trimSeries(series.months.map(monthName), series.vigor)} format={formatNumber} />
     </AttributeCard>
   );
 }
@@ -26,7 +35,7 @@ export function ForcaCard({ sheet }: SheetPart) {
   return (
     <AttributeCard
       title={copy.sheet.attributes.forca}
-      summary={forca.tier == null ? copy.sheet.noTier : copy.sheet.forca.overall(forca.tier)}
+      summary={{ after: forca.tier == null ? copy.sheet.noTier : copy.sheet.forca.overall(forca.tier) }}
       attribute={forca}
     >
       <ul className="flex flex-col gap-1">
@@ -34,7 +43,7 @@ export function ForcaCard({ sheet }: SheetPart) {
           <li key={lift.exercise}>
             <Text variant="body">
               {[
-                copy.sheet.forca.lift(lift.name, lift.e1rm == null ? "-" : formatNumber(lift.e1rm)),
+                copy.sheet.forca.lift(lift.name, lift.e1rm == null ? "-" : copy.chart.kg(formatNumber(lift.e1rm))),
                 lift.ratio == null ? null : copy.sheet.forca.ratio(formatNumber(lift.ratio)),
                 lift.tier,
               ]
@@ -44,7 +53,7 @@ export function ForcaCard({ sheet }: SheetPart) {
           </li>
         ))}
       </ul>
-      <AreaChart label={copy.sheet.chart.label(copy.sheet.attributes.forca)} labels={series.months.map(monthName)} values={series.forca} />
+      <Sparkline name={copy.sheet.attributes.forca} label={copy.sheet.chart.label(copy.sheet.attributes.forca)} points={trimSeries(series.months.map(monthName), series.forca)} format={formatNumber} />
     </AttributeCard>
   );
 }
@@ -55,7 +64,11 @@ export function ResistenciaCard({ sheet }: SheetPart) {
   return (
     <AttributeCard
       title={copy.sheet.attributes.resistencia}
-      summary={vo2max == null ? copy.sheet.resistencia.none : copy.sheet.resistencia.vo2max(formatNumber(vo2max))}
+      summary={
+        vo2max == null
+          ? { after: copy.sheet.resistencia.none }
+          : { before: `${copy.sheet.resistencia.name} `, hero: formatNumber(vo2max), after: `\u00a0${copy.sheet.resistencia.unit}` }
+      }
       attribute={resistencia}
     >
       {source && measuredOn && (
@@ -67,7 +80,7 @@ export function ResistenciaCard({ sheet }: SheetPart) {
           {stale ? ` · ${copy.sheet.resistencia.stale}` : ""}
         </Text>
       )}
-      <AreaChart label={copy.sheet.chart.label(copy.sheet.attributes.resistencia)} labels={series.months.map(monthName)} values={series.resistencia} />
+      <Sparkline name={copy.sheet.resistencia.name} label={copy.sheet.chart.label(copy.sheet.attributes.resistencia)} points={trimSeries(series.months.map(monthName), series.resistencia)} format={formatNumber} />
     </AttributeCard>
   );
 }
@@ -77,7 +90,7 @@ export function SabediriaCard({ sheet }: SheetPart) {
   return (
     <AttributeCard
       title={copy.sheet.attributes.sabedoria}
-      summary={`${copy.sheet.sabedoria.pages(sabedoria.totalPages)} · ${copy.sheet.sabedoria.books(sabedoria.booksFinished)}`}
+      summary={{ after: `${copy.sheet.sabedoria.pages(sabedoria.totalPages)} · ${copy.sheet.sabedoria.books(sabedoria.booksFinished)}` }}
     >
       <ul className="flex flex-col gap-1">
         {sabedoria.byArea.map((area) => (

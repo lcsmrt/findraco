@@ -3,6 +3,7 @@ import { useForm } from "react-hook-form";
 import type { ProfileDetailResponse } from "@/api/dtos";
 import { Button } from "@/components/button/Button";
 import { FormField } from "@/components/form/FormField";
+import { TimeField } from "@/components/form/TimeField";
 import { Panel } from "@/components/panel/Panel";
 import { Text } from "@/components/typography/Text";
 import { copy } from "@/copy/pt-BR";
@@ -29,22 +30,16 @@ export function MetasPanel({ profile, onSubmit, isSubmitting, successMessage, er
           inputMode="numeric"
         />
         <fieldset className="flex flex-col gap-3">
-          <legend className="mb-1.5">
+          <legend className="mb-2">
             <Text variant="label">{copy.profile.targets.wake}</Text>
           </legend>
           <div className="grid grid-cols-2 gap-3">
             {WEEKDAYS.map((weekday) => (
-              <FormField
-                key={weekday}
-                control={control}
-                name={`wake.${weekday}`}
-                label={copy.profile.targets.weekdays[weekday]}
-                type="time"
-              />
+              <TimeField key={weekday} control={control} name={`wake.${weekday}`} label={copy.profile.targets.weekdays[weekday]} />
             ))}
           </div>
         </fieldset>
-        <Button type="submit" block disabled={isSubmitting}>
+        <Button type="submit" variant="outline" block disabled={isSubmitting}>
           {isSubmitting ? copy.profile.targets.submitting : copy.profile.targets.submit}
         </Button>
         <SectionFeedback successMessage={successMessage} errorMessage={errorMessage} />

@@ -20,7 +20,7 @@ export function SectionFeedback({ successMessage, errorMessage }: SectionFeedbac
       )}
       {errorMessage && (
         <div role="alert">
-          <Text variant="label" as="p" className="text-destructive">
+          <Text variant="label" as="p" className="text-danger">
             {errorMessage}
           </Text>
         </div>

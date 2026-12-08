@@ -1,4 +1,4 @@
-import { screen } from "@testing-library/react";
+import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { Route, Routes, useLocation } from "react-router-dom";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -37,7 +37,39 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
+const EXPORT_SENTENCE =
+  "Baixe tudo o que o Daruma guarda sobre você (noites, check-ins, treinos, leituras, livros, academias, rotinas, peso, VO2max, perfil e metas) em um arquivo JSON.";
+const DELETE_SENTENCE =
+  "Isso apaga tudo o que o Daruma guarda sobre você: noites, check-ins, treinos, leituras, livros, academias, rotinas, peso, VO2max, perfil e metas. Sua conta de acesso continua. Não dá para desfazer.";
+
 describe("AccountPage", () => {
+  it("puts each section in a panel with delete in danger and the version last", () => {
+    const { container } = renderAccount();
+
+    const panels = screen.getAllByRole("region");
+    expect(panels.map((panel) => within(panel).getByRole("heading").textContent)).toEqual([
+      "Perfil",
+      "Meus dados",
+      "Apagar meus dados",
+    ]);
+    expect(panels[2].className).toContain("--panel-inset:var(--danger)");
+    expect(panels[0].className).not.toContain("--danger");
+    expect(panels[1].className).not.toContain("--danger");
+    expect(container.lastElementChild?.lastElementChild?.textContent).toMatch(/^Daruma v\d/);
+  });
+
+  it("says export covers everything Daruma keeps", () => {
+    renderAccount();
+
+    expect(within(screen.getByRole("region", { name: "Meus dados" })).getByText(EXPORT_SENTENCE)).toBeTruthy();
+  });
+
+  it("says delete covers everything and keeps the account", () => {
+    renderAccount();
+
+    expect(within(screen.getByRole("region", { name: "Apagar meus dados" })).getByText(DELETE_SENTENCE)).toBeTruthy();
+  });
+
   it("deletes only after typing APAGAR", async () => {
     server.use(accountHandlers.deleteData(), sessionHandlers.logout());
     const requests = recordRequests();
@@ -102,7 +134,7 @@ describe("AccountPage", () => {
   it("opens Perfil from the link", async () => {
     renderAccount();
 
-    await userEvent.setup().click(screen.getByRole("link", { name: "Perfil" }));
+    await userEvent.setup().click(screen.getByRole("link", { name: "Abrir o perfil" }));
 
     await screen.findByText("perfil");
     expect(screen.getByTestId("location").textContent).toBe(PATHS.profile);

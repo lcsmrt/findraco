@@ -2,9 +2,10 @@ package com.lcs.daruma.mcp.tool;
 
 import com.lcs.daruma.character.model.ConditionCode;
 import com.lcs.daruma.checkin.model.RecordCheckinCommand;
+import com.lcs.daruma.checkin.model.SleepQualityScale;
 import com.lcs.daruma.checkin.model.StillAnswer;
 import com.lcs.daruma.checkin.response.CheckinResponse;
-import com.lcs.daruma.checkin.service.CheckinService;
+import com.lcs.daruma.checkin.service.CheckinFeedbackService;
 import com.lcs.daruma.mcp.exception.DarumaMcpExceptions;
 import com.lcs.daruma.mcp.response.McpNarratedResponse;
 import com.lcs.daruma.mcp.service.DarumaToolRunner;
@@ -22,10 +23,10 @@ public class CheckinTools implements DarumaToolSet {
     private static final String RATING = "{\"type\":\"integer\",\"minimum\":1,\"maximum\":7,\"description\":\"%s\"}";
 
     private static final String CHECKIN_SCHEMA = "{\"type\":\"object\",\"properties\":{"
-            + "\"qualidade_sono\":" + RATING.formatted("Como dormiu: 1 muito bem a 7 péssimo.") + ","
-            + "\"estresse\":" + RATING.formatted("Estresse: 1 nenhum a 7 altíssimo.") + ","
-            + "\"fadiga\":" + RATING.formatted("Fadiga: 1 nenhuma a 7 exausto.") + ","
-            + "\"dor\":" + RATING.formatted("Dor muscular: 1 nenhuma a 7 muita.") + ","
+            + "\"qualidade_sono\":" + RATING.formatted("Qualidade do sono: 1 péssima a 7 muito bem.") + ","
+            + "\"estresse\":" + RATING.formatted("Estresse: 1 nenhum a 7 máximo.") + ","
+            + "\"fadiga\":" + RATING.formatted("Fadiga: 1 nenhuma a 7 máxima.") + ","
+            + "\"dor\":" + RATING.formatted("Dor muscular: 1 nenhuma a 7 máxima.") + ","
             + "\"ainda\":{\"type\":\"array\",\"maxItems\":10,\"description\":\"Respostas a 'ainda com dor em "
             + "<grupo>?': ativa false encerra a dor muscular daquele grupo hoje.\",\"items\":{\"type\":\"object\","
             + "\"properties\":{\"condicao\":{\"type\":\"string\",\"enum\":[\"dor_muscular\"]},"
@@ -39,11 +40,11 @@ public class CheckinTools implements DarumaToolSet {
             + "\"required\":[\"qualidade_sono\",\"estresse\",\"fadiga\",\"dor\"],\"additionalProperties\":false}";
 
     private final DarumaToolRunner runner;
-    private final CheckinService checkins;
+    private final CheckinFeedbackService recordFeedback;
 
-    public CheckinTools(DarumaToolRunner runner, CheckinService checkins) {
+    public CheckinTools(DarumaToolRunner runner, CheckinFeedbackService recordFeedback) {
         this.runner = runner;
-        this.checkins = checkins;
+        this.recordFeedback = recordFeedback;
     }
 
     private static String groups() {
@@ -58,18 +59,19 @@ public class CheckinTools implements DarumaToolSet {
                 "registrar_checkin",
                 DarumaTool.WRITE,
                 "Registrar check-in",
-                "Registra o check-in da manhã: como dormiu, estresse, fadiga e dor muscular, cada um de 1 (muito "
-                        + "bem) a 7 (péssimo), mais as respostas às perguntas 'ainda com dor em <grupo>?'. O que o "
+                "Registra o check-in da manhã: qualidade do sono de 1 (péssima) a 7 (muito bem); estresse, "
+                        + "fadiga e dor muscular de 1 (nenhum) a 7 (máximo); mais as respostas às perguntas 'ainda com dor em <grupo>?'. O que o "
                         + "usuário relata corrige a Fadiga, o Estresse e a dor muscular; a Energia segue só o sono "
                         + "medido. Um novo check-in do mesmo dia substitui o anterior.",
                 false,
                 CHECKIN_SCHEMA,
                 arguments -> runner.run("registrar_checkin", player -> {
-                    CheckinResponse recorded = checkins.record(
+                    CheckinResponse recorded = recordFeedback.recordCheckin(
                             player,
                             new RecordCheckinCommand(
                                     DarumaToolArguments.date(arguments, "dia"),
-                                    DarumaToolArguments.requiredInteger(arguments, "qualidade_sono", 1, 7),
+                                    SleepQualityScale.toStored(
+                                            DarumaToolArguments.requiredInteger(arguments, "qualidade_sono", 1, 7)),
                                     DarumaToolArguments.requiredInteger(arguments, "estresse", 1, 7),
                                     DarumaToolArguments.requiredInteger(arguments, "fadiga", 1, 7),
                                     DarumaToolArguments.requiredInteger(arguments, "dor", 1, 7),

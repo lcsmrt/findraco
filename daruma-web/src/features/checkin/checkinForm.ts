@@ -1,6 +1,6 @@
 import type { DefaultValues } from "react-hook-form";
 import { z } from "zod";
-import type { StillQuestionResponse } from "@/api/dtos";
+import type { CheckinResponse, StillQuestionResponse } from "@/api/dtos";
 import { copy } from "@/copy/pt-BR";
 
 const rating = z
@@ -31,7 +31,13 @@ export const checkinFormSchema = z.object({
 /** What the fields hold while editing. */
 export type CheckinFormValues = z.input<typeof checkinFormSchema>;
 
-/** Nothing is picked: a rating is told, never guessed. */
-export function emptyCheckinForm(questions: StillQuestionResponse[]): DefaultValues<CheckinFormValues> {
-  return { answers: questions.map(() => ({})) };
+/** Nothing is picked: a rating is told, never guessed, unless today's check-in already told it. */
+export function checkinFormDefaults(
+  questions: StillQuestionResponse[],
+  recorded: CheckinResponse | null | undefined,
+): DefaultValues<CheckinFormValues> {
+  const answers = questions.map(() => ({}));
+  if (!recorded) return { answers };
+  const { sleepQuality, stress, fatigue, soreness } = recorded;
+  return { sleepQuality, stress, fatigue, soreness, answers };
 }

@@ -25,7 +25,7 @@ public record Rules(
         Standards standards) {
 
     public static final Rules CURRENT = new Rules(
-            3,
+            4,
             new Sleep(420, 540, LocalTime.of(2, 0), LocalTime.of(4, 0), 7, 3, 86, 2, 30, 960),
             new Energia(450, 8, 8, 14, 5, 4),
             new Fadiga(15, 0.70, 0.78, 0.85, 0.75, 0.05, 360, 0.5),

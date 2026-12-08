@@ -56,6 +56,40 @@ class DarumaMcpToolsIT extends AbstractDarumaIT {
     }
 
     @Test
+    void registrarCheckinStoresEightMinusQualidadeSono() throws Exception {
+        call("registrar_checkin", Map.of("qualidade_sono", 6, "estresse", 2, "fadiga", 3, "dor", 1));
+
+        assertThat(darumaJdbc
+                        .sql("SELECT sleep_quality FROM checkin_facts")
+                        .query(Integer.class)
+                        .list())
+                .containsExactly(2);
+    }
+
+    @Test
+    void registrarCheckinDescribesAndNarratesQualityHighIsGood() throws Exception {
+        JsonNode tool = mcpClient(PLAYER, READ_WRITE)
+                .listTools()
+                .valueStream()
+                .filter(candidate -> candidate.path("name").asString().equals("registrar_checkin"))
+                .findFirst()
+                .orElseThrow();
+        JsonNode reply = call(
+                "registrar_checkin",
+                Map.of("qualidade_sono", 6, "estresse", 2, "fadiga", 3, "dor", 1, "dia", "2026-11-20"));
+
+        assertThat(tool.path("inputSchema")
+                        .path("properties")
+                        .path("qualidade_sono")
+                        .path("description")
+                        .asString())
+                .isEqualTo("Qualidade do sono: 1 péssima a 7 muito bem.");
+        assertThat(reply.path("narracao").asString())
+                .isEqualTo("Check-in de 20/11 registrado: qualidade do sono 6 de 7 (7 é muito bem), estresse 2, "
+                        + "fadiga 3, dor 1 (7 é o máximo).");
+    }
+
+    @Test
     void toolListHoldsTheV1Tools() throws Exception {
         JsonNode tools = mcpClient(PLAYER, READ_WRITE).listTools();
 

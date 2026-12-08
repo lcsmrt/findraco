@@ -1,4 +1,5 @@
 import i18next from "eslint-plugin-i18next";
+import storybook from "eslint-plugin-storybook";
 import js from "@eslint/js";
 import { defineConfig } from "eslint/config";
 import globals from "globals";
@@ -28,11 +29,28 @@ const TYPOGRAPHY_CLASS = String.raw`(^|[\s:!])(text-(2?xs|sm|md|base|lg|xl|[2-9]
 const TYPOGRAPHY_MESSAGE =
   "Size or weight class: render text through Heading/Text with a variant. A case no variant fits gets a new role variant in typographyVariants.";
 
-const syntaxSelectors = [
+// Gap, padding, margin and space follow one scale of steps: 0, 1, 2, 3, 4 and 6 (0/4/8/12/16/24 px).
+// Arbitrary values (`pb-[calc(...)]`) stay allowed for safe-area math.
+const SPACING_CLASS = String.raw`(^|[\s:!-])(gap|gap-x|gap-y|space-x|space-y|p[xytrblse]?|m[xytrblse]?)-(?!(0|1|2|3|4|6)(?![\w.]))\d`;
+const SPACING_MESSAGE =
+  "Spacing step off the scale: use 0, 1, 2, 3, 4 or 6 (0/4/8/12/16/24 px). A missing role gets a new step in the README first.";
+
+const colourSelectors = [
   { selector: `Literal[value=/${PALETTE_CLASS}/]`, message: PALETTE_MESSAGE },
   { selector: `TemplateElement[value.raw=/${PALETTE_CLASS}/]`, message: PALETTE_MESSAGE },
+];
+const typographySelectors = [
   { selector: `Literal[value=/${TYPOGRAPHY_CLASS}/]`, message: TYPOGRAPHY_MESSAGE },
   { selector: `TemplateElement[value.raw=/${TYPOGRAPHY_CLASS}/]`, message: TYPOGRAPHY_MESSAGE },
+];
+const spacingSelectors = [
+  { selector: `Literal[value=/${SPACING_CLASS}/]`, message: SPACING_MESSAGE },
+  { selector: `TemplateElement[value.raw=/${SPACING_CLASS}/]`, message: SPACING_MESSAGE },
+];
+const syntaxSelectors = [
+  ...colourSelectors,
+  ...typographySelectors,
+  ...spacingSelectors,
   {
     selector: "JSXOpeningElement[name.name=/^(p|h[1-6])$/]",
     message: 'Raw <p>/<hN>: use <Text as="p" variant="..."> or <Heading level={n} variant="...">.',
@@ -129,15 +147,15 @@ export default defineConfig(
     rules: { "no-restricted-syntax": ["error", ...syntaxSelectors] },
   },
   {
-    // The typography scale is where sizes and weights are written: it keeps the colour ban only.
+    // The typography scale is where sizes and weights are written: it keeps the colour and spacing bans.
     files: ["src/components/typography/**/*.{ts,tsx}"],
-    rules: { "no-restricted-syntax": ["error", ...syntaxSelectors.slice(0, 2)] },
+    rules: { "no-restricted-syntax": ["error", ...colourSelectors, ...spacingSelectors] },
   },
   {
     // Interface texts live in src/copy/pt-BR.ts: a literal in a component's JSX would escape the one
-    // file that holds the product's voice. Tests assert and render copy as it is.
+    // file that holds the product's voice. Tests and stories assert and render copy as it is.
     files: ["src/**/*.tsx"],
-    ignores: ["**/*.test.tsx", "src/test/**"],
+    ignores: ["**/*.test.tsx", "**/*.stories.tsx", "src/test/**"],
     plugins: { i18next },
     rules: {
       "i18next/no-literal-string": [
@@ -150,4 +168,5 @@ export default defineConfig(
       ],
     },
   },
+  storybook.configs["flat/recommended"],
 );

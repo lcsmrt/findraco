@@ -8,6 +8,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalDouble;
 import java.util.TreeMap;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Energia, Fadiga and Estresse, the status that moves in days. Energia follows measured sleep only; Fadiga is a daily
@@ -56,33 +57,73 @@ public final class StatusEngine {
         return nights.containsKey(today) ? today : yesterday;
     }
 
-    /** Energia from the 7 nights ending at {@code lastNight} and the 7 before them; unrecorded nights add no debt. */
+    /** Energia with {@code firstRecordedNight} taken from the nights themselves. */
     public static EnergiaState energia(LocalDate lastNight, Map<LocalDate, NightScore> nights, Rules rules) {
+        return energia(
+                lastNight,
+                nights,
+                nights.keySet().stream().min(LocalDate::compareTo).orElse(null),
+                rules);
+    }
+
+    /**
+     * Energia from the 7 nights ending at {@code lastNight} and the 7 before them. A night without a record on or
+     * after {@code firstRecordedNight} costs the mean debt of the recorded nights of those 14 (a forgotten night is
+     * not a perfect one); before the first record it costs nothing. With no recorded night among the last 7, Energia
+     * is "sem dados".
+     */
+    public static EnergiaState energia(
+            LocalDate lastNight,
+            Map<LocalDate, NightScore> nights,
+            @Nullable LocalDate firstRecordedNight,
+            Rules rules) {
         Rules.Energia r = rules.energia();
-        int recorded = 0;
+        int recentNights = r.olderFromNight() - 1;
+        double recordedDebt = 0;
+        int recordedInWindow = 0;
+        int recordedRecent = 0;
+        for (int back = 0; back < r.olderToNight(); back++) {
+            NightScore night = nights.get(lastNight.minusDays(back));
+            if (night != null) {
+                recordedInWindow++;
+                recordedDebt += debtHours(night, r);
+                if (back < recentNights) {
+                    recordedRecent++;
+                }
+            }
+        }
+        double mean = recordedInWindow == 0 ? 0 : recordedDebt / recordedInWindow;
         double recent = 0;
-        for (int back = 0; back < 7; back++) {
-            NightScore night = nights.get(lastNight.minusDays(back));
-            if (night != null) {
-                recorded++;
-                recent += debtHours(night, r);
-            }
-        }
         double older = 0;
-        for (int back = r.olderFromNight() - 1; back < r.olderToNight(); back++) {
-            NightScore night = nights.get(lastNight.minusDays(back));
+        int imputed = 0;
+        for (int back = 0; back < r.olderToNight(); back++) {
+            LocalDate date = lastNight.minusDays(back);
+            NightScore night = nights.get(date);
+            double debt;
             if (night != null) {
-                older += debtHours(night, r);
+                debt = debtHours(night, r);
+            } else if (firstRecordedNight != null && !date.isBefore(firstRecordedNight)) {
+                debt = mean;
+                if (mean > 0) {
+                    imputed++;
+                }
+            } else {
+                debt = 0;
+            }
+            if (back < recentNights) {
+                recent += debt;
+            } else {
+                older += debt;
             }
         }
-        if (recorded == 0) {
-            return new EnergiaState(OptionalDouble.empty(), 0, older, 0, EnergiaBand.SEM_DADOS);
+        if (recordedRecent == 0) {
+            return new EnergiaState(OptionalDouble.empty(), 0, older, 0, EnergiaBand.SEM_DADOS, 0);
         }
         double value = 100
                 - r.perHourOfDebt() * recent
                 - r.perHourOfOlderDebt() * Math.max(0, older - r.olderThresholdHours());
         value = clamp(value);
-        return new EnergiaState(OptionalDouble.of(value), recent, older, recorded, band(value, rules));
+        return new EnergiaState(OptionalDouble.of(value), recent, older, recordedRecent, band(value, rules), imputed);
     }
 
     private static double debtHours(NightScore night, Rules.Energia r) {

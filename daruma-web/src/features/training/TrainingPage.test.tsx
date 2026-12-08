@@ -30,6 +30,18 @@ describe("TrainingPage", () => {
     expect(chart.textContent).toContain("28/11: 70");
   });
 
+  it("draws each progression with its first and last e1RM in kg", async () => {
+    server.use(trainingHandlers.get(buildTraining()));
+    renderWithProviders(<TrainingPage />);
+
+    const progression = await screen.findByRole("region", { name: "Evolução" });
+    expect(within(progression).getByText("70 kg → 76 kg")).toBeTruthy();
+    // The unit never breaks away from its number.
+    expect(within(progression).getByText("70 kg → 76 kg").textContent).toBe("70\u00a0kg → 76\u00a0kg");
+    const sessions = screen.getByRole("region", { name: "Sessões recentes" });
+    expect(within(sessions).getByText("Supino reto com barra: 4 × 8 com 60 kg").textContent).toContain("60\u00a0kg");
+  });
+
   it("points to Claude when nothing is registered", async () => {
     server.use(trainingHandlers.get(buildTraining({ gyms: [], routines: [], sessions: [], progression: [] })));
     renderWithProviders(<TrainingPage />);

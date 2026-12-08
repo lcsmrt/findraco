@@ -1,33 +1,64 @@
-import type { TodayResponse } from "@/api/dtos";
-import { LinkButton } from "@/components/button/LinkButton";
+import type { StillQuestionResponse, TodayResponse } from "@/api/dtos";
+import { PATHS } from "@/app/routing/paths";
+import { ActionRow } from "@/components/list/ActionRow";
 import { Panel } from "@/components/panel/Panel";
 import { Text } from "@/components/typography/Text";
-import { PATHS } from "@/app/routing/paths";
 import { copy } from "@/copy/pt-BR";
 import { dayMonth } from "@/lib/dates";
+import { nightPoints } from "@/lib/nights";
 
 type TodayPanelProps = {
   today: TodayResponse;
+  /** The questions the check-in still has about a condition. */
+  stillQuestions: StillQuestionResponse[];
 };
 
-export function TodayPanel({ today }: TodayPanelProps) {
-  const { night, checkin, workouts, pages } = today;
+function NightRow({ today }: { today: TodayResponse }) {
+  const { night, anyNight, expectedNight } = today;
+  const text = copy.home.today;
+  if (night) {
+    return (
+      <ActionRow
+        to={PATHS.night}
+        label={text.night(dayMonth(night.night), nightPoints(night.points, night.good))}
+        status="done"
+        secondaryAction={{ to: PATHS.night, label: text.correct }}
+      />
+    );
+  }
+  return <ActionRow to={PATHS.night} label={anyNight ? text.nightPending(dayMonth(expectedNight)) : text.noNight} status="todo" />;
+}
+
+/** What is left to do today, one row each; a row that is done says so and offers to correct it. */
+export function TodayPanel({ today, stillQuestions }: TodayPanelProps) {
+  const { routine, workouts, pages } = today;
+  const text = copy.home.today;
   return (
-    <Panel title={copy.home.today.title}>
-      <Text variant="body" as="p">
-        {night ? copy.home.today.night(dayMonth(night.night), night.points) : copy.home.today.noNight}
-      </Text>
-      <LinkButton to={PATHS.night}>{copy.home.today.recordNight}</LinkButton>
-      <Text variant="body" as="p">
-        {checkin ? copy.home.today.checkinDone : copy.home.today.checkinPending}
-      </Text>
-      {!checkin && <LinkButton to={PATHS.checkin}>{copy.home.today.doCheckin}</LinkButton>}
-      <Text variant="body" as="p">
-        {copy.home.today.workouts(workouts)}
-      </Text>
-      <LinkButton to={PATHS.training}>{copy.home.today.training}</LinkButton>
-      <Text variant="body" as="p">
-        {copy.home.today.pages(pages)}
+    <Panel title={text.title}>
+      <NightRow today={today} />
+      {today.checkin ? (
+        <ActionRow
+          to={PATHS.checkin}
+          label={text.checkinDone}
+          status="done"
+          secondaryAction={{ to: PATHS.checkin, label: text.correct }}
+        />
+      ) : (
+        <ActionRow
+          to={PATHS.checkin}
+          label={text.doCheckin}
+          detail={stillQuestions.map((question) => question.text).join(" ") || undefined}
+          status="todo"
+        />
+      )}
+      <ActionRow
+        to={PATHS.training}
+        label={routine ? text.routine(routine.code, routine.name) : text.workouts(workouts)}
+        detail={routine && workouts > 0 ? text.workouts(workouts) : undefined}
+        status={workouts > 0 ? "done" : "todo"}
+      />
+      <Text variant="secondary" as="p">
+        {text.pages(pages)}
       </Text>
     </Panel>
   );

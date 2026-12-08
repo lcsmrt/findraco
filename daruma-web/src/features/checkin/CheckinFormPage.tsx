@@ -2,10 +2,10 @@ import { useNavigate } from "react-router-dom";
 import { useRecordCheckin } from "@/api/services/useCheckinService";
 import { useGetHome } from "@/api/services/useHomeService";
 import { PATHS } from "@/app/routing/paths";
-import { LoadFailedView, LoadingView } from "@/components/feedback/LoadStates";
-import { copy } from "@/copy/pt-BR";
+import { LoadFailedView } from "@/components/feedback/LoadFailedView";
+import { LoadingState } from "@/components/feedback/LoadingState";
 import { recordErrorMessage } from "@/lib/recordError";
-import { recordedNoticeState } from "@/lib/recordedNotice";
+import { checkinNotice, recordedNoticeState } from "@/lib/recordedNotice";
 import { CheckinFormView } from "./CheckinFormView";
 
 export function CheckinFormPage() {
@@ -13,12 +13,13 @@ export function CheckinFormPage() {
   const { data: home, isPending, refetch } = useGetHome();
   const { mutate: record, isPending: isRecording, error } = useRecordCheckin();
 
-  if (isPending) return <LoadingView />;
+  if (isPending) return <LoadingState />;
   if (!home) return <LoadFailedView onRetry={() => void refetch()} />;
 
-  const { stillQuestions } = home;
+  const { stillQuestions, today } = home;
   return (
     <CheckinFormView
+      recorded={today.checkin}
       questions={stillQuestions}
       isSubmitting={isRecording}
       errorMessage={recordErrorMessage(error)}
@@ -32,7 +33,7 @@ export function CheckinFormPage() {
               still: answers[index].still,
             })),
           },
-          { onSuccess: () => navigate(PATHS.home, { state: recordedNoticeState(copy.checkin.recorded) }) },
+          { onSuccess: (response) => navigate(PATHS.home, { state: recordedNoticeState(checkinNotice(response)) }) },
         )
       }
     />

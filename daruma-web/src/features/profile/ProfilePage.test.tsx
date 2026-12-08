@@ -11,7 +11,7 @@ import { ProfilePage } from "./ProfilePage";
 async function renderProfile(profile = buildProfile()) {
   server.use(profileHandlers.get(profile));
   renderWithProviders(<ProfilePage />);
-  await screen.findByRole("region", { name: "Dados" });
+  await screen.findByText("Dados");
   return userEvent.setup();
 }
 
@@ -31,6 +31,16 @@ describe("ProfilePage", () => {
     await user.click(screen.getByRole("button", { name: "Tentar de novo" }));
 
     expect(await screen.findByRole("region", { name: "Dados" })).toBeTruthy();
+  });
+
+  it("uses outline buttons for its four sections", async () => {
+    await renderProfile();
+
+    for (const name of ["Salvar dados", "Registrar peso", "Salvar metas", "Registrar VO2max"]) {
+      const button = screen.getByRole("button", { name });
+      expect(button.className).toContain("bg-surface");
+      expect(button.className).not.toContain("bg-action");
+    }
   });
 
   it("saves only the filled fields of Dados", async () => {

@@ -7,7 +7,7 @@ import com.lcs.daruma.shared.security.PlayerRef;
 import com.lcs.daruma.sleep.model.RecordSleepCommand;
 import com.lcs.daruma.sleep.request.RecordSleepRequest;
 import com.lcs.daruma.sleep.response.SleepRecordedResponse;
-import com.lcs.daruma.sleep.service.SleepService;
+import com.lcs.daruma.sleep.service.SleepFeedbackService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -21,10 +21,10 @@ import org.springframework.web.bind.annotation.RestController;
 @Tag(name = "Sleep")
 public class SleepController {
 
-    private final SleepService sleepService;
+    private final SleepFeedbackService recordFeedback;
 
-    public SleepController(SleepService sleepService) {
-        this.sleepService = sleepService;
+    public SleepController(SleepFeedbackService recordFeedback) {
+        this.recordFeedback = recordFeedback;
     }
 
     /** Answers 200 even for a first record: a retry with the same idempotency key answers the stored night. */
@@ -34,7 +34,7 @@ public class SleepController {
             @RequestBody @Valid RecordSleepRequest request,
             @RequestHeader(name = PlayerZones.HEADER, required = false) String timeZone,
             @CurrentPlayer PlayerRef player) {
-        return ResponseEntity.ok(sleepService.record(
+        return ResponseEntity.ok(recordFeedback.recordNight(
                 player,
                 new RecordSleepCommand(
                         request.night(),

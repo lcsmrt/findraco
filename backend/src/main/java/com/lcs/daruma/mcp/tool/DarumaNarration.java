@@ -80,22 +80,25 @@ public final class DarumaNarration {
                 + sleep.points().total() + " de 3 pontos"
                 + (earned.isEmpty() ? "" : " (" + String.join(", ", earned) + ")") + ", "
                 + (sleep.good() ? "noite boa" : "noite fraca") + "; " + regularity + ".";
-        if (sleep.wakeDriftMinutes() == null) {
-            return text;
+        if (sleep.wakeDriftMinutes() != null) {
+            int drift = sleep.wakeDriftMinutes();
+            text += " Despertar "
+                    + (drift == 0
+                            ? "no horário da meta"
+                            : Math.abs(drift) + " min " + (drift > 0 ? "depois" : "antes") + " da meta")
+                    + ".";
         }
-        int drift = sleep.wakeDriftMinutes();
-        return text + " Despertar "
-                + (drift == 0
-                        ? "no horário da meta"
-                        : Math.abs(drift) + " min " + (drift > 0 ? "depois" : "antes") + " da meta")
-                + ".";
+        if (sleep.energiaBefore() != null && sleep.energiaAfter() != null) {
+            text += " Energia " + sleep.energiaBefore() + " → " + sleep.energiaAfter() + ".";
+        }
+        return text;
     }
 
     /** A check-in stored for its day. */
     public static String checkin(CheckinResponse checkin) {
-        return "Check-in de " + dayAndMonth(checkin.day()) + " registrado: sono " + checkin.sleepQuality()
-                + ", estresse " + checkin.stress() + ", fadiga " + checkin.fatigue() + ", dor " + checkin.soreness()
-                + " (1 é muito bem, 7 é péssimo).";
+        return "Check-in de " + dayAndMonth(checkin.day()) + " registrado: qualidade do sono "
+                + checkin.sleepQuality() + " de 7 (7 é muito bem), estresse " + checkin.stress() + ", fadiga "
+                + checkin.fatigue() + ", dor " + checkin.soreness() + " (7 é o máximo).";
     }
 
     /** A gym stored with its base weights. */
@@ -226,7 +229,7 @@ public final class DarumaNarration {
         return text + " Semana: "
                 + home.habits().stream()
                         .map(h -> h.label() + " " + h.done() + "/" + h.target()
-                                + (h.folgas() > 0
+                                + (h.folgas() != null && h.folgas() > 0
                                         ? " (" + h.folgas() + " folga" + (h.folgas() > 1 ? "s" : "") + ")"
                                         : ""))
                         .collect(Collectors.joining(", "))

@@ -2,7 +2,7 @@ import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { Route, Routes, useLocation } from "react-router-dom";
 import { describe, expect, it } from "vitest";
-import type { StillQuestionResponse } from "@/api/dtos";
+import type { CheckinResponse, StillQuestionResponse } from "@/api/dtos";
 import { checkinHandlers } from "@/api/services/checkin.handlers";
 import { homeHandlers } from "@/api/services/home.handlers";
 import { PATHS } from "@/app/routing/paths";
@@ -20,13 +20,13 @@ function HomeProbe() {
   const location = useLocation();
   return (
     <output role="status">
-      {location.pathname} {recordedNoticeOf(location.state)}
+      {location.pathname} {recordedNoticeOf(location.state)?.title}
     </output>
   );
 }
 
-async function renderCheckin(questions: StillQuestionResponse[] = []) {
-  server.use(homeHandlers.get(buildHome({ stillQuestions: questions })));
+async function renderCheckin(questions: StillQuestionResponse[] = [], checkin: CheckinResponse | null = null) {
+  server.use(homeHandlers.get(buildHome({ stillQuestions: questions, today: { ...buildHome().today, checkin } })));
   renderWithProviders(
     <Routes>
       <Route path={PATHS.checkin} element={<CheckinFormPage />} />
@@ -34,7 +34,9 @@ async function renderCheckin(questions: StillQuestionResponse[] = []) {
     </Routes>,
     { route: PATHS.checkin },
   );
-  await screen.findByRole("group", { name: "Fadiga" });
+  // Wait on plain text: polling findByRole walks the whole accessibility tree on every tick, and under
+  // load that alone outlasted the default timeout while the home answer was already in.
+  await screen.findByText("Fadiga");
   return userEvent.setup();
 }
 
@@ -71,13 +73,38 @@ describe("CheckinFormPage", () => {
     expect(body.idempotencyKey).toBeTruthy();
   });
 
-  it("writes what the ends of each scale mean", async () => {
+  it("labels each rating with its ends and colours the good one", async () => {
     await renderCheckin();
 
+    function good(group: string, anchor: string) {
+      return within(screen.getByRole("group", { name: group })).getByText(anchor).classList.contains("text-good");
+    }
     const sleep = screen.getByRole("group", { name: "Qualidade do sono" });
-    expect(within(sleep).getByText("muito bem")).toBeTruthy();
-    expect(within(sleep).getByText("péssima")).toBeTruthy();
     expect(within(sleep).getAllByRole("radio")).toHaveLength(7);
+    expect(good("Qualidade do sono", "péssima")).toBe(false);
+    expect(good("Qualidade do sono", "muito bem")).toBe(true);
+    expect(good("Estresse", "nenhum")).toBe(true);
+    expect(good("Estresse", "máximo")).toBe(false);
+    expect(good("Fadiga", "nenhuma")).toBe(true);
+    expect(good("Fadiga", "máxima")).toBe(false);
+    expect(good("Dor muscular", "nenhuma")).toBe(true);
+    expect(good("Dor muscular", "máxima")).toBe(false);
+  });
+
+  it("opens today's check-in with its ratings and the replace notice", async () => {
+    await renderCheckin([], { day: "2026-12-07", sleepQuality: 6, stress: 2, fatigue: 3, soreness: 4 });
+
+    function checked(group: string) {
+      const radios = within(screen.getByRole("group", { name: group })).getAllByRole("radio") as HTMLInputElement[];
+      return radios.find((radio) => radio.checked)?.value;
+    }
+    expect(checked("Qualidade do sono")).toBe("6");
+    expect(checked("Estresse")).toBe("2");
+    expect(checked("Fadiga")).toBe("3");
+    expect(checked("Dor muscular")).toBe("4");
+    expect(screen.getByText("Check-in de hoje já feito. Registrar de novo substitui.")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Corrigir o check-in" })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Registrar o check-in" })).toBeNull();
   });
 
   it("asks for every rating and every answer before sending anything", async () => {

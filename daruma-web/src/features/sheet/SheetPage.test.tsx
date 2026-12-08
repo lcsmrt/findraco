@@ -11,7 +11,7 @@ import { SheetPage } from "./SheetPage";
 async function renderSheet(sheet = buildSheet()) {
   server.use(sheetHandlers.get(sheet));
   renderWithProviders(<SheetPage />);
-  await screen.findByRole("region", { name: "Vigor" });
+  await screen.findByText("Companheiro");
 }
 
 describe("SheetPage", () => {
@@ -19,7 +19,6 @@ describe("SheetPage", () => {
     await renderSheet();
 
     const vigor = screen.getByRole("region", { name: "Vigor" });
-    expect(within(vigor).getByText("72,4 · 40 noites")).toBeTruthy();
     expect(within(vigor).getByRole("progressbar", { name: "Bom · próximo: Ótimo" }).getAttribute("value")).toBe("45");
     expect(within(vigor).getByText("+3,2 em 30 dias")).toBeTruthy();
     const chart = within(vigor).getByRole("img", { name: "Vigor nos últimos 12 meses" });
@@ -35,7 +34,6 @@ describe("SheetPage", () => {
     expect(within(forca).getByText("-1 em 30 dias")).toBeTruthy();
 
     const resistencia = screen.getByRole("region", { name: "Resistência" });
-    expect(within(resistencia).getByText("VO2max 42,5")).toBeTruthy();
     expect(within(resistencia).getByText("teste de Cooper, 03/10/2026 · medida antiga")).toBeTruthy();
     expect(within(resistencia).queryByText(/em 30 dias/)).toBeNull();
 
@@ -47,6 +45,39 @@ describe("SheetPage", () => {
     const records = screen.getByRole("region", { name: "Recordes" });
     expect(within(records).getByText("Agachamento livre: 138 kg · 05/12")).toBeTruthy();
     expect(screen.getByRole("link", { name: "Abrir o treino" }).getAttribute("href")).toBe("/treino");
+  });
+
+  it("writes Vigor out of 100 and VO2max with its unit", async () => {
+    await renderSheet();
+
+    const vigor = screen.getByRole("region", { name: "Vigor" });
+    expect(vigor.querySelector("p")?.textContent).toBe("Vigor 72,4/100 · 40 noites");
+    const resistencia = screen.getByRole("region", { name: "Resistência" });
+    expect(resistencia.querySelector("p")?.textContent).toBe("VO2max 42,5\u00a0ml/kg/min");
+  });
+
+  it("draws each attribute's sparkline with its first and last values", async () => {
+    await renderSheet();
+
+    expect(within(screen.getByRole("region", { name: "Vigor" })).getByText("Vigor 50 → 72,4")).toBeTruthy();
+    expect(within(screen.getByRole("region", { name: "Força" })).getByText("Força 3,2 → 3,3")).toBeTruthy();
+    expect(within(screen.getByRole("region", { name: "Resistência" })).getByText("VO2max 42,5 → 42,5")).toBeTruthy();
+    // The months with data only: Vigor has four, Força two, Resistência three.
+    const charts = screen.getAllByRole("img", { name: /nos últimos 12 meses/ });
+    expect(charts.map((chart) => chart.querySelectorAll("rect").length)).toEqual([4, 2, 3]);
+  });
+
+  it("marks the chosen companion pressed in accent", async () => {
+    await renderSheet();
+
+    const chosen = screen.getByRole("button", { name: "Gato" });
+    const other = screen.getByRole("button", { name: "Cachorro" });
+    expect(chosen.getAttribute("aria-pressed")).toBe("true");
+    expect(other.getAttribute("aria-pressed")).toBe("false");
+    expect(chosen.className).toContain("aria-pressed:bg-accent");
+    expect(chosen.className).toContain("aria-pressed:pixel-pressed");
+    expect(chosen.className).not.toContain("bg-action");
+    expect(other.className).not.toContain("bg-action");
   });
 
   it("asks to complete the profile when it is missing and shows no tier for what it cannot rule", async () => {

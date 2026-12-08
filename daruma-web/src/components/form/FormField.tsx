@@ -1,5 +1,6 @@
 import { Controller, type Control, type FieldValues, type Path } from "react-hook-form";
 import { Text } from "../typography/Text";
+import { FIELD_CLASS } from "./fieldClassName";
 
 type FormFieldProps<TValues extends FieldValues> = {
   control: Control<TValues>;
@@ -10,6 +11,7 @@ type FormFieldProps<TValues extends FieldValues> = {
   /** The keypad a phone opens: "decimal" for a number typed with a comma. */
   inputMode?: "text" | "numeric" | "decimal";
   placeholder?: string;
+  disabled?: boolean;
 };
 
 export function FormField<TValues extends FieldValues>({
@@ -20,13 +22,14 @@ export function FormField<TValues extends FieldValues>({
   autoComplete,
   inputMode,
   placeholder,
+  disabled,
 }: FormFieldProps<TValues>) {
   return (
     <Controller
       control={control}
       name={name}
       render={({ field, fieldState }) => (
-        <label className="flex flex-col gap-1.5">
+        <label className="flex flex-col gap-2">
           <Text variant="label">{label}</Text>
           <input
             {...field}
@@ -34,11 +37,12 @@ export function FormField<TValues extends FieldValues>({
             autoComplete={autoComplete}
             inputMode={inputMode}
             placeholder={placeholder}
+            disabled={disabled}
             aria-invalid={fieldState.invalid}
-            className="pixel-border min-h-11 bg-card px-3 text-card-foreground focus-visible:outline-2 focus-visible:outline-ring aria-invalid:outline-2 aria-invalid:outline-destructive"
+            className={FIELD_CLASS}
           />
           {fieldState.error?.message && (
-            <Text variant="caption" className="text-destructive">
+            <Text variant="caption" className="text-danger">
               {fieldState.error.message}
             </Text>
           )}

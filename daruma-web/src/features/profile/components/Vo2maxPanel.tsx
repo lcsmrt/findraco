@@ -43,7 +43,7 @@ export function Vo2maxPanel({ profile, onSubmit, isSubmitting, successMessage, e
         ) : (
           <FormField control={control} name="value" label={copy.profile.vo2max.value} inputMode="decimal" />
         )}
-        <Button type="submit" block disabled={isSubmitting}>
+        <Button type="submit" variant="outline" block disabled={isSubmitting}>
           {isSubmitting ? copy.profile.vo2max.submitting : copy.profile.vo2max.submit}
         </Button>
         <SectionFeedback successMessage={successMessage} errorMessage={errorMessage} />

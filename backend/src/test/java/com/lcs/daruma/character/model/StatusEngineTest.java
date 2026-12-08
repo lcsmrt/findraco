@@ -90,6 +90,84 @@ class StatusEngineTest {
                 .isCloseTo(78.0, within(1e-9));
     }
 
+    /** The nights listed as (days before today, hours), scored together. */
+    private static Map<LocalDate, NightScore> nightsAt(double[]... daysAndHours) {
+        List<SleepNight> nights = new ArrayList<>();
+        for (double[] night : daysAndHours) {
+            nights.add(nightOf((int) night[0], night[1]));
+        }
+        return NightScoring.scoreAll(nights, RULES);
+    }
+
+    private static EnergiaState energiaOf(Map<LocalDate, NightScore> nights) {
+        return StatusEngine.compute(TODAY, nights, List.of(), List.of(), RULES).energia();
+    }
+
+    @Test
+    void unrecordedNightCountsTheWindowMeanFromTheFirstRecord() {
+        // Three nights of 7 h 30 and one of 7 h 15 from the first record on, then three unrecorded nights: the mean
+        // debt is 0.25 / 4 = 0.0625 h, so 0.25 + 3 x 0.0625 = 0.4375 h -> 100 - 8 x 0.4375 = 96.5.
+        EnergiaState withMean = energiaOf(
+                nightsAt(new double[] {7, 7.5}, new double[] {6, 7.5}, new double[] {5, 7.5}, new double[] {4, 7.25}));
+        // The same nights without the 7 h 15 record: the mean is 0, nothing is counted.
+        EnergiaState perfect = energiaOf(nightsAt(new double[] {7, 7.5}, new double[] {6, 7.5}, new double[] {5, 7.5}));
+
+        assertThat(withMean.value().getAsDouble()).isCloseTo(96.5, within(1e-9));
+        assertThat(withMean.imputedNights()).isEqualTo(3);
+        assertThat(perfect.value().getAsDouble()).isCloseTo(100.0, within(1e-9));
+        assertThat(perfect.imputedNights()).isZero();
+    }
+
+    @Test
+    void nightsBeforeTheFirstRecordAddNoDebt() {
+        // Records on the nights 1 and 3 days back (6 h, debt 1.5 h each) leave night 2 unrecorded after the first
+        // record: it costs the mean 1.5 h. The 11 nights before the first record cost nothing.
+        EnergiaState energia = energiaOf(nightsAt(new double[] {3, 6}, new double[] {1, 6}));
+
+        assertThat(energia.debtLast7Hours()).isCloseTo(4.5, within(1e-9));
+        assertThat(energia.debtOlderHours()).isZero();
+        assertThat(energia.imputedNights()).isEqualTo(1);
+        assertThat(energia.value().getAsDouble()).isCloseTo(64.0, within(1e-9));
+    }
+
+    @Test
+    void noRecordInTheLastSevenIsSemDados() {
+        // Eight to ten days back there are records, the last seven nights hold none.
+        EnergiaState energia = energiaOf(nightsAt(new double[] {9, 6}, new double[] {10, 6}, new double[] {11, 6}));
+
+        assertThat(energia.value()).isEmpty();
+        assertThat(energia.band()).isEqualTo(EnergiaBand.SEM_DADOS);
+        assertThat(energia.imputedNights()).isZero();
+    }
+
+    @Test
+    void recordingANightNoWorseThanTheMeanNeverLowersEnergia() {
+        // Debts 1.5, 0.5, 1.0 and 0 h (mean 0.75 h) with the nights 7, 5, 3 and 1 days back unrecorded.
+        Map<LocalDate, NightScore> base =
+                nightsAt(new double[] {8, 6}, new double[] {6, 7}, new double[] {4, 6.5}, new double[] {2, 7.5});
+        double before = energiaOf(base).value().getAsDouble();
+
+        // A 7 h night (0.5 h) is better than the mean: Energia rises.
+        Map<LocalDate, NightScore> better = nightsAt(
+                new double[] {8, 6}, new double[] {6, 7}, new double[] {4, 6.5}, new double[] {2, 7.5}, new double[] {
+                    5, 7
+                });
+        // A 6 h 45 night (0.75 h) is exactly the mean: Energia does not fall.
+        Map<LocalDate, NightScore> atTheMean = nightsAt(
+                new double[] {8, 6}, new double[] {6, 7}, new double[] {4, 6.5}, new double[] {2, 7.5}, new double[] {
+                    5, 6.75
+                });
+        // A 5 h night (2.5 h) is worse than the mean: Energia falls.
+        Map<LocalDate, NightScore> worse = nightsAt(
+                new double[] {8, 6}, new double[] {6, 7}, new double[] {4, 6.5}, new double[] {2, 7.5}, new double[] {
+                    5, 5
+                });
+
+        assertThat(energiaOf(better).value().getAsDouble()).isGreaterThanOrEqualTo(before);
+        assertThat(energiaOf(atTheMean).value().getAsDouble()).isGreaterThanOrEqualTo(before - 1e-9);
+        assertThat(energiaOf(worse).value().getAsDouble()).isLessThan(before);
+    }
+
     @Test
     void energiaIsSemDadosWithoutAV1NightAmongTheLastSeven() {
         Status status = status(scored(nightOf(9, 8)), List.of(), List.of());

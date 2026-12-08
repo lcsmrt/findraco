@@ -66,7 +66,7 @@ class SheetIT extends AbstractDarumaIT {
 
         JsonNode sheet = sheet();
 
-        assertThat(sheet.path("rulesVersion").asInt()).isEqualTo(3);
+        assertThat(sheet.path("rulesVersion").asInt()).isEqualTo(4);
         assertThat(sheet.path("profileMissing").asBoolean()).isTrue();
         JsonNode lift = sheet.path("forca").path("lifts").path(0);
         assertThat(lift.path("name").asString()).isEqualTo("Supino reto com barra");

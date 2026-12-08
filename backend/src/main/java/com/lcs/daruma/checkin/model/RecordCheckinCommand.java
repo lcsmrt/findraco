@@ -6,7 +6,11 @@ import java.time.ZoneId;
 import java.util.List;
 import org.jspecify.annotations.Nullable;
 
-/** A check-in as told: four ratings from 1 (muito bem) to 7 (péssimo) and the answers to "still?" questions. */
+/**
+ * A check-in ready to store: four ratings from 1 (muito bem) to 7 (péssimo), the Hooper scale, so {@code sleepQuality}
+ * is already converted from the told direction ({@link SleepQualityScale#toStored}), and the answers to "still?"
+ * questions.
+ */
 public record RecordCheckinCommand(
         @Nullable LocalDate day,
         int sleepQuality,

@@ -18,7 +18,8 @@ export type Mood = "normal" | "cansado" | "estressado" | "feliz" | "orgulhoso" |
 
 export type Animal = "cat" | "dog";
 
-export type CompanionResponse = { animal: Animal; mood: Mood };
+/** `reason` says in a few words why the companion is in its mood; absent for the normal one. */
+export type CompanionResponse = { animal: Animal; mood: Mood; reason?: string | null };
 
 export type EnergiaBand = "sem_dados" | "alta" | "media" | "baixa";
 
@@ -54,9 +55,31 @@ export type ConditionResponse = {
 
 export type StillQuestionResponse = { condition: ConditionCode; muscleGroup?: MuscleGroup | null; text: string };
 
+/** A night as Início shows it: its times are "HH:mm" in the night's own zone. */
+export type TodayNightResponse = {
+  night: string;
+  points: number;
+  good: boolean;
+  sleptAt: string;
+  wokeAt: string;
+  wakeFeeling: number;
+};
+
+export type PlannedRoutineResponse = { code: string; name: string };
+
 export type TodayResponse = {
-  night?: { night: string; points: number; good: boolean } | null;
-  checkin: boolean;
+  /** ISO date of the night expected this morning (the game day's eve). */
+  expectedNight: string;
+  /** Whether any night was ever recorded. */
+  anyNight: boolean;
+  night?: TodayNightResponse | null;
+  /** Today's check-in, with `sleepQuality` as told (1 péssima to 7 muito bem). */
+  checkin?: CheckinResponse | null;
+  /** "HH:mm" of today's wake target. */
+  wakeTarget?: string | null;
+  /** "HH:mm" the most recent recorded night began. */
+  lastSleptAt?: string | null;
+  routine?: PlannedRoutineResponse | null;
   workouts: number;
   pages: number;
 };
@@ -66,10 +89,13 @@ export type HabitCode = "sleep" | "training" | "reading";
 export type HabitResponse = {
   habit: HabitCode;
   label: string;
+  /** The label in sentence case, as a screen writes it. */
+  name: string;
   done: number;
   target: number;
   good: boolean;
-  folgas: number;
+  /** The balance held now: only in the current week, absent in any other. */
+  folgas?: number | null;
   folgaEarned: number;
   folgaUsed: number;
 };
@@ -82,6 +108,8 @@ export type AchievementResponse = {
 
 export type HomeResponse = {
   rulesVersion: number;
+  /** ISO date of the game day. */
+  gameDay: string;
   companion: CompanionResponse;
   energia: EnergiaResponse;
   saude: ValueResponse;
@@ -150,7 +178,15 @@ export type WeekDayResponse = {
   plannedRoutine?: string | null;
   /** "HH:mm". */
   wakeTarget?: string | null;
-  night?: { points: number; good: boolean; wakeDriftMinutes?: number | null } | null;
+  night?: {
+    points: number;
+    good: boolean;
+    wakeDriftMinutes?: number | null;
+    /** "HH:mm" the player woke. */
+    wokeAt: string;
+    /** "HH:mm" target of the day the player woke. */
+    wakeTarget?: string | null;
+  } | null;
   legacy?: { result: string } | null;
   checkin: boolean;
   workouts: number;
@@ -167,11 +203,17 @@ export type WeekSummaryResponse = {
   milestones: MilestoneResponse[];
   records: RecordResponse[];
   saudeChange?: number | null;
+  /** Saúde at the end of that week. */
+  saudeAfter?: number | null;
 };
 
 export type WeekResponse = {
   rulesVersion: number;
+  /** ISO date of the game day. */
+  gameDay: string;
   start: string;
+  /** Whether `start` is the week of the game day. */
+  current: boolean;
   isSunday: boolean;
   sundayNote?: string | null;
   days: WeekDayResponse[];
@@ -233,10 +275,17 @@ export type SleepRecordedResponse = {
   regularityNote?: string | null;
   good: boolean;
   wakeDriftMinutes?: number | null;
+  /** Energia before and after the record; absent while "sem dados". */
+  energiaBefore?: number | null;
+  energiaAfter?: number | null;
+  /** Minutes the night fell short of 7 h 30 (0 when none). */
+  shortfallMinutes: number;
+  sleepWeek?: { weekStart: string; done: number; target: number; good: boolean } | null;
 };
 
 export type RecordCheckinRequest = {
   body: {
+    /** 1 péssima to 7 muito bem. */
     sleepQuality: number;
     stress: number;
     fatigue: number;
@@ -252,6 +301,9 @@ export type CheckinResponse = {
   stress: number;
   fatigue: number;
   soreness: number;
+  /** Fadiga and Estresse (0-100) once the record is in, whether or not Início shows them. */
+  fadiga?: number | null;
+  estresse?: number | null;
 };
 
 export type ProfileResponse = { birthDate?: string | null; sex?: "M" | "F" | null; companion: Animal };

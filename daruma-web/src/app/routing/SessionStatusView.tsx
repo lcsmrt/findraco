@@ -1,4 +1,5 @@
 import { Button } from "@/components/button/Button";
+import { LoadingState } from "@/components/feedback/LoadingState";
 import { Text } from "@/components/typography/Text";
 import { copy } from "@/copy/pt-BR";
 
@@ -9,11 +10,7 @@ type SessionStatusViewProps = {
 
 export function SessionStatusView({ status, onRetry }: SessionStatusViewProps) {
   if (status === "loading") {
-    return (
-      <Text variant="secondary" as="p">
-        {copy.app.loading}
-      </Text>
-    );
+    return <LoadingState />;
   }
   return (
     <div className="flex flex-col gap-4">

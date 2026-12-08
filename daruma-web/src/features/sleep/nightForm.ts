@@ -1,5 +1,6 @@
 import type { DefaultValues } from "react-hook-form";
 import { z } from "zod";
+import type { TodayResponse } from "@/api/dtos";
 import { copy } from "@/copy/pt-BR";
 
 const time = z.string().min(1, copy.sleep.validation.timeRequired).regex(/^\d{2}:\d{2}$/, copy.sleep.validation.timeInvalid);
@@ -18,5 +19,14 @@ export const nightFormSchema = z.object({
 /** What the fields hold while editing. */
 export type NightFormValues = z.input<typeof nightFormSchema>;
 
-/** The rating starts unpicked: "como acordou" is told, never guessed. */
-export const EMPTY_NIGHT_FORM: DefaultValues<NightFormValues> = { night: "", slept: "", woke: "" };
+/**
+ * What the form starts from. A recorded night opens with its own values; otherwise Acordou is today's
+ * wake target and Dormiu the sleep time of the latest night, each empty when unknown. How the player
+ * woke is told, never guessed, unless it was already told.
+ */
+export function nightFormDefaults(today: TodayResponse): DefaultValues<NightFormValues> {
+  if (today.night) {
+    return { night: "", slept: today.night.sleptAt, woke: today.night.wokeAt, wakeFeeling: today.night.wakeFeeling };
+  }
+  return { night: "", slept: today.lastSleptAt ?? "", woke: today.wakeTarget ?? "" };
+}

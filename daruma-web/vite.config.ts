@@ -2,6 +2,7 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { storybookTest } from "@storybook/addon-vitest/vitest-plugin";
 import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
 import { VitePWA } from "vite-plugin-pwa";
@@ -10,8 +11,8 @@ import { defineConfig } from "vite";
 const dirname = path.dirname(fileURLToPath(import.meta.url));
 const pkg = JSON.parse(readFileSync(new URL("./package.json", import.meta.url), "utf-8"));
 
-// The ink colour of the manifest; the icon source and pwa-assets.config.ts paint the same one.
-const INK = "#1b1412";
+// The night colour of the manifest: --background of src/index.css, which the icon and pwa-assets.config.ts paint too.
+const BACKGROUND = "#1c1626";
 
 export default defineConfig({
   define: {
@@ -31,8 +32,8 @@ export default defineConfig({
         scope: "/",
         display: "standalone",
         orientation: "portrait",
-        background_color: INK,
-        theme_color: INK,
+        background_color: BACKGROUND,
+        theme_color: BACKGROUND,
       },
       pwaAssets: {
         config: true,
@@ -62,7 +63,26 @@ export default defineConfig({
     },
   },
   test: {
+    // The Storybook project's Chromium and one jsdom worker per core oversubscribed the CPU, and
+    // findBy* polls starved past their timeout at random. A quarter of the cores keeps a workstation
+    // under one busy process per core; CI gets a fixed number. Vitest types `maxWorkers` as root-only.
+    maxWorkers: process.env.CI ? 2 : "25%",
     projects: [
+      {
+        extends: true,
+        plugins: [storybookTest({ configDir: path.join(dirname, ".storybook") })],
+        test: {
+          // Every story runs in Chromium with axe in error mode.
+          name: "storybook",
+          browser: {
+            enabled: true,
+            headless: true,
+            provider: "playwright",
+            instances: [{ browser: "chromium" }],
+          },
+          setupFiles: [".storybook/vitest.setup.ts"],
+        },
+      },
       {
         extends: true,
         test: {

@@ -3,17 +3,27 @@ package com.lcs.daruma.character.response;
 import com.lcs.daruma.character.model.CharacterInput;
 import com.lcs.daruma.character.model.CharacterState;
 import com.lcs.daruma.character.model.CharacterView;
+import com.lcs.daruma.character.model.Companion;
+import com.lcs.daruma.character.model.Durations;
 import com.lcs.daruma.character.model.EnergiaState;
 import com.lcs.daruma.character.model.Habit;
 import com.lcs.daruma.character.model.NightScore;
+import com.lcs.daruma.character.model.Rules;
+import com.lcs.daruma.character.model.SettingsHistory;
+import com.lcs.daruma.character.model.SleepNight;
 import com.lcs.daruma.character.model.Status;
-import com.lcs.daruma.character.model.StatusEngine;
 import com.lcs.daruma.character.model.StillQuestion;
 import com.lcs.daruma.character.model.WeekEngine;
+import com.lcs.daruma.checkin.response.CheckinResponse;
+import java.time.Instant;
 import java.time.LocalDate;
+import java.time.LocalTime;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -22,6 +32,7 @@ import org.jspecify.annotations.Nullable;
  */
 public record HomeResponse(
         int rulesVersion,
+        LocalDate gameDay,
         CompanionResponse companion,
         EnergiaResponse energia,
         ValueResponse saude,
@@ -34,7 +45,9 @@ public record HomeResponse(
         List<HabitResponse> habits,
         List<AchievementResponse> achievements) {
 
-    public static HomeResponse of(CharacterView view) {
+    private static final DateTimeFormatter HOUR_MINUTE = DateTimeFormatter.ofPattern("HH:mm");
+
+    public static HomeResponse of(CharacterView view, Map<String, String> routineNames) {
         CharacterInput input = view.input();
         CharacterState state = view.state();
         LocalDate today = input.today();
@@ -43,8 +56,12 @@ public record HomeResponse(
         LocalDate monday = WeekEngine.mondayOf(today);
         return new HomeResponse(
                 state.rulesVersion(),
+                today,
                 new CompanionResponse(
-                        view.animal().column(), state.mood().name().toLowerCase(Locale.ROOT)),
+                        view.animal().column(),
+                        state.mood().name().toLowerCase(Locale.ROOT),
+                        Companion.reason(state.mood(), status, state.achievements())
+                                .orElse(null)),
                 energia(status.energia()),
                 new ValueResponse((int) Math.round(weeks.saude())),
                 status.fadigaShown() ? new ValueResponse((int) Math.round(status.fadiga())) : null,
@@ -54,25 +71,64 @@ public record HomeResponse(
                 status.notice().orElse(null),
                 state.conditions().stream().map(ConditionResponse::of).toList(),
                 state.stillQuestions().stream().map(HomeResponse::still).toList(),
-                new TodayResponse(
-                        lastNight(state, today),
-                        input.checkins().stream().anyMatch(c -> c.day().equals(today)),
-                        (int) input.sessions().stream()
-                                .filter(s -> s.day().equals(today))
-                                .count(),
-                        input.readings().stream()
-                                .filter(r -> r.day().equals(today))
-                                .mapToInt(r -> r.pages())
-                                .sum()),
+                today(view, routineNames),
                 Arrays.stream(Habit.values())
-                        .map(habit -> HabitResponse.of(weeks, habit, weeks.week(habit, monday)))
+                        .map(habit -> HabitResponse.of(weeks, habit, weeks.week(habit, monday), true))
                         .toList(),
                 state.achievements().stream().map(AchievementResponse::of).toList());
     }
 
-    private static @Nullable TodayNightResponse lastNight(CharacterState state, LocalDate today) {
-        NightScore score = state.nights().get(StatusEngine.lastNightKnownOn(today, state.nights()));
-        return score == null ? null : new TodayNightResponse(score.night().night(), score.points(), score.good());
+    private static TodayResponse today(CharacterView view, Map<String, String> routineNames) {
+        CharacterInput input = view.input();
+        CharacterState state = view.state();
+        LocalDate today = input.today();
+        LocalDate expected = today.minusDays(1);
+        LocalTime wakeTarget = new SettingsHistory(input.settings(), Rules.CURRENT).wakeTarget(today);
+        String routine = input.plans().get(today);
+        return new TodayResponse(
+                expected,
+                !state.nights().isEmpty() || !input.legacyNights().isEmpty(),
+                night(state.nights().get(expected)),
+                input.checkins().stream()
+                        .filter(c -> c.day().equals(today))
+                        .findFirst()
+                        .map(CheckinResponse::of)
+                        .orElse(null),
+                wakeTarget == null ? null : wakeTarget.format(HOUR_MINUTE),
+                state.nights().entrySet().stream()
+                        .max(Map.Entry.comparingByKey())
+                        .map(latest -> clock(
+                                latest.getValue().night().sleptAt(),
+                                latest.getValue().night().zone()))
+                        .orElse(null),
+                routine == null
+                        ? null
+                        : new PlannedRoutineResponse(routine, routineNames.getOrDefault(routine, routine)),
+                (int) input.sessions().stream()
+                        .filter(s -> s.day().equals(today))
+                        .count(),
+                input.readings().stream()
+                        .filter(r -> r.day().equals(today))
+                        .mapToInt(r -> r.pages())
+                        .sum());
+    }
+
+    private static @Nullable TodayNightResponse night(@Nullable NightScore score) {
+        if (score == null) {
+            return null;
+        }
+        SleepNight night = score.night();
+        return new TodayNightResponse(
+                night.night(),
+                score.points(),
+                score.good(),
+                clock(night.sleptAt(), night.zone()),
+                clock(night.wokeAt(), night.zone()),
+                night.wakeFeeling());
+    }
+
+    private static String clock(Instant instant, ZoneId zone) {
+        return instant.atZone(zone).toLocalTime().format(HOUR_MINUTE);
     }
 
     private static StillQuestionResponse still(StillQuestion question) {
@@ -86,15 +142,16 @@ public record HomeResponse(
         }
         String reason = energia.debtLast7Hours() <= 0 && energia.debtOlderHours() <= 0
                 ? "Sono em dia nas últimas noites."
-                : "Faltaram " + hours(energia.debtLast7Hours()) + " de sono nas últimas 7 noites"
+                : "Faltaram " + Durations.hoursAndMinutes(energia.debtLast7Hours()) + " de sono nas últimas 7 noites"
                         + (energia.debtOlderHours() > 0
-                                ? " e " + hours(energia.debtOlderHours()) + " nas 7 antes delas"
+                                ? " e " + Durations.hoursAndMinutes(energia.debtOlderHours()) + " nas 7 antes delas"
                                 : "")
                         + ".";
+        if (energia.imputedNights() > 0) {
+            boolean one = energia.imputedNights() == 1;
+            reason += " (" + energia.imputedNights()
+                    + (one ? " noite sem registro contada" : " noites sem registro contadas") + " pela sua média)";
+        }
         return new EnergiaResponse((int) Math.round(energia.value().getAsDouble()), band, reason);
-    }
-
-    private static String hours(double hours) {
-        return "%.1f h".formatted(hours).replace('.', ',');
     }
 }

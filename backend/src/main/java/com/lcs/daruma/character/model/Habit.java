@@ -19,6 +19,11 @@ public enum Habit {
         return label;
     }
 
+    /** The name as a screen shows it: "Sono". */
+    public String displayName() {
+        return label.substring(0, 1).toUpperCase(Locale.ROOT) + label.substring(1);
+    }
+
     /** The habit a caller means by its Portuguese word or its code, ignoring case and accents. */
     public static Optional<Habit> parse(String text) {
         String wanted = text.strip().toLowerCase(Locale.ROOT);

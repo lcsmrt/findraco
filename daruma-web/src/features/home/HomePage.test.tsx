@@ -1,4 +1,4 @@
-import { screen, within } from "@testing-library/react";
+import { cleanup, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 import { homeHandlers } from "@/api/services/home.handlers";
@@ -7,11 +7,18 @@ import { renderWithProviders } from "@/test/renderWithProviders";
 import { server } from "@/test/server";
 import { HomePage } from "./HomePage";
 
-async function renderHome(overrides: Parameters<typeof buildHome>[0] = {}, recorded?: string) {
+async function renderHome(overrides: Parameters<typeof buildHome>[0] = {}, recorded?: { title: string; detail?: string }) {
   server.use(homeHandlers.get(buildHome(overrides)));
   const view = renderWithProviders(<HomePage />, { route: { pathname: "/", state: recorded ? { recorded } : null } });
-  await screen.findByRole("img");
+  await screen.findByRole("heading", { name: "Hoje" });
   return view;
+}
+
+/** The icon is decoration, so it is found by the rects its shape draws; the check's tick is at 6,2. */
+function iconRects(row: HTMLElement): string {
+  return Array.from(row.querySelectorAll("svg rect"))
+    .map((rect) => rect.getAttribute("x") + "," + rect.getAttribute("y"))
+    .join(" ");
 }
 
 function bar(name: string) {
@@ -37,7 +44,12 @@ describe("HomePage", () => {
           endsOn: "2026-12-09",
         },
       ],
-      today: { night: { night: "2026-12-06", points: 3, good: true }, checkin: true, workouts: 2, pages: 30 },
+      today: {
+        ...buildHome().today,
+        checkin: { day: "2026-12-07", sleepQuality: 5, stress: 2, fatigue: 3, soreness: 2 },
+        workouts: 2,
+        pages: 30,
+      },
     });
 
     expect(screen.getByRole("img").getAttribute("src")).toBe("/sprites/dog-cansado.svg");
@@ -48,21 +60,20 @@ describe("HomePage", () => {
     expect(screen.getByText("Você se sente pior do que as noites dizem.")).toBeTruthy();
 
     const conditions = screen.getByRole("region", { name: "Condições" });
-    expect(within(conditions).getByText("Dor muscular: peito · até 09/12")).toBeTruthy();
+    expect(within(conditions).getByText("Dor muscular: peito")).toBeTruthy();
     expect(within(conditions).getByText("Para sair: Responda no check-in que a dor passou.")).toBeTruthy();
 
     const today = screen.getByRole("region", { name: "Hoje" });
-    expect(within(today).getByText("Noite de 06/12: 3 pontos")).toBeTruthy();
+    expect(within(today).getByText("Noite de 06/12 · 3/3 · boa")).toBeTruthy();
     expect(within(today).getByText("Check-in feito")).toBeTruthy();
     expect(within(today).getByText("2 treinos hoje")).toBeTruthy();
     expect(within(today).getByText("30 páginas lidas hoje")).toBeTruthy();
-    expect(within(today).getByRole("link", { name: "Registrar a noite" }).getAttribute("href")).toBe("/noite");
-    expect(within(today).getByRole("link", { name: "Ver o treino" }).getAttribute("href")).toBe("/treino");
 
     const habits = screen.getByRole("region", { name: "Hábitos da semana" });
     expect(within(habits).getByText("4 / 5")).toBeTruthy();
-    expect(within(habits).getByText("1 folga")).toBeTruthy();
+    expect(within(habits).getByText("1 folga guardada")).toBeTruthy();
     expect(within(habits).getByText("semana boa · folga ganha")).toBeTruthy();
+    expect(screen.queryByText(/^Daruma v\d/)).toBeNull();
   });
 
   it("hides Fadiga and Estresse when the API does not send them", async () => {
@@ -76,23 +87,13 @@ describe("HomePage", () => {
   it("says Energia has no data and offers the night form when nothing was recorded", async () => {
     await renderHome({
       energia: { value: null, band: "sem_dados", reason: "Nenhuma noite registrada nos últimos 7 dias." },
-      today: { night: null, checkin: false, workouts: 0, pages: 0 },
+      today: { ...buildHome().today, night: null, anyNight: false, lastSleptAt: null, checkin: null },
     });
 
     expect(screen.getByText("sem dados")).toBeTruthy();
     expect(screen.getByText("Nenhuma noite registrada nos últimos 7 dias.")).toBeTruthy();
-    expect(screen.getByText("Nenhuma noite registrada ainda.")).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Nenhuma noite registrada ainda" }).getAttribute("href")).toBe("/noite");
     expect(screen.getByRole("link", { name: "Fazer o check-in" }).getAttribute("href")).toBe("/checkin");
-  });
-
-  it("links the still questions to the check-in", async () => {
-    await renderHome({
-      stillQuestions: [{ condition: "DOR_MUSCULAR", muscleGroup: "PEITO", text: "O peito ainda dói?" }],
-    });
-
-    const still = screen.getByRole("region", { name: "Ainda?" });
-    expect(within(still).getByText("O peito ainda dói?")).toBeTruthy();
-    expect(within(still).getByRole("link", { name: "Responder no check-in" }).getAttribute("href")).toBe("/checkin");
   });
 
   it("lists the achievements of the last days", async () => {
@@ -101,16 +102,155 @@ describe("HomePage", () => {
     expect(within(screen.getByRole("region", { name: "Conquistas" })).getByText("Semana boa de treino.")).toBeTruthy();
   });
 
-  it("confirms what the form that sent the player back recorded", async () => {
-    await renderHome({}, "Check-in registrado");
+  it("shows the record notice as a success status", async () => {
+    await renderHome({}, { title: "Noite de 06/12 registrada · 2/3 · boa", detail: "Energia 83 → 81 · faltaram 15 min" });
 
-    expect(screen.getByRole("status").textContent).toBe("Check-in registrado");
+    const notice = screen.getByRole("status");
+    expect(within(notice).getByText("Noite de 06/12 registrada · 2/3 · boa")).toBeTruthy();
+    expect(within(notice).getByText("Energia 83 → 81 · faltaram 15 min")).toBeTruthy();
+    expect(notice.querySelector("svg")).toBeTruthy();
   });
 
   it("shows no confirmation when Início is opened any other way", async () => {
     await renderHome();
 
     expect(screen.queryByRole("status")).toBeNull();
+  });
+
+  it("orders the notice, companion, Hoje, Condições, Hábitos and Conquistas", async () => {
+    await renderHome(
+      {
+        conditions: [
+          { code: "DESCANSADO", kind: "BUFF", name: "Descansado", effect: "Mais disposição.", exit: "Passa amanhã.", origin: "Sono" },
+        ],
+        achievements: [{ date: "2026-12-06", kind: "GOOD_WEEK", text: "Semana de 30/11: boa de sono" }],
+      },
+      { title: "Check-in registrado · Fadiga 35 · Estresse 33" },
+    );
+
+    const sequence = [
+      screen.getByRole("status"),
+      screen.getByRole("img"),
+      screen.getByRole("heading", { name: "Hoje" }),
+      screen.getByRole("heading", { name: "Condições" }),
+      screen.getByRole("heading", { name: "Hábitos da semana" }),
+      screen.getByRole("heading", { name: "Conquistas" }),
+    ];
+    sequence.slice(1).forEach((node, index) => {
+      expect(sequence[index].compareDocumentPosition(node) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    });
+    expect(screen.queryByRole("heading", { name: "Ainda?" })).toBeNull();
+  });
+
+  it("shows the mood with its reason", async () => {
+    await renderHome({ companion: { animal: "cat", mood: "orgulhoso", reason: "Semana de 30/11: boa de leitura" } });
+    expect(screen.getByText("Orgulhoso · Semana de 30/11: boa de leitura")).toBeTruthy();
+    cleanup();
+
+    await renderHome({ companion: { animal: "cat", mood: "normal", reason: null } });
+    expect(screen.getByText("Normal")).toBeTruthy();
+  });
+
+  it("shows a recorded night with Corrigir", async () => {
+    await renderHome();
+
+    const today = screen.getByRole("region", { name: "Hoje" });
+    const night = within(today).getByRole("link", { name: "Noite de 06/12 · 3/3 · boa" });
+    expect(night.getAttribute("href")).toBe("/noite");
+    expect(iconRects(night)).toContain("6,2");
+    expect(within(today).getByRole("link", { name: "Corrigir" }).getAttribute("href")).toBe("/noite");
+  });
+
+  it("shows the expected night as not recorded, or no night at all for a new player", async () => {
+    await renderHome({ today: { ...buildHome().today, night: null } });
+    expect(screen.getByRole("link", { name: "Noite de 06/12 ainda sem registro" }).getAttribute("href")).toBe("/noite");
+    cleanup();
+
+    await renderHome({ today: { ...buildHome().today, night: null, anyNight: false } });
+    expect(screen.getByRole("link", { name: "Nenhuma noite registrada ainda" }).getAttribute("href")).toBe("/noite");
+  });
+
+  it("shows one check-in row with the still questions under it", async () => {
+    await renderHome({
+      stillQuestions: [{ condition: "DOR_MUSCULAR", muscleGroup: "PEITO", text: "O peito ainda dói?" }],
+    });
+
+    const row = screen.getByRole("link", { name: /Fazer o check-in/ });
+    expect(row.getAttribute("href")).toBe("/checkin");
+    expect(within(row).getByText("O peito ainda dói?")).toBeTruthy();
+    expect(screen.queryByRole("heading", { name: "Ainda?" })).toBeNull();
+  });
+
+  it("shows a done check-in with Corrigir", async () => {
+    await renderHome({
+      today: { ...buildHome().today, night: null, checkin: { day: "2026-12-07", sleepQuality: 5, stress: 2, fatigue: 3, soreness: 2 } },
+    });
+
+    const today = screen.getByRole("region", { name: "Hoje" });
+    const done = within(today).getByRole("link", { name: "Check-in feito" });
+    expect(done.getAttribute("href")).toBe("/checkin");
+    expect(iconRects(done)).toContain("6,2");
+    expect(within(today).getByRole("link", { name: "Corrigir" }).getAttribute("href")).toBe("/checkin");
+    expect(within(today).queryByRole("link", { name: /Fazer o check-in/ })).toBeNull();
+  });
+
+  it("shows today's planned routine", async () => {
+    await renderHome({ today: { ...buildHome().today, routine: { code: "A", name: "Empurrar" } } });
+
+    expect(screen.getByRole("link", { name: "Hoje: rotina A · Empurrar" }).getAttribute("href")).toBe("/treino");
+  });
+
+  it("fills each bar with its meaning", async () => {
+    await renderHome({
+      fadiga: { value: 61 },
+      estresse: { value: 42 },
+      habits: [
+        { habit: "training", label: "treino", name: "Treino", done: 2, target: 3, good: false, folgas: 0, folgaUsed: 0, folgaEarned: 0 },
+        { habit: "reading", label: "leitura", name: "Leitura", done: 4, target: 4, good: true, folgas: 0, folgaUsed: 0, folgaEarned: 0 },
+      ],
+    });
+
+    expect(bar("Energia").className).toContain("bg-energy");
+    expect(bar("Saúde").className).toContain("bg-health");
+    expect(bar("Fadiga").className).toContain("bg-bad");
+    expect(bar("Estresse").className).toContain("bg-bad");
+    expect(bar("Treino").className).toContain("bg-habit");
+    expect(bar("Leitura").className).toContain("bg-good");
+  });
+
+  it("shows habit names in sentence case", async () => {
+    await renderHome({
+      habits: [
+        { habit: "sleep", label: "sono", name: "Sono", done: 4, target: 5, good: false, folgas: 0, folgaUsed: 0, folgaEarned: 0 },
+        { habit: "training", label: "treino", name: "Treino", done: 3, target: 3, good: true, folgas: 0, folgaUsed: 0, folgaEarned: 0 },
+        { habit: "reading", label: "leitura", name: "Leitura", done: 0, target: 4, good: false, folgas: 0, folgaUsed: 0, folgaEarned: 0 },
+      ],
+    });
+
+    const habits = within(screen.getByRole("region", { name: "Hábitos da semana" })).getAllByRole("progressbar");
+    expect(habits.map((habit) => habit.getAttribute("aria-label"))).toEqual(["Sono", "Treino", "Leitura"]);
+  });
+
+  it("states a condition's end once", async () => {
+    await renderHome({
+      conditions: [
+        {
+          code: "DOR_MUSCULAR",
+          kind: "DEBUFF",
+          name: "Dor muscular: peito",
+          effect: "Peito pede descanso.",
+          exit: "Passa amanhã, ou quando você disser no check-in que a dor passou.",
+          origin: "Treino de ontem",
+          muscleGroup: "PEITO",
+          endsOn: "2026-12-08",
+        },
+      ],
+    });
+
+    const conditions = screen.getByRole("region", { name: "Condições" });
+    expect(within(conditions).getByText("Dor muscular: peito")).toBeTruthy();
+    expect(within(conditions).getByText("Para sair: Passa amanhã, ou quando você disser no check-in que a dor passou.")).toBeTruthy();
+    expect(conditions.textContent).not.toMatch(/até|08\/12/);
   });
 
   it("offers a retry when Início cannot be loaded", async () => {
@@ -122,6 +262,6 @@ describe("HomePage", () => {
     server.use(homeHandlers.get(buildHome()));
     await userEvent.setup().click(screen.getByRole("button", { name: "Tentar de novo" }));
 
-    expect(await screen.findByRole("img")).toBeTruthy();
+    expect(await screen.findByRole("heading", { name: "Hoje" })).toBeTruthy();
   });
 });

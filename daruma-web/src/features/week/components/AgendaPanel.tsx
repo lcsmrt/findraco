@@ -1,50 +1,71 @@
+import { useId, useState } from "react";
 import type { WeekDayResponse } from "@/api/dtos";
+import { Icon } from "@/components/icon/Icon";
 import { Panel } from "@/components/panel/Panel";
-import { Heading } from "@/components/typography/Heading";
 import { Text } from "@/components/typography/Text";
 import { copy } from "@/copy/pt-BR";
-import { weekdayDay } from "@/lib/dates";
+import { weekGrid, type GridRow } from "../utils/weekGrid";
 
 type AgendaPanelProps = {
   days: WeekDayResponse[];
+  /** ISO date of the game day: it tells a planned day that is still ahead from one that was missed. */
+  gameDay: string;
 };
 
-/** What each day holds: planned and done, as the API sent it. */
-function dayParts(day: WeekDayResponse): string[] {
-  const text = copy.week.day;
-  const legacy = day.legacy
-    ? text.legacy(text.legacyResults[day.legacy.result as keyof typeof text.legacyResults] ?? day.legacy.result)
-    : null;
-  const night = day.night
-    ? [text.night(day.night.points), day.night.wakeDriftMinutes == null ? null : text.drift(day.night.wakeDriftMinutes)]
-    : [];
-  return [
-    day.plannedRoutine ? text.routine(day.plannedRoutine) : null,
-    day.wakeTarget ? text.wake(day.wakeTarget) : null,
-    ...night,
-    legacy,
-    day.checkin ? text.checkin : null,
-    day.workouts > 0 ? text.workouts(day.workouts) : null,
-    day.pages > 0 ? text.pages(day.pages) : null,
-    ...day.folgas.map((habit) => text.folga(copy.habits.names[habit])),
-  ].filter((part): part is string => part !== null);
+const COLUMNS = ["night", "checkin", "training", "reading"] as const;
+const ROW_GRID = "grid grid-cols-[4.5rem_repeat(4,1fr)_1.5rem] items-center gap-2";
+
+function DayRow({ row }: { row: GridRow }) {
+  const [open, setOpen] = useState(false);
+  const detailId = useId();
+  return (
+    <li className="flex flex-col">
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-controls={open ? detailId : undefined}
+        onClick={() => setOpen((value) => !value)}
+        className={`${ROW_GRID} min-h-11 text-left text-ink focus-visible:outline-2 focus-visible:outline-ring`}
+      >
+        <Text variant="label">{row.label}</Text>
+        {COLUMNS.map((column) => (
+          <Text key={column} variant="body" className="text-center">
+            <span className="sr-only">{copy.week.columns[column]} </span>
+            {row.marks[column]}
+          </Text>
+        ))}
+        <Icon name={open ? "chevron-down" : "chevron-right"} />
+      </button>
+      {open && (
+        <ul id={detailId} className="flex flex-col gap-1 pb-3">
+          {(row.detail.length > 0 ? row.detail : [copy.week.day.nothing]).map((line) => (
+            <li key={line}>
+              <Text variant="secondary">{line}</Text>
+            </li>
+          ))}
+        </ul>
+      )}
+    </li>
+  );
 }
 
-export function AgendaPanel({ days }: AgendaPanelProps) {
+/** One row per day with a column per habit; tapping a row opens what the day holds. */
+export function AgendaPanel({ days, gameDay }: AgendaPanelProps) {
   return (
     <Panel title={copy.week.agenda.title}>
-      <ul className="flex flex-col gap-3">
-        {days.map((day) => {
-          const parts = dayParts(day);
-          return (
-            <li key={day.date} className="flex flex-col gap-0.5">
-              <Heading level={3} variant="label">
-                {weekdayDay(day.date)}
-              </Heading>
-              <Text variant="secondary">{parts.length > 0 ? parts.join(" · ") : copy.week.day.nothing}</Text>
-            </li>
-          );
-        })}
+      <div aria-hidden className={`${ROW_GRID} text-ink-muted`}>
+        <span />
+        {COLUMNS.map((column) => (
+          <Text key={column} variant="caption" className="text-center">
+            {copy.week.columns[column]}
+          </Text>
+        ))}
+        <span />
+      </div>
+      <ul className="flex flex-col">
+        {weekGrid(days, gameDay).map((row) => (
+          <DayRow key={row.date} row={row} />
+        ))}
       </ul>
     </Panel>
   );

@@ -21,7 +21,8 @@ export function CompanionPicker({ chosen, isSaving, failed, onChoose }: Companio
         {ANIMALS.map((animal) => (
           <Button
             key={animal}
-            variant={animal === chosen ? "primary" : "outline"}
+            variant="outline"
+            className="aria-pressed:pixel-pressed aria-pressed:bg-accent aria-pressed:text-accent-foreground"
             aria-pressed={animal === chosen}
             disabled={isSaving}
             onClick={() => onChoose(animal)}
@@ -32,7 +33,7 @@ export function CompanionPicker({ chosen, isSaving, failed, onChoose }: Companio
       </div>
       {failed && (
         <div role="alert">
-          <Text variant="label" as="p" className="text-destructive">
+          <Text variant="label" as="p" className="text-danger">
             {copy.sheet.companion.failed}
           </Text>
         </div>
