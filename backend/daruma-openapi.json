@@ -297,8 +297,16 @@
           "machineA" : {
             "type" : "string"
           },
+          "machineAId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
           "machineB" : {
             "type" : "string"
+          },
+          "machineBId" : {
+            "format" : "int64",
+            "type" : "integer"
           },
           "repsA" : {
             "format" : "int32",
@@ -1122,6 +1130,43 @@
           },
           "totalPages" : {
             "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "type" : "object"
+      },
+      "SaveEquivalenceRequest" : {
+        "properties" : {
+          "loadA" : {
+            "format" : "double",
+            "maximum" : 1000,
+            "minimum" : 0,
+            "type" : "number"
+          },
+          "loadB" : {
+            "format" : "double",
+            "maximum" : 1000,
+            "minimum" : 0,
+            "type" : "number"
+          },
+          "machineA" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "machineB" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "repsA" : {
+            "format" : "int32",
+            "maximum" : 100,
+            "minimum" : 1,
+            "type" : "integer"
+          },
+          "repsB" : {
+            "format" : "int32",
+            "maximum" : 100,
+            "minimum" : 1,
             "type" : "integer"
           }
         },
@@ -2349,6 +2394,35 @@
           }
         },
         "summary" : "Reads Treino: gyms, routines, the last sessions with rendimento and the progression",
+        "tags" : [ "Training" ]
+      }
+    },
+    "/api/daruma/training/equivalences" : {
+      "put" : {
+        "operationId" : "saveEquivalence",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SaveEquivalenceRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/EquivalenceResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Stores the de-para between two machines of one exercise, replacing the pair's earlier one",
         "tags" : [ "Training" ]
       }
     },

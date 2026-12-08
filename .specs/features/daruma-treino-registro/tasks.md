@@ -383,8 +383,8 @@ T27 → T28 → T29 → T30 → T31
 
 **Done when**:
 
-- [ ] C50, C55, C56 tests green
-- [ ] Gate check passes: quick
+- [x] C50, C55, C56 tests green
+- [x] Gate check passes: quick
 
 **Tests**: integration
 **Gate**: quick

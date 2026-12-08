@@ -10,10 +10,12 @@ import java.util.Map;
  */
 public record EquivalenceResponse(
         String exercise,
+        long machineAId,
         String machineA,
         String gymA,
         double loadA,
         int repsA,
+        long machineBId,
         String machineB,
         String gymB,
         double loadB,
@@ -24,10 +26,12 @@ public record EquivalenceResponse(
         Machine b = machines.get(equivalence.machineBId());
         return new EquivalenceResponse(
                 a.exercise().displayName(),
+                a.id(),
                 a.name(),
                 a.gym(),
                 equivalence.loadAKg(),
                 equivalence.repsA(),
+                b.id(),
                 b.name(),
                 b.gym(),
                 equivalence.loadBKg(),

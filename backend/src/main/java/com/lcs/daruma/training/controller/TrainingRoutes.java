@@ -13,5 +13,7 @@ public final class TrainingRoutes {
     public static final String MACHINES = TRAINING + "/machines";
     public static final String MACHINE = MACHINES + "/{id}";
 
+    public static final String EQUIVALENCES = TRAINING + "/equivalences";
+
     private TrainingRoutes() {}
 }

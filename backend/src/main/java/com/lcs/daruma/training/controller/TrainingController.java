@@ -9,12 +9,15 @@ import com.lcs.daruma.training.model.WorkoutSetEntry;
 import com.lcs.daruma.training.request.CreateGymRequest;
 import com.lcs.daruma.training.request.CreateMachineRequest;
 import com.lcs.daruma.training.request.RecordWorkoutRequest;
+import com.lcs.daruma.training.request.SaveEquivalenceRequest;
 import com.lcs.daruma.training.request.UpdateMachineRequest;
+import com.lcs.daruma.training.response.EquivalenceResponse;
 import com.lcs.daruma.training.response.GymResponse;
 import com.lcs.daruma.training.response.MachineResponse;
 import com.lcs.daruma.training.response.RegisterResponse;
 import com.lcs.daruma.training.response.TrainingResponse;
 import com.lcs.daruma.training.response.WorkoutSavedResponse;
+import com.lcs.daruma.training.service.EquivalenceService;
 import com.lcs.daruma.training.service.MachineService;
 import com.lcs.daruma.training.service.RegisterService;
 import com.lcs.daruma.training.service.TrainingConfigService;
@@ -31,6 +34,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -45,18 +49,21 @@ public class TrainingController {
     private final WorkoutService workoutService;
     private final TrainingConfigService configService;
     private final MachineService machineService;
+    private final EquivalenceService equivalenceService;
 
     public TrainingController(
             TrainingReadService trainingReadService,
             RegisterService registerService,
             WorkoutService workoutService,
             TrainingConfigService configService,
-            MachineService machineService) {
+            MachineService machineService,
+            EquivalenceService equivalenceService) {
         this.trainingReadService = trainingReadService;
         this.registerService = registerService;
         this.workoutService = workoutService;
         this.configService = configService;
         this.machineService = machineService;
+        this.equivalenceService = equivalenceService;
     }
 
     @Operation(summary = "Reads Treino: gyms, routines, the last sessions with rendimento and the progression")
@@ -129,5 +136,12 @@ public class TrainingController {
     public ResponseEntity<MachineResponse> updateMachine(
             @PathVariable long id, @RequestBody @Valid UpdateMachineRequest request, @CurrentPlayer PlayerRef player) {
         return ResponseEntity.ok(machineService.update(player, id, request.name(), request.baseKg()));
+    }
+
+    @Operation(summary = "Stores the de-para between two machines of one exercise, replacing the pair's earlier one")
+    @PutMapping(TrainingRoutes.EQUIVALENCES)
+    public ResponseEntity<EquivalenceResponse> saveEquivalence(
+            @RequestBody @Valid SaveEquivalenceRequest request, @CurrentPlayer PlayerRef player) {
+        return ResponseEntity.ok(equivalenceService.save(player, request));
     }
 }
