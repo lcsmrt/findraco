@@ -11,8 +11,8 @@ import { defineConfig } from "vite";
 const dirname = path.dirname(fileURLToPath(import.meta.url));
 const pkg = JSON.parse(readFileSync(new URL("./package.json", import.meta.url), "utf-8"));
 
-// The ink colour of the manifest; the icon source and pwa-assets.config.ts paint the same one.
-const INK = "#1b1412";
+// The night colour of the manifest: --background of src/index.css, which the icon and pwa-assets.config.ts paint too.
+const BACKGROUND = "#1c1626";
 
 export default defineConfig({
   define: {
@@ -32,8 +32,8 @@ export default defineConfig({
         scope: "/",
         display: "standalone",
         orientation: "portrait",
-        background_color: INK,
-        theme_color: INK,
+        background_color: BACKGROUND,
+        theme_color: BACKGROUND,
       },
       pwaAssets: {
         config: true,
