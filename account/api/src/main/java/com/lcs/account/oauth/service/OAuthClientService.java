@@ -5,6 +5,7 @@ import com.lcs.account.oauth.config.OAuthProperties;
 import com.lcs.account.oauth.exception.OAuthExceptions;
 import com.lcs.account.oauth.response.ClientResponse;
 import java.net.URI;
+import java.util.Optional;
 import org.jspecify.annotations.Nullable;
 import org.springframework.security.oauth2.core.endpoint.OAuth2AuthorizationRequest;
 import org.springframework.security.oauth2.core.endpoint.OAuth2ParameterNames;
@@ -50,6 +51,16 @@ public class OAuthClientService {
                 client.getClientName(),
                 redirectHost,
                 app == null ? null : app.homeUri().toString());
+    }
+
+    /** Where a first-party app hears that a session of its users ended; empty for any other client. */
+    public Optional<URI> backChannelLogoutUri(String clientId) {
+        return Optional.ofNullable(properties.clients().get(clientId)).map(FirstPartyClient::backChannelLogoutUri);
+    }
+
+    /** The issuer every token names. */
+    public URI issuer() {
+        return properties.issuer();
     }
 
     private @Nullable String requestedHost(RegisteredClient client, @Nullable String state) {

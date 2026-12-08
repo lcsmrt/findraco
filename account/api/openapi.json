@@ -367,6 +367,19 @@
         "tags" : [ "Session" ]
       }
     },
+    "/api/account/sign-out" : {
+      "post" : {
+        "operationId" : "signOut",
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "security" : [ ],
+        "summary" : "Signs this browser out of the account and of every app signed in from this session",
+        "tags" : [ "Session" ]
+      }
+    },
     "/api/account/sign-up" : {
       "post" : {
         "operationId" : "signUp",

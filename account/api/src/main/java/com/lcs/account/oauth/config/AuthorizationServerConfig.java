@@ -1,5 +1,6 @@
 package com.lcs.account.oauth.config;
 
+import com.lcs.account.logout.service.RpInitiatedLogout;
 import com.lcs.account.oauth.service.CimdRegisteredClientRepository;
 import com.lcs.account.oauth.service.RegisteredClients;
 import com.lcs.account.oauth.service.ReplayRevokingAuthorizationService;
@@ -114,6 +115,7 @@ public class AuthorizationServerConfig {
             OAuth2AuthorizationService authorizationService,
             OAuth2AuthorizationConsentService consentService,
             OAuth2TokenGenerator<OAuth2Token> tokenGenerator,
+            RpInitiatedLogout rpInitiatedLogout,
             OAuthProperties properties) {
         // Every redirect this chain issues lands on the issuer's origin, never one rebuilt from the request: behind
         // a TLS-terminating proxy the request's own scheme and host are the proxy's hop, not the user's.
@@ -137,7 +139,8 @@ public class AuthorizationServerConfig {
                         .authorizationServerMetadataEndpoint(endpoint ->
                                 endpoint.authorizationServerMetadataCustomizer(builder -> builder.claims(metadata)))
                         .oidc(oidc -> oidc.providerConfigurationEndpoint(endpoint ->
-                                endpoint.providerConfigurationCustomizer(builder -> builder.claims(metadata))))
+                                        endpoint.providerConfigurationCustomizer(builder -> builder.claims(metadata)))
+                                .logoutEndpoint(logout -> logout.logoutResponseHandler(rpInitiatedLogout)))
                         .authorizationEndpoint(authorization -> authorization
                                 .consentPage(issuerUrl(issuer, CONSENT_PAGE, null))
                                 .errorResponseHandler(authorizationErrors(clients))

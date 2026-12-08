@@ -303,8 +303,8 @@ T20 → T21 → T22
 
 **Done when**:
 
-- [ ] IT with a fake client endpoint receives a valid logout token naming the `sid`
-- [ ] Account build gate green
+- [x] IT with a fake client endpoint receives a valid logout token naming the `sid`
+- [x] Account build gate green
 
 **Tests**: integration
 **Gate**: build

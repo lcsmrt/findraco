@@ -1,6 +1,6 @@
 package com.lcs.account.password.service;
 
-import com.lcs.account.oauth.service.GrantService;
+import com.lcs.account.logout.service.LogoutService;
 import com.lcs.account.password.request.ChangePasswordRequest;
 import com.lcs.account.shared.security.AuthenticatedUser;
 import com.lcs.account.shared.security.BrowserSessions;
@@ -13,12 +13,12 @@ public class PasswordService {
 
     private final UserService users;
     private final BrowserSessions browserSessions;
-    private final GrantService grants;
+    private final LogoutService logoutService;
 
-    public PasswordService(UserService users, BrowserSessions browserSessions, GrantService grants) {
+    public PasswordService(UserService users, BrowserSessions browserSessions, LogoutService logoutService) {
         this.users = users;
         this.browserSessions = browserSessions;
-        this.grants = grants;
+        this.logoutService = logoutService;
     }
 
     /**
@@ -29,6 +29,6 @@ public class PasswordService {
     public void change(AuthenticatedUser user, ChangePasswordRequest dto, String currentSessionId) {
         users.changePassword(user.id(), dto.currentPassword(), dto.newPassword());
         browserSessions.endOthers(user.subject(), currentSessionId);
-        grants.revokeAll(user.subject());
+        logoutService.endEveryGrant(user.subject());
     }
 }

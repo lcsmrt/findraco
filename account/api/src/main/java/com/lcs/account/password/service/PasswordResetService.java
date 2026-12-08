@@ -1,6 +1,6 @@
 package com.lcs.account.password.service;
 
-import com.lcs.account.oauth.service.GrantService;
+import com.lcs.account.logout.service.LogoutService;
 import com.lcs.account.oauth.service.RegisteredClients;
 import com.lcs.account.password.exception.PasswordExceptions;
 import com.lcs.account.password.model.MailLanguage;
@@ -31,7 +31,7 @@ public class PasswordResetService {
     private final UserService users;
     private final EmailService emailService;
     private final BrowserSessions browserSessions;
-    private final GrantService grants;
+    private final LogoutService logoutService;
     private final RegisteredClients clients;
     private final Clock clock;
     private final RateLimiter rateLimiter;
@@ -42,7 +42,7 @@ public class PasswordResetService {
             UserService users,
             EmailService emailService,
             BrowserSessions browserSessions,
-            GrantService grants,
+            LogoutService logoutService,
             RegisteredClients clients,
             Clock clock,
             RateLimiter rateLimiter,
@@ -51,7 +51,7 @@ public class PasswordResetService {
         this.users = users;
         this.emailService = emailService;
         this.browserSessions = browserSessions;
-        this.grants = grants;
+        this.logoutService = logoutService;
         this.clients = clients;
         this.clock = clock;
         this.rateLimiter = rateLimiter;
@@ -95,7 +95,7 @@ public class PasswordResetService {
         users.changePassword(userId, dto.password());
         tokens.deleteAllByUser(userId);
         browserSessions.endAll(user.subject());
-        grants.revokeAll(user.subject());
+        logoutService.endEveryGrant(user.subject());
         return BrowserSessions.passwordSignIn(user.subject());
     }
 
