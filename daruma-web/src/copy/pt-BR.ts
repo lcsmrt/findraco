@@ -229,7 +229,8 @@ export const copy = {
     },
     machines: {
       title: "Máquinas",
-      line: (exercise: string, name: string, base: string) => `${exercise} · ${name} · base ${base}`,
+      line: (exercise: string, name: string, base: string) =>
+        name === exercise ? `${exercise} · base ${base}` : `${exercise} · ${name} · base ${base}`,
       edit: "Editar",
     },
     routines: { title: "Rotinas", heading: (code: string, name: string) => `${code} · ${name}`, item: (exercise: string, sets: number, reps: number) => `${exercise}: ${sets} × ${reps}` },

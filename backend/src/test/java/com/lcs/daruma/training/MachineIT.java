@@ -9,6 +9,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import com.lcs.daruma.support.AbstractDarumaIT;
 import com.lcs.daruma.training.controller.TrainingRoutes;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
@@ -88,6 +89,36 @@ class MachineIT extends AbstractDarumaIT {
         assertThat(training.path("gyms").path(0).path("machines").size()).isEqualTo(3);
         rename(player, heavy.path("id").asLong(), "Flexora preta", 501)
                 .andExpect(problem(HttpStatus.UNPROCESSABLE_CONTENT, "validation-failed"));
+    }
+
+    @Test
+    void dumbbellAndBodyweightMachinesRefuseABase() throws Exception {
+        String player = PLAYER + "-free";
+        gym(player, "Bulk");
+
+        createMachine(player, "Bulk", "SUPINO_RETO_HALTERES", "Halteres", 5)
+                .andExpect(problem(HttpStatus.UNPROCESSABLE_CONTENT, "machine-base-not-allowed"));
+        createMachine(player, "Bulk", "BARRA_FIXA", "Barra", 1)
+                .andExpect(problem(HttpStatus.UNPROCESSABLE_CONTENT, "machine-base-not-allowed"));
+        JsonNode dumbbell = machine(player, "Bulk", "SUPINO_RETO_HALTERES", "Halteres", 0);
+        assertThat(dumbbell.path("equipment").asString()).isEqualTo("HALTER");
+        rename(player, dumbbell.path("id").asLong(), "Halteres", 5)
+                .andExpect(problem(HttpStatus.UNPROCESSABLE_CONTENT, "machine-base-not-allowed"));
+        JsonNode cable = machine(player, "Bulk", "CADEIRA_FLEXORA", "Flexora", 5);
+        assertThat(cable.path("equipment").asString()).isNotEqualTo("HALTER");
+
+        JsonNode training = objectMapper.readTree(
+                mockMvc.perform(get(TrainingRoutes.TRAINING).with(asPlayer(player)))
+                        .andExpect(status().isOk())
+                        .andReturn()
+                        .getResponse()
+                        .getContentAsString());
+        List<String> equipment = new ArrayList<>();
+        training.path("gyms")
+                .path(0)
+                .path("machines")
+                .forEach(m -> equipment.add(m.path("equipment").asString()));
+        assertThat(equipment).containsExactlyInAnyOrder("HALTER", "MAQUINA");
     }
 
     @Test

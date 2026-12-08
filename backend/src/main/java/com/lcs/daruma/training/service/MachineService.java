@@ -6,6 +6,7 @@ import com.lcs.daruma.shared.config.DarumaTransactional;
 import com.lcs.daruma.shared.error.InvalidValueException;
 import com.lcs.daruma.shared.security.PlayerRef;
 import com.lcs.daruma.training.exception.TrainingExceptions;
+import com.lcs.daruma.training.model.Equipment;
 import com.lcs.daruma.training.model.Exercise;
 import com.lcs.daruma.training.model.Machine;
 import com.lcs.daruma.training.repository.MachineRepository;
@@ -44,6 +45,7 @@ public class MachineService {
         Exercise catalog = TrainingConfigService.catalog(exercise.strip());
         String machine = name(name);
         base(baseKg);
+        baseAllowed(catalog, baseKg);
         Instant now = clock.instant();
         Player player = players.lockForWrite(ref, null, now);
         Gym gym = gyms.gym(player.id(), gymName.strip())
@@ -59,6 +61,7 @@ public class MachineService {
         Player player = players.lockForWrite(ref, null, clock.instant());
         Machine current =
                 machines.find(player.id(), machineId).orElseThrow(TrainingExceptions.UnknownMachineException::new);
+        baseAllowed(current.exercise(), baseKg);
         machines.update(current, machine, baseKg);
         return MachineResponse.of(machines.find(player.id(), machineId).orElseThrow());
     }
@@ -69,6 +72,14 @@ public class MachineService {
             throw new InvalidValueException("nome", "Use de 1 a " + NAME_MAX + " caracteres em 'nome'.");
         }
         return text;
+    }
+
+    /** Dumbbell and bodyweight exercises carry no base: a machine row exists for their sets, but its base stays 0. */
+    private static void baseAllowed(Exercise exercise, double baseKg) {
+        boolean free = exercise.equipment() == Equipment.HALTER || exercise.equipment() == Equipment.PESO_CORPORAL;
+        if (free && baseKg != 0) {
+            throw new TrainingExceptions.MachineBaseNotAllowedException(exercise.displayName());
+        }
     }
 
     private static void base(double baseKg) {

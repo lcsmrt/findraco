@@ -21,7 +21,10 @@ export type MachinesPanelProps = {
 export function MachinesPanel({ gyms, onUpdate, isSaving, errorMessage }: MachinesPanelProps) {
   const text = copy.training.machines;
   const [editing, setEditing] = useState<MachineResponse | null>(null);
-  const withMachines = gyms.filter((gym) => gym.machines.length > 0);
+  // A dumbbell or bodyweight exercise has a machine row for its sets but no base to edit.
+  const withMachines = gyms
+    .map((gym) => ({ ...gym, machines: gym.machines.filter((machine) => machine.equipment !== "HALTER" && machine.equipment !== "PESO_CORPORAL") }))
+    .filter((gym) => gym.machines.length > 0);
   if (withMachines.length === 0) return null;
 
   return (

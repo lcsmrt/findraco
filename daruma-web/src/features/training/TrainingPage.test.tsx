@@ -241,7 +241,7 @@ describe("TrainingPage", () => {
   it("edits a machine name and base weight from Treino", async () => {
     server.use(
       trainingHandlers.get(buildTraining()),
-      trainingHandlers.updateMachine({ id: 1, gym: "Smart Fit", exercise: "Supino reto com barra", name: "Barra livre", baseKg: 22.5 }),
+      trainingHandlers.updateMachine({ id: 1, gym: "Smart Fit", exercise: "Supino reto com barra", equipment: "BARRA_LIVRE", name: "Barra livre", baseKg: 22.5 }),
     );
     const requests = recordRequests();
     renderWithProviders(<TrainingPage />);

@@ -50,6 +50,7 @@ export function ExerciseCard({
   const { control: picker, reset } = useForm<PickerValues>({ values: { machine: String(machineId ?? ""), swap: "" } });
 
   const machines = plan?.machines ?? [];
+  const hasMachines = plan?.equipment !== "HALTER" && plan?.equipment !== "PESO_CORPORAL";
   const current = machines.find((machine) => machine.id === machineId);
   const routine = useWatch({ control, name: `${base}.routine` });
   const hint = suggestionLine(plan, machineId, routine) ?? (current ? current.prefill : plan?.newMachine)?.hint;
@@ -85,10 +86,12 @@ export function ExerciseCard({
         <Button variant="outline" onClick={addSet}>
           {text.addSet}
         </Button>
-        <Button variant="outline" onClick={onOtherMachine}>
-          {text.otherMachine}
-        </Button>
-        {machineId !== null && (
+        {hasMachines && (
+          <Button variant="outline" onClick={onOtherMachine}>
+            {text.otherMachine}
+          </Button>
+        )}
+        {hasMachines && machineId !== null && (
           <Button variant="outline" onClick={onEditMachine}>
             {text.editMachine}
           </Button>

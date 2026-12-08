@@ -88,7 +88,7 @@ describe("useTrainingService", () => {
   });
 
   it("creates a machine with POST /api/daruma/training/machines", async () => {
-    const machine = { id: 7, gym: "Smart Fit", exercise: "Cadeira flexora", name: "Flexora nova", baseKg: 10 };
+    const machine = { id: 7, gym: "Smart Fit", exercise: "Cadeira flexora", equipment: "MAQUINA" as const, name: "Flexora nova", baseKg: 10 };
     server.use(trainingHandlers.createMachine(machine));
     const requests = recordRequests();
     const body = { gym: "Smart Fit", exercise: "CADEIRA_FLEXORA", name: "Flexora nova", baseKg: 10 };
@@ -103,7 +103,7 @@ describe("useTrainingService", () => {
   });
 
   it("renames a machine with PATCH /api/daruma/training/machines/{id}", async () => {
-    const machine = { id: 7, gym: "Smart Fit", exercise: "Cadeira flexora", name: "Flexora 2", baseKg: 12 };
+    const machine = { id: 7, gym: "Smart Fit", exercise: "Cadeira flexora", equipment: "MAQUINA" as const, name: "Flexora 2", baseKg: 12 };
     server.use(trainingHandlers.updateMachine(machine));
     const requests = recordRequests();
 

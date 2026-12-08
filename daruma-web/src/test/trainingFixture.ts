@@ -7,7 +7,7 @@ export function buildTraining(overrides: Partial<TrainingResponse> = {}): Traini
     gyms: [
       {
         name: "Smart Fit",
-        machines: [{ id: 1, gym: "Smart Fit", exercise: "Supino reto com barra", name: "Barra olímpica", baseKg: 20 }],
+        machines: [{ id: 1, gym: "Smart Fit", exercise: "Supino reto com barra", equipment: "BARRA_LIVRE", name: "Barra olímpica", baseKg: 20 }],
       },
     ],
     routines: [

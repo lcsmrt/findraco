@@ -253,7 +253,7 @@ describe("RegisterWorkoutPage", () => {
   });
 
   it("Outra máquina creates the machine and uses it", async () => {
-    server.use(trainingHandlers.createMachine({ id: 9, gym: "Smart Fit", exercise: "Supino reto com barra", name: "Smith", baseKg: 15 }), trainingHandlers.recordWorkout(saved));
+    server.use(trainingHandlers.createMachine({ id: 9, gym: "Smart Fit", exercise: "Supino reto com barra", equipment: "BARRA_LIVRE", name: "Smith", baseKg: 15 }), trainingHandlers.recordWorkout(saved));
     const requests = recordRequests();
     const { user } = await renderRegister();
 
@@ -459,7 +459,7 @@ describe("RegisterWorkoutPage", () => {
   });
 
   it("Editar máquina renames the machine and sets its base", async () => {
-    server.use(trainingHandlers.updateMachine({ id: 1, gym: "Smart Fit", exercise: "Supino reto com barra", name: "Barra livre", baseKg: 22.5 }));
+    server.use(trainingHandlers.updateMachine({ id: 1, gym: "Smart Fit", exercise: "Supino reto com barra", equipment: "BARRA_LIVRE", name: "Barra livre", baseKg: 22.5 }));
     const requests = recordRequests();
     const { user } = await renderRegister();
 
