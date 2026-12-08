@@ -39,7 +39,7 @@ export function MetasPanel({ profile, onSubmit, isSubmitting, successMessage, er
             ))}
           </div>
         </fieldset>
-        <Button type="submit" block disabled={isSubmitting}>
+        <Button type="submit" variant="outline" block disabled={isSubmitting}>
           {isSubmitting ? copy.profile.targets.submitting : copy.profile.targets.submit}
         </Button>
         <SectionFeedback successMessage={successMessage} errorMessage={errorMessage} />

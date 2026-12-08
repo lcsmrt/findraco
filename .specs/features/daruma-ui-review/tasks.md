@@ -661,8 +661,8 @@ T29
 
 **Done when**:
 
-- [ ] C92, C80, C89, C90 tests green
-- [ ] Gate check passes: build (`cd daruma-web && pnpm lint && pnpm build && pnpm test`)
+- [x] C92, C80, C89, C90 tests green
+- [x] Gate check passes: build (`cd daruma-web && pnpm lint && pnpm build && pnpm test`)
 
 **Tests**: unit
 **Gate**: build

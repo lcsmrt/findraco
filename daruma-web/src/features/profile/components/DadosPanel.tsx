@@ -29,7 +29,7 @@ export function DadosPanel({ profile, onSubmit, isSubmitting, successMessage, er
       <form onSubmit={handleSubmit(onSubmit)} noValidate className="flex flex-col gap-4">
         <FormField control={control} name="birthDate" label={copy.profile.data.birthDate} type="date" />
         <SelectField control={control} name="sex" label={copy.profile.data.sex} options={SEX_OPTIONS} />
-        <Button type="submit" block disabled={isSubmitting}>
+        <Button type="submit" variant="outline" block disabled={isSubmitting}>
           {isSubmitting ? copy.profile.data.submitting : copy.profile.data.submit}
         </Button>
         <SectionFeedback successMessage={successMessage} errorMessage={errorMessage} />

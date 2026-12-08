@@ -235,16 +235,19 @@ export const copy = {
   account: {
     title: "Conta",
     profile: "Perfil",
+    profileDescription: "Nascimento, sexo, peso, metas e VO2max.",
+    openProfile: "Abrir o perfil",
     error: "Não deu certo agora. Verifique a conexão e tente de novo.",
     export: {
       title: "Meus dados",
-      description: "Baixe todas as suas noites em um arquivo JSON.",
+      description: "Baixe tudo o que o Daruma guarda sobre você (noites, check-ins, treinos, leituras, livros, academias, rotinas, peso, VO2max, perfil e metas) em um arquivo JSON.",
       button: "Exportar meus dados",
       filename: "daruma-meus-dados.json",
     },
     delete: {
       title: "Apagar meus dados",
-      description: "Isso apaga todas as suas noites do Daruma. Não dá para desfazer.",
+      description:
+        "Isso apaga tudo o que o Daruma guarda sobre você: noites, check-ins, treinos, leituras, livros, academias, rotinas, peso, VO2max, perfil e metas. Sua conta de acesso continua. Não dá para desfazer.",
       confirmLabel: (word: string) => `Digite ${word} para confirmar`,
       button: "Apagar meus dados",
       deleting: "Apagando…",

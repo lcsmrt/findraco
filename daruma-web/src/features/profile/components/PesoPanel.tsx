@@ -30,7 +30,7 @@ export function PesoPanel({ last, onSubmit, isSubmitting, successMessage, errorM
       </Text>
       <form onSubmit={handleSubmit(onSubmit)} noValidate className="flex flex-col gap-4">
         <FormField control={control} name="kg" label={copy.profile.weight.label} inputMode="decimal" />
-        <Button type="submit" block disabled={isSubmitting}>
+        <Button type="submit" variant="outline" block disabled={isSubmitting}>
           {isSubmitting ? copy.profile.weight.submitting : copy.profile.weight.submit}
         </Button>
         <SectionFeedback successMessage={successMessage} errorMessage={errorMessage} />

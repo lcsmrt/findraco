@@ -1,7 +1,6 @@
 import { Outlet } from "react-router-dom";
 import { Heading } from "@/components/typography/Heading";
 import { copy } from "@/copy/pt-BR";
-import { VersionFooter } from "./VersionFooter";
 
 export function AuthLayout() {
   return (
@@ -15,7 +14,6 @@ export function AuthLayout() {
         </div>
         <Outlet />
       </div>
-      <VersionFooter />
     </div>
   );
 }
