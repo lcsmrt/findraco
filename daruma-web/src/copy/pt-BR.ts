@@ -162,6 +162,7 @@ export const copy = {
   training: {
     title: "Treino",
     empty: "Cadastre academia e rotina conversando com o Claude.",
+    register: "Registrar treino",
     routines: { title: "Rotinas", heading: (code: string, name: string) => `${code} · ${name}`, item: (exercise: string, sets: number, reps: number) => `${exercise}: ${sets} × ${reps}` },
     sessions: {
       title: "Sessões recentes",
@@ -170,11 +171,13 @@ export const copy = {
       effort: (effort: number) => `esforço ${effort}`,
       load: (load: number) => `carga ${load}`,
       rendimento: (percent: number) => `rendimento ${percent}%`,
-      set: (exercise: string, sets: number, reps: number, load: string) => `${exercise}: ${sets} × ${reps} com ${load}`,
+      set: (exercise: string, sets: number, reps: number, load: string, machine: string | null, unilateral: boolean) =>
+        `${exercise}: ${sets} × ${reps} com ${load}${unilateral ? " por lado" : ""}${machine ? ` · ${machine}` : ""}`,
     },
     progression: {
       title: "Evolução",
-      heading: (name: string, gym: string | null) => (gym ? `${name} · ${gym}` : name),
+      heading: (name: string, machine: string | null, gym: string | null, unilateral: boolean) =>
+        `${machine ? `${name} · ${machine}` : name}${gym ? ` (${gym})` : ""}${unilateral ? " · unilateral" : ""}`,
       chart: (name: string) => `Evolução do e1RM de ${name}`,
     },
   },

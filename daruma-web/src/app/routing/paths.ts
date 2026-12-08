@@ -4,6 +4,7 @@ export const PATHS = {
   sheet: "/ficha",
   week: "/semana",
   training: "/treino",
+  registerWorkout: "/treino/registrar",
   night: "/noite",
   checkin: "/checkin",
   account: "/conta",

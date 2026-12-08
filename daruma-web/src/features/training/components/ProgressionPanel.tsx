@@ -17,9 +17,9 @@ export function ProgressionPanel({ progression }: ProgressionPanelProps) {
   return (
     <Panel title={text.title}>
       {progression.map((line) => (
-        <div key={`${line.exercise}-${line.gym ?? ""}`} className="flex flex-col gap-1">
+        <div key={`${line.exercise}-${line.machine ?? ""}-${line.gym ?? ""}-${line.unilateral}`} className="flex flex-col gap-1">
           <Heading level={3} variant="label">
-            {text.heading(line.name, line.gym ?? null)}
+            {text.heading(line.name, line.machine ?? null, line.gym ?? null, line.unilateral)}
           </Heading>
           <Sparkline
             label={text.chart(line.name)}

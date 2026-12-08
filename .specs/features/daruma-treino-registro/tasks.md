@@ -463,8 +463,8 @@ T27 → T28 → T29 → T30 → T31
 
 **Done when**:
 
-- [ ] C17 test green; `TrainingPage.test.tsx` asserts the "Registrar treino" link to `/treino/registrar`
-- [ ] Gate check passes: quick
+- [x] C17 test green; `TrainingPage.test.tsx` asserts the "Registrar treino" link to `/treino/registrar`
+- [x] Gate check passes: quick
 
 **Tests**: unit
 **Gate**: quick
