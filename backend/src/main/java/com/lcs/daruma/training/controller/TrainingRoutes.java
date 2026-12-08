@@ -5,5 +5,7 @@ public final class TrainingRoutes {
 
     public static final String TRAINING = "/api/daruma/training";
 
+    public static final String REGISTER = TRAINING + "/register";
+
     private TrainingRoutes() {}
 }

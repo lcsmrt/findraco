@@ -192,6 +192,10 @@
         },
         "type" : "object"
       },
+      "Equipment" : {
+        "enum" : [ "BARRA_LIVRE", "HALTER", "MAQUINA", "CABO", "PESO_CORPORAL" ],
+        "type" : "string"
+      },
       "EquivalenceResponse" : {
         "properties" : {
           "exercise" : {
@@ -231,6 +235,36 @@
       "Exercise" : {
         "enum" : [ "AGACHAMENTO_LIVRE", "SUPINO_RETO_BARRA", "LEVANTAMENTO_TERRA", "DESENVOLVIMENTO_BARRA", "REMADA_CURVADA_BARRA", "SUPINO_INCLINADO_HALTERES", "SUPINO_RETO_HALTERES", "CRUCIFIXO_MAQUINA", "PUXADA_FRONTAL", "REMADA_BAIXA", "REMADA_UNILATERAL_HALTER", "BARRA_FIXA", "ELEVACAO_LATERAL", "DESENVOLVIMENTO_HALTERES", "ROSCA_DIRETA", "ROSCA_ALTERNADA", "TRICEPS_CORDA", "TRICEPS_TESTA", "MERGULHO", "LEG_PRESS", "CADEIRA_EXTENSORA", "CADEIRA_FLEXORA", "MESA_FLEXORA", "STIFF", "ELEVACAO_PELVICA", "AFUNDO", "PANTURRILHA_EM_PE", "ABDOMINAL_SUPRA", "PRANCHA", "DESENVOLVIMENTO_MAQUINA", "SUPINO_MAQUINA", "ROSCA_MARTELO", "ROSCA_DIRETA_HALTERES", "ABDOMINAL_INFRA", "ABDOMINAL_MAQUINA", "ABDOMINAL_ARGOLAS", "PANTURRILHA_SENTADA" ],
         "type" : "string"
+      },
+      "ExercisePlanResponse" : {
+        "properties" : {
+          "code" : {
+            "$ref" : "#/components/schemas/Exercise"
+          },
+          "convertible" : {
+            "type" : "boolean"
+          },
+          "defaultMachineId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "equipment" : {
+            "$ref" : "#/components/schemas/Equipment"
+          },
+          "machines" : {
+            "items" : {
+              "$ref" : "#/components/schemas/MachinePlanResponse"
+            },
+            "type" : "array"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "newMachine" : {
+            "$ref" : "#/components/schemas/PrefillResponse"
+          }
+        },
+        "type" : "object"
       },
       "ExportFactResponse" : {
         "properties" : {
@@ -421,6 +455,10 @@
         },
         "type" : "object"
       },
+      "Kind" : {
+        "enum" : [ "OWN", "CHAIN", "CARRY", "HINT", "NONE" ],
+        "type" : "string"
+      },
       "KnowledgeArea" : {
         "enum" : [ "FILOSOFIA", "HISTORIA", "CIENCIA", "TECNOLOGIA", "PSICOLOGIA", "ECONOMIA_NEGOCIOS", "SAUDE", "ARTE", "LITERATURA", "ESPIRITUALIDADE", "POLITICA_SOCIEDADE", "OUTRA" ],
         "type" : "string"
@@ -482,6 +520,25 @@
         "required" : [ "email", "password" ],
         "type" : "object"
       },
+      "MachinePlanResponse" : {
+        "properties" : {
+          "baseKg" : {
+            "format" : "double",
+            "type" : "number"
+          },
+          "id" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "prefill" : {
+            "$ref" : "#/components/schemas/PrefillResponse"
+          }
+        },
+        "type" : "object"
+      },
       "MachineResponse" : {
         "properties" : {
           "baseKg" : {
@@ -538,6 +595,39 @@
           },
           "name" : {
             "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "PrefillResponse" : {
+        "properties" : {
+          "hint" : {
+            "type" : "string"
+          },
+          "kind" : {
+            "$ref" : "#/components/schemas/Kind"
+          },
+          "sets" : {
+            "items" : {
+              "$ref" : "#/components/schemas/PrefillSetResponse"
+            },
+            "type" : "array"
+          }
+        },
+        "type" : "object"
+      },
+      "PrefillSetResponse" : {
+        "properties" : {
+          "addedKg" : {
+            "format" : "double",
+            "type" : "number"
+          },
+          "reps" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "unilateral" : {
+            "type" : "boolean"
           }
         },
         "type" : "object"
@@ -760,6 +850,36 @@
           }
         },
         "required" : [ "kg" ],
+        "type" : "object"
+      },
+      "RegisterResponse" : {
+        "properties" : {
+          "exercises" : {
+            "items" : {
+              "$ref" : "#/components/schemas/ExercisePlanResponse"
+            },
+            "type" : "array"
+          },
+          "gameDay" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "gym" : {
+            "type" : "string"
+          },
+          "gyms" : {
+            "items" : {
+              "$ref" : "#/components/schemas/GymResponse"
+            },
+            "type" : "array"
+          },
+          "routines" : {
+            "items" : {
+              "$ref" : "#/components/schemas/RoutineResponse"
+            },
+            "type" : "array"
+          }
+        },
         "type" : "object"
       },
       "ResistenciaResponse" : {
@@ -2002,6 +2122,42 @@
           }
         },
         "summary" : "Reads Treino: gyms, routines, the last sessions with rendimento and the progression",
+        "tags" : [ "Training" ]
+      }
+    },
+    "/api/daruma/training/register" : {
+      "get" : {
+        "operationId" : "getRegister",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "gym",
+          "required" : false,
+          "schema" : {
+            "maxLength" : 60,
+            "minLength" : 0,
+            "type" : [ "string", "null" ]
+          }
+        }, {
+          "in" : "header",
+          "name" : "Time-Zone",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/RegisterResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Opens the register screen: the gym, its machines and the prefill of every exercise",
         "tags" : [ "Training" ]
       }
     },

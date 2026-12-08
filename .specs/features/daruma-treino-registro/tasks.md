@@ -323,8 +323,8 @@ T27 → T28 → T29 → T30 → T31
 
 **Done when**:
 
-- [ ] C23, C65 tests green
-- [ ] Gate check passes: quick
+- [x] C23, C65 tests green
+- [x] Gate check passes: quick
 
 **Tests**: integration
 **Gate**: quick
@@ -949,7 +949,7 @@ The feature's live state, written as it happens - a compaction gives no warning.
 **Settled mid-build:** B1 notes: (1) `SetInput` keeps a 5-arg convenience constructor (machineId 0, machine = exercise name, bilateral) so engine tests stay as they are; its canonical order is (exercise, baseKg, addedKg, sets, reps, machineId, machine, unilateral); T6 may drop it. (2) `WorkoutSetEntry(exercise, machineId?, machine?, addedKg, sets, reps, unilateral)`; MCP passes null/false until T15. (3) `MachineRepository`, `Machine`, `Equivalence` (training/model) and `MachineResponse(id, gym, exercise display name, name, baseKg)` exist; `MachineNameTakenException`/`MachineNotFoundException` and slugs added. (4) `daruma-web` dtos still type gyms with `equipment` (T16 must switch to `machines`). (5) Existing ITs that asserted schema-wide facts (DarumaMigrationsIT, DarumaIsolationIT, CharacterPerformanceIT, TrainingReadIT, DarumaAccountIT) were updated to V4/V5, not loosened.
 B2 notes: (6) `SetInput`'s 5-arg constructor kept (engine fixtures); the engine's line key also carries the gym, so fixtures with machineId 0 stay per gym. Golden test unchanged, `Rules.CURRENT` stays v4. (7) `RecordResponse` label for an e1RM record is "<machine> (<gym>)" (+ " · unilateral"), the exercise name when the line has no machine (bilateral ruler lifts). (8) Pure model in `training/model`: `WorkingLoad.of` (totals), `LoadRounding.down`, `EquivalenceGraph.shortestTo` → `Chain(source, ratio, path)`, `Kg.format` ("40", "17,5"), `PrefillPlanner.plan(long gymId, allMachines, history, equivalences)` → `ExercisePlan(exercise, machines[MachinePlan(machine, Prefill)], defaultMachineId?, newMachine)`, `Prefill(kind, sets[PrefillSet(addedKg?, reps, unilateral)] one row per set, hint?)`, `ProposalPlanner.proposals(saved, before)` → `EquivalenceProposal(exercise, machineAId, machineA, gymA, loadAKg, repsA, machineBId, machineB, gymB, loadBKg, repsB)` (totals; skips `before` sessions with the saved key). (9) `TrainingResponse.equivalences[EquivalenceResponse(exercise, machineA, gymA, loadA, repsA, machineB, gymB, loadB, repsB)]` (no ids; add them if T30/T31 need them). Narration names the machine ("em <machine>") only when it differs from the exercise name, loads in added kg.
 **Deviations:** B2: (a) `PrefillPlanner.plan` takes `long gymId` instead of the repository's `Gym` (pure model must not import `training/repository`). (b) HINT keeps the rows of the last session with reps and side but no load (AC6 empties the load only; AC7 is the one that empties reps); when every set of that session is unilateral the hint uses them and adds "por lado". (c) T10's commit line failed check_commit (description must start lowercase); committed as `feat(daruma): ver_treino and Treino list machines, sides, equivalences`. (d) T10 changed the workout narration (sets listed after the exercise count), so `WorkoutRecordIT#sessionStoresSetsWithSnapshottedBase`'s expected prefix was updated to the new text.
-**Dispatched:** B1 (T1–T5) worker, B2 (T6–T10) worker
+**Dispatched:** B1 (T1–T5) worker, B2 (T6–T10) worker, B3 (T11–T15) worker
 **Walked:** not yet
 
 ---
