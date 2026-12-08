@@ -23,7 +23,6 @@ export function SummaryPanel({ summary, isLastWeek }: SummaryPanelProps) {
   const saude = saudeLine(summary.saudeChange, summary.saudeAfter);
   return (
     <Panel title={titleOf(summary, isLastWeek)}>
-      <Text variant="secondary">{text.weekOf(dayMonth(summary.weekStart))}</Text>
       <HabitList habits={summary.habits} />
       {saude && <Text variant="body">{saude}</Text>}
       <ul className="flex flex-col gap-1">

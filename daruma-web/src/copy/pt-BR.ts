@@ -215,7 +215,6 @@ export const copy = {
       titleClosed: "Resumo da semana fechada",
       titleEnding: "Resumo da semana que termina",
       titleLast: (date: string) => `Semana passada (${date})`,
-      weekOf: (date: string) => `Semana de ${date}`,
       saude: (change: string, after?: number | null) => (after == null ? `Saúde ${change}` : `Saúde ${change} → ${after}/100`),
       saudeSame: (after?: number | null) => (after == null ? "Saúde: sem mudança" : `Saúde: sem mudança (${after}/100)`),
       saudeMax: "Saúde: sem mudança (já no máximo)",
