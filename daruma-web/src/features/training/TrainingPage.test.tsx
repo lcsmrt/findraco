@@ -1,6 +1,9 @@
-import { screen, within } from "@testing-library/react";
+import { screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
+import type { EquivalenceProposalResponse } from "@/api/dtos";
 import { trainingHandlers } from "@/api/services/training.handlers";
+import { recordRequests } from "@/test/recordRequests";
 import { renderWithProviders } from "@/test/renderWithProviders";
 import { server } from "@/test/server";
 import { buildTraining } from "@/test/trainingFixture";
@@ -119,5 +122,96 @@ describe("TrainingPage", () => {
 
     expect((await screen.findByRole("alert")).textContent).toBe("Não deu para carregar. Verifique a conexão.");
     expect(screen.getByRole("button", { name: "Tentar de novo" })).toBeTruthy();
+  });
+
+  describe("proposals left by the register screen", () => {
+    const proposal: EquivalenceProposalResponse = {
+      exercise: "Cadeira extensora",
+      fromMachineId: 1,
+      fromMachine: "Cadeira extensora",
+      fromGym: "Bernal Espaço Fitness",
+      loadA: 20,
+      repsA: 10,
+      toMachineId: 2,
+      toMachine: "Extensora Bulk",
+      loadB: 15,
+      repsB: 10,
+    };
+    const stored = {
+      exercise: "Cadeira extensora",
+      machineAId: 1,
+      machineA: "Cadeira extensora",
+      gymA: "Bernal Espaço Fitness",
+      loadA: 22.5,
+      repsA: 10,
+      machineBId: 2,
+      machineB: "Extensora Bulk",
+      gymB: "Bulk Fit",
+      loadB: 17.5,
+      repsB: 10,
+    };
+
+    function renderWithProposals() {
+      server.use(trainingHandlers.get(buildTraining()), trainingHandlers.saveEquivalence(stored));
+      renderWithProviders(<TrainingPage />, { route: { pathname: "/treino", state: { proposals: [proposal] } } });
+      return userEvent.setup();
+    }
+
+    it("shows each proposal with both working loads", async () => {
+      renderWithProposals();
+
+      expect(await screen.findByText("20 kg x10 em Cadeira extensora (Bernal Espaço Fitness) ≈ 15 kg x10 aqui")).toBeTruthy();
+      expect((screen.getByLabelText("Carga em Cadeira extensora (Bernal Espaço Fitness) (kg)") as HTMLInputElement).value).toBe("20");
+      expect((screen.getByLabelText("Carga aqui (kg)") as HTMLInputElement).value).toBe("15");
+    });
+
+    it("saves the edited numbers of a proposal", async () => {
+      const requests = recordRequests();
+      const user = renderWithProposals();
+      await screen.findByText("20 kg x10 em Cadeira extensora (Bernal Espaço Fitness) ≈ 15 kg x10 aqui");
+
+      const loadA = screen.getByLabelText("Carga em Cadeira extensora (Bernal Espaço Fitness) (kg)");
+      await user.clear(loadA);
+      await user.type(loadA, "22,5");
+      await user.clear(screen.getByLabelText("Carga aqui (kg)"));
+      await user.type(screen.getByLabelText("Carga aqui (kg)"), "17.5");
+      await user.click(screen.getByRole("button", { name: "Salvar" }));
+
+      await waitFor(() => expect(screen.queryByLabelText("Carga aqui (kg)")).toBeNull());
+      const put = requests.find((request) => request.method === "PUT");
+      expect(put?.url).toMatch(/\/daruma\/training\/equivalences$/);
+      expect(await put?.json()).toEqual({ machineA: 1, loadA: 22.5, repsA: 10, machineB: 2, loadB: 17.5, repsB: 10 });
+    });
+
+    it("Agora não stores nothing and drops the proposal", async () => {
+      const requests = recordRequests();
+      const user = renderWithProposals();
+      await screen.findByText("20 kg x10 em Cadeira extensora (Bernal Espaço Fitness) ≈ 15 kg x10 aqui");
+
+      await user.click(screen.getByRole("button", { name: "Agora não" }));
+
+      expect(screen.queryByText("20 kg x10 em Cadeira extensora (Bernal Espaço Fitness) ≈ 15 kg x10 aqui")).toBeNull();
+      expect(requests.filter((request) => request.method === "PUT")).toHaveLength(0);
+    });
+
+    it("refuses a proposal with a load of 0", async () => {
+      const requests = recordRequests();
+      const user = renderWithProposals();
+      await screen.findByText("20 kg x10 em Cadeira extensora (Bernal Espaço Fitness) ≈ 15 kg x10 aqui");
+
+      await user.clear(screen.getByLabelText("Carga aqui (kg)"));
+      await user.type(screen.getByLabelText("Carga aqui (kg)"), "0");
+      await user.click(screen.getByRole("button", { name: "Salvar" }));
+
+      expect((await screen.findByRole("alert")).textContent).toBe("As duas cargas precisam ser maiores que 0.");
+      expect(requests.filter((request) => request.method === "PUT")).toHaveLength(0);
+
+      await user.clear(screen.getByLabelText("Carga aqui (kg)"));
+      await user.click(screen.getByRole("button", { name: "Salvar" }));
+
+      expect(screen.getByRole("alert").textContent).toBe("As duas cargas precisam ser maiores que 0.");
+      expect(requests.filter((request) => request.method === "PUT")).toHaveLength(0);
+      expect(screen.getByText("20 kg x10 em Cadeira extensora (Bernal Espaço Fitness) ≈ 15 kg x10 aqui")).toBeTruthy();
+    });
   });
 });

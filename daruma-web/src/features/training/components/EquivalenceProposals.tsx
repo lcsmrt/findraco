@@ -12,7 +12,7 @@ import { parseKg } from "../utils/workoutForm";
 
 export type ProposalLoads = { loadA: number; loadB: number };
 
-type EquivalenceProposalsProps = {
+export type EquivalenceProposalsProps = {
   proposals: EquivalenceProposalResponse[];
   onSave: (proposal: EquivalenceProposalResponse, loads: ProposalLoads) => void;
   onDismiss: (proposal: EquivalenceProposalResponse) => void;

@@ -703,8 +703,8 @@ T27 → T28 → T29 → T30 → T31
 
 **Done when**:
 
-- [ ] C48, C51, C52, C57 tests green
-- [ ] Gate check passes: quick
+- [x] C48, C51, C52, C57 tests green
+- [x] Gate check passes: quick
 
 **Tests**: unit
 **Gate**: quick
