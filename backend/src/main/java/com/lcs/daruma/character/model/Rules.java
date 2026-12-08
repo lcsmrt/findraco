@@ -22,7 +22,8 @@ public record Rules(
         Rendimento rendimento,
         Weeks weeks,
         Attributes attributes,
-        Standards standards) {
+        Standards standards,
+        Progression progression) {
 
     public static final Rules CURRENT = new Rules(
             5,
@@ -93,7 +94,8 @@ public record Rules(
                                     40, List.of(33.0, 36.3, 39.7, 45.3),
                                     50, List.of(30.1, 33.0, 36.7, 41.1),
                                     60, List.of(27.5, 30.0, 33.0, 37.8),
-                                    70, List.of(25.9, 28.1, 30.9, 36.7)))));
+                                    70, List.of(25.9, 28.1, 30.9, 36.7)))),
+            new Progression(2.5, 1.0));
 
     /** A night is good with {@code goodPoints}; a sleep is valid between the two bounds, in minutes. */
     public record Sleep(
@@ -183,6 +185,9 @@ public record Rules(
             double cooperOffset,
             double cooperDivisor,
             int staleVo2maxDays) {}
+
+    /** The smallest raise of the next load: barbell, machine and cable; per dumbbell. */
+    public record Progression(double stepKg, double dumbbellStepKg) {}
 
     /**
      * External rulers. Strength: bodyweight multiples of the estimated 1RM at which each tier (Iniciante to Elite) is
