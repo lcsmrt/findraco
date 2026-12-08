@@ -21,7 +21,7 @@ numbers are decisions in `.specs/features/backend-standards/context.md` and `.sp
 ## 1. Packages (S1, AD-017)
 
 ```
-backend/src/main/java/com/lcs/findraco/
+findraco/api/src/main/java/com/lcs/findraco/
   FindracoApplication.java
   auth/ user/ plan/ category/ transaction/ dashboard/    one package per feature
       controller/   XxxController, XxxRoutes, XxxWebConfig (resolvers, PublicEndpoints)
@@ -103,7 +103,7 @@ backend/src/main/java/com/lcs/findraco/
 
 ## 5. Migrations (S9)
 
-Files `backend/src/main/resources/db/migration/V<n>__<what>.sql`, plain SQL, run by Flyway before start.
+Files `findraco/api/src/main/resources/db/migration/V<n>__<what>.sql`, plain SQL, run by Flyway before start.
 
 1. The migrations are the only source of the schema. [ArchUnit: entitiesCarryNoSchemaAnnotations; build:
    Hibernate validate]
@@ -118,7 +118,7 @@ Files `backend/src/main/resources/db/migration/V<n>__<what>.sql`, plain SQL, run
    `plan_id`. No index on low-cardinality columns or small tables. [test: MigrationsIT
    `everyForeignKeyIsIndexed`; review]
 6. A data migration checks its preconditions and aborts loudly (`RAISE EXCEPTION 'V19 precondition failed:
-   ...'`); a table migration that could hit production data ships a precheck script in `backend/scripts/`
+   ...'`); a table migration that could hit production data ships a precheck script in `findraco/api/scripts/`
    and `pg_dump` first. [test: MigrationsIT; review]
 7. Instant columns are `timestamptz`. [test: MigrationsIT `instantColumnsAreTimestamptz`]
 
@@ -130,7 +130,7 @@ Files `backend/src/main/resources/db/migration/V<n>__<what>.sql`, plain SQL, run
   out-of-range value fails startup. No `@Value`. [ArchUnit: constructorInjectionOnly forbids `@Value` on
   fields; test: ConfigurationPropertiesTest]
 - Environment variable names stay stable (`JWT_SECRET_KEY`, `ALLOWED_ORIGINS`, `SMTP_*`, `SERVER_ADDRESS`).
-  Local = `backend/.env`, production = the Portainer environment. [review]
+  Local = `findraco/api/.env`, production = the Portainer environment. [review]
 - Operational values (rate limits, CSV bounds, series horizon and schedule, session lifetimes) are
   configurable; contract values the frontend mirrors (password length, field sizes, money scale, the usage
   warning ratio) stay in code. [review]

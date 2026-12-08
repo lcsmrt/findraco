@@ -1,6 +1,6 @@
 # Project Structure
 
-**Root:** `/home/lcs/dev/finsight` (monorepo: `backend/` + `frontend/`)
+**Root:** `/home/lcs/dev/finsight` (monorepo: `findraco/api/` + `findraco/web/`)
 
 ## Directory Tree
 
@@ -8,7 +8,7 @@
 findraco/
   docker-compose.yml               Production stack (findraco-api + findraco-web)
   DEPLOY.md                        Portainer deploy procedure
-  backend/
+  findraco/api/
     Dockerfile                     Maven build → JRE runtime image
     openapi.json                   Committed API contract (checked by OpenApiSnapshotIT)
     pom.xml, .mvn/jvm.config       Build, checks (Spotless, Error Prone, enforcer, JaCoCo)
@@ -23,7 +23,7 @@ findraco/
     scripts/                       One-off SQL prechecks for risky migrations
   .github/workflows/
     ci.yml                         CI per push, each app job only when that app changed; deploy gated by CI
-  frontend/
+  findraco/web/
     Dockerfile                     Vite build → nginx runtime image
     nginx.conf                     Serves the SPA, proxies /api/ to the API on the host
     eslint.config.js               Layered import/syntax restrictions built from named fragments
@@ -73,7 +73,7 @@ The tree above is the target set by the frontend standards. Migration is in prog
 | Area | Today | In place after |
 | --- | --- | --- |
 | Providers split into `XxxProvider.tsx` + `useXxx.ts`; `eslint.config.test.ts` and the `tooling` Vitest project | provider and hook in one file; no config test | STD-02 |
-| `.github/workflows/ci.yml`, `frontend/.husky/` hooks | `deploy.yml` deploys untested; no hooks | STD-03 |
+| `.github/workflows/ci.yml`, `findraco/web/.husky/` hooks | `deploy.yml` deploys untested; no hooks | STD-03 |
 | `src/test/`, `*.handlers.ts`; Storybook in `pnpm test` with a11y errors | service tests `vi.mock` the client; stories run separately | STD-04 |
 | `features/overview`, `transactions`, `categories`, `auth`; `app/layout`; families with `base/`; `useSearchParamGroup` | `features/home` (tabs, filters, hooks), `login`/`registerUser`/`forgotPassword`/`resetPassword`, `components/layout`, `navbar`, `sonner`, flat primitives | STD-05 |
 | `money.ts`, `CurrencyInput`, `FormField`, `FormSheet`, `Amount`, toggles, `usePlanPermissions`, `AuthCard`, `PasswordInput` | `formatCurrency`/`maskCurrency`, hand-built toggles, inline role checks | STD-06 |
@@ -86,13 +86,13 @@ The tree above is the target set by the frontend standards. Migration is in prog
 ### Backend — Package by feature (controller → service → repository)
 
 **Purpose:** REST API for auth, users, plans, categories, transactions (with series and CSV import) and the dashboard.
-**Location:** `backend/src/main/java/com/lcs/findraco/`
+**Location:** `findraco/api/src/main/java/com/lcs/findraco/`
 **Key folders:** each feature package (`transaction/`, `category/`, `plan/`, `auth/`, `user/`, `dashboard/`) holds its controllers, services, repositories, entities, request and response records and exceptions; `shared/` holds the infrastructure no feature owns. The package rules and what checks them are in the `backend-structure` skill; `ArchitectureTest` is the executable version.
 
 ### Frontend — Feature-oriented SPA
 
 **Purpose:** React + TypeScript client.
-**Location:** `frontend/src/`
+**Location:** `findraco/web/src/`
 **Key files:** `app/routing/AppRouter.tsx`, `app/layout/MainLayout.tsx`, `api/services/*`, `components/input/base/Field.tsx`. Code lives where it is used and moves up one level per wider consumer (colocation ladder, `feature-structure` skill): inside a component's file → next to it → the feature's `hooks/`/`utils/`/`components/` → `src/`. Imports are layered and lint-enforced: features never import each other, only `app/` imports features, `components/**/base/**` imports neither features, `app/` nor `api/`.
 
 ### Frontend API layer (global)
@@ -105,32 +105,32 @@ The tree above is the target set by the frontend standards. Migration is in prog
 
 **Transactions:**
 
-- UI: `frontend/src/features/transactions/`
-- Data access (FE): `frontend/src/api/services/useTransactionService.ts`, DTOs `api/dtos/transaction.ts`
-- Backend: `backend/.../transaction/` (aggregates in `model/`, rules in `service/`, CSV parsers in `importer/`)
+- UI: `findraco/web/src/features/transactions/`
+- Data access (FE): `findraco/web/src/api/services/useTransactionService.ts`, DTOs `api/dtos/transaction.ts`
+- Backend: `findraco/api/.../transaction/` (aggregates in `model/`, rules in `service/`, CSV parsers in `importer/`)
 
 **Categories:**
 
-- UI: `frontend/src/features/categories/`; the picker `CategoryCombobox.tsx` is in `features/transactions/`
+- UI: `findraco/web/src/features/categories/`; the picker `CategoryCombobox.tsx` is in `features/transactions/`
 - Data access (FE): `api/services/useCategoryService.ts`, DTOs `api/dtos/category.ts`
-- Backend: `backend/.../category/`
+- Backend: `findraco/api/.../category/`
 
 **Dashboard:**
 
-- UI: `frontend/src/features/overview/`
+- UI: `findraco/web/src/features/overview/`
 - Data access (FE): `api/services/useDashboardService.ts`, DTOs `api/dtos/dashboard.ts`
-- Backend: `backend/.../dashboard/` (report queries in its own read-only repository)
+- Backend: `findraco/api/.../dashboard/` (report queries in its own read-only repository)
 
 **Plans and members:**
 
-- UI: `frontend/src/features/plans/`; data access `api/services/usePlanService.ts`, `useInvitationService.ts`
-- Backend: `backend/.../plan/` (`PlanAuthorization` holds the role rules)
+- UI: `findraco/web/src/features/plans/`; data access `api/services/usePlanService.ts`, `useInvitationService.ts`
+- Backend: `findraco/api/.../plan/` (`PlanAuthorization` holds the role rules)
 
 **Auth:**
 
-- UI: `frontend/src/features/auth/`, `app/providers/AuthProvider.tsx` + `useAuth.ts`, `app/routing/PrivateRoute.tsx`
+- UI: `findraco/web/src/features/auth/`, `app/providers/AuthProvider.tsx` + `useAuth.ts`, `app/routing/PrivateRoute.tsx`
 - Data access (FE): `api/services/useAuthService.ts`, access token in memory (`api/clients/accessToken.ts`), renewal through the session cookie in `findracoApi.ts`
-- Backend: `backend/.../auth/` (JWT, sessions, password reset) and `shared/security`
+- Backend: `findraco/api/.../auth/` (JWT, sessions, password reset) and `shared/security`
 
 **Configuration:**
 
@@ -139,14 +139,14 @@ The tree above is the target set by the frontend standards. Migration is in prog
 
 ## Special Directories
 
-**`backend/src/main/resources/db/migration/`:** the Flyway migrations, the only source of the schema; never edited once applied.
+**`findraco/api/src/main/resources/db/migration/`:** the Flyway migrations, the only source of the schema; never edited once applied.
 
-**`backend/openapi.json`:** the committed API contract; regenerated in the same commit as any contract change.
+**`findraco/api/openapi.json`:** the committed API contract; regenerated in the same commit as any contract change.
 
-**`frontend/src/components/<family>/base/`:** Primitive pieces of each component family (from shadcn/Base UI), e.g. `input/base/` (`Field`, `Input`, `Select`, …). Editable only for app-wide changes; compositions sit beside `base/` in the family folder. Every primitive has a sibling `.stories.tsx`.
+**`findraco/web/src/components/<family>/base/`:** Primitive pieces of each component family (from shadcn/Base UI), e.g. `input/base/` (`Field`, `Input`, `Select`, …). Editable only for app-wide changes; compositions sit beside `base/` in the family folder. Every primitive has a sibling `.stories.tsx`.
 
-**`frontend/src/api/services/`:** All TanStack Query hooks live here globally, one `useXxxService.ts` file per domain — never inside a feature folder — each with a sibling `xxx.handlers.ts` of typed MSW handler factories.
+**`findraco/web/src/api/services/`:** All TanStack Query hooks live here globally, one `useXxxService.ts` file per domain — never inside a feature folder — each with a sibling `xxx.handlers.ts` of typed MSW handler factories.
 
-**`frontend/src/test/`:** Test infrastructure for the `unit` Vitest project: MSW server with no default handlers, the unhandled-request recorder, `renderWithProviders`, named scenarios. Imported only by tests and stories.
+**`findraco/web/src/test/`:** Test infrastructure for the `unit` Vitest project: MSW server with no default handlers, the unhandled-request recorder, `renderWithProviders`, named scenarios. Imported only by tests and stories.
 
-**`frontend/eslint/rules/` and `frontend/scripts/`:** Tooling we own (local lint rules, the sibling gate), written in TypeScript, run natively by Node 24 and tested by the `tooling` Vitest project.
+**`findraco/web/eslint/rules/` and `findraco/web/scripts/`:** Tooling we own (local lint rules, the sibling gate), written in TypeScript, run natively by Node 24 and tested by the `tooling` Vitest project.

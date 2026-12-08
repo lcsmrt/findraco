@@ -1,7 +1,7 @@
 services:
   findraco-api:
     build:
-      context: ./backend
+      context: ./findraco/api
       dockerfile: Dockerfile
     image: findraco-api
     container_name: findraco-api
@@ -23,7 +23,7 @@ services:
       - MCP_RESOURCE=${MCP_RESOURCE:?set MCP_RESOURCE to the public /mcp URL, see DEPLOY.md}
       - OAUTH_SIGNING_KEY=${OAUTH_SIGNING_KEY:?set OAUTH_SIGNING_KEY to the mounted key path, see DEPLOY.md}
       # Daruma: its public origin (the audience of its tokens) and its own database role, created once with
-      # backend/scripts/daruma-roles.sql. No defaults, for the same reason as above.
+      # findraco/api/scripts/daruma-roles.sql. No defaults, for the same reason as above.
       - DARUMA_ORIGIN=${DARUMA_ORIGIN:?set DARUMA_ORIGIN to the public Daruma origin, see DEPLOY.md}
       - DARUMA_DATASOURCE_USERNAME=${DARUMA_DATASOURCE_USERNAME:?set DARUMA_DATASOURCE_USERNAME to the daruma role}
       - DARUMA_DATASOURCE_PASSWORD=${DARUMA_DATASOURCE_PASSWORD:?set DARUMA_DATASOURCE_PASSWORD to the daruma role password}
@@ -40,11 +40,11 @@ services:
   findraco-web:
     build:
       context: .
-      dockerfile: frontend/Dockerfile
+      dockerfile: findraco/web/Dockerfile
     image: findraco-web
     container_name: findraco-web
     # Traefik (the platform stack) terminates TLS for findraco.lcsmrt.com and forwards here; nginx serves
-    # the SPA and proxies /api, /oauth2, /.well-known and /mcp to the API (see frontend/nginx.conf).
+    # the SPA and proxies /api, /oauth2, /.well-known and /mcp to the API (see findraco/web/nginx.conf).
     networks: [app, proxy]
     labels:
       - traefik.enable=true
@@ -57,7 +57,7 @@ services:
   daruma-web:
     build:
       context: .
-      dockerfile: daruma-web/Dockerfile
+      dockerfile: daruma/web/Dockerfile
     image: daruma-web
     container_name: daruma-web
     # Traefik (the platform stack) terminates TLS for Daruma's own host and routes here by these labels.

@@ -140,7 +140,7 @@ public ResponseEntity<TransactionResponse> createTransaction(
 - springdoc customizers in `shared.openapi` make the schema true by convention (required unless
   `@Nullable`, `planId` as a path parameter, enums as `$ref`, common problem responses). Do not annotate
   what a convention covers. [test: OpenApiConventionsIT]
-- `backend/openapi.json` is committed. Any request, response or route change regenerates it in the same
+- `findraco/api/openapi.json` is committed. Any request, response or route change regenerates it in the same
   commit: `./mvnw verify -Dit.test=OpenApiSnapshotIT -Dopenapi.update=true`. [test: OpenApiSnapshotIT]
 - The frontend types and MSW mocks of a contract change land in the same slice. [review]
 

@@ -1,6 +1,6 @@
 # findraco
 
-Personal-finance app: Spring Boot API (`backend`) + React/TS SPA (`frontend`).
+Personal-finance app: Spring Boot API (`findraco/api`) + React/TS SPA (`findraco/web`); Daruma is `daruma/api` + `daruma/web`.
 
 > Prescriptive write-time standards. Detailed procedures live in the skills; descriptive maps in
 > `.specs/codebase/`. This file overrides inference — if a rule is missing, ask rather than infer.
@@ -10,14 +10,14 @@ Personal-finance app: Spring Boot API (`backend`) + React/TS SPA (`frontend`).
 
 ## General
 
-- **English only** — code, comments, specs and translation keys. Interface copy lives in `frontend/src/i18n/en.json` (source) and `pt-BR.json`; a literal text in a component fails lint and a key missing in one file fails the parity check (AD-024).
+- **English only** — code, comments, specs and translation keys. Interface copy lives in `findraco/web/src/i18n/en.json` (source) and `pt-BR.json`; a literal text in a component fails lint and a key missing in one file fails the parity check (AD-024).
 - Follow the written standard; if a rule is missing, **ask — don't infer**.
 - Research how it's usually solved before reinventing; prefer established patterns.
 - Consistency and clarity over cleverness. No premature abstraction, no junk.
 
 ---
 
-## Backend (`backend`)
+## Backend (`findraco/api`)
 
 Spring Boot 4 / Java 25. Essentials only: each skill holds the full rules, their reasons and what checks
 each one (ArchUnit rule, test, build tool, or review). Read the matching skill before writing backend code.
@@ -45,7 +45,7 @@ each one (ArchUnit rule, test, build tool, or review). Read the matching skill b
   unreadable, 422 invalid, 409 clashes with state, 404 scope). A new slug needs its frontend copy in
   `problems.ts`. → `/backend-exceptions`
 - Routes live in the feature's `controller/XxxRoutes` (`ApiRoutes` holds `BASE` and `PLAN`); a public route
-  is a `PublicEndpoints` bean of its feature. The API contract is the committed `backend/openapi.json`:
+  is a `PublicEndpoints` bean of its feature. The API contract is the committed `findraco/api/openapi.json`:
   regenerate it in the same commit as any contract change
   (`./mvnw verify -Dit.test=OpenApiSnapshotIT -Dopenapi.update=true`). → `/backend-endpoint`
 - Persistence: migrations in `db/migration` are the only source of the schema (named constraints, indexed
@@ -63,7 +63,7 @@ each one (ArchUnit rule, test, build tool, or review). Read the matching skill b
 
 ---
 
-## Frontend (`frontend`)
+## Frontend (`findraco/web`)
 
 React + TS, feature-oriented. Essentials only: each skill holds the full rules, their reasons and how
 they are enforced. Read the matching skill before writing frontend code.
@@ -104,7 +104,7 @@ they are enforced. Read the matching skill before writing frontend code.
   → `/component-creation`
 - No bypass: `eslint-disable` comments are ignored and `@ts-ignore`/`@ts-expect-error`/`@ts-nocheck` are
   lint errors. A wrong rule changes for the whole codebase. Lint is green on every `main` commit.
-- Every push that ships a frontend fix or change bumps the prerelease in `frontend/package.json`
+- Every push that ships a frontend fix or change bumps the prerelease in `findraco/web/package.json`
   (`1.0.0-beta.N` → `N+1`), in its own `chore(release): <version>` commit; the app shows it.
 - CI gates deploy: a push that changes an app runs its lint, build and tests (docs-only pushes run
   nothing; the frontend runs the affected tests, the full suite weekly and on dispatch; a merge whose

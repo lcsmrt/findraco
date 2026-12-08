@@ -156,8 +156,8 @@ T20 → T21 → T22
 
 **Done when**:
 
-- [ ] `git grep -n "backend/\|frontend/\|daruma-web/"` finds only history or prose that names the old layout on purpose
-- [ ] Build passes and the existing suites pass from the new paths
+- [x] `git grep -n "backend/\|frontend/\|daruma-web/"` finds only history or prose that names the old layout on purpose
+- [x] Build passes and the existing suites pass from the new paths
 
 **Tests**: none
 **Gate**: quick

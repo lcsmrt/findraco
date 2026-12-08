@@ -7,14 +7,14 @@
 
 **Service:** PostgreSQL 16.
 **Purpose:** Primary persistence for users, plans, categories, transactions and series, sessions and reset tokens.
-**Implementation:** Spring Data JPA / Hibernate over the PostgreSQL driver; the datasource comes from `SPRING_DATASOURCE_*` in `backend/src/main/resources/application.properties`.
-**Schema management:** Flyway migrations in `backend/src/main/resources/db/migration` are the only source of the schema; Hibernate runs with `ddl-auto=validate`. The migration rules are in the `backend-structure` skill.
+**Implementation:** Spring Data JPA / Hibernate over the PostgreSQL driver; the datasource comes from `SPRING_DATASOURCE_*` in `findraco/api/src/main/resources/application.properties`.
+**Schema management:** Flyway migrations in `findraco/api/src/main/resources/db/migration` are the only source of the schema; Hibernate runs with `ddl-auto=validate`. The migration rules are in the `backend-structure` skill.
 **Provisioning:** the root `docker-compose.yml` runs the API (`network_mode: host`) and the web container; the database is a separate instance reachable on the VPS's localhost. Tests start their own disposable Postgres (Testcontainers); see `TESTING.md`.
-**Configuration:** environment variables only (`SPRING_DATASOURCE_URL`, `SPRING_DATASOURCE_USERNAME`, `SPRING_DATASOURCE_PASSWORD`). Local runs read `backend/.env`; production reads the Portainer stack environment.
+**Configuration:** environment variables only (`SPRING_DATASOURCE_URL`, `SPRING_DATASOURCE_USERNAME`, `SPRING_DATASOURCE_PASSWORD`). Local runs read `findraco/api/.env`; production reads the Portainer stack environment.
 
 ## Authentication (JWT and sessions)
 
-**Service:** JSON Web Tokens via `io.jsonwebtoken` (jjwt: `jjwt-api`, `jjwt-impl`, `jjwt-jackson`, one version property in `backend/pom.xml`), layered on Spring Security.
+**Service:** JSON Web Tokens via `io.jsonwebtoken` (jjwt: `jjwt-api`, `jjwt-impl`, `jjwt-jackson`, one version property in `findraco/api/pom.xml`), layered on Spring Security.
 **Purpose:** Stateless auth for the REST API (15-minute access token) with a renewable cookie session behind it.
 **Implementation:** `JwtAuthenticationFilter` and `SecurityConfig` in the `auth` feature; controllers receive `@CurrentUser AuthenticatedUser` or a `PlanContext`.
 **Configuration:** `app.jwt.*` (`JWT_SECRET_KEY` Base64, at least 32 decoded bytes or the app does not start; `JWT_EXPIRATION_MS`). Details in `ARCHITECTURE.md` and the `backend-structure` skill.
@@ -37,15 +37,15 @@
 ### API documentation (springdoc / OpenAPI)
 
 **Purpose:** The API contract and interactive docs.
-**Implementation:** springdoc-openapi, shaped by the customizers in `shared/openapi`. The committed `backend/openapi.json` is compared with the generated schema by `OpenApiSnapshotIT`; the frontend types follow it.
+**Implementation:** springdoc-openapi, shaped by the customizers in `shared/openapi`. The committed `findraco/api/openapi.json` is compared with the generated schema by `OpenApiSnapshotIT`; the frontend types follow it.
 **URL:** `http://<host>:3000/swagger-ui.html`. The API listens on `server.address` (localhost by default, the docker0 gateway in production), so Swagger is not on a public address.
 
 ### Frontend → Backend HTTP client
 
 **Purpose:** The React SPA consumes the Spring Boot REST API.
-**Location:** `frontend/src/api/clients/findracoApi.ts`, an Axios instance with `baseURL: import.meta.env.VITE_FINDRACO_API_URL ?? "/api/findraco"`; only development sets the variable, and production uses the same-origin fallback proxied by the nginx container.
+**Location:** `findraco/web/src/api/clients/findracoApi.ts`, an Axios instance with `baseURL: import.meta.env.VITE_FINDRACO_API_URL ?? "/api/findraco"`; only development sets the variable, and production uses the same-origin fallback proxied by the nginx container.
 **Authentication:** a request interceptor injects `Authorization: Bearer <token>` from the in-memory store; a response interceptor renews the session on a `401` and retries once (see `ARCHITECTURE.md`). The client also sends the `Time-Zone` header.
-**Data layer:** TanStack Query service hooks in `frontend/src/api/services` wrap the client; components never call Axios directly.
+**Data layer:** TanStack Query service hooks in `findraco/web/src/api/services` wrap the client; components never call Axios directly.
 **CORS:** allowed origins come from `ALLOWED_ORIGINS` (`app.cors`).
 
 ## Deployment / CI
@@ -57,7 +57,7 @@
 
 ### Containers
 
-**Location:** `backend/Dockerfile` (multi-stage: `maven:3.9-eclipse-temurin-25` build, `eclipse-temurin:25-jre-alpine` runtime; dependencies resolve in their own layer before `src`), `frontend/Dockerfile` (nginx serving the SPA and proxying `/api`), and the root `docker-compose.yml`, which injects the environment.
+**Location:** `findraco/api/Dockerfile` (multi-stage: `maven:3.9-eclipse-temurin-25` build, `eclipse-temurin:25-jre-alpine` runtime; dependencies resolve in their own layer before `src`), `findraco/web/Dockerfile` (nginx serving the SPA and proxying `/api`), and the root `docker-compose.yml`, which injects the environment.
 
 ## Not Present
 

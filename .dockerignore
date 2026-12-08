@@ -5,6 +5,6 @@ node_modules
 **/coverage
 **/test-results
 **/playwright-report
-backend/target
+findraco/api/target
 .git
 *.log

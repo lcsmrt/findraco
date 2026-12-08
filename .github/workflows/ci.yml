@@ -62,9 +62,9 @@ jobs:
             while IFS= read -r file; do
               case "$file" in
                 .specs/*|.claude/*|*.md) ;;
-                frontend/*) frontend=true ;;
-                backend/*) backend=true ;;
-                daruma-web/*) daruma=true ;;
+                findraco/web/*) frontend=true ;;
+                findraco/api/*) backend=true ;;
+                daruma/web/*) daruma=true ;;
                 *) frontend=true; backend=true; daruma=true ;;
               esac
             done < <(git diff --name-only "$base" "$GITHUB_SHA")
@@ -132,18 +132,18 @@ jobs:
       - run: pnpm install --frozen-lockfile
 
       - name: Lint
-        working-directory: frontend
+        working-directory: findraco/web
         run: pnpm lint
 
       - name: Build
-        working-directory: frontend
+        working-directory: findraco/web
         run: pnpm build
 
       # The storybook project runs every story in Chromium. The cache is keyed on the installed
       # Playwright version, so a version bump downloads the browser that version expects.
       - name: Read the Playwright version
         id: playwright
-        working-directory: frontend
+        working-directory: findraco/web
         run: echo "version=$(pnpm exec playwright --version | awk '{print $2}')" >> "$GITHUB_OUTPUT"
 
       - uses: actions/cache@v6
@@ -154,13 +154,13 @@ jobs:
 
       - name: Install Chromium
         if: steps.playwright-cache.outputs.cache-hit != 'true'
-        working-directory: frontend
+        working-directory: findraco/web
         run: pnpm exec playwright install --with-deps chromium
 
       # The cache holds the browser only; its system libraries are apt packages.
       - name: Install Chromium system dependencies
         if: steps.playwright-cache.outputs.cache-hit == 'true'
-        working-directory: frontend
+        working-directory: findraco/web
         run: pnpm exec playwright install-deps chromium
 
       # With a usable base, only the tests importing a changed file run; a change to a file tests
@@ -169,7 +169,7 @@ jobs:
       # covers the whole tree and the critical modules are measured by their own tests. Tooling runs
       # whole: `--changed` mistakes its `eslint` package import for the `eslint/` folder and fails.
       - name: Test
-        working-directory: frontend
+        working-directory: findraco/web
         env:
           BASE: ${{ needs.changes.outputs.base }}
         run: |
@@ -214,17 +214,17 @@ jobs:
       - run: pnpm install --frozen-lockfile
 
       - name: Lint
-        working-directory: daruma-web
+        working-directory: daruma/web
         run: pnpm lint
 
       - name: Build
-        working-directory: daruma-web
+        working-directory: daruma/web
         run: pnpm build
 
       # The storybook project runs every story in Chromium; same cached steps as the frontend job.
       - name: Read the Playwright version
         id: playwright
-        working-directory: daruma-web
+        working-directory: daruma/web
         run: echo "version=$(pnpm exec playwright --version | awk '{print $2}')" >> "$GITHUB_OUTPUT"
 
       - uses: actions/cache@v6
@@ -235,17 +235,17 @@ jobs:
 
       - name: Install Chromium
         if: steps.playwright-cache.outputs.cache-hit != 'true'
-        working-directory: daruma-web
+        working-directory: daruma/web
         run: pnpm exec playwright install --with-deps chromium
 
       - name: Install Chromium system dependencies
         if: steps.playwright-cache.outputs.cache-hit == 'true'
-        working-directory: daruma-web
+        working-directory: daruma/web
         run: pnpm exec playwright install-deps chromium
 
       # Small enough to run whole on every push that reaches this job.
       - name: Test
-        working-directory: daruma-web
+        working-directory: daruma/web
         run: pnpm test
 
   backend:
@@ -264,7 +264,7 @@ jobs:
       # Every *Test (surefire), every *IT (failsafe, on a Testcontainers Postgres through the
       # runner's Docker) and the JaCoCo gate. A failure here keeps deploy from running.
       - name: Test
-        working-directory: backend
+        working-directory: findraco/api
         run: ./mvnw -B verify
 
   deploy:

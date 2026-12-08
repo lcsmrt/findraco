@@ -46,7 +46,7 @@ Portainer/VPS steps in addition to the normal `git push` → GitHub Actions rede
   access tokens issued before the deploy stop working once (they last 15 minutes) and the browser
   renews them from its session cookie without asking the user to sign in again.
 - [ ] Before deploying the case-insensitive e-mail slice (V20, e-mails stored trimmed and lower-cased):
-  run `backend/scripts/precheck-v20.sql` against production (see its header for the command). Both
+  run `findraco/api/scripts/precheck-v20.sql` against production (see its header for the command). Both
   queries must return zero rows; a row is two accounts, or two pending invitations to the same plan,
   that would merge. Resolve them first, or V20 aborts and the deploy fails at start-up.
 
@@ -100,7 +100,7 @@ cache headers below.
 
 ### Forcing an update (`minSupportedVersion`)
 
-- [ ] `frontend/package.json` has `findraco.minSupportedVersion` next to `version`. Raise it in the
+- [ ] `findraco/web/package.json` has `findraco.minSupportedVersion` next to `version`. Raise it in the
   release that must not run on older clients (for example a breaking API change). Apps older than it
   show a blocking **Update required** dialog whose only action is **Update**.
 - [ ] Never set it above `version`: the build refuses (it would block the new version itself too). Equal
@@ -138,7 +138,7 @@ self.addEventListener("activate", (event) => {
 
 - [ ] An app installed on iOS has its own cookie storage, separate from Safari: each member signs in
   once more inside the installed app.
-- [ ] nginx headers (`frontend/nginx.conf`): `no-cache` for `index.html` (and the SPA fallback), `sw.js`,
+- [ ] nginx headers (`findraco/web/nginx.conf`): `no-cache` for `index.html` (and the SPA fallback), `sw.js`,
   `version.json` and `manifest.webmanifest`; `public, max-age=31536000, immutable` for `/assets/`.
   `/api/` is never cached by the worker.
 
@@ -165,7 +165,7 @@ backup.
 ### Before the first deploy that carries Daruma
 
 - [ ] **Database role.** As a superuser on the production Postgres, run
-  `psql -v ON_ERROR_STOP=1 -v daruma_password='<new password>' -v findraco_role='<the findraco API role>' -d <database> -f backend/scripts/daruma-roles.sql`.
+  `psql -v ON_ERROR_STOP=1 -v daruma_password='<new password>' -v findraco_role='<the findraco API role>' -d <database> -f findraco/api/scripts/daruma-roles.sql`.
   It creates role `daruma` and schema `daruma`, and keeps the default `PUBLIC` privileges on `public` from
   letting the Daruma role read findraco's tables. Read the line it prints: if `findraco_role_is_superuser` is
   `t`, that role can read schema `daruma` (risk R7) and Daruma's isolation is only as strong as that role.
@@ -184,6 +184,6 @@ backup.
 - [ ] `https://daruma.lcsmrt.com` opens the Daruma sign-in with its own name and icon, and nothing of findraco's.
 - [ ] Claude connector: in claude.ai add a custom connector with the URL `https://daruma.lcsmrt.com/mcp`; the
   consent page on findraco's issuer lists Daruma's access, not findraco's.
-- [ ] nginx (`daruma-web/nginx.conf`) proxies only `/api/daruma/`, `/api/account/`, `/mcp` and the two
+- [ ] nginx (`daruma/web/nginx.conf`) proxies only `/api/daruma/`, `/api/account/`, `/mcp` and the two
   protected-resource documents; `/oauth2/`, any other `/api/` path and any other `/.well-known/` path answer
   `404`. The issuer stays on findraco's host.

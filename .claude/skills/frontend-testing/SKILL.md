@@ -11,7 +11,7 @@ Tests should fail on our defects. That decides everything below: a closed table 
 which test and how much, flows run the real app with only the network simulated, and nothing tests a
 library on our behalf.
 
-Commands run from `frontend/` with pnpm.
+Commands run from `findraco/web/` with pnpm.
 
 ---
 
@@ -254,11 +254,11 @@ it("shows the viewer no create action (PLAN-04 AC 2)", async () => {
 
 | Where | What runs | Blocks |
 | --- | --- | --- |
-| `pre-commit` (husky, `frontend/.husky/`) | `lint-staged`: ESLint on the staged frontend files | the commit |
+| `pre-commit` (husky, `findraco/web/.husky/`) | `lint-staged`: ESLint on the staged frontend files | the commit |
 | `commit-msg` (husky) | `check_commit.py`: Conventional Commits | the commit |
-| CI `frontend` job (`.github/workflows/ci.yml`, pushes that change `frontend/` or root files, diffed from the last green run) | lint, `build` (`tsc`), the sibling gate, then the affected tests or the full suite (below) | deploy |
+| CI `frontend` job (`.github/workflows/ci.yml`, pushes that change `findraco/web/` or root files, diffed from the last green run) | lint, `build` (`tsc`), the sibling gate, then the affected tests or the full suite (below) | deploy |
 | CI weekly run (Mondays 06:00 UTC, on `main`) and manual dispatch | the full suite; never deploys; a failure ends the run red and GitHub emails it | nothing |
-| CI `backend` job (pushes that change `backend/` or root files) | `./mvnw test` | deploy |
+| CI `backend` job (pushes that change `findraco/api/` or root files) | `./mvnw test` | deploy |
 | CI `deploy` job (push to `main`) | needs each app job green or skipped as unchanged, and some app changed; one at a time; skipped when the tested commit is no longer the tip of `main` | production |
 
 **What a push tests.** With a usable base (the last green run on the branch), the `frontend` job runs

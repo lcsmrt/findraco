@@ -3,7 +3,7 @@
 version: 2
 updates:
   - package-ecosystem: maven
-    directory: /backend
+    directory: /findraco/api
     schedule:
       interval: weekly
     groups:
@@ -11,7 +11,7 @@ updates:
         patterns: ["*"]
         update-types: ["minor", "patch"]
 
-  # The pnpm workspace: root package.json and pnpm-lock.yaml cover backend/ and frontend/.
+  # The pnpm workspace: root package.json and pnpm-lock.yaml cover findraco/api/ and findraco/web/.
   - package-ecosystem: npm
     directory: /
     schedule:
