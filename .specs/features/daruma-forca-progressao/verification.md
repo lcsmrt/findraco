@@ -41,9 +41,9 @@
 
 | Finding | Evidence | Fix | Closed |
 | --- | --- | --- | --- |
-| F1 (minor) Stale 1RM wording in a tool description | `DarumaCharacterTools.java:56` still says "a Forca mostra so o 1RM estimado, sem nivel"; the ficha never returns it now | reword to ratio and set | |
-| F2 (minor) No test that the register's hold-back comes from the real state | C21 runs with no hold-back; `RegisterService` wiring of `state.status()`/`conditions()` into `NextLoad.holdBack` is covered only by unit tests on hand-built Status | add an IT with Privado de sono or low Energia expecting "Mantem 30 kg hoje: ..." | |
-| F3 (minor) C1 has no rep 10 vs 11 boundary | test uses 12 and 8 only; a cap shifted to 11 would pass | add 10-rep included and 11-rep excluded sets | |
-| F4 (cosmetic) Leftover "e1RM" labels | `Sparkline.test.tsx` and `Sparkline.stories.tsx` use "Evolucao do e1RM de Supino" | rename to the new label | |
+| F1 (minor) Stale 1RM wording in a tool description | `DarumaCharacterTools.java:56` still says "a Forca mostra so o 1RM estimado, sem nivel"; the ficha never returns it now | reword to ratio and set |  ff97a97e (C12) |
+| F2 (minor) No test that the register's hold-back comes from the real state | C21 runs with no hold-back; `RegisterService` wiring of `state.status()`/`conditions()` into `NextLoad.holdBack` is covered only by unit tests on hand-built Status | add an IT with Privado de sono or low Energia expecting "Mantem 30 kg hoje: ..." |  ff97a97e (C29) |
+| F3 (minor) C1 has no rep 10 vs 11 boundary | test uses 12 and 8 only; a cap shifted to 11 would pass | add 10-rep included and 11-rep excluded sets |  ff97a97e (C1) |
+| F4 (cosmetic) Leftover "e1RM" labels | `Sparkline.test.tsx` and `Sparkline.stories.tsx` use "Evolucao do e1RM de Supino" | rename to the new label |  ff97a97e (C25) |
 
 Probed with no finding: no kg 1RM in any response, `DarumaNarration` or web code; barra fixa adds bodyweight in force on the day; heaviest-load-only judgement, per-side reps, thresholds (Energia 40, Fadiga 70), steps (2.5 / 1.0) and no suggestion for chain, hint, none or exercises outside the routine all match the code.
