@@ -124,94 +124,135 @@ describe("TrainingPage", () => {
     expect(screen.getByRole("button", { name: "Tentar de novo" })).toBeTruthy();
   });
 
-  describe("proposals left by the register screen", () => {
-    const proposal: EquivalenceProposalResponse = {
-      exercise: "Cadeira extensora",
-      fromMachineId: 1,
-      fromMachine: "Cadeira extensora",
-      fromGym: "Bernal Espaço Fitness",
-      loadA: 20,
-      repsA: 10,
-      toMachineId: 2,
-      toMachine: "Extensora Bulk",
-      loadB: 15,
-      repsB: 10,
-    };
-    const stored = {
-      exercise: "Cadeira extensora",
-      machineAId: 1,
-      machineA: "Cadeira extensora",
-      gymA: "Bernal Espaço Fitness",
-      loadA: 22.5,
-      repsA: 10,
-      machineBId: 2,
-      machineB: "Extensora Bulk",
-      gymB: "Bulk Fit",
-      loadB: 17.5,
-      repsB: 10,
-    };
+  const proposal: EquivalenceProposalResponse = {
+    exercise: "Cadeira extensora",
+    fromMachineId: 1,
+    fromMachine: "Cadeira extensora",
+    fromGym: "Bernal Espaço Fitness",
+    loadA: 20,
+    repsA: 10,
+    toMachineId: 2,
+    toMachine: "Extensora Bulk",
+    loadB: 15,
+    repsB: 10,
+  };
+  const stored = {
+    exercise: "Cadeira extensora",
+    machineAId: 1,
+    machineA: "Cadeira extensora",
+    gymA: "Bernal Espaço Fitness",
+    loadA: 22.5,
+    repsA: 10,
+    machineBId: 2,
+    machineB: "Extensora Bulk",
+    gymB: "Bulk Fit",
+    loadB: 17.5,
+    repsB: 10,
+  };
 
-    function renderWithProposals() {
-      server.use(trainingHandlers.get(buildTraining()), trainingHandlers.saveEquivalence(stored));
-      renderWithProviders(<TrainingPage />, { route: { pathname: "/treino", state: { proposals: [proposal] } } });
-      return userEvent.setup();
-    }
+  function renderWithProposals() {
+    server.use(trainingHandlers.get(buildTraining()), trainingHandlers.saveEquivalence(stored));
+    renderWithProviders(<TrainingPage />, { route: { pathname: "/treino", state: { proposals: [proposal] } } });
+    return userEvent.setup();
+  }
 
-    it("shows each proposal with both working loads", async () => {
-      renderWithProposals();
+  it("shows each proposal with both working loads", async () => {
+    renderWithProposals();
 
-      expect(await screen.findByText("20 kg x10 em Cadeira extensora (Bernal Espaço Fitness) ≈ 15 kg x10 aqui")).toBeTruthy();
-      expect((screen.getByLabelText("Carga em Cadeira extensora (Bernal Espaço Fitness) (kg)") as HTMLInputElement).value).toBe("20");
-      expect((screen.getByLabelText("Carga aqui (kg)") as HTMLInputElement).value).toBe("15");
-    });
+    expect(await screen.findByText("20 kg x10 em Cadeira extensora (Bernal Espaço Fitness) ≈ 15 kg x10 aqui")).toBeTruthy();
+    expect((screen.getByLabelText("Carga em Cadeira extensora (Bernal Espaço Fitness) (kg)") as HTMLInputElement).value).toBe("20");
+    expect((screen.getByLabelText("Carga aqui (kg)") as HTMLInputElement).value).toBe("15");
+  });
 
-    it("saves the edited numbers of a proposal", async () => {
-      const requests = recordRequests();
-      const user = renderWithProposals();
-      await screen.findByText("20 kg x10 em Cadeira extensora (Bernal Espaço Fitness) ≈ 15 kg x10 aqui");
+  it("saves the edited numbers of a proposal", async () => {
+    const requests = recordRequests();
+    const user = renderWithProposals();
+    await screen.findByText("20 kg x10 em Cadeira extensora (Bernal Espaço Fitness) ≈ 15 kg x10 aqui");
 
-      const loadA = screen.getByLabelText("Carga em Cadeira extensora (Bernal Espaço Fitness) (kg)");
-      await user.clear(loadA);
-      await user.type(loadA, "22,5");
-      await user.clear(screen.getByLabelText("Carga aqui (kg)"));
-      await user.type(screen.getByLabelText("Carga aqui (kg)"), "17.5");
-      await user.click(screen.getByRole("button", { name: "Salvar" }));
+    const loadA = screen.getByLabelText("Carga em Cadeira extensora (Bernal Espaço Fitness) (kg)");
+    await user.clear(loadA);
+    await user.type(loadA, "22,5");
+    await user.clear(screen.getByLabelText("Carga aqui (kg)"));
+    await user.type(screen.getByLabelText("Carga aqui (kg)"), "17.5");
+    await user.click(screen.getByRole("button", { name: "Salvar" }));
 
-      await waitFor(() => expect(screen.queryByLabelText("Carga aqui (kg)")).toBeNull());
-      const put = requests.find((request) => request.method === "PUT");
-      expect(put?.url).toMatch(/\/daruma\/training\/equivalences$/);
-      expect(await put?.json()).toEqual({ machineA: 1, loadA: 22.5, repsA: 10, machineB: 2, loadB: 17.5, repsB: 10 });
-    });
+    await waitFor(() => expect(screen.queryByLabelText("Carga aqui (kg)")).toBeNull());
+    const put = requests.find((request) => request.method === "PUT");
+    expect(put?.url).toMatch(/\/daruma\/training\/equivalences$/);
+    expect(await put?.json()).toEqual({ machineA: 1, loadA: 22.5, repsA: 10, machineB: 2, loadB: 17.5, repsB: 10 });
+  });
 
-    it("Agora não stores nothing and drops the proposal", async () => {
-      const requests = recordRequests();
-      const user = renderWithProposals();
-      await screen.findByText("20 kg x10 em Cadeira extensora (Bernal Espaço Fitness) ≈ 15 kg x10 aqui");
+  it("Agora não stores nothing and drops the proposal", async () => {
+    const requests = recordRequests();
+    const user = renderWithProposals();
+    await screen.findByText("20 kg x10 em Cadeira extensora (Bernal Espaço Fitness) ≈ 15 kg x10 aqui");
 
-      await user.click(screen.getByRole("button", { name: "Agora não" }));
+    await user.click(screen.getByRole("button", { name: "Agora não" }));
 
-      expect(screen.queryByText("20 kg x10 em Cadeira extensora (Bernal Espaço Fitness) ≈ 15 kg x10 aqui")).toBeNull();
-      expect(requests.filter((request) => request.method === "PUT")).toHaveLength(0);
-    });
+    expect(screen.queryByText("20 kg x10 em Cadeira extensora (Bernal Espaço Fitness) ≈ 15 kg x10 aqui")).toBeNull();
+    expect(requests.filter((request) => request.method === "PUT")).toHaveLength(0);
+  });
 
-    it("refuses a proposal with a load of 0", async () => {
-      const requests = recordRequests();
-      const user = renderWithProposals();
-      await screen.findByText("20 kg x10 em Cadeira extensora (Bernal Espaço Fitness) ≈ 15 kg x10 aqui");
+  it("refuses a proposal with a load of 0", async () => {
+    const requests = recordRequests();
+    const user = renderWithProposals();
+    await screen.findByText("20 kg x10 em Cadeira extensora (Bernal Espaço Fitness) ≈ 15 kg x10 aqui");
 
-      await user.clear(screen.getByLabelText("Carga aqui (kg)"));
-      await user.type(screen.getByLabelText("Carga aqui (kg)"), "0");
-      await user.click(screen.getByRole("button", { name: "Salvar" }));
+    await user.clear(screen.getByLabelText("Carga aqui (kg)"));
+    await user.type(screen.getByLabelText("Carga aqui (kg)"), "0");
+    await user.click(screen.getByRole("button", { name: "Salvar" }));
 
-      expect((await screen.findByRole("alert")).textContent).toBe("As duas cargas precisam ser maiores que 0.");
-      expect(requests.filter((request) => request.method === "PUT")).toHaveLength(0);
+    expect((await screen.findByRole("alert")).textContent).toBe("As duas cargas precisam ser maiores que 0.");
+    expect(requests.filter((request) => request.method === "PUT")).toHaveLength(0);
 
-      await user.clear(screen.getByLabelText("Carga aqui (kg)"));
-      await user.click(screen.getByRole("button", { name: "Salvar" }));
+    await user.clear(screen.getByLabelText("Carga aqui (kg)"));
+    await user.click(screen.getByRole("button", { name: "Salvar" }));
 
-      expect(screen.getByRole("alert").textContent).toBe("As duas cargas precisam ser maiores que 0.");
-      expect(requests.filter((request) => request.method === "PUT")).toHaveLength(0);
-      expect(screen.getByText("20 kg x10 em Cadeira extensora (Bernal Espaço Fitness) ≈ 15 kg x10 aqui")).toBeTruthy();
-    });
+    expect(screen.getByRole("alert").textContent).toBe("As duas cargas precisam ser maiores que 0.");
+    expect(requests.filter((request) => request.method === "PUT")).toHaveLength(0);
+    expect(screen.getByText("20 kg x10 em Cadeira extensora (Bernal Espaço Fitness) ≈ 15 kg x10 aqui")).toBeTruthy();
+  });
+
+  it("edits a machine name and base weight from Treino", async () => {
+    server.use(
+      trainingHandlers.get(buildTraining()),
+      trainingHandlers.updateMachine({ id: 1, gym: "Smart Fit", exercise: "Supino reto com barra", name: "Barra livre", baseKg: 22.5 }),
+    );
+    const requests = recordRequests();
+    renderWithProviders(<TrainingPage />);
+    const user = userEvent.setup();
+
+    const panel = await screen.findByRole("region", { name: "Máquinas" });
+    expect(within(panel).getByRole("heading", { name: "Smart Fit" })).toBeTruthy();
+    expect(within(panel).getByText("Supino reto com barra · Barra olímpica · base 20 kg")).toBeTruthy();
+
+    await user.click(within(panel).getByRole("button", { name: "Editar" }));
+    const name = screen.getByLabelText("Nome da máquina") as HTMLInputElement;
+    expect(name.value).toBe("Barra olímpica");
+    await user.clear(name);
+    await user.type(name, "Barra livre");
+    await user.clear(screen.getByLabelText("Peso base (kg)"));
+    await user.type(screen.getByLabelText("Peso base (kg)"), "22,5");
+    await user.click(screen.getByRole("button", { name: "Salvar máquina" }));
+
+    await waitFor(() => expect(screen.queryByLabelText("Nome da máquina")).toBeNull());
+    const patch = requests.find((request) => request.method === "PATCH");
+    expect(patch?.url).toMatch(/\/daruma\/training\/machines\/1$/);
+    expect(await patch?.json()).toEqual({ name: "Barra livre", baseKg: 22.5 });
+  });
+
+  it("shows the sentence of the server when the name is taken", async () => {
+    server.use(
+      trainingHandlers.get(buildTraining()),
+      trainingHandlers.refuse("patch", "machines/1", 409, "machine-name-taken", "Já existe uma máquina com esse nome nessa academia."),
+    );
+    renderWithProviders(<TrainingPage />);
+    const user = userEvent.setup();
+
+    await user.click(await screen.findByRole("button", { name: "Editar" }));
+    await user.click(screen.getByRole("button", { name: "Salvar máquina" }));
+
+    expect(await screen.findByText("Já existe uma máquina com esse nome nessa academia.")).toBeTruthy();
+    expect(screen.getByLabelText("Nome da máquina")).toBeTruthy();
   });
 });

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useLocation } from "react-router-dom";
 import type { EquivalenceProposalResponse } from "@/api/dtos";
-import { useGetTraining, useSaveEquivalence } from "@/api/services/useTrainingService";
+import { useGetTraining, useSaveEquivalence, useUpdateMachine } from "@/api/services/useTrainingService";
 import { LoadFailedView } from "@/components/feedback/LoadFailedView";
 import { LoadingState } from "@/components/feedback/LoadingState";
 import { recordErrorMessage } from "@/lib/recordError";
@@ -14,6 +14,7 @@ export function TrainingPage() {
   const { state } = useLocation();
   const [proposals, setProposals] = useState(() => proposalsOf(state));
   const save = useSaveEquivalence();
+  const update = useUpdateMachine();
 
   if (isPending) return <LoadingState />;
   if (!training) return <LoadFailedView onRetry={() => void refetch()} />;
@@ -31,6 +32,7 @@ export function TrainingPage() {
     <TrainingView
       training={training}
       proposals={{ proposals, onSave: confirm, onDismiss: drop, isSaving: save.isPending, errorMessage: recordErrorMessage(save.error) }}
+      machines={{ onUpdate: (request, onDone) => update.mutate(request, { onSuccess: onDone }), isSaving: update.isPending, errorMessage: recordErrorMessage(update.error) }}
     />
   );
 }

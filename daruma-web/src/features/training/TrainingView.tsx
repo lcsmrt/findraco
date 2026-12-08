@@ -5,6 +5,7 @@ import { Panel } from "@/components/panel/Panel";
 import { Text } from "@/components/typography/Text";
 import { copy } from "@/copy/pt-BR";
 import { EquivalenceProposals, type EquivalenceProposalsProps } from "./components/EquivalenceProposals";
+import { MachinesPanel, type MachinesPanelProps } from "./components/MachinesPanel";
 import { ProgressionPanel } from "./components/ProgressionPanel";
 import { RoutinesPanel } from "./components/RoutinesPanel";
 import { SessionsPanel } from "./components/SessionsPanel";
@@ -13,9 +14,11 @@ type TrainingViewProps = {
   training: TrainingResponse;
   /** What a workout just saved suggests, to confirm above the sessions. */
   proposals: EquivalenceProposalsProps;
+  /** The machines of each gym and the way to edit one. */
+  machines: Omit<MachinesPanelProps, "gyms">;
 };
 
-export function TrainingView({ training, proposals }: TrainingViewProps) {
+export function TrainingView({ training, proposals, machines }: TrainingViewProps) {
   const { routines, sessions, progression } = training;
   const isEmpty = routines.length === 0 && sessions.length === 0;
   return (
@@ -34,6 +37,7 @@ export function TrainingView({ training, proposals }: TrainingViewProps) {
       <RoutinesPanel routines={routines} />
       <SessionsPanel sessions={sessions} />
       <ProgressionPanel progression={progression} />
+      <MachinesPanel gyms={training.gyms} {...machines} />
     </div>
   );
 }
