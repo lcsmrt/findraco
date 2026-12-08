@@ -166,11 +166,11 @@ export const copy = {
     sessions: {
       title: "Sessões recentes",
       heading: (date: string, gym: string, routine: string | null) => (routine ? `${date} · ${gym} · rotina ${routine}` : `${date} · ${gym}`),
-      minutes: (minutes: number) => `${minutes} min`,
+      minutes: (minutes: number) => withUnit(minutes, "min"),
       effort: (effort: number) => `esforço ${effort}`,
       load: (load: number) => `carga ${load}`,
       rendimento: (percent: number) => `rendimento ${percent}%`,
-      set: (exercise: string, sets: number, reps: number, totalKg: string) => `${exercise}: ${sets} × ${reps} com ${totalKg} kg`,
+      set: (exercise: string, sets: number, reps: number, load: string) => `${exercise}: ${sets} × ${reps} com ${load}`,
     },
     progression: {
       title: "Evolução",

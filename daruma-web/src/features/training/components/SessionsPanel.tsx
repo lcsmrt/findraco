@@ -31,7 +31,7 @@ export function SessionsPanel({ sessions }: SessionsPanelProps) {
           <ul className="flex flex-col gap-1">
             {session.sets.map((set) => (
               <li key={set.exercise}>
-                <Text variant="body">{text.set(set.exercise, set.sets, set.reps, formatNumber(set.totalKg))}</Text>
+                <Text variant="body">{text.set(set.exercise, set.sets, set.reps, copy.chart.kg(formatNumber(set.totalKg)))}</Text>
               </li>
             ))}
           </ul>
