@@ -4,7 +4,7 @@
 
 ## Tech Debt
 
-**Database schema management — RESOLVED (backend-standards, 2026-10):** Flyway migrations (`backend/src/main/resources/db/migration`) are the only source of the schema and Hibernate runs with `ddl-auto=validate`. The rules are in the `backend-structure` skill.
+**Database schema management — RESOLVED (backend-standards, 2026-10):** Flyway migrations (`findraco/api/src/main/resources/db/migration`) are the only source of the schema and Hibernate runs with `ddl-auto=validate`. The rules are in the `backend-structure` skill.
 
 **Recurrence and installments — RESOLVED:** the inert `frequency`/`parcelsNumber` fields became real series (`RecurrenceDefinition` with its exceptions, generated occurrences, a daily top-up job). What remains is a product question: whether a future occurrence is an entry or a forecast (the "Recurrence v3" feature).
 
@@ -15,14 +15,14 @@
 **Secrets handling — backend (well-managed):**
 
 - Risk: Leakage of DB credentials / JWT signing secret.
-- Files: `backend/.gitignore` (ignores `.env`, `.env.production`); `backend/.env.example` (placeholder keys only: `SPRING_DATASOURCE_*`, `JWT_SECRET_KEY`); secrets consumed via env in `application.properties`.
-- Current mitigation: Real `.env` files are gitignored and a sanitized `.env.example` documents required keys. A live `backend/.env` exists on disk but is untracked. No secrets are hardcoded in source.
-- Recommendations: Low residual risk. Keep secrets out of `docker-compose.yml` literals (currently interpolated from env — good). If a root git repo is later initialized (see below), re-confirm `.env` files are excluded before the first commit. Consider rotating any secret that has ever been shared outside the machine.
+- Files: `findraco/api/.gitignore` (ignores `.env`, `.env.production`); `findraco/api/.env.example` (placeholder keys only: `SPRING_DATASOURCE_*`, `JWT_SECRET_KEY`); secrets consumed via env in `application.properties`.
+- Current mitigation: Real `.env` files are gitignored and a sanitized `.env.example` documents required keys. A live `findraco/api/.env` exists on disk but is untracked. No secrets are hardcoded in source.
+- Recommendations: Low residual risk. Keep secrets out of compose-file literals (`deploy/*/compose.yml`) (currently interpolated from env — good). If a root git repo is later initialized (see below), re-confirm `.env` files are excluded before the first commit. Consider rotating any secret that has ever been shared outside the machine.
 
 **Secrets handling — frontend (`.env.*` not gitignored) — LARGELY MOOT since 2026-07-25:**
 
-- Risk: `frontend/.env.development` is **not** matched by `frontend/.gitignore` (it lists `*.local` but not `.env` / `.env.*`), so it is committed. `.env.production` no longer exists — the production build takes its API base URL from a code-level default — and the root `.gitignore` now excludes `.env` / `.env.production` everywhere.
-- Files: `frontend/.gitignore`; `frontend/.env.development`.
+- Risk: `findraco/web/.env.development` is **not** matched by `findraco/web/.gitignore` (it lists `*.local` but not `.env` / `.env.*`), so it is committed. `.env.production` no longer exists — the production build takes its API base URL from a code-level default — and the root `.gitignore` now excludes `.env` / `.env.production` everywhere.
+- Files: `findraco/web/.gitignore`; `findraco/web/.env.development`.
 - Current mitigation: The file holds only `VITE_FINDRACO_API_URL` — a public API base URL that ships in the client bundle anyway, so no secret is exposed today.
 - Recommendations: **LOW.** Add `.env` and `.env.*.local` handling to the frontend `.gitignore` and provide a `.env.example` before any secret-bearing var is ever introduced. Never place secrets in `VITE_`-prefixed vars (they are inlined into the browser bundle).
 
@@ -33,7 +33,7 @@
 - Residual risks (**LOW**):
   - A revoked session's access token stays usable until its 15-minute expiry (no per-request DB check, by design).
   - Login, forgot-password, sign-up and CSV import are rate limited since backend-standards; `/auth/refresh` is not.
-  - Safari may not store a `Secure` cookie over plain-HTTP `localhost`; set `SESSION_COOKIE_SECURE=false` in `backend/.env` for local development if renewal fails there.
+  - Safari may not store a `Secure` cookie over plain-HTTP `localhost`; set `SESSION_COOKIE_SECURE=false` in `findraco/api/.env` for local development if renewal fails there.
   - A mutation that fails because the session expired also shows its own error toast ("Authentication required.") next to the expiry toast, since the interceptor rejects with the original `401`.
 
 ## Fragile Areas
@@ -47,7 +47,7 @@
 **Frontend — PARTIALLY RESOLVED 2026-07-17 (test-foundation feature):**
 
 - What changed: A `unit` vitest project (jsdom, `npm run test`) now runs alongside the existing `storybook` project. Real logic tests exist for: `CreatePlanDialog`'s zod schema, `TransactionFormDrawer`'s schema/defaults/payload-mapping/edit-reset for both plain and series/recurring modes, and `usePlanService`'s URL-scoping + cache-invalidation behavior. The `Dropdown.stories.tsx` Base UI compound-component bug class (L-002 below) now has an automated `play`-function regression guard, red/green-proven against the original failure mode.
-- Residual gap: most other feature components/hooks under `frontend/src/features/**` and `src/api/**` still have no dedicated tests (only the two forms and one service hook above). Coverage is real but narrow — extend incrementally as those areas change.
+- Residual gap: most other feature components/hooks under `findraco/web/src/features/**` and `src/api/**` still have no dedicated tests (only the two forms and one service hook above). Coverage is real but narrow — extend incrementally as those areas change.
 - Risk: Medium → Low-Medium (down from Medium — the highest-risk flows named in the original entry, form validation and one auth-scoped data hook, now have coverage; the general "most things still untested" risk remains).
 - Priority: Medium.
 - Difficulty to test: Low — the harness and conventions are established (see `TESTING.md`); extending to another form/hook is now a matter of following the existing pattern, not building infrastructure.
@@ -56,12 +56,12 @@
 
 **~~No root version control~~ — RESOLVED 2026-07-25:**
 
-- The monorepo root is now a git repo. Both sub-repo histories were merged in under `backend/` and `frontend/` (233 commits total), and the previously unversioned root files (`.specs/`, `.claude/`, `CLAUDE.md`, the migration runbook) are tracked. The sub-repos no longer have their own `.git`; `lcsmrt/finSight-backend` and `lcsmrt/finSight-frontend` on GitHub are stale as of that date.
+- The monorepo root is now a git repo. Both sub-repo histories were merged in under `findraco/api/` and `findraco/web/` (233 commits total), and the previously unversioned root files (`.specs/`, `.claude/`, `CLAUDE.md`, the migration runbook) are tracked. The sub-repos no longer have their own `.git`; `lcsmrt/finSight-backend` and `lcsmrt/finSight-frontend` on GitHub are stale as of that date.
 - Root `.gitignore` covers `.env` / `.env.production` (secrets stay in the Portainer stack); each app's own `.gitignore` still covers `target/`, `dist/`, `node_modules/`.
 
 ## Documentation Drift
 
-**`backend/README.md` — RESOLVED (2026-10-30):** Java version, port, Flyway, environment variable names and the project structure now match the code.
+**`findraco/api/README.md` — RESOLVED (2026-10-30):** Java version, port, Flyway, environment variable names and the project structure now match the code.
 
 ## Environment & Process Gotchas
 

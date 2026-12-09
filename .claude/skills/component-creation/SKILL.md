@@ -232,7 +232,7 @@ src/components/
 ### Adding a primitive
 
 1. Check the shadcn registry (Base UI flavour), then Base UI (see "Before writing a component").
-2. Install with a pinned CLI from `frontend/`: `pnpm dlx shadcn@<exact version> add <name>` (last used:
+2. Install with a pinned CLI from `findraco/web/`: `pnpm dlx shadcn@<exact version> add <name>` (last used:
    `shadcn@4.21.5`), never `@latest`, so a registry change cannot alter what an install produces.
    `components.json` says `"style": "base-nova"`, the Base UI flavour (`new-york` resolves the Radix
    one), and points `utils` at `@/lib/mergeClasses`, `css` at `src/index.css` and `ui` at

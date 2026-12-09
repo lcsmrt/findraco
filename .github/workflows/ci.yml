@@ -20,9 +20,15 @@ jobs:
       contents: read
       actions: read
     outputs:
-      frontend: ${{ steps.diff.outputs.frontend }}
-      backend: ${{ steps.diff.outputs.backend }}
+      findraco: ${{ steps.diff.outputs.findraco }}
       daruma: ${{ steps.diff.outputs.daruma }}
+      account: ${{ steps.diff.outputs.account }}
+      findraco_api: ${{ steps.diff.outputs.findraco_api }}
+      findraco_web: ${{ steps.diff.outputs.findraco_web }}
+      daruma_api: ${{ steps.diff.outputs.daruma_api }}
+      daruma_web: ${{ steps.diff.outputs.daruma_web }}
+      account_api: ${{ steps.diff.outputs.account_api }}
+      account_web: ${{ steps.diff.outputs.account_web }}
       deployable: ${{ steps.diff.outputs.deployable }}
       base: ${{ steps.diff.outputs.base }}
     steps:
@@ -34,7 +40,12 @@ jobs:
       # previous push: after a failed run, the next push must still test what
       # that run failed on, or untested code would ride along with it into the
       # deploy. Without a usable base (dispatch, first run, force push) every
-      # app runs, so the safe default is always a full run.
+      # app runs, so the safe default is always a full run. Which apps and jobs
+      # a file reaches is decided by .github/scripts/changes.sh, which
+      # .github/scripts/test-changes.sh exercises.
+      - name: Test the change detection
+        run: bash .github/scripts/test-changes.sh
+
       - name: Decide which apps this push changes
         id: diff
         env:
@@ -43,9 +54,6 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          frontend=true
-          backend=true
-          daruma=true
           base=""
           usable_base=""
           if [[ "$EVENT" == push ]]; then
@@ -54,23 +62,14 @@ jobs:
           fi
           if [[ -n "$base" ]] && git merge-base --is-ancestor "$base" "$GITHUB_SHA" 2>/dev/null; then
             usable_base=$base
-            frontend=false
-            backend=false
-            daruma=false
-            # Docs touch no app; anything outside the apps (root config, the
-            # lockfile, this workflow, compose files) may affect any of them.
-            while IFS= read -r file; do
-              case "$file" in
-                .specs/*|.claude/*|*.md) ;;
-                frontend/*) frontend=true ;;
-                backend/*) backend=true ;;
-                daruma-web/*) daruma=true ;;
-                *) frontend=true; backend=true; daruma=true ;;
-              esac
-            done < <(git diff --name-only "$base" "$GITHUB_SHA")
+            selection=$(git diff --name-only "$base" "$GITHUB_SHA" | .github/scripts/changes.sh)
+          else
+            selection=$(.github/scripts/changes.sh --all)
           fi
+          # The script prints only name=true|false lines; they become shell variables here.
+          while IFS='=' read -r name value; do declare "$name=$value"; done <<< "$selection"
           deployable=false
-          if [[ "$frontend" == true || "$backend" == true || "$daruma" == true ]]; then deployable=true; fi
+          if [[ "$findraco" == true || "$daruma" == true || "$account" == true ]]; then deployable=true; fi
           # A merge of a branch that was up to date with main has the exact tree
           # its last push already passed with, so testing it again proves nothing.
           # The diff above still decides whether there is anything to deploy.
@@ -80,25 +79,36 @@ jobs:
               --status success --limit 30 --json headSha --jq '.[].headSha'); do
               if [[ "$(git rev-parse --verify --quiet "$sha^{tree}")" == "$tree" ]]; then
                 echo "::notice::Tree already passed in the run for $sha; skipping tests."
-                frontend=false
-                backend=false
-                daruma=false
+                findraco_api=false
+                findraco_web=false
+                daruma_api=false
+                daruma_web=false
+                account_api=false
+                account_web=false
                 break
               fi
             done
           fi
-          echo "base=${base:-none} frontend=$frontend backend=$backend daruma=$daruma deployable=$deployable"
+          echo "base=${base:-none} findraco=$findraco daruma=$daruma account=$account deployable=$deployable" \
+            "findraco_api=$findraco_api findraco_web=$findraco_web daruma_api=$daruma_api daruma_web=$daruma_web" \
+            "account_api=$account_api account_web=$account_web"
           {
-            echo "frontend=$frontend"
-            echo "backend=$backend"
+            echo "findraco=$findraco"
             echo "daruma=$daruma"
+            echo "account=$account"
+            echo "findraco_api=$findraco_api"
+            echo "findraco_web=$findraco_web"
+            echo "daruma_api=$daruma_api"
+            echo "daruma_web=$daruma_web"
+            echo "account_api=$account_api"
+            echo "account_web=$account_web"
             echo "deployable=$deployable"
             echo "base=$usable_base"
           } >> "$GITHUB_OUTPUT"
 
-  frontend:
+  findraco-web:
     needs: changes
-    if: needs.changes.outputs.frontend == 'true'
+    if: needs.changes.outputs.findraco_web == 'true'
     runs-on: ubuntu-latest
     env:
       HUSKY: "0"
@@ -132,18 +142,18 @@ jobs:
       - run: pnpm install --frozen-lockfile
 
       - name: Lint
-        working-directory: frontend
+        working-directory: findraco/web
         run: pnpm lint
 
       - name: Build
-        working-directory: frontend
+        working-directory: findraco/web
         run: pnpm build
 
       # The storybook project runs every story in Chromium. The cache is keyed on the installed
       # Playwright version, so a version bump downloads the browser that version expects.
       - name: Read the Playwright version
         id: playwright
-        working-directory: frontend
+        working-directory: findraco/web
         run: echo "version=$(pnpm exec playwright --version | awk '{print $2}')" >> "$GITHUB_OUTPUT"
 
       - uses: actions/cache@v6
@@ -154,13 +164,13 @@ jobs:
 
       - name: Install Chromium
         if: steps.playwright-cache.outputs.cache-hit != 'true'
-        working-directory: frontend
+        working-directory: findraco/web
         run: pnpm exec playwright install --with-deps chromium
 
       # The cache holds the browser only; its system libraries are apt packages.
       - name: Install Chromium system dependencies
         if: steps.playwright-cache.outputs.cache-hit == 'true'
-        working-directory: frontend
+        working-directory: findraco/web
         run: pnpm exec playwright install-deps chromium
 
       # With a usable base, only the tests importing a changed file run; a change to a file tests
@@ -169,7 +179,7 @@ jobs:
       # covers the whole tree and the critical modules are measured by their own tests. Tooling runs
       # whole: `--changed` mistakes its `eslint` package import for the `eslint/` folder and fails.
       - name: Test
-        working-directory: frontend
+        working-directory: findraco/web
         env:
           BASE: ${{ needs.changes.outputs.base }}
         run: |
@@ -185,7 +195,7 @@ jobs:
 
   daruma-web:
     needs: changes
-    if: needs.changes.outputs.daruma == 'true'
+    if: needs.changes.outputs.daruma_web == 'true'
     runs-on: ubuntu-latest
     env:
       HUSKY: "0"
@@ -214,17 +224,17 @@ jobs:
       - run: pnpm install --frozen-lockfile
 
       - name: Lint
-        working-directory: daruma-web
+        working-directory: daruma/web
         run: pnpm lint
 
       - name: Build
-        working-directory: daruma-web
+        working-directory: daruma/web
         run: pnpm build
 
-      # The storybook project runs every story in Chromium; same cached steps as the frontend job.
+      # The storybook project runs every story in Chromium; same cached steps as the findraco-web job.
       - name: Read the Playwright version
         id: playwright
-        working-directory: daruma-web
+        working-directory: daruma/web
         run: echo "version=$(pnpm exec playwright --version | awk '{print $2}')" >> "$GITHUB_OUTPUT"
 
       - uses: actions/cache@v6
@@ -235,22 +245,22 @@ jobs:
 
       - name: Install Chromium
         if: steps.playwright-cache.outputs.cache-hit != 'true'
-        working-directory: daruma-web
+        working-directory: daruma/web
         run: pnpm exec playwright install --with-deps chromium
 
       - name: Install Chromium system dependencies
         if: steps.playwright-cache.outputs.cache-hit == 'true'
-        working-directory: daruma-web
+        working-directory: daruma/web
         run: pnpm exec playwright install-deps chromium
 
       # Small enough to run whole on every push that reaches this job.
       - name: Test
-        working-directory: daruma-web
+        working-directory: daruma/web
         run: pnpm test
 
-  backend:
+  findraco-api:
     needs: changes
-    if: needs.changes.outputs.backend == 'true'
+    if: needs.changes.outputs.findraco_api == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -261,90 +271,204 @@ jobs:
           java-version: "25"
           cache: maven
 
+      # The BFF library first: its own tests, then installed with the parent pom for the app to build on.
+      - name: Library
+        working-directory: libs/bff-session
+        run: ./mvnw -B -f ../../pom.xml -N install && ./mvnw -B install
+
       # Every *Test (surefire), every *IT (failsafe, on a Testcontainers Postgres through the
       # runner's Docker) and the JaCoCo gate. A failure here keeps deploy from running.
       - name: Test
-        working-directory: backend
+        working-directory: findraco/api
         run: ./mvnw -B verify
 
-  deploy:
-    needs: [changes, frontend, backend, daruma-web]
-    # A skipped app job would skip this one by default; `!cancelled()` lets it
-    # run, and each app must have passed or been skipped as unchanged.
-    if: >-
-      !cancelled()
-      && github.event_name == 'push' && github.ref == 'refs/heads/main'
-      && needs.changes.outputs.deployable == 'true'
-      && contains(fromJSON('["success", "skipped"]'), needs.frontend.result)
-      && contains(fromJSON('["success", "skipped"]'), needs.backend.result)
-      && contains(fromJSON('["success", "skipped"]'), needs.daruma-web.result)
+  daruma-api:
+    needs: changes
+    if: needs.changes.outputs.daruma_api == 'true'
     runs-on: ubuntu-latest
-    concurrency:
-      group: deploy-production
-      cancel-in-progress: false
-    # Portainer instance IDs/URL — not sensitive. Only the API token is a secret.
-    env:
-      PORTAINER_URL: https://portainer.lcsmrt.com
-      STACK_ID: "1"
-      ENDPOINT_ID: "1"
     steps:
       - uses: actions/checkout@v7
 
-      # Portainer builds whatever main is when called, not this commit. If main
-      # moved on, the newer commit's pipeline tests and deploys it instead.
-      - name: Check that this commit is still the tip of main
-        id: head
-        run: |
-          set -euo pipefail
-          tip=$(git ls-remote origin refs/heads/main | cut -f1)
-          if [[ "$tip" == "$GITHUB_SHA" ]]; then
-            echo "current=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "::notice::Skipping deploy: $GITHUB_SHA is no longer the tip of main ($tip)."
-            echo "current=false" >> "$GITHUB_OUTPUT"
-          fi
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "25"
+          cache: maven
 
-      - name: Pull and redeploy the stack
-        if: steps.head.outputs.current == 'true'
-        env:
-          API_KEY: ${{ secrets.PORTAINER_API_KEY }}
-        run: |
-          set -euo pipefail
+      # The BFF library first: its own tests, then installed with the parent pom for the app to build on.
+      - name: Library
+        working-directory: libs/bff-session
+        run: ./mvnw -B -f ../../pom.xml -N install && ./mvnw -B install
 
-          [[ "$STACK_ID" =~ ^[0-9]+$ ]] || {
-            echo "STACK_ID is still a placeholder. Open the stack in Portainer and"
-            echo "copy the id from the URL (…/docker/stacks/findraco?id=<STACK_ID>…)."
-            exit 1
-          }
+      - name: Test
+        working-directory: daruma/api
+        run: ./mvnw -B verify
 
-          # A plain stack webhook only recreates the containers from the image that
-          # was already built, so the new code never ships. git/redeploy is what the
-          # "Pull and redeploy" button calls: it re-pulls the repo and rebuilds.
-          #
-          # The stack's current Env is read back and sent unchanged, so the database
-          # password and JWT secret stay in Portainer and are never copied into
-          # GitHub — and the PUT does not wipe them.
-          #
-          # Retries: the VPS may be busy with a build and not answer right away.
-          env_json=$(curl -fsS \
-            --connect-timeout 20 --max-time 60 --retry 4 --retry-delay 10 --retry-all-errors \
-            -H "X-API-Key: $API_KEY" \
-            "$PORTAINER_URL/api/stacks/$STACK_ID" | jq '.Env // []')
+  account-web:
+    needs: changes
+    if: needs.changes.outputs.account_web == 'true'
+    runs-on: ubuntu-latest
+    env:
+      HUSKY: "0"
+    steps:
+      - uses: actions/checkout@v7
 
-          body=$(jq -cn --argjson env "$env_json" '{
-            env: $env,
-            prune: false,
-            PullImage: false,
-            RepositoryReferenceName: "refs/heads/main",
-            RepositoryAuthentication: false
-          }')
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          package-manager-cache: false
 
-          # Generous timeout: this rebuilds both images (Maven + pnpm) on the VPS.
-          # The response is the full stack, Env included (DB password, JWT secret,
-          # SMTP password) — never let it reach the public job log.
-          curl -fsS -o /dev/null -X PUT \
-            --connect-timeout 20 --max-time 900 --retry 4 --retry-delay 15 --retry-all-errors \
-            -H "X-API-Key: $API_KEY" \
-            -H 'Content-Type: application/json' \
-            "$PORTAINER_URL/api/stacks/$STACK_ID/git/redeploy?endpointId=$ENDPOINT_ID" \
-            --data "$body"
+      # pnpm version comes from the root package.json "packageManager" field.
+      - name: Enable pnpm
+        run: corepack enable
+
+      - name: Locate the pnpm store
+        id: pnpm-store
+        run: echo "path=$(pnpm store path --silent)" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/cache@v6
+        with:
+          path: ${{ steps.pnpm-store.outputs.path }}
+          key: pnpm-store-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
+          restore-keys: pnpm-store-${{ runner.os }}-
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Lint
+        working-directory: account/web
+        run: pnpm lint
+
+      - name: Build
+        working-directory: account/web
+        run: pnpm build
+
+      # The storybook project runs every story in Chromium; same cached steps as the findraco-web job.
+      - name: Read the Playwright version
+        id: playwright
+        working-directory: account/web
+        run: echo "version=$(pnpm exec playwright --version | awk '{print $2}')" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/cache@v6
+        id: playwright-cache
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}
+
+      - name: Install Chromium
+        if: steps.playwright-cache.outputs.cache-hit != 'true'
+        working-directory: account/web
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: Install Chromium system dependencies
+        if: steps.playwright-cache.outputs.cache-hit == 'true'
+        working-directory: account/web
+        run: pnpm exec playwright install-deps chromium
+
+      # Small enough to run whole on every push that reaches this job.
+      - name: Test
+        working-directory: account/web
+        run: pnpm test
+
+  account-api:
+    needs: changes
+    if: needs.changes.outputs.account_api == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "25"
+          cache: maven
+
+      - name: Test
+        working-directory: account/api
+        run: ./mvnw -B verify
+
+  # The cross-app flows in Chromium and WebKit against the whole system, built from this commit: account, findraco
+  # and Daruma on their own hosts behind TLS (e2e/stack/compose.yml). Any app or library change reaches it, since a
+  # sign-in crosses every app.
+  e2e:
+    needs: changes
+    if: >-
+      needs.changes.outputs.findraco == 'true'
+      || needs.changes.outputs.daruma == 'true'
+      || needs.changes.outputs.account == 'true'
+    runs-on: ubuntu-latest
+    env:
+      HUSKY: "0"
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          package-manager-cache: false
+
+      - name: Enable pnpm
+        run: corepack enable
+
+      - run: pnpm install --frozen-lockfile --filter e2e
+
+      - name: Typecheck
+        working-directory: e2e
+        run: pnpm typecheck
+
+      # Builds the six images, starts the stack, runs every flow in both browsers and stops the stack.
+      - name: Test
+        working-directory: e2e
+        run: pnpm exec playwright test
+
+  # One stack and one deploy per app: a push that changes only Daruma redeploys only Daruma's stack. A skipped
+  # app job would skip the deploy by default; `!cancelled()` lets it run, and each of the app's jobs must have
+  # passed or been skipped as unchanged.
+  deploy-findraco:
+    needs: [changes, findraco-web, findraco-api, e2e]
+    if: >-
+      !cancelled()
+      && github.event_name == 'push' && github.ref == 'refs/heads/main'
+      && needs.changes.outputs.findraco == 'true'
+      && contains(fromJSON('["success", "skipped"]'), needs.findraco-web.result)
+      && contains(fromJSON('["success", "skipped"]'), needs.findraco-api.result)
+      && contains(fromJSON('["success", "skipped"]'), needs.e2e.result)
+    uses: ./.github/workflows/deploy-stack.yml
+    with:
+      stack-name: findraco
+      # The id in the stack's Portainer URL (…/docker/stacks/findraco?id=<id>).
+      stack-id: "4"
+    secrets: inherit
+
+  deploy-daruma:
+    needs: [changes, daruma-web, daruma-api, e2e]
+    if: >-
+      !cancelled()
+      && github.event_name == 'push' && github.ref == 'refs/heads/main'
+      && needs.changes.outputs.daruma == 'true'
+      && contains(fromJSON('["success", "skipped"]'), needs.daruma-web.result)
+      && contains(fromJSON('["success", "skipped"]'), needs.daruma-api.result)
+      && contains(fromJSON('["success", "skipped"]'), needs.e2e.result)
+    uses: ./.github/workflows/deploy-stack.yml
+    with:
+      stack-name: daruma
+      # Placeholder until the stack exists in Portainer: the deploy refuses to run on it, loudly, rather than
+      # redeploying another app's stack.
+      stack-id: "5"
+    secrets: inherit
+
+  deploy-account:
+    needs: [changes, account-web, account-api, e2e]
+    if: >-
+      !cancelled()
+      && github.event_name == 'push' && github.ref == 'refs/heads/main'
+      && needs.changes.outputs.account == 'true'
+      && contains(fromJSON('["success", "skipped"]'), needs.account-web.result)
+      && contains(fromJSON('["success", "skipped"]'), needs.account-api.result)
+      && contains(fromJSON('["success", "skipped"]'), needs.e2e.result)
+    uses: ./.github/workflows/deploy-stack.yml
+    with:
+      stack-name: account
+      # Placeholder until the stack exists in Portainer: the deploy refuses to run on it, loudly, rather than
+      # redeploying another app's stack.
+      stack-id: "6"
+    secrets: inherit

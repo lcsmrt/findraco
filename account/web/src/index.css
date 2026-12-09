@@ -1,0 +1,129 @@
+@import "tailwindcss";
+
+/* The account belongs to no app: a neutral look, light or dark as the device asks. */
+@custom-variant dark (@media (prefers-color-scheme: dark));
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-ink: var(--primary-ink);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-field: var(--field);
+  --color-field-hover: var(--field-hover);
+  --color-ring: var(--ring);
+
+  --font-sans: var(--font-sans);
+
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+
+  --shadow-sm: var(--shadow-sm);
+  --shadow-md: var(--shadow-md);
+}
+
+:root {
+  --background: #f6f6f7;
+  --foreground: #18181b;
+  --card: #ffffff;
+  --card-foreground: #18181b;
+  --popover: #ffffff;
+  --popover-foreground: #18181b;
+  --primary: #18181b;
+  --primary-foreground: #fafafa;
+  --primary-ink: #1d4ed8;
+  --secondary: #ececee;
+  --secondary-foreground: #27272a;
+  --muted: #f0f0f2;
+  --muted-foreground: #5f5f66;
+  --accent: #ececee;
+  --accent-foreground: #18181b;
+  --destructive: #b91c1c;
+  --destructive-foreground: #fef2f2;
+  --success: #166534;
+  --success-foreground: #f0fdf4;
+  --warning: #92400e;
+  --warning-foreground: #fffbeb;
+  --border: #e2e2e5;
+  /* Field borders and focus rings are UI components: WCAG 1.4.11 asks 3:1 against card and background. */
+  --input: #85858c;
+  --field: transparent;
+  --field-hover: transparent;
+  --ring: #1d4ed8;
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --radius: 0.5rem;
+  --shadow-sm: 0px 1px 3px 0px hsl(240 6% 10% / 0.08);
+  --shadow-md: 0px 4px 12px -2px hsl(240 6% 10% / 0.1);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #18181b;
+    --foreground: #f4f4f5;
+    --card: #222226;
+    --card-foreground: #f4f4f5;
+    --popover: #222226;
+    --popover-foreground: #f4f4f5;
+    --primary: #f4f4f5;
+    --primary-foreground: #18181b;
+    --primary-ink: #93c5fd;
+    --secondary: #2e2e33;
+    --secondary-foreground: #f4f4f5;
+    --muted: #2a2a2f;
+    --muted-foreground: #a6a6ad;
+    --accent: #2e2e33;
+    --accent-foreground: #f4f4f5;
+    --destructive: #f87171;
+    --destructive-foreground: #fef2f2;
+    --success: #22c55e;
+    --success-foreground: #052e16;
+    --warning: #fbbf24;
+    --warning-foreground: #1f1405;
+    --border: #3a3a40;
+    --input: #7d7d85;
+    --field: #2a2a2f;
+    --field-hover: #2e2e33;
+    --ring: #93c5fd;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring;
+  }
+  body {
+    @apply bg-background text-foreground font-sans;
+  }
+}
+
+/* The OS asks for less motion: every animation and transition collapses to an instant change. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

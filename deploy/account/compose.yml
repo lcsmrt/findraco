@@ -1,0 +1,63 @@
+services:
+  account-api:
+    build:
+      context: ../..
+      dockerfile: account/api/Dockerfile
+    image: account-api
+    container_name: account-api
+    # No published port: account-web reaches it as account-api:3000 on the stack's network, and it reaches the
+    # shared Postgres as postgres:5432 on the platform's internal `db` network. It joins `proxy` so the apps' APIs
+    # reach its token and key endpoints as account-api:3000; Traefik routes nothing to it: no labels.
+    networks: [app, db, proxy]
+    environment:
+      # The account's own database and role (account/api/scripts/account-role.sql).
+      - SPRING_DATASOURCE_URL=${SPRING_DATASOURCE_URL:?set SPRING_DATASOURCE_URL to the account database}
+      - SPRING_DATASOURCE_USERNAME=${SPRING_DATASOURCE_USERNAME:?set SPRING_DATASOURCE_USERNAME to the account role}
+      - SPRING_DATASOURCE_PASSWORD=${SPRING_DATASOURCE_PASSWORD:?set SPRING_DATASOURCE_PASSWORD to the account role password}
+      # Every interface of the container: it publishes no port, so only its networks reach it.
+      - SERVER_ADDRESS=0.0.0.0
+      # The account's public origin: the issuer every token names, and the host of the links it mails. No
+      # defaults below: an unset value must stop the deploy instead of issuing tokens for a wrong origin, from a
+      # key that changes on each start, or to an app whose secret nobody set.
+      - ACCOUNT_URL=${ACCOUNT_URL:?set ACCOUNT_URL to the account origin, e.g. https://account.lcsmrt.com}
+      - OAUTH_SIGNING_KEY=${OAUTH_SIGNING_KEY:?set OAUTH_SIGNING_KEY to the mounted key path}
+      # The first-party apps: their public origins (exact redirect, post-logout and back-channel URIs derive from
+      # them) and their client secrets, which each app's API holds too.
+      - FINDRACO_ORIGIN=${FINDRACO_ORIGIN:?set FINDRACO_ORIGIN to the public findraco origin}
+      - DARUMA_ORIGIN=${DARUMA_ORIGIN:?set DARUMA_ORIGIN to the public Daruma origin}
+      - FINDRACO_CLIENT_SECRET=${FINDRACO_CLIENT_SECRET:?set FINDRACO_CLIENT_SECRET (openssl rand -base64 48)}
+      - DARUMA_CLIENT_SECRET=${DARUMA_CLIENT_SECRET:?set DARUMA_CLIENT_SECRET (openssl rand -base64 48)}
+      - SMTP_HOST=${SMTP_HOST:-}
+      - SMTP_PORT=${SMTP_PORT:-587}
+      - SMTP_USER=${SMTP_USER:-}
+      - SMTP_PASS=${SMTP_PASS:-}
+      - SMTP_FROM=${SMTP_FROM:-no-reply@account.local}
+    # The RSA signing key is a file on the VPS, read-only, never in the image or the repository.
+    volumes:
+      - ${OAUTH_SIGNING_KEY_FILE:?set OAUTH_SIGNING_KEY_FILE to the key on the VPS}:${OAUTH_SIGNING_KEY}:ro
+    restart: unless-stopped
+
+  account-web:
+    build:
+      context: ../..
+      dockerfile: account/web/Dockerfile
+    image: account-web
+    container_name: account-web
+    # Traefik (the platform stack) terminates TLS for the account's host and routes here by these labels; nginx
+    # serves the pages and proxies the API and the provider's endpoints to account-api (account/web/nginx.conf).
+    networks: [app, proxy]
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.account.rule=Host(`${ACCOUNT_HOST:-account.lcsmrt.com}`)
+      - traefik.http.services.account.loadbalancer.server.port=80
+    depends_on:
+      - account-api
+    restart: unless-stopped
+
+networks:
+  app:
+  # Created by the platform stack (Traefik and Postgres); see lcsmrt/base, infra/vps-nova/platform.
+  proxy:
+    external: true
+  db:
+    external: true

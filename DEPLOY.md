@@ -46,7 +46,7 @@ Portainer/VPS steps in addition to the normal `git push` → GitHub Actions rede
   access tokens issued before the deploy stop working once (they last 15 minutes) and the browser
   renews them from its session cookie without asking the user to sign in again.
 - [ ] Before deploying the case-insensitive e-mail slice (V20, e-mails stored trimmed and lower-cased):
-  run `backend/scripts/precheck-v20.sql` against production (see its header for the command). Both
+  run `findraco/api/scripts/precheck-v20.sql` against production (see its header for the command). Both
   queries must return zero rows; a row is two accounts, or two pending invitations to the same plan,
   that would merge. Resolve them first, or V20 aborts and the deploy fails at start-up.
 
@@ -100,7 +100,7 @@ cache headers below.
 
 ### Forcing an update (`minSupportedVersion`)
 
-- [ ] `frontend/package.json` has `findraco.minSupportedVersion` next to `version`. Raise it in the
+- [ ] `findraco/web/package.json` has `findraco.minSupportedVersion` next to `version`. Raise it in the
   release that must not run on older clients (for example a breaking API change). Apps older than it
   show a blocking **Update required** dialog whose only action is **Update**.
 - [ ] Never set it above `version`: the build refuses (it would block the new version itself too). Equal
@@ -138,7 +138,7 @@ self.addEventListener("activate", (event) => {
 
 - [ ] An app installed on iOS has its own cookie storage, separate from Safari: each member signs in
   once more inside the installed app.
-- [ ] nginx headers (`frontend/nginx.conf`): `no-cache` for `index.html` (and the SPA fallback), `sw.js`,
+- [ ] nginx headers (`findraco/web/nginx.conf`): `no-cache` for `index.html` (and the SPA fallback), `sw.js`,
   `version.json` and `manifest.webmanifest`; `public, max-age=31536000, immutable` for `/assets/`.
   `/api/` is never cached by the worker.
 
@@ -155,35 +155,119 @@ self.addEventListener("activate", (event) => {
 - [ ] The status bar matches the theme in light and in dark, including after toggling the theme.
 - [ ] iPhone: the top of the navbar is sharp (iOS 26 blurs the top edge when the status bar is `black-translucent`, which is why that meta tag is gone). iOS reads the status-bar style only when the app is added to the home screen: after a change to it, remove the app and add it again.
 
-## Daruma
+## Central account cutover
 
-Daruma is a second product in the same API process: its own host (`daruma.lcsmrt.com`), its own PWA container
-(`daruma-web`, routed by Traefik labels, no published port), its own database role and schema, and its own Claude
-connector. findraco's host and login are unchanged. Do these steps in order, after the VPS migration and its
-backup.
+The `central-account` feature (`.specs/features/central-account/`) splits the system into three apps, each its own
+Portainer stack and database: **account** (`account.lcsmrt.com`, the sign-in for everything and the authorization
+server of the Claude connectors), **findraco** and **Daruma**. It ships expand-then-contract: steps 0-4 below, each
+deployed and checked on its own, each rolled back by redeploying the previous images; nothing is dropped until the
+contract step (Roadmap A2), days later. Run each step only with Lucas's go-ahead, one at a time.
 
-### Before the first deploy that carries Daruma
+Portainer deploys the stacks from `main`, so each step is a merge of the feature branch up to that step's commit:
 
-- [ ] **Database role.** As a superuser on the production Postgres, run
-  `psql -v ON_ERROR_STOP=1 -v daruma_password='<new password>' -v findraco_role='<the findraco API role>' -d <database> -f backend/scripts/daruma-roles.sql`.
-  It creates role `daruma` and schema `daruma`, and keeps the default `PUBLIC` privileges on `public` from
-  letting the Daruma role read findraco's tables. Read the line it prints: if `findraco_role_is_superuser` is
-  `t`, that role can read schema `daruma` (risk R7) and Daruma's isolation is only as strong as that role.
-- [ ] **Stack variables** in Portainer (the compose file refuses to deploy without them):
-  `DARUMA_ORIGIN=https://daruma.lcsmrt.com` (no path, no trailing slash; the audience of Daruma's tokens),
-  `DARUMA_DATASOURCE_USERNAME=daruma`, `DARUMA_DATASOURCE_PASSWORD=<the password above>`.
-- [ ] **DNS and TLS.** `daruma.lcsmrt.com` must resolve to the VPS (the `*.lcsmrt.com` wildcard does). Traefik
-  issues the certificate on the first request and routes by the `daruma-web` labels; nothing else to configure.
+| Step | Merge up to | What changes on the VPS |
+| ---- | ----------- | ----------------------- |
+| 1-2 | `e0cf2fa1` (ci: one stack and one deploy per app) | apps move to `<app>/api` and `<app>/web`; Daruma becomes its own process and stack, still on findraco's sign-in and schema `daruma` |
+| 3 | `b22bc1ba` (ci(account): container, stack and deploy) | the account is deployed, unused |
+| 4 | the feature's last commit | findraco and Daruma sign in through the account; Daruma on its own database |
 
-### After the deploy
+Throughout: `PG` below means a superuser `psql` on the shared Postgres, e.g. `docker exec -it postgres psql -U postgres`.
 
-- [ ] `curl -s https://daruma.lcsmrt.com/.well-known/oauth-protected-resource` returns JSON that names
-  `https://daruma.lcsmrt.com/mcp` and the issuer.
-- [ ] `https://findraco.lcsmrt.com` still signs in and loads data, and `curl -si https://findraco.lcsmrt.com/api/daruma/character`
-  answers `404` (findraco's nginx never fronts Daruma).
-- [ ] `https://daruma.lcsmrt.com` opens the Daruma sign-in with its own name and icon, and nothing of findraco's.
-- [ ] Claude connector: in claude.ai add a custom connector with the URL `https://daruma.lcsmrt.com/mcp`; the
-  consent page on findraco's issuer lists Daruma's access, not findraco's.
-- [ ] nginx (`daruma-web/nginx.conf`) proxies only `/api/daruma/`, `/api/account/`, `/mcp` and the two
-  protected-resource documents; `/oauth2/`, any other `/api/` path and any other `/.well-known/` path answer
-  `404`. The issuer stays on findraco's host.
+### Step 0 - Backup
+
+- [ ] `docker exec postgres pg_dumpall -U postgres | gzip > ~/backups/pre-account-$(date +%F).sql.gz`, then restore it
+  into a scratch container (`docker run --rm -d --name restore-check postgres:17`, `gunzip -c … | docker exec -i
+  restore-check psql -U postgres`) and count the users and Daruma players in it. Keep the file until A2 has shipped.
+- Rollback: nothing to undo.
+
+### Step 1-2 - Layout and Daruma's own process
+
+Before the merge:
+
+- [ ] **findraco stack** (id 1): in Portainer, change its compose path from `docker-compose.yml` to
+  `deploy/findraco/compose.yml`. Its variables stay as they are.
+- [ ] **daruma stack** (new): Portainer → Stacks → Add stack → Repository, this repository, reference
+  `refs/heads/main`, compose path `deploy/daruma/compose.yml`. Variables (the same values findraco's stack holds
+  today): `SPRING_DATASOURCE_URL` (findraco's database), `DARUMA_DATASOURCE_USERNAME=daruma`,
+  `DARUMA_DATASOURCE_PASSWORD`, `OAUTH_ISSUER=https://findraco.lcsmrt.com`, `DARUMA_ORIGIN=https://daruma.lcsmrt.com`.
+  Copy its id from the stack's URL into `stack-id` of `deploy-daruma` in `.github/workflows/ci.yml` (a commit on the
+  branch before the merge).
+- [ ] **Old daruma-web container**: it belonged to findraco's stack, and the daruma stack creates one with the same
+  name. Right after the findraco stack redeploys on the new path, `docker rm -f daruma-web` if it is still there, then
+  deploy the daruma stack.
+
+After: findraco and Daruma sign in as before; `docker stop daruma-api` leaves findraco working.
+
+- Rollback: point the findraco stack back to `docker-compose.yml`, revert the merge on `main` and redeploy it; remove
+  the daruma stack (its old daruma-web comes back with findraco's stack).
+
+### Step 3 - The account, unused
+
+Before the merge:
+
+- [ ] **Database and role**: `PG -v ON_ERROR_STOP=1 -v account_password='<new password>' -d postgres -f
+  account/api/scripts/account-role.sql` (from a checkout on the VPS, or paste the file).
+- [ ] **Signing key** of the account (it signs every token; a new key signs everyone out): on the VPS,
+  `openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:2048 -out ~/secrets/account-signing-key.pem`,
+  `chmod 600` it. Never the findraco connector's key.
+- [ ] **Client secrets**: `openssl rand -base64 48` twice, one for findraco and one for Daruma. Each goes in the
+  account's stack and in its app's stack.
+- [ ] **account stack** (new): Add stack → Repository, compose path `deploy/account/compose.yml`. Variables:
+  `SPRING_DATASOURCE_URL=jdbc:postgresql://postgres:5432/account`, `SPRING_DATASOURCE_USERNAME=account`,
+  `SPRING_DATASOURCE_PASSWORD`, `ACCOUNT_URL=https://account.lcsmrt.com` (no trailing slash: the issuer),
+  `OAUTH_SIGNING_KEY=/run/secrets/account-signing-key.pem`, `OAUTH_SIGNING_KEY_FILE=<path of the key on the VPS>`,
+  `FINDRACO_ORIGIN=https://findraco.lcsmrt.com`, `DARUMA_ORIGIN=https://daruma.lcsmrt.com`,
+  `FINDRACO_CLIENT_SECRET`, `DARUMA_CLIENT_SECRET`, and the reset mail's `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`,
+  `SMTP_PASS`, `SMTP_FROM` (the values findraco's stack has). Copy its id into `stack-id` of `deploy-account` in
+  `ci.yml`.
+
+After: `curl -s https://account.lcsmrt.com/.well-known/openid-configuration` names the issuer
+`https://account.lcsmrt.com`; the account page opens. Nobody signs in there yet.
+
+- Rollback: remove the account stack (its database can stay; nothing reads it).
+
+### Step 4 - Switch
+
+Rehearse first: run `deploy/cutover/cutover.sh` against a database restored from step 0's dump on a scratch
+container (`PSQL`/`PG_DUMP` pointing at it), with `DOCKER=true` so the stopped-app check passes there.
+
+- [ ] **Daruma's database**: `PG -v ON_ERROR_STOP=1 -v daruma_password='<the daruma role password>' -d postgres -f
+  daruma/api/scripts/daruma-database.sql` (role `daruma` exists and keeps its password; the script creates the
+  database).
+- [ ] **Stack variables, before the merge** (Portainer keeps them across the redeploy):
+  - findraco: add `ACCOUNT_URL=https://account.lcsmrt.com`, `FINDRACO_ORIGIN=https://findraco.lcsmrt.com`,
+    `FINDRACO_CLIENT_SECRET` (the account's), keep `MCP_RESOURCE=https://findraco.lcsmrt.com/mcp`. Leave
+    `JWT_SECRET_KEY`, `OAUTH_ISSUER`, `OAUTH_SIGNING_KEY`, `OAUTH_SIGNING_KEY_FILE` and `DARUMA_ORIGIN` in place
+    until the step is checked: the step-3 images need them for a rollback.
+  - daruma: add `DARUMA_DATASOURCE_URL=jdbc:postgresql://postgres:5432/daruma`, `ACCOUNT_URL=https://account.lcsmrt.com`,
+    `DARUMA_CLIENT_SECRET` (the account's); keep `DARUMA_DATASOURCE_USERNAME`, `DARUMA_DATASOURCE_PASSWORD`,
+    `DARUMA_ORIGIN`. Leave `SPRING_DATASOURCE_URL` and `OAUTH_ISSUER` for the rollback.
+- [ ] **Freeze**: `docker stop findraco-api daruma-api`.
+- [ ] **Cutover script**, from a checkout on the VPS:
+  `FINDRACO_DB=<findraco's database> ACCOUNT_ISSUER=https://account.lcsmrt.com ./deploy/cutover/cutover.sh`.
+  It refuses while either API runs, copies the users (one transaction with the digest check and the id sequence),
+  restores schema `daruma` into the `daruma` database (row counts per table printed and compared) and rewrites
+  `players.issuer`. It deletes nothing of findraco's. A failed check leaves nothing behind: a user mismatch rolls the
+  copy back and lists the rows that differ; a Daruma count mismatch drops the restored schema from the new
+  database and empties the account's users, and says so. Fix the cause and simply run the step again. Any
+  `cutover:` error stops here: start the two APIs again (`docker start findraco-api daruma-api`) and the system is as
+  before. After a successful run a second one is refused.
+- [ ] **Merge** the rest of the feature; CI deploys findraco, Daruma and the account (the e2e job gates them).
+- [ ] **Check**: sign in at `https://findraco.lcsmrt.com` with the old password (it goes through the account and
+  comes back), the plans are there; open `https://daruma.lcsmrt.com` - it opens signed in with no form, with the
+  same character and week; `docker stop findraco-api` and Daruma still answers, then `docker start findraco-api`.
+  On the iPhone, open the installed Daruma PWA and sign in once.
+- [ ] **Reconnect the connectors** (every pre-cutover grant ended): in claude.ai, Settings → Connectors, remove and
+  add again `https://findraco.lcsmrt.com/mcp` and `https://daruma.lcsmrt.com/mcp`; the consent page is now on
+  `account.lcsmrt.com`. Run `ver_semana` and `get_month_summary` once.
+- [ ] **Clean the variables** once the step is checked: findraco's `JWT_SECRET_KEY`, `OAUTH_ISSUER`,
+  `OAUTH_SIGNING_KEY`, `OAUTH_SIGNING_KEY_FILE`, `DARUMA_ORIGIN`; Daruma's `SPRING_DATASOURCE_URL`, `OAUTH_ISSUER`,
+  `OAUTH_JWKS_URI`.
+- Rollback: revert the merge on `main` and redeploy the findraco and daruma stacks (the step-3 images): findraco's
+  users, sessions and OAuth tables and the `daruma` schema in its database were never touched, so both apps work as
+  before with the variables left in place. Users signed in through the account sign in again.
+
+### Step 5 - Contract (Roadmap A2, days later)
+
+Not part of this feature: migrations drop findraco's `users.password`, `user_sessions` and OAuth tables, and schema
+`daruma` from findraco's database. Rollback is step 0's dump.

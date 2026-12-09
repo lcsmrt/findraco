@@ -100,8 +100,8 @@ public static class LastOwnerException extends DomainException {
 1. Add the constant to `ProblemType` (`MY_RULE("my-rule")`), grouped with its feature's slugs.
 2. Add the exception to the feature's `XxxExceptions`, with the status from section 3.
 3. Throw it in the entity or service.
-4. Add the slug to the `ProblemType` union in `frontend/src/api/dtos/problem.ts` and its copy to
-   `PROBLEM_COPY` in `frontend/src/api/utils/problems.ts`. The record is `Record<ProblemType, string>`, so a
+4. Add the slug to the `ProblemType` union in `findraco/web/src/api/dtos/problem.ts` and its copy to
+   `PROBLEM_COPY` in `findraco/web/src/api/utils/problems.ts`. The record is `Record<ProblemType, string>`, so a
    slug without copy fails `pnpm build`. The union is hand-written until the types are generated, so a slug
    missing from the union is caught by review. [build: tsc; review]
 5. Regenerate the snapshot: `./mvnw verify -Dit.test=OpenApiSnapshotIT -Dopenapi.update=true`. [test:

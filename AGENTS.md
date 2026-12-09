@@ -1,6 +1,6 @@
 # findraco
 
-Personal-finance app: Spring Boot API (`backend`) + React/TS SPA (`frontend`).
+Personal-finance app: Spring Boot API (`findraco/api`) + React/TS SPA (`findraco/web`); Daruma is `daruma/api` + `daruma/web`.
 
 > Prescriptive write-time standards. Detailed procedures live in the skills under `.claude/skills/`
 > (or `.agents/skills/` if you rename the folder); descriptive maps in `.specs/codebase/`.
@@ -20,7 +20,7 @@ Personal-finance app: Spring Boot API (`backend`) + React/TS SPA (`frontend`).
 
 ---
 
-## Backend (`backend`)
+## Backend (`findraco/api`)
 
 Spring Boot 4 / Java 25. Essentials only: each skill holds the full rules, their reasons and what checks
 each one (ArchUnit rule, test, build tool, or review). Read the matching skill before writing backend code.
@@ -48,7 +48,7 @@ each one (ArchUnit rule, test, build tool, or review). Read the matching skill b
   unreadable, 422 invalid, 409 clashes with state, 404 scope). A new slug needs its frontend copy in
   `problems.ts`. → `/backend-exceptions`
 - Routes live in the feature's `controller/XxxRoutes` (`ApiRoutes` holds `BASE` and `PLAN`); a public route
-  is a `PublicEndpoints` bean of its feature. The API contract is the committed `backend/openapi.json`:
+  is a `PublicEndpoints` bean of its feature. The API contract is the committed `findraco/api/openapi.json`:
   regenerate it in the same commit as any contract change
   (`./mvnw verify -Dit.test=OpenApiSnapshotIT -Dopenapi.update=true`). → `/backend-endpoint`
 - Persistence: migrations in `db/migration` are the only source of the schema (named constraints, indexed
@@ -66,7 +66,7 @@ each one (ArchUnit rule, test, build tool, or review). Read the matching skill b
 
 ---
 
-## Frontend (`frontend`)
+## Frontend (`findraco/web`)
 
 React + TS, feature-oriented. Essentials only: each skill holds the full rules, their reasons and how
 they are enforced. Read the matching skill before writing frontend code.

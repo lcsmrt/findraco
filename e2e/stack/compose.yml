@@ -1,0 +1,153 @@
+# The whole system for the end-to-end suite: Postgres, account, findraco and Daruma (API and web, built from their
+# own Dockerfiles), a TLS edge in front of the three hosts, and the Playwright browser server the tests drive. Only
+# the browser server is published (127.0.0.1:3333); everything else is reached by name on the stack's network.
+# Started and stopped by the suite (global-setup.ts); `pnpm stack:up` / `pnpm stack:down` do it by hand.
+name: e2e
+
+x-api: &api
+  restart: "no"
+  # The APIs reach the account (and the account the apps and the connector's document) through the edge over TLS:
+  # they trust the stack's throwaway CA first (once: a restarted container keeps it).
+  entrypoint:
+    - sh
+    - -c
+    - (keytool -list -cacerts -storepass changeit -alias e2e >/dev/null 2>&1
+      || keytool -importcert -noprompt -cacerts -storepass changeit -alias e2e -file /certs/ca.pem >/dev/null)
+      && exec java -Xmx256m -XX:+UseSerialGC -XX:TieredStopAtLevel=1 -jar app.jar
+  volumes:
+    - ./.generated:/certs:ro
+  healthcheck:
+    test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:3000/v3/api-docs"]
+    interval: 3s
+    timeout: 3s
+    retries: 60
+    start_period: 20s
+
+x-web: &web
+  restart: "no"
+  healthcheck:
+    test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1/"]
+    interval: 2s
+    timeout: 3s
+    retries: 30
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_PASSWORD: postgres
+    volumes:
+      - ./postgres-init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "postgres"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  account-api:
+    <<: *api
+    build: { context: ../.., dockerfile: account/api/Dockerfile }
+    image: e2e-account-api
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/account
+      SPRING_DATASOURCE_USERNAME: account
+      SPRING_DATASOURCE_PASSWORD: account
+      SERVER_ADDRESS: 0.0.0.0
+      ACCOUNT_URL: https://account.apps.test
+      OAUTH_SIGNING_KEY: /certs/signing-key.pem
+      FINDRACO_ORIGIN: https://findraco.apps.test
+      DARUMA_ORIGIN: https://daruma.apps.test
+      FINDRACO_CLIENT_SECRET: findraco-e2e-client-secret-0123456789abcdef
+      DARUMA_CLIENT_SECRET: daruma-e2e-client-secret-0123456789abcdef
+      # The stand-in connector's document instead of claude.ai's.
+      APP_OAUTH_CIMD_ALLOWEDCLIENTS: https://claude.test/client.json
+      # Every request reaches the account from the edge's address: the per-IP limits would end the suite early.
+      APP_RATELIMIT_LOGINIP_CAPACITY: "100000"
+      APP_RATELIMIT_LOGINEMAIL_CAPACITY: "100000"
+      APP_RATELIMIT_REGISTERIP_CAPACITY: "100000"
+    depends_on:
+      postgres: { condition: service_healthy }
+
+  account-web:
+    <<: *web
+    build: { context: ../.., dockerfile: account/web/Dockerfile }
+    image: e2e-account-web
+    depends_on:
+      account-api: { condition: service_healthy }
+
+  findraco-api:
+    <<: *api
+    build: { context: ../.., dockerfile: findraco/api/Dockerfile }
+    image: e2e-findraco-api
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/findraco
+      SPRING_DATASOURCE_USERNAME: findraco
+      SPRING_DATASOURCE_PASSWORD: findraco
+      SERVER_ADDRESS: 0.0.0.0
+      ALLOWED_ORIGINS: https://findraco.apps.test
+      APP_URL: https://findraco.apps.test
+      ACCOUNT_URL: https://account.apps.test
+      FINDRACO_ORIGIN: https://findraco.apps.test
+      FINDRACO_CLIENT_SECRET: findraco-e2e-client-secret-0123456789abcdef
+      MCP_RESOURCE: https://findraco.apps.test/mcp
+    depends_on:
+      postgres: { condition: service_healthy }
+
+  findraco-web:
+    <<: *web
+    build: { context: ../.., dockerfile: findraco/web/Dockerfile }
+    image: e2e-findraco-web
+    depends_on:
+      findraco-api: { condition: service_healthy }
+
+  daruma-api:
+    <<: *api
+    build: { context: ../.., dockerfile: daruma/api/Dockerfile }
+    image: e2e-daruma-api
+    environment:
+      DARUMA_DATASOURCE_URL: jdbc:postgresql://postgres:5432/daruma
+      DARUMA_DATASOURCE_USERNAME: daruma
+      DARUMA_DATASOURCE_PASSWORD: daruma
+      SERVER_ADDRESS: 0.0.0.0
+      ACCOUNT_URL: https://account.apps.test
+      DARUMA_ORIGIN: https://daruma.apps.test
+      DARUMA_CLIENT_SECRET: daruma-e2e-client-secret-0123456789abcdef
+    depends_on:
+      postgres: { condition: service_healthy }
+
+  daruma-web:
+    <<: *web
+    build: { context: ../.., dockerfile: daruma/web/Dockerfile }
+    image: e2e-daruma-web
+    depends_on:
+      daruma-api: { condition: service_healthy }
+
+  edge:
+    image: nginx:1.27-alpine
+    volumes:
+      - ./edge.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./.generated:/certs:ro
+      - ./claude:/claude:ro
+    networks:
+      default:
+        aliases: [account.apps.test, findraco.apps.test, daruma.apps.test, claude.test]
+    depends_on:
+      account-web: { condition: service_healthy }
+      findraco-web: { condition: service_healthy }
+      daruma-web: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "nginx", "-t"]
+      interval: 2s
+      retries: 10
+
+  # The browsers (Chromium and WebKit with every system library they need) run here, on the stack's network; the
+  # suite on the host connects to them (playwright.config.ts). Its version is the suite's @playwright/test version.
+  playwright:
+    image: mcr.microsoft.com/playwright:v1.65.1-noble
+    init: true
+    ipc: host
+    user: pwuser
+    working_dir: /home/pwuser
+    command: ["npx", "-y", "playwright@1.65.1", "run-server", "--port", "3333", "--host", "0.0.0.0"]
+    ports:
+      - "127.0.0.1:3333:3333"

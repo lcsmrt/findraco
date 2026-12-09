@@ -1,7 +1,7 @@
 # Frontend Quality Audit
 
 **Date**: 2026-10-16
-**Scope**: `frontend/src` (15.7k lines; 8.9k in `features/`). Backend not covered.
+**Scope**: `findraco/web/src` (15.7k lines; 8.9k in `features/`). Backend not covered.
 **Lens**: hygiene, structure, reuse, separation of concerns, test and story coverage. The 2026-07-12 `reinvention-audit.md` covered "libraries vs hand-rolled code" and found the architecture sound; that verdict still holds and is not repeated here.
 **Purpose**: input for the frontend standards. Each finding is reviewed with the user and becomes a rule, a refactor slice, or is dropped.
 

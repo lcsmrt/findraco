@@ -72,7 +72,7 @@
 - **Trade-off**: A session table and a renewal flow in the SPA; revocation reaches already-issued access tokens only after their 15 minutes.
 - **Scope**: Authentication (backend `security/`, `SessionService`, frontend `findracoApi`, `AuthProvider`, `PrivateRoute`).
 - **Date**: 2026-10-16
-- **Status**: active
+- **Status**: superseded by AD-036
 
 ### AD-010
 - **Decision**: Frontend standards live in the frontend skills, the `CLAUDE.md` Frontend section and `.specs/codebase/`, and every checkable one is enforced mechanically (lint, gate scripts, CI). Lint is green on every `main` commit with no inline bypass: `noInlineConfig`, `ban-ts-comment`. A wrong rule changes for the whole codebase, never per file.
@@ -248,7 +248,7 @@
 - **Trade-off**: shared fate on deploy (a Daruma startup failure stops findraco); the split trigger is in design D1.
 - **Scope**: `backend` (`com.lcs.daruma`, `db/daruma`, `ArchitectureTest`), `docker-compose.yml`, ops script `backend/scripts/daruma-roles.sql`.
 - **Date**: 2026-12-03
-- **Status**: active
+- **Status**: superseded by AD-038
 
 ### AD-032
 - **Decision**: The authorization server issues per-resource access tokens: a resource registry (`app.oauth.resources`, default `findraco`), the audience taken from the grant's stored `OAuth2AuthorizationRequest` (so refresh keeps it), `invalid_target` for an unknown or mismatched resource and `invalid_scope` for scopes outside the resource's set. First-party sessions carry an audience (`user_sessions.audience`: `findraco` or `daruma`) and a refresh never crosses audiences.
@@ -256,7 +256,7 @@
 - **Trade-off**: findraco's connector sees no change (default resource), but `auth` now knows a second resource.
 - **Scope**: `auth` (`AuthorizationServerConfig`, `CimdRegisteredClientRepository`, `SessionService`, `AccountSessionController`), `V36` migration.
 - **Date**: 2026-12-03
-- **Status**: active
+- **Status**: superseded by AD-036 and AD-037
 
 ### AD-033
 - **Decision**: Daruma's front has a design system: semantic colour tokens (one meaning each, distinct values, WCAG-checked by a test reading `daruma-web/src/index.css`), a type scale whose role decides the font (Pixelify Sans only for display, headline, title and stat at 24 px or more, weight 400, no ligatures, no synthetic bold; Nunito with tabular digits everywhere else), a 4-px spacing scale enforced by lint, a `--px: 2px` pixel unit, pixel icons, and documented components in `daruma-web/src/components/` with a README. Its living reference is Storybook 9 with the vitest addon and a11y in error mode, the same setup as `frontend`; every component under `src/components/` has a story.
@@ -280,6 +280,30 @@
 - **Trade-off**: an unrecorded night now has a cost tied to the player's own history; Fadiga's unrecorded factor and every other neutral rule stay.
 - **Scope**: `character.model.StatusEngine`, `Rules`, the golden test, the Energia reason.
 - **Date**: 2026-12-07
+- **Status**: active
+
+### AD-036
+- **Decision**: findraco and Daruma are full BFFs of the central `account` (OpenID Provider): each API is a confidential OIDC client, holds the `account` tokens server-side and gives the browser only an HttpOnly, SameSite=Lax session cookie of its own app (Spring Session JDBC, 30-day sliding) plus a CSRF token. `/api` takes no bearer token; `/mcp` stays a stateless resource server for `account`-issued JWTs of its own audience. Signing out of an app signs out of that browser's account session and every app session from it, like Google (RP-initiated logout + OIDC back-channel logout). First-party refresh tokens are reused and refreshed single-flight per session; `invalid_grant` ends the session, a network failure keeps it.
+- **Reason**: one sign-in across apps (central-account) and the user's choice of no tokens in the browser (2026-12-08), over a token-mediating backend and a public SPA client.
+- **Trade-off**: both SPAs' API clients, CSRF handling, every bearer-based IT helper and both OpenAPI contracts change.
+- **Scope**: findraco and Daruma APIs and webs, `libs/bff-session`. Supersedes AD-009 and the first-party session half of AD-032.
+- **Date**: 2026-12-08
+- **Status**: active
+
+### AD-037
+- **Decision**: `account` owns credentials and the canonical identity (`id`, `email`, `name`); each app keeps a local profile row keyed by the account's `sub`, upserted at every sign-in. Ids are preserved from findraco's `users`. The authorization server, CIMD client registration and per-resource audiences (AD-032's resource half) move to `account` unchanged.
+- **Reason**: findraco reads names and e-mails in about 40 classes and its FKs point at `users`; a local row keeps them.
+- **Trade-off**: a name or e-mail change at `account` reaches an app at the next sign-in.
+- **Scope**: `account/api`, findraco `user`, Daruma `players`.
+- **Date**: 2026-12-08
+- **Status**: active
+
+### AD-038
+- **Decision**: the monorepo holds three apps, each `<app>/api` and `<app>/web` (`account`, `findraco`, `daruma`), plus `libs/` and a parent `pom.xml` with the shared build standard; each app has its own process, container, Flyway history, OpenAPI contract, ArchUnit test and CI job, and imports nothing from another app.
+- **Reason**: Roadmap A1 (2026-12-08): a findraco deploy or failure must not stop Daruma or sign-in; one repo kept by the user's choice.
+- **Trade-off**: paths move repo-wide (CI, Docker, docs, skills).
+- **Scope**: repository layout, `.github/workflows/ci.yml`, one Portainer stack per app. Daruma moves to its own database and role (user, 2026-12-08). Supersedes AD-031.
+- **Date**: 2026-12-08
 - **Status**: active
 
 ## Handoff

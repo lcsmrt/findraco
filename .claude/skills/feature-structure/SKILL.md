@@ -18,7 +18,7 @@ handlers in `api-integration`; test infrastructure in `frontend-testing`.
 ## Folder map
 
 ```
-frontend/
+findraco/web/
   eslint.config.js          layered import/syntax restrictions (see Layers)
   eslint/rules/             local lint rules (local/component-logic-cap, local/no-jsx-iife) + tests
   scripts/check-siblings.ts sibling test/story gate

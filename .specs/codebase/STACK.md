@@ -27,14 +27,14 @@ Monorepo at `/home/lcs/dev/finsight` with two independent apps: `backend` (Sprin
 
 ## Backend
 
-- API style: REST via Spring Web (`@RestController`); base path `/api/findraco`; the contract is the committed `backend/openapi.json`
+- API style: REST via Spring Web (`@RestController`); base path `/api/findraco`; the contract is the committed `findraco/api/openapi.json`
 - Database: PostgreSQL 16 via Spring Data JPA / Hibernate 7, `ddl-auto=validate`; schema owned by Flyway migrations (`src/main/resources/db/migration`); `globally_quoted_identifiers=true`, snake_case naming
 - Authentication: Spring Security 7 + JWT bearer tokens (jjwt, one version property) + an opaque cookie session; Argon2id passwords (BouncyCastle) with BCrypt verified for old hashes
 - Validation: Spring Validation (`spring-boot-starter-validation`); errors as RFC 9457 problem+json
 - Rate limiting: Bucket4j in memory
 - CSV: Apache Commons CSV
 - API docs: springdoc-openapi (Swagger UI at `/swagger-ui.html`)
-- Configuration: `app.*` `@ConfigurationProperties` records; `spring.config.import=optional:file:.env[.properties]` (reads `backend/.env` locally; production uses real environment variables)
+- Configuration: `app.*` `@ConfigurationProperties` records; `spring.config.import=optional:file:.env[.properties]` (reads `findraco/api/.env` locally; production uses real environment variables)
 - Server port: 3000 (not the Spring default 8080)
 - Build checks (run by `./mvnw verify`): Spotless (palantir-java-format), `-Xlint:all` with `failOnWarning`, Error Prone, maven-enforcer (Java 25, no Lombok or MapStruct), ArchUnit (`ArchitectureTest`), JaCoCo branch gate on the invariant classes
 
@@ -51,10 +51,10 @@ Monorepo at `/home/lcs/dev/finsight` with two independent apps: `backend` (Sprin
 
 ## Development Tools
 
-- Backend: `spring-boot-devtools`, Maven wrapper (`mvnw`), Dockerfile; the root `docker-compose.yml`
+- Backend: `spring-boot-devtools`, Maven wrapper (`mvnw`), Dockerfile; `deploy/findraco/compose.yml`
 - Frontend: ESLint 9 (`typescript-eslint`, `eslint-plugin-check-file`, `eslint-plugin-import`, react-hooks/react-refresh/storybook plugins), Prettier 3 (+ `prettier-plugin-tailwindcss`), Husky 9 git hooks
 - No Lombok, no MapStruct on the backend (DTOs are records mapped by `from(entity)`)
 
 ## Backend Configuration (`.env`)
 
-`SPRING_DATASOURCE_URL`, `SPRING_DATASOURCE_USERNAME`, `SPRING_DATASOURCE_PASSWORD`, `JWT_SECRET_KEY`, `ALLOWED_ORIGINS`, `APP_URL`, `SERVER_ADDRESS` and the optional `SMTP_*`; the full list with defaults is `backend/.env.example` and `application.properties`. Frontend needs no variables in production (the axios base URL defaults to the same-origin `/api/findraco`); `VITE_FINDRACO_API_URL` overrides it for the dev server.
+`SPRING_DATASOURCE_URL`, `SPRING_DATASOURCE_USERNAME`, `SPRING_DATASOURCE_PASSWORD`, `JWT_SECRET_KEY`, `ALLOWED_ORIGINS`, `APP_URL`, `SERVER_ADDRESS` and the optional `SMTP_*`; the full list with defaults is `findraco/api/.env.example` and `application.properties`. Frontend needs no variables in production (the axios base URL defaults to the same-origin `/api/findraco`); `VITE_FINDRACO_API_URL` overrides it for the dev server.

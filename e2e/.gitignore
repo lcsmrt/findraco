@@ -1,0 +1,3 @@
+stack/.generated/
+test-results/
+playwright-report/

@@ -1,6 +1,6 @@
 # Architecture
 
-**Pattern:** Two-app monorepo — a Spring Boot modular monolith (`backend`, packaged by feature) serving a REST API consumed by a feature-oriented React SPA (`frontend`). The apps are decoupled and communicate only over HTTP/JSON, and the committed `backend/openapi.json` is the contract between them.
+**Pattern:** Two-app monorepo — a Spring Boot modular monolith (`backend`, packaged by feature) serving a REST API consumed by a feature-oriented React SPA (`frontend`). The apps are decoupled and communicate only over HTTP/JSON, and the committed `findraco/api/openapi.json` is the contract between them.
 
 ## High-Level Structure
 
@@ -23,7 +23,7 @@ Plan-scoped requests carry the plan in the path (`/plan/{planId}/...`); the call
 
 ### Package by feature
 
-**Location:** `backend/src/main/java/com/lcs/findraco/`
+**Location:** `findraco/api/src/main/java/com/lcs/findraco/`
 **Purpose:** One package per domain, so a rule has one home and the boundary between domains is checked.
 **Implementation:** `auth`, `user`, `plan`, `category`, `transaction`, `dashboard` plus `shared`; inside a feature the layer sub-packages `controller`, `service`, `repository`, `model`, `request`, `response`, `exception`, `config`. A feature uses another only through its `service` and `model`; `ArchitectureTest` holds that and the other structural rules. The rules and their checks are in the `backend-structure` skill; the endpoint anatomy in `backend-endpoint`.
 
@@ -61,13 +61,13 @@ Plan-scoped requests carry the plan in the path (`/plan/{planId}/...`); the call
 
 ### Domain model
 
-**Location:** each feature's `model/` (entities, enums, value types). Main entities: `User`, `Plan` / `PlanMembership` / `PlanInvitation`, `Category` / `CategoryMemberLimit`, `Transaction` / `TransactionParticipant` / `TransactionItem`, `RecurrenceDefinition` (+ exceptions), `UserSession`, `PasswordResetToken`. The schema is the Flyway migrations in `backend/src/main/resources/db/migration` (read them for columns, constraints and indexes).
+**Location:** each feature's `model/` (entities, enums, value types). Main entities: `User`, `Plan` / `PlanMembership` / `PlanInvitation`, `Category` / `CategoryMemberLimit`, `Transaction` / `TransactionParticipant` / `TransactionItem`, `RecurrenceDefinition` (+ exceptions), `UserSession`, `PasswordResetToken`. The schema is the Flyway migrations in `findraco/api/src/main/resources/db/migration` (read them for columns, constraints and indexes).
 
 ## Frontend Patterns
 
 ### Feature-Oriented SPA
 
-**Location:** `frontend/src/`
+**Location:** `findraco/web/src/`
 **Purpose:** Group code by feature rather than technical type.
 **Implementation:**
 
@@ -130,4 +130,4 @@ Plan-scoped requests carry the plan in the path (`/plan/{planId}/...`); the call
 
 **Frontend module boundaries:** `@/` path alias for cross-folder imports; relative imports within a feature. Shared primitives in `components/` are purely presentational, while feature components under `features/<name>/components/` may call data hooks directly.
 
-**Integration boundary:** The only coupling between apps is the REST contract under `/api/findraco`, described by `backend/openapi.json`, with the axios service hooks and types (`src/api/`) on the other side.
+**Integration boundary:** The only coupling between apps is the REST contract under `/api/findraco`, described by `findraco/api/openapi.json`, with the axios service hooks and types (`src/api/`) on the other side.

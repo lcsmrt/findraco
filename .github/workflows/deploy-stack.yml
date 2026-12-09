@@ -1,0 +1,94 @@
+name: Deploy stack
+
+# Redeploys one Portainer stack from main. Called once per app by ci.yml, after that app's jobs passed.
+on:
+  workflow_call:
+    inputs:
+      stack-name:
+        description: The stack's name in Portainer, for the error message
+        required: true
+        type: string
+      stack-id:
+        description: The stack's numeric id in Portainer
+        required: true
+        type: string
+    secrets:
+      PORTAINER_API_KEY:
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    concurrency:
+      group: deploy-production
+      cancel-in-progress: false
+    # Portainer instance IDs/URL — not sensitive. Only the API token is a secret.
+    env:
+      PORTAINER_URL: https://portainer.lcsmrt.com
+      STACK_NAME: ${{ inputs.stack-name }}
+      STACK_ID: ${{ inputs.stack-id }}
+      ENDPOINT_ID: "1"
+    steps:
+      - uses: actions/checkout@v7
+
+      # Portainer builds whatever main is when called, not this commit. If main
+      # moved on, the newer commit's pipeline tests and deploys it instead.
+      - name: Check that this commit is still the tip of main
+        id: head
+        run: |
+          set -euo pipefail
+          tip=$(git ls-remote origin refs/heads/main | cut -f1)
+          if [[ "$tip" == "$GITHUB_SHA" ]]; then
+            echo "current=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::Skipping deploy: $GITHUB_SHA is no longer the tip of main ($tip)."
+            echo "current=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Pull and redeploy the stack
+        if: steps.head.outputs.current == 'true'
+        env:
+          API_KEY: ${{ secrets.PORTAINER_API_KEY }}
+        run: |
+          set -euo pipefail
+
+          [[ "$STACK_ID" =~ ^[0-9]+$ ]] || {
+            echo "The id of the $STACK_NAME stack is still a placeholder ($STACK_ID). Open the stack in Portainer and"
+            echo "copy the id from the URL (…/docker/stacks/$STACK_NAME?id=<id>…) into the stack-id of its deploy job in ci.yml."
+            exit 1
+          }
+
+          # A plain stack webhook only recreates the containers from the image that
+          # was already built, so the new code never ships. git/redeploy is what the
+          # "Pull and redeploy" button calls: it re-pulls the repo and rebuilds.
+          #
+          # The stack's current Env is read back and sent unchanged, so the database
+          # password and JWT secret stay in Portainer and are never copied into
+          # GitHub — and the PUT does not wipe them.
+          #
+          # Retries: the VPS may be busy with a build and not answer right away.
+          env_json=$(curl -fsS \
+            --connect-timeout 20 --max-time 60 --retry 4 --retry-delay 10 --retry-all-errors \
+            -H "X-API-Key: $API_KEY" \
+            "$PORTAINER_URL/api/stacks/$STACK_ID" | jq '.Env // []')
+
+          body=$(jq -cn --argjson env "$env_json" '{
+            env: $env,
+            prune: false,
+            PullImage: false,
+            RepositoryReferenceName: "refs/heads/main",
+            RepositoryAuthentication: false
+          }')
+
+          # Generous timeout: this rebuilds the stack's images (Maven + pnpm) on the VPS.
+          # The response is the full stack, Env included (DB password, JWT secret,
+          # SMTP password) — never let it reach the public job log.
+          curl -fsS -o /dev/null -X PUT \
+            --connect-timeout 20 --max-time 900 --retry 4 --retry-delay 15 --retry-all-errors \
+            -H "X-API-Key: $API_KEY" \
+            -H 'Content-Type: application/json' \
+            "$PORTAINER_URL/api/stacks/$STACK_ID/git/redeploy?endpointId=$ENDPOINT_ID" \
+            --data "$body"

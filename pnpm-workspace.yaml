@@ -1,7 +1,9 @@
 packages:
-  - 'frontend'
-  - 'backend'
-  - 'daruma-web'
+  - 'findraco/web'
+  - 'findraco/api'
+  - 'daruma/web'
+  - 'account/web'
+  - 'e2e'
 allowBuilds:
   esbuild: true
   msw: false

@@ -1,0 +1,131 @@
+{
+  "account": {
+    "home": {
+      "changePassword": "Change password",
+      "signOut": "Sign out",
+      "signedInAs": "Signed in as {{email}}",
+      "title": "Your account"
+    }
+  },
+  "auth": {
+    "password": {
+      "characters": "The password cannot contain control or invisible characters.",
+      "length": "The password must have 8 to 128 characters.",
+      "spacesHint": "Your password starts or ends with a space."
+    },
+    "passwordInput": {
+      "hide": "Hide password",
+      "show": "Show password"
+    }
+  },
+  "changePassword": {
+    "cancel": "Go back",
+    "confirm": "Change password and disconnect",
+    "confirmPassword": "Confirm the new password",
+    "currentPassword": "Current password",
+    "doneDescription": "Your other devices, your apps there and Claude's connectors were signed out.",
+    "doneTitle": "Password changed",
+    "newPassword": "New password",
+    "submit": "Change password",
+    "title": "Change your password",
+    "warning": "Changing your password signs you out of every other device and app, and disconnects Claude's connectors. You will need to reconnect them in Claude.",
+    "warningTitle": "This disconnects Claude"
+  },
+  "client": {
+    "continueTo": "to continue to {{app}}",
+    "goToAccount": "Go to your account",
+    "returnTo": "Return to {{app}}"
+  },
+  "common": {
+    "email": "E-mail",
+    "name": "Name",
+    "password": "Password",
+    "youExampleCom": "you@example.com"
+  },
+  "components": {
+    "spinner": {
+      "loading": "Loading"
+    }
+  },
+  "consent": {
+    "allow": "Allow",
+    "canDo": "It will be able to:",
+    "deny": "Deny",
+    "description": "{{name}} is asking for access to your account.",
+    "loading": "Checking the app…",
+    "readCharacter": "Read your Daruma character and your week",
+    "readPlans": "Read your findraco plans, categories and transactions",
+    "recordNights": "Record nights and mark folgas in Daruma",
+    "redirectsTo": "After you choose, you return to {{host}}.",
+    "title": "Connect {{name}}",
+    "unknownDescription": "We could not find the app asking for access. Go back to it and start the connection again.",
+    "unknownTitle": "App not recognized",
+    "writeTransactions": "Create, confirm and edit findraco transactions"
+  },
+  "forgotPassword": {
+    "backToSignIn": "Back to sign in",
+    "description": "We will e-mail you a link to choose a new password.",
+    "sentDescription": "If an account uses {{email}}, a link to reset its password is on its way.",
+    "sentTitle": "Check your e-mail",
+    "submit": "Send link",
+    "title": "Forgot your password?"
+  },
+  "forms": {
+    "invalidEmail": "Enter a valid e-mail.",
+    "passwordsDoNotMatch": "The passwords do not match.",
+    "pleaseConfirmTheNewPassword": "Confirm the new password.",
+    "pleaseEnterANewPassword": "Enter a new password.",
+    "pleaseEnterYourCurrentPassword": "Enter your current password.",
+    "pleaseEnterYourEmail": "Enter your e-mail.",
+    "pleaseEnterYourName": "Enter your name.",
+    "pleaseEnterYourPassword": "Enter your password."
+  },
+  "problems": {
+    "current-password-wrong": "The current password is not right.",
+    "email-taken": "An account with this e-mail already exists.",
+    "forbidden": "This action is not allowed.",
+    "internal": "Something went wrong on our side. Try again in a moment.",
+    "invalid-credentials": "Wrong e-mail or password.",
+    "malformed-request": "The request could not be read.",
+    "network": "Could not reach the account. Check your connection and try again.",
+    "not-found": "Not found.",
+    "rate-limited": "Too many attempts. Wait a moment and try again.",
+    "reset-token-invalid": "This link is invalid or has expired. Ask for a new one.",
+    "unauthenticated": "Sign in to continue.",
+    "unsupported-request": "The request is not supported.",
+    "validation-failed": "Some fields are not valid."
+  },
+  "resetPassword": {
+    "checking": "Checking the link…",
+    "confirmPassword": "Confirm the new password",
+    "doneDescription": "Your password was changed and you are signed in to your account. Everywhere else was signed out.",
+    "doneTitle": "Password changed",
+    "invalidDescription": "This link is invalid or has expired.",
+    "invalidTitle": "Link expired",
+    "newPassword": "New password",
+    "requestNew": "Ask for a new link",
+    "submit": "Change password",
+    "title": "Choose a new password"
+  },
+  "signIn": {
+    "continuing": "Signed in. Taking you to {{app}}…",
+    "continuingAnywhere": "Signed in. Continuing…",
+    "continuingTitle": "Signed in",
+    "createAccount": "Create an account",
+    "forgotPassword": "Forgot your password?",
+    "noAccount": "No account yet?",
+    "submit": "Sign in",
+    "title": "Sign in"
+  },
+  "signUp": {
+    "haveAccount": "Already have an account?",
+    "signIn": "Sign in",
+    "submit": "Create account",
+    "title": "Create your account"
+  },
+  "signedOut": {
+    "description": "You signed out of your account and of every app on this device.",
+    "signInAgain": "Sign in again",
+    "title": "You are signed out"
+  }
+}

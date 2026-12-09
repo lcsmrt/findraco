@@ -6,8 +6,8 @@ Monorepo with two apps:
 
 | App | Stack | Path |
 | --- | ----- | ---- |
-| **Backend** | Java 25 · Spring Boot 4.1 · PostgreSQL · JWT | [`backend/`](./backend) |
-| **Frontend** | React 19 · Vite 6 · TanStack Query · Tailwind v4 | [`frontend/`](./frontend) |
+| **Backend** | Java 25 · Spring Boot 4.1 · PostgreSQL · JWT | [`findraco/api/`](./backend) |
+| **Frontend** | React 19 · Vite 6 · TanStack Query · Tailwind v4 | [`findraco/web/`](./frontend) |
 
 ## Run it locally
 
@@ -20,7 +20,7 @@ The app needs a reachable **PostgreSQL** — it is not bundled here. Connect to 
 pnpm install
 
 # 3. Backend — configure env once (Flyway applies the schema on boot)
-cd backend
+cd findraco/api
 cp .env.example .env        # fill SPRING_DATASOURCE_* + JWT_SECRET_KEY
 cd ..
 
@@ -29,13 +29,13 @@ pnpm dev
 ```
 
 `pnpm dev` runs every workspace package's `dev` script in parallel: `./mvnw
-spring-boot:run` in `backend/` and `vite` in `frontend/` (reads `.env.development` →
+spring-boot:run` in `findraco/api/` and `vite` in `findraco/web/` (reads `.env.development` →
 talks to localhost:3000). Run them individually with `pnpm --filter findraco-backend dev`
 or `pnpm --filter findraco-frontend dev`.
 
 See each app's README for details:
-- [Backend README](./backend/README.md) — env vars, endpoints, tests
-- [Frontend README](./frontend/README.md) — commands, trying the recurring feature
+- [Backend README](./findraco/api/README.md) — env vars, endpoints, tests
+- [Frontend README](./findraco/web/README.md) — commands, trying the recurring feature
 
 ## Deploy
 
@@ -44,8 +44,8 @@ One Docker stack for both apps, run on the VPS through Portainer. See
 
 | Service | Image | Networking |
 | ------- | ----- | ---------- |
-| `findraco-api` | [`backend/Dockerfile`](./backend/Dockerfile) — Maven build → JRE | host network, port 3000 (not published) |
-| `findraco-web` | [`frontend/Dockerfile`](./frontend/Dockerfile) — Vite build → nginx | publishes `${WEB_PORT}` → 80 |
+| `findraco-api` | [`findraco/api/Dockerfile`](./findraco/api/Dockerfile) — Maven build → JRE | host network, port 3000 (not published) |
+| `findraco-web` | [`findraco/web/Dockerfile`](./findraco/web/Dockerfile) — Vite build → nginx | publishes `${WEB_PORT}` → 80 |
 
 `findraco-web` is the only public entry point: nginx serves the built SPA and
 proxies `/api/` to the API on the host, so the browser stays same-origin (no CORS,

@@ -1,0 +1,52 @@
+services:
+  findraco-api:
+    build:
+      context: ../..
+      dockerfile: findraco/api/Dockerfile
+    image: findraco-api
+    container_name: findraco-api
+    # No published port: the web container reaches it as findraco-api:3000 on the stack's network,
+    # and it reaches the shared Postgres as postgres:5432 on the platform's internal `db` network.
+    # It reaches the account at its public origin (token and keys). Traefik routes nothing to it: no labels.
+    networks: [app, db, proxy]
+    environment:
+      - SPRING_DATASOURCE_URL=${SPRING_DATASOURCE_URL}
+      - SPRING_DATASOURCE_USERNAME=${SPRING_DATASOURCE_USERNAME}
+      - SPRING_DATASOURCE_PASSWORD=${SPRING_DATASOURCE_PASSWORD}
+      # Every interface of the container: it publishes no port, so only its networks reach it.
+      - SERVER_ADDRESS=0.0.0.0
+      - ALLOWED_ORIGINS=${ALLOWED_ORIGINS}
+      - APP_URL=${APP_URL}
+      # The web signs in through the account (this API is its BFF): the account's origin, findraco's public
+      # origin (where the account sends the user back) and the secret the account registered for findraco.
+      - ACCOUNT_URL=${ACCOUNT_URL:?set ACCOUNT_URL to the account's public origin, see DEPLOY.md}
+      - FINDRACO_ORIGIN=${FINDRACO_ORIGIN:?set FINDRACO_ORIGIN to findraco's public origin, see DEPLOY.md}
+      - FINDRACO_CLIENT_SECRET=${FINDRACO_CLIENT_SECRET:?set FINDRACO_CLIENT_SECRET to the account's findraco secret, see DEPLOY.md}
+      # The Claude connector's resource: the public /mcp URL, the audience of the tokens the account issues for it.
+      - MCP_RESOURCE=${MCP_RESOURCE:?set MCP_RESOURCE to the public /mcp URL, see DEPLOY.md}
+    restart: unless-stopped
+
+  findraco-web:
+    build:
+      context: ../..
+      dockerfile: findraco/web/Dockerfile
+    image: findraco-web
+    container_name: findraco-web
+    # Traefik (the platform stack) terminates TLS for findraco.lcsmrt.com and forwards here; nginx serves
+    # the SPA and proxies /api, the account's callbacks, /.well-known and /mcp to the API (see findraco/web/nginx.conf).
+    networks: [app, proxy]
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.findraco.rule=Host(`${FINDRACO_HOST:-findraco.lcsmrt.com}`)
+      - traefik.http.services.findraco.loadbalancer.server.port=80
+    depends_on:
+      - findraco-api
+    restart: unless-stopped
+
+networks:
+  app:
+  # Created by the platform stack (Traefik and Postgres); see lcsmrt/base, infra/vps-nova/platform.
+  proxy:
+    external: true
+  db:
+    external: true

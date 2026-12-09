@@ -96,7 +96,7 @@ compiler), **[review]** (no tool checks it). `S` and `AD` numbers are decisions 
 - A refused write also asserts that nothing changed (the row is unchanged, the count the same). [review]
 - A query that feeds a response asserts its statement count when the shape matters. [test: StatementCountIT]
 - A contract change is caught by `OpenApiSnapshotIT`: it compares `/v3/api-docs` with the committed
-  `backend/openapi.json` and prints the diff. Regenerate it in the same commit:
+  `findraco/api/openapi.json` and prints the diff. Regenerate it in the same commit:
   `./mvnw verify -Dit.test=OpenApiSnapshotIT -Dopenapi.update=true`. [test: OpenApiSnapshotIT]
 - A new request field is bounded and its bound has a case in `BoundedInputsIT`. [test: BoundedInputsIT]
 - Secrets and personal data never reach a log; a new flow that handles them is added to `LogHygieneIT`.
@@ -115,7 +115,7 @@ compiler), **[review]** (no tool checks it). `S` and `AD` numbers are decisions 
 
 ## 7. Running
 
-- From `backend/`, with JDK 25 and Docker running:
+- From `findraco/api/`, with JDK 25 and Docker running:
   `JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B verify`. Unit tests: `./mvnw test`. One class:
   `./mvnw -B verify -Dtest='NoSuch*' -Dit.test='PlanManagementIT' -Dsurefire.failIfNoSpecifiedTests=false
   -Dfailsafe.failIfNoSpecifiedTests=false`. The Docker socket setup on Linux is in
