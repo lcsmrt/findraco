@@ -22,8 +22,10 @@ permissions:
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    # One group per stack: GitHub keeps a single pending job per group, so a shared group cancelled
+    # every deploy but the last one queued in a run. ci.yml runs a run's deploys one after another.
     concurrency:
-      group: deploy-production
+      group: deploy-${{ inputs.stack-name }}
       cancel-in-progress: false
     # Portainer instance IDs/URL — not sensitive. Only the API token is a secret.
     env:
@@ -83,6 +85,8 @@ jobs:
             RepositoryAuthentication: false
           }')
 
+          date +%s > "$RUNNER_TEMP/deploy-started"
+
           # Generous timeout: this rebuilds the stack's images (Maven + pnpm) on the VPS.
           # The response is the full stack, Env included (DB password, JWT secret,
           # SMTP password) — never let it reach the public job log.
@@ -92,3 +96,48 @@ jobs:
             -H 'Content-Type: application/json' \
             "$PORTAINER_URL/api/stacks/$STACK_ID/git/redeploy?endpointId=$ENDPOINT_ID" \
             --data "$body"
+
+      # Portainer answers the redeploy before the images are built and the containers recreated, so
+      # without this step the job passes even when the build fails or the app crashes on start.
+      - name: Wait for the stack's new containers to run
+        if: steps.head.outputs.current == 'true'
+        env:
+          API_KEY: ${{ secrets.PORTAINER_API_KEY }}
+        run: |
+          set -euo pipefail
+          started=$(cat "$RUNNER_TEMP/deploy-started")
+          filters=$(jq -rn --arg p "$STACK_NAME" '{label: ["com.docker.compose.project=\($p)"]} | @uri')
+          url="$PORTAINER_URL/api/endpoints/$ENDPOINT_ID/docker/containers/json?all=1&filters=$filters"
+
+          # Only names, creation times and states are read: container details hold the stack's secrets.
+          containers() {
+            curl -fsS --connect-timeout 20 --max-time 60 --retry 4 --retry-delay 10 --retry-all-errors \
+              -H "X-API-Key: $API_KEY" "$url" \
+              | jq -c '[.[] | {name: .Names[0], created: .Created, state: .State}]'
+          }
+
+          # The build of a stack takes a few minutes on the VPS; 20 minutes means it is stuck.
+          deadline=$((started + 1200))
+          while :; do
+            list=$(containers)
+            # Allow a minute of clock difference between the runner and the VPS.
+            if jq -e --argjson since "$((started - 60))" \
+                'length > 0 and all(.[]; .created >= $since and .state == "running")' <<<"$list" >/dev/null; then
+              break
+            fi
+            if (( $(date +%s) > deadline )); then
+              echo "::error::The $STACK_NAME stack did not come up with new containers within 20 minutes."
+              jq -r '.[] | "\(.name) \(.state) created \(.created | todate)"' <<<"$list"
+              exit 1
+            fi
+            sleep 15
+          done
+
+          # A container that crashes on start is running for a moment and then restarts or exits.
+          sleep 45
+          list=$(containers)
+          jq -r '.[] | "\(.name) \(.state)"' <<<"$list"
+          jq -e 'all(.[]; .state == "running")' <<<"$list" >/dev/null || {
+            echo "::error::A container of the $STACK_NAME stack stopped right after the deploy."
+            exit 1
+          }
