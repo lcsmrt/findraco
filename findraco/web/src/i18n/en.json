@@ -1,7 +1,6 @@
 {
   "api": {
     "toast": {
-      "accountCreated": "Account created.",
       "categoryCreated": "Category created.",
       "categoryDeleted": "Category deleted.",
       "categoryUpdated": "Category updated.",
@@ -18,7 +17,6 @@
       "memberRemoved": "Member removed.",
       "operationCompleted": "Operation completed successfully.",
       "ownershipTransferred": "Ownership transferred.",
-      "passwordUpdatedSignInWith": "Password updated. Sign in with your new password.",
       "planArchived": "Plan archived.",
       "planCreated": "Plan created.",
       "planDeleted": "Plan deleted.",
@@ -44,9 +42,6 @@
       "findraco": "findraco",
       "n2026Findraco": "© 2026 findraco"
     },
-    "authSession": {
-      "expired": "Your session expired. Please sign in again."
-    },
     "bottomBarView": {
       "bottomBar": "Bottom bar",
       "newTransaction": "New Transaction"
@@ -59,6 +54,7 @@
       "tapTheShareIcon": "Tap the Share icon"
     },
     "navbarView": {
+      "changePassword": "Change password",
       "findracoLogo": "findraco logo",
       "installApp": "Install app",
       "language": "Language / Idioma",
@@ -96,58 +92,13 @@
     }
   },
   "auth": {
-    "forgotPasswordView": {
-      "backToSignIn": "Back to sign in",
-      "forgotPassword": "Forgot password",
-      "requestDescription": "Enter your account email and we’ll send you a link to choose a new password.",
-      "sendResetLink": "Send reset link",
-      "sentDescription": "If an account exists for that email, we sent a link to reset your password. It expires in 60 minutes."
-    },
-    "form": {
-      "invalidEmail": "Invalid email",
-      "passwordsDoNotMatch": "Passwords do not match",
-      "pleaseConfirmTheNewPassword": "Please confirm the new password",
-      "pleaseEnterANewPassword": "Please enter a new password",
-      "pleaseEnterYourEmail": "Please enter your email",
-      "pleaseEnterYourFullName": "Please enter your full name",
-      "pleaseEnterYourPassword": "Please enter your password"
-    },
-    "invalidLink": {
-      "requestANewLink": "Request a new link",
-      "thisLinkIsInvalidOr": "This link is invalid or has expired."
-    },
     "loginView": {
-      "createOneNow": "Create one now",
-      "donTHaveAnAccount": "Don’t have an account?",
-      "forgotPassword": "Forgot password?",
       "password": "Password",
       "signIn": "Sign in"
-    },
-    "password": {
-      "characters": "Remove tabs, line breaks and invisible characters",
-      "length": "Use 8 to 128 characters",
-      "spacesHint": "This password starts or ends with a space. Keep it only if you meant to."
     },
     "passwordInput": {
       "hide": "Hide password",
       "show": "Show password"
-    },
-    "registerUserView": {
-      "alreadyHaveAnAccount": "Already have an account?",
-      "consent": "By clicking Sign up, you agree to findraco’s <terms>Terms of Service</terms> and acknowledge that you are subject to our <privacy>Privacy Policy</privacy>.",
-      "createYourAccount": "Create your account",
-      "fullName": "Full name",
-      "password": "Password",
-      "signIn": "Sign in",
-      "signUp": "Sign up"
-    },
-    "resetPasswordView": {
-      "backToSignIn": "Back to sign in",
-      "checkingYourLink": "Checking your link…",
-      "confirmNewPassword": "Confirm new password",
-      "newPassword": "New password",
-      "resetPassword": "Reset password",
-      "setNewPassword": "Set new password"
     }
   },
   "categories": {

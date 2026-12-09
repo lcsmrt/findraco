@@ -8,11 +8,10 @@ export type AuthContextValue = {
   user: User | null;
   setUser: Dispatch<SetStateAction<User | null>>;
   status: AuthStatus;
-  signIn: (token: string) => Promise<void>;
-  signOut: () => Promise<void>;
+  /** The account's origin, once the session is read; it owns the password. */
+  accountUrl: string | null;
+  signOut: () => void;
   retry: () => void;
-  /** Shows the expiry toast once if the session expired during start-up. */
-  announceSessionExpiry: () => void;
 };
 
 export const AuthContext = createContext<AuthContextValue | null>(null);

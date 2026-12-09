@@ -133,12 +133,33 @@ export default defineConfig({
         // The 1024 px logo source is only read at build time; no page renders it.
         globIgnores: ["findraco-logo.png"],
         navigateFallback: "index.html",
-        // The API, the OAuth authorization server and the MCP endpoint are never served from the shell,
-        // and nothing under them is cached: an installed app must still reach them on a navigation.
-        navigateFallbackDenylist: [/^\/api\//, /^\/oauth2\//, /^\/mcp/, /^\/\.well-known\//],
+        // The API (its sign-in route too), the account's callback and back-channel logout, the OAuth
+        // authorization server and the MCP endpoint are never served from the shell, and nothing under
+        // them is cached: an installed app must still reach them on a navigation.
+        navigateFallbackDenylist: [
+          /^\/api\//,
+          /^\/login\/oauth2\//,
+          /^\/logout\//,
+          /^\/oauth2\//,
+          /^\/mcp/,
+          /^\/\.well-known\//,
+        ],
       },
     }),
   ],
+  server: {
+    // The port the API's local default for FINDRACO_ORIGIN names; the account sends the browser back here.
+    port: 5173,
+    // Same origin as in production (nginx proxies these), so the session cookie works without CORS.
+    proxy: {
+      "/api": "http://localhost:3000",
+      "/login/oauth2": "http://localhost:3000",
+      "/logout/connect": "http://localhost:3000",
+      "/oauth2": "http://localhost:3000",
+      "/.well-known": "http://localhost:3000",
+      "/mcp": "http://localhost:3000",
+    },
+  },
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "./src"),

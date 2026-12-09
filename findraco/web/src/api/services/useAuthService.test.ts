@@ -7,15 +7,11 @@ import { renderHookWithProviders } from "@/test/renderWithProviders";
 import { server } from "@/test/server";
 import { authHandlers } from "./auth.handlers";
 import {
+  getSession,
   getUserProfile,
-  logout,
-  useForgotPassword,
-  useLogin,
-  useRegisterUser,
-  useResetPassword,
+  signOut,
   useUpdateLanguage,
   useUpdateTimeZone,
-  useValidatePasswordResetToken,
 } from "./useAuthService";
 
 const user: User = {
@@ -36,34 +32,34 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-describe("useLogin", () => {
-  it("POSTs the credentials to /auth/login and resolves with the token", async () => {
-    server.use(authHandlers.login({ token: "access-token" }));
+describe("getSession", () => {
+  it("GETs /session and resolves with the CSRF token and the account's origin", async () => {
+    const session = { csrfToken: "csrf-1", csrfHeader: "X-CSRF-TOKEN", accountUrl: "https://account.example" };
+    server.use(authHandlers.session(session));
     const requests = recordRequests();
 
-    const { result } = renderHookWithProviders(() => useLogin());
-    result.current.mutate({ body: { email: "ana@example.com", password: "secret" } });
+    await expect(getSession()).resolves.toEqual(session);
 
-    await waitFor(() => expect(result.current.isSuccess).toBe(true));
-    expect(requests).toHaveLength(1);
-    expect(requests[0].method).toBe("POST");
-    expect(new URL(requests[0].url).pathname).toBe("/api/findraco/auth/login");
-    expect(await requests[0].json()).toEqual({ email: "ana@example.com", password: "secret" });
-    expect(result.current.data).toEqual({ token: "access-token" });
+    expect(requests.map((request) => [request.method, new URL(request.url).pathname])).toEqual([
+      ["GET", "/api/findraco/session"],
+    ]);
   });
 });
 
-describe("logout", () => {
-  it("POSTs to /auth/logout with no body and resolves on 204", async () => {
-    server.use(authHandlers.logout());
-    const requests = recordRequests();
+describe("signOut", () => {
+  it("posts a form with the CSRF token to the API's sign-out, so the browser follows it to the account", () => {
+    let posted: { action: string; method: string; fields: Record<string, FormDataEntryValue> } | null = null;
+    function capture(event: SubmitEvent) {
+      event.preventDefault();
+      const form = event.target as HTMLFormElement;
+      posted = { action: new URL(form.action).pathname, method: form.method, fields: Object.fromEntries(new FormData(form)) };
+    }
+    document.addEventListener("submit", capture);
 
-    await expect(logout()).resolves.toBeUndefined();
+    signOut("csrf-1");
 
-    expect(requests).toHaveLength(1);
-    expect(requests[0].method).toBe("POST");
-    expect(new URL(requests[0].url).pathname).toBe("/api/findraco/auth/logout");
-    expect(await requests[0].text()).toBe("");
+    document.removeEventListener("submit", capture);
+    expect(posted).toEqual({ action: "/api/findraco/sign-out", method: "post", fields: { _csrf: "csrf-1" } });
   });
 });
 
@@ -77,75 +73,6 @@ describe("getUserProfile", () => {
     expect(requests).toHaveLength(1);
     expect(requests[0].method).toBe("GET");
     expect(new URL(requests[0].url).pathname).toBe("/api/findraco/user/me");
-  });
-});
-
-describe("useRegisterUser", () => {
-  it(`POSTs the registration to /user, resolves with the created user and shows "Account created." (NAV-05 AC 1, 2)`, async () => {
-    server.use(authHandlers.registerUser(user));
-    const requests = recordRequests();
-    const body = { name: "Ana", email: "ana@example.com", password: "secret" };
-
-    const { result } = renderHookWithProviders(() => useRegisterUser());
-    result.current.mutate({ body });
-
-    await waitFor(() => expect(result.current.isSuccess).toBe(true));
-    expect(requests).toHaveLength(1);
-    expect(requests[0].method).toBe("POST");
-    expect(new URL(requests[0].url).pathname).toBe("/api/findraco/user");
-    expect(await requests[0].json()).toEqual(body);
-    expect(result.current.data).toEqual(user);
-    expect(toast.success).toHaveBeenCalledWith("Account created.");
-  });
-});
-
-describe("useForgotPassword", () => {
-  it("POSTs the email to /auth/forgot-password", async () => {
-    server.use(authHandlers.forgotPassword());
-    const requests = recordRequests();
-
-    const { result } = renderHookWithProviders(() => useForgotPassword());
-    result.current.mutate({ body: { email: "ana@example.com" } });
-
-    await waitFor(() => expect(result.current.isSuccess).toBe(true));
-    expect(requests).toHaveLength(1);
-    expect(requests[0].method).toBe("POST");
-    expect(new URL(requests[0].url).pathname).toBe("/api/findraco/auth/forgot-password");
-    expect(await requests[0].json()).toEqual({ email: "ana@example.com" });
-  });
-});
-
-describe("useValidatePasswordResetToken", () => {
-  it("GETs /auth/reset-password/validate with the token as a query param and returns the verdict", async () => {
-    server.use(authHandlers.validateResetToken({ valid: false }));
-    const requests = recordRequests();
-
-    const { result } = renderHookWithProviders(() => useValidatePasswordResetToken("abc 123"));
-
-    await waitFor(() => expect(result.current.isSuccess).toBe(true));
-    expect(requests).toHaveLength(1);
-    expect(requests[0].method).toBe("GET");
-    const url = new URL(requests[0].url);
-    expect(url.pathname).toBe("/api/findraco/auth/reset-password/validate");
-    expect(Object.fromEntries(url.searchParams)).toEqual({ token: "abc 123" });
-    expect(result.current.data).toEqual({ valid: false });
-  });
-});
-
-describe("useResetPassword", () => {
-  it(`POSTs the token and new password to /auth/reset-password and keeps its sign-in message (NAV-05 AC 2)`, async () => {
-    server.use(authHandlers.resetPassword());
-    const requests = recordRequests();
-
-    const { result } = renderHookWithProviders(() => useResetPassword());
-    result.current.mutate({ body: { token: "abc", password: "new-secret" } });
-
-    await waitFor(() => expect(result.current.isSuccess).toBe(true));
-    expect(requests).toHaveLength(1);
-    expect(requests[0].method).toBe("POST");
-    expect(new URL(requests[0].url).pathname).toBe("/api/findraco/auth/reset-password");
-    expect(await requests[0].json()).toEqual({ token: "abc", password: "new-secret" });
-    expect(toast.success).toHaveBeenCalledWith("Password updated. Sign in with your new password.");
   });
 });
 

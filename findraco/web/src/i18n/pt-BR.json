@@ -1,7 +1,6 @@
 {
   "api": {
     "toast": {
-      "accountCreated": "Conta criada.",
       "categoryCreated": "Categoria criada.",
       "categoryDeleted": "Categoria excluída.",
       "categoryUpdated": "Categoria atualizada.",
@@ -18,7 +17,6 @@
       "memberRemoved": "Membro removido.",
       "operationCompleted": "Operação concluída com sucesso.",
       "ownershipTransferred": "Propriedade transferida.",
-      "passwordUpdatedSignInWith": "Senha atualizada. Entre com a nova senha.",
       "planArchived": "Plano arquivado.",
       "planCreated": "Plano criado.",
       "planDeleted": "Plano excluído.",
@@ -44,9 +42,6 @@
       "findraco": "findraco",
       "n2026Findraco": "© 2026 findraco"
     },
-    "authSession": {
-      "expired": "Sua sessão expirou. Entre novamente."
-    },
     "bottomBarView": {
       "bottomBar": "Barra inferior",
       "newTransaction": "Nova transação"
@@ -59,6 +54,7 @@
       "tapTheShareIcon": "Toque no ícone de compartilhar"
     },
     "navbarView": {
+      "changePassword": "Alterar senha",
       "findracoLogo": "Logo do findraco",
       "installApp": "Instalar o app",
       "language": "Language / Idioma",
@@ -96,58 +92,13 @@
     }
   },
   "auth": {
-    "forgotPasswordView": {
-      "backToSignIn": "Voltar para entrar",
-      "forgotPassword": "Esqueci a senha",
-      "requestDescription": "Informe o e-mail da sua conta e enviaremos um link para você escolher uma nova senha.",
-      "sendResetLink": "Enviar link de redefinição",
-      "sentDescription": "Se existir uma conta com esse e-mail, enviamos um link para redefinir a senha. Ele expira em 60 minutos."
-    },
-    "form": {
-      "invalidEmail": "E-mail inválido",
-      "passwordsDoNotMatch": "As senhas não coincidem",
-      "pleaseConfirmTheNewPassword": "Confirme a nova senha",
-      "pleaseEnterANewPassword": "Informe uma nova senha",
-      "pleaseEnterYourEmail": "Informe seu e-mail",
-      "pleaseEnterYourFullName": "Informe seu nome completo",
-      "pleaseEnterYourPassword": "Informe sua senha"
-    },
-    "invalidLink": {
-      "requestANewLink": "Solicitar um novo link",
-      "thisLinkIsInvalidOr": "Este link é inválido ou expirou."
-    },
     "loginView": {
-      "createOneNow": "Crie uma agora",
-      "donTHaveAnAccount": "Não tem uma conta?",
-      "forgotPassword": "Esqueceu a senha?",
       "password": "Senha",
       "signIn": "Entrar"
-    },
-    "password": {
-      "characters": "Remova tabulações, quebras de linha e caracteres invisíveis",
-      "length": "Use de 8 a 128 caracteres",
-      "spacesHint": "Esta senha começa ou termina com um espaço. Mantenha-o só se foi de propósito."
     },
     "passwordInput": {
       "hide": "Ocultar senha",
       "show": "Mostrar senha"
-    },
-    "registerUserView": {
-      "alreadyHaveAnAccount": "Já tem uma conta?",
-      "consent": "Ao clicar em Cadastrar, você concorda com os <terms>Termos de Serviço</terms> do findraco e reconhece que está sujeito à nossa <privacy>Política de Privacidade</privacy>.",
-      "createYourAccount": "Crie sua conta",
-      "fullName": "Nome completo",
-      "password": "Senha",
-      "signIn": "Entrar",
-      "signUp": "Cadastrar"
-    },
-    "resetPasswordView": {
-      "backToSignIn": "Voltar para entrar",
-      "checkingYourLink": "Verificando seu link…",
-      "confirmNewPassword": "Confirmar nova senha",
-      "newPassword": "Nova senha",
-      "resetPassword": "Redefinir senha",
-      "setNewPassword": "Definir nova senha"
     }
   },
   "categories": {

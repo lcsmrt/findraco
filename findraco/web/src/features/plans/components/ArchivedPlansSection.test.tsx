@@ -45,10 +45,9 @@ const auth: AuthContextValue = {
   user: { id: 1, name: "Ana", email: "ana@example.com", timeZone: "UTC", timeZoneMode: "AUTOMATIC", language: null },
   setUser: vi.fn(),
   status: "authenticated",
-  signIn: vi.fn(),
+  accountUrl: "https://account.example",
   signOut: vi.fn(),
   retry: vi.fn(),
-  announceSessionExpiry: vi.fn(),
 };
 
 function renderSection() {

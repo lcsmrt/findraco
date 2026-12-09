@@ -1,6 +1,5 @@
-import { cleanup, fireEvent, screen, waitFor } from "@testing-library/react";
+import { cleanup, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { setAccessToken } from "@/api/clients/accessToken";
 import type { Plan, User } from "@/api/dtos";
 import { authHandlers } from "@/api/services/auth.handlers";
 import { planHandlers } from "@/api/services/plan.handlers";
@@ -42,15 +41,12 @@ function Screen() {
 }
 
 function Session() {
-  const { status, signIn } = useAuth();
+  const { status } = useAuth();
   const { activePlanId } = usePlanContext();
   return (
     <>
       <div data-testid="status">{status}</div>
       <div data-testid="active-plan-id">{String(activePlanId)}</div>
-      <button type="button" onClick={() => void signIn("signed-in-token")}>
-        Sign in
-      </button>
     </>
   );
 }
@@ -71,7 +67,6 @@ function renderApp(route: string) {
 
 beforeEach(() => {
   localStorage.clear();
-  setAccessToken(null);
 });
 
 afterEach(() => {
@@ -79,11 +74,10 @@ afterEach(() => {
 });
 
 describe("PlanProvider", () => {
-  it("reloading a link to a non-default plan renders that plan", async () => {
-    localStorage.setItem("hasSession", "true");
+  it("a link to a non-default plan, opened or come back to from the sign-in, renders that plan", async () => {
     localStorage.setItem("activePlanId", "3");
     server.use(
-      authHandlers.refresh({ token: "renewed-token" }),
+      authHandlers.session({ csrfToken: "csrf-1", csrfHeader: "X-CSRF-TOKEN", accountUrl: "https://account.example" }),
       authHandlers.me(PROFILE),
       planHandlers.list([HOME, TRIPS]),
     );
@@ -93,22 +87,10 @@ describe("PlanProvider", () => {
     await waitFor(() => expect(screen.getByTestId("screen").textContent).toBe("Trips"));
   });
 
-  it("a link to a non-default plan opened after sign-in renders that plan", async () => {
-    server.use(authHandlers.me(PROFILE), planHandlers.list([HOME, TRIPS]));
-
-    renderApp("/overview?plan=3");
-    expect(screen.queryByTestId("screen")).toBeNull();
-
-    fireEvent.click(screen.getByRole("button", { name: "Sign in" }));
-
-    await waitFor(() => expect(screen.getByTestId("screen").textContent).toBe("Trips"));
-  });
-
   it("keeps the stored active plan while the session is restoring", async () => {
-    localStorage.setItem("hasSession", "true");
     localStorage.setItem("activePlanId", "3");
     server.use(
-      authHandlers.refresh({ token: "renewed-token" }),
+      authHandlers.session({ csrfToken: "csrf-1", csrfHeader: "X-CSRF-TOKEN", accountUrl: "https://account.example" }),
       authHandlers.me(PROFILE),
       planHandlers.list([HOME, TRIPS]),
     );

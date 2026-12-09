@@ -1,7 +1,6 @@
 import { z } from "zod";
 
 export const STORAGE_KEYS = {
-  hasSession: "hasSession",
   user: "user",
   activePlanId: "activePlanId",
   dismissedUpdate: "dismissedUpdate",

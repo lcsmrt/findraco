@@ -5,46 +5,40 @@ import {
   UseQueryOptions,
 } from "@tanstack/react-query";
 import { findracoApi } from "../clients/findracoApi";
-import { RegisterUserRequest, UpdateLanguageRequest, UpdateTimeZoneRequest, User } from "../dtos/user";
+import type { SessionResponse } from "../dtos/auth";
+import { UpdateLanguageRequest, UpdateTimeZoneRequest, User } from "../dtos/user";
 import { MutationOptions } from "../types/mutationOptions";
 import { buildMutationOptions } from "../utils/buildMutationOptions";
-import {
-  ForgotPasswordRequest,
-  LoginRequest,
-  LoginResponse,
-  PasswordResetTokenValidationResponse,
-  ResetPasswordRequest,
-} from "../dtos";
+
+const SIGN_OUT_PATH = "/api/findraco/sign-out";
 
 /**
- * Sends login request.
- * @param params Login credentials.
- * @returns Login response with token.
+ * Reads the browser's session: its CSRF token and the account's origin. Answers 401 when there is
+ * no session.
+ * @returns The session.
  */
-async function login(params: LoginRequest): Promise<LoginResponse> {
-  const { body } = params;
-  const { data } = await findracoApi.post("/auth/login", body);
+export async function getSession(): Promise<SessionResponse> {
+  const { data } = await findracoApi.get<SessionResponse>("/session");
   return data;
 }
 
 /**
- * Hook for performing user login.
+ * Signs out of everything in this browser: the API ends the app session and sends the browser to
+ * the account's sign-out, which ends the account session and every app session opened from it. A
+ * form post, so the browser follows those redirects as a navigation.
+ * @param csrfToken The session's CSRF token.
  */
-export function useLogin(
-  options?: MutationOptions<LoginResponse, LoginRequest>,
-) {
-  return useMutation({
-    mutationFn: login,
-    ...buildMutationOptions({ showSuccessToast: false }, options),
-  });
-}
-
-/**
- * Ends the current device's session: the API revokes it and clears the
- * renewal cookie. Answers 204 whether or not a session was present.
- */
-export async function logout(): Promise<void> {
-  await findracoApi.post("/auth/logout");
+export function signOut(csrfToken: string): void {
+  const form = document.createElement("form");
+  form.method = "POST";
+  form.action = SIGN_OUT_PATH;
+  const token = document.createElement("input");
+  token.type = "hidden";
+  token.name = "_csrf";
+  token.value = csrfToken;
+  form.append(token);
+  document.body.append(form);
+  form.requestSubmit();
 }
 
 /**
@@ -132,109 +126,6 @@ export function useUpdateLanguage(
           options?.onSuccess?.(data, variables);
         },
       },
-    ),
-  });
-}
-
-/**
- * Sends a user registration request.
- * @param params Registration data.
- * @returns Created user.
- */
-async function registerUser(params: RegisterUserRequest): Promise<User> {
-  const { body } = params;
-  const { data } = await findracoApi.post("/user", body);
-  return data;
-}
-
-/**
- * Hook for performing user registration.
- */
-export function useRegisterUser(
-  options?: MutationOptions<User, RegisterUserRequest>,
-) {
-  return useMutation({
-    mutationFn: registerUser,
-    ...buildMutationOptions(
-      { successMessage: "api.toast.accountCreated" },
-      options,
-    ),
-  });
-}
-
-/**
- * Requests a password reset link. The API answers the same whether or not the
- * account exists.
- * @param params Account email.
- */
-async function forgotPassword(params: ForgotPasswordRequest): Promise<void> {
-  const { body } = params;
-  await findracoApi.post("/auth/forgot-password", body);
-}
-
-/**
- * Hook for requesting a password reset link.
- */
-export function useForgotPassword(
-  options?: MutationOptions<void, ForgotPasswordRequest>,
-) {
-  return useMutation({
-    mutationFn: forgotPassword,
-    ...buildMutationOptions({ showSuccessToast: false }, options),
-  });
-}
-
-/**
- * Checks whether a password reset token is still valid, without consuming it.
- * @param token Token from the emailed link.
- * @returns Validation verdict.
- */
-async function validatePasswordResetToken(
-  token: string,
-): Promise<PasswordResetTokenValidationResponse> {
-  const { data } = await findracoApi.get("/auth/reset-password/validate", {
-    params: { token },
-  });
-  return data;
-}
-
-/**
- * Hook for validating a password reset token.
- */
-export function useValidatePasswordResetToken(
-  token: string,
-  options?: Omit<
-    UseQueryOptions<PasswordResetTokenValidationResponse>,
-    "queryKey"
-  >,
-) {
-  return useQuery({
-    queryFn: () => validatePasswordResetToken(token),
-    queryKey: ["passwordResetToken", { token }],
-    ...options,
-  });
-}
-
-/**
- * Sets a new password using a password reset token.
- * @param params Token and new password.
- */
-async function resetPassword(params: ResetPasswordRequest): Promise<void> {
-  const { body } = params;
-  await findracoApi.post("/auth/reset-password", body);
-}
-
-/**
- * Hook for resetting the password.
- */
-export function useResetPassword(
-  options?: MutationOptions<void, ResetPasswordRequest>,
-) {
-  return useMutation({
-    mutationFn: resetPassword,
-    ...buildMutationOptions(
-      { successMessage: "api.toast.passwordUpdatedSignInWith" },
-      options,
     ),
   });
 }

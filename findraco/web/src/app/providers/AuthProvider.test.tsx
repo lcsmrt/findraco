@@ -1,18 +1,9 @@
 import { act, cleanup, screen, waitFor } from "@testing-library/react";
-import type { ReactNode } from "react";
-import {
-  Route,
-  Routes,
-  useLocation,
-  useNavigate,
-  type Location,
-  type NavigateFunction,
-} from "react-router-dom";
-import { Toaster } from "sonner";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { getAccessToken, setAccessToken } from "@/api/clients/accessToken";
-import { renewSession } from "@/api/clients/findracoApi";
-import type { User } from "@/api/dtos";
+import { Route, Routes } from "react-router-dom";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { getCsrfToken, setCsrfToken } from "@/api/clients/csrfToken";
+import { findracoApi, setSignInNavigation } from "@/api/clients/findracoApi";
+import type { SessionResponse, User } from "@/api/dtos";
 import { authHandlers } from "@/api/services/auth.handlers";
 import { i18n } from "@/i18n/i18n";
 import { PrivateRoute } from "@/app/routing/PrivateRoute";
@@ -22,7 +13,6 @@ import { server } from "@/test/server";
 import { AuthProvider } from "./AuthProvider";
 import { useAuth } from "./useAuth";
 
-const SESSION_EXPIRED_MESSAGE = "Your session expired. Please sign in again.";
 const PROFILE: User = {
   id: 1,
   name: "Ana Lima",
@@ -31,16 +21,18 @@ const PROFILE: User = {
   timeZoneMode: "AUTOMATIC",
   language: null,
 };
+const SESSION: SessionResponse = {
+  csrfToken: "csrf-1",
+  csrfHeader: "X-CSRF-TOKEN",
+  accountUrl: "https://account.example",
+};
 const API_PATH = "/api/findraco";
 
 let auth: ReturnType<typeof useAuth>;
-let currentLocation: Location;
-let navigateTo: NavigateFunction;
+const navigate = vi.fn();
 
 function Probe() {
   auth = useAuth();
-  currentLocation = useLocation();
-  navigateTo = useNavigate();
   return (
     <>
       <div data-testid="status">{auth.status}</div>
@@ -50,19 +42,21 @@ function Probe() {
 }
 
 // The session is rendered through AuthProvider, its only consumer: route guards and the probe read
-// it from the context, which is how the app sees it. The real Toaster shows what the user sees.
-function renderSession(tree: ReactNode, route: string) {
+// it from the context, which is how the app sees it.
+function renderApp(route = "/plans?tab=members") {
+  window.history.replaceState(null, "", route);
   return renderWithProviders(
     <AuthProvider>
-      {tree}
-      <Toaster />
+      <Probe />
+      <Routes>
+        <Route path="/oauth/login" element={<div>Connector sign-in</div>} />
+        <Route element={<PrivateRoute />}>
+          <Route path="/plans" element={<div>Private page</div>} />
+        </Route>
+      </Routes>
     </AuthProvider>,
     { route },
   );
-}
-
-function renderProvider(initialEntry = "/plans?tab=members") {
-  return renderSession(<Probe />, initialEntry);
 }
 
 function status() {
@@ -73,281 +67,122 @@ function paths(requests: Request[]) {
   return requests.map((request) => `${request.method} ${new URL(request.url).pathname.replace(API_PATH, "")}`);
 }
 
-function expiryToasts() {
-  return screen.queryAllByText(SESSION_EXPIRED_MESSAGE);
-}
-
-/** Ends the session the way the API does: a renewal that answers 401 fires the expiry handler. */
-async function expireSession() {
-  server.use(authHandlers.refreshRejected());
-  await act(() => renewSession().catch(() => undefined));
-}
-
 beforeEach(() => {
   localStorage.clear();
-  setAccessToken(null);
+  setCsrfToken(null);
+  setSignInNavigation(navigate);
 });
 
 afterEach(() => {
   cleanup();
+  navigate.mockReset();
 });
 
 describe("AuthProvider start-up", () => {
-  it("stays anonymous with no network call when there is no session hint and removes the legacy token", async () => {
-    localStorage.setItem("accessToken", '"legacy-jwt"');
+  it("reads the session, keeps its CSRF token and loads the profile", async () => {
+    server.use(authHandlers.session(SESSION), authHandlers.me(PROFILE));
     const requests = recordRequests();
 
-    renderProvider();
+    renderApp();
 
-    expect(status()).toBe("anonymous");
-    expect(localStorage.getItem("accessToken")).toBeNull();
-    expect(requests).toEqual([]);
-    expect(getAccessToken()).toBeNull();
-  });
-
-  it("renews the session and loads the profile when the hint is present", async () => {
-    localStorage.setItem("hasSession", "true");
-    server.use(authHandlers.refresh({ token: "renewed-token" }), authHandlers.me(PROFILE));
-    const requests = recordRequests();
-
-    renderProvider();
-
-    expect(status()).toBe("loading");
     await waitFor(() => expect(status()).toBe("authenticated"));
     expect(screen.getByTestId("user").textContent).toBe("Ana Lima");
-    expect(paths(requests)).toEqual(["POST /auth/refresh", "GET /user/me"]);
-    expect(getAccessToken()).toBe("renewed-token");
+    expect(screen.getByText("Private page")).toBeDefined();
+    expect(paths(requests)).toEqual(["GET /session", "GET /user/me"]);
+    expect(getCsrfToken()).toBe("csrf-1");
+    expect(auth.accountUrl).toBe("https://account.example");
+    expect(navigate).not.toHaveBeenCalled();
   });
 
-  // Expired AC 9 (amended 2026-10-16): a public page stays put and shows no toast.
-  it("clears the session silently and stays on a public page when renewal answers 401", async () => {
-    localStorage.setItem("hasSession", "true");
-    localStorage.setItem("activePlanId", "10");
-    server.use(authHandlers.refreshRejected());
+  it("sends a browser with no session from a private page to sign in, to come back to it", async () => {
+    server.use(authHandlers.noSession());
 
-    const { queryClient } = renderProvider("/reset-password?token=abc");
-    // Seeded while the renewal is still on the network.
-    queryClient.setQueryData(["plans"], [{ id: 10 }]);
+    renderApp("/plans?tab=members");
 
     await waitFor(() => expect(status()).toBe("anonymous"));
-    expect(currentLocation.pathname).toBe("/reset-password");
-    expect(currentLocation.search).toBe("?token=abc");
-    expect(expiryToasts()).toHaveLength(0);
-    expect(getAccessToken()).toBeNull();
-    expect(queryClient.getQueryCache().getAll()).toHaveLength(0);
-    expect(localStorage.getItem("activePlanId")).toBeNull();
+    expect(navigate).toHaveBeenCalledExactlyOnceWith("/api/findraco/sign-in?return=%2Fplans%3Ftab%3Dmembers");
+    expect(screen.queryByText("Private page")).toBeNull();
+  });
+
+  it("leaves a public page alone when there is no session", async () => {
+    server.use(authHandlers.noSession());
+
+    renderApp("/oauth/login");
+
+    await waitFor(() => expect(status()).toBe("anonymous"));
+    expect(screen.getByText("Connector sign-in")).toBeDefined();
+    expect(navigate).not.toHaveBeenCalled();
+  });
+
+  it("becomes unreachable when the API does not answer, and retry() reads the session again", async () => {
+    server.use(authHandlers.sessionNetworkError());
+    renderApp();
+    await waitFor(() => expect(status()).toBe("unreachable"));
+    expect(navigate).not.toHaveBeenCalled();
+
+    server.use(authHandlers.session(SESSION), authHandlers.me(PROFILE));
+    await act(async () => auth.retry());
+
+    await waitFor(() => expect(status()).toBe("authenticated"));
+  });
+
+  it("removes what older versions kept in the browser", async () => {
+    localStorage.setItem("accessToken", "old");
+    localStorage.setItem("hasSession", "true");
+    server.use(authHandlers.session(SESSION), authHandlers.me(PROFILE));
+
+    renderApp();
+
+    await waitFor(() => expect(status()).toBe("authenticated"));
+    expect(localStorage.getItem("accessToken")).toBeNull();
     expect(localStorage.getItem("hasSession")).toBeNull();
   });
 
-  it("becomes unreachable when renewal fails without a response, and retry() runs start-up again", async () => {
-    localStorage.setItem("hasSession", "true");
-    server.use(authHandlers.refreshNetworkError());
-    const requests = recordRequests();
+  it("applies the saved language", async () => {
+    server.use(authHandlers.session(SESSION), authHandlers.me({ ...PROFILE, language: "pt-BR" }));
 
-    renderProvider();
-
-    await waitFor(() => expect(status()).toBe("unreachable"));
-    expect(expiryToasts()).toHaveLength(0);
-    expect(localStorage.getItem("hasSession")).toBe("true");
-
-    server.use(authHandlers.refresh({ token: "renewed-token" }), authHandlers.me(PROFILE));
-    act(() => auth.retry());
+    renderApp();
 
     await waitFor(() => expect(status()).toBe("authenticated"));
-    expect(paths(requests).filter((path) => path === "POST /auth/refresh")).toHaveLength(2);
-    expect(screen.getByTestId("user").textContent).toBe("Ana Lima");
+    expect(i18n.language).toBe("pt-BR");
+    await act(() => i18n.changeLanguage("en"));
   });
 });
 
 describe("AuthProvider session end", () => {
-  async function renderAuthenticated() {
-    localStorage.setItem("hasSession", "true");
-    localStorage.setItem("activePlanId", "10");
-    server.use(authHandlers.refresh({ token: "renewed-token" }), authHandlers.me(PROFILE));
-    const rendered = renderProvider();
+  it("sends the user to sign in again when a call finds the session gone", async () => {
+    server.use(authHandlers.session(SESSION), authHandlers.me(PROFILE));
+    renderApp("/plans?tab=members");
     await waitFor(() => expect(status()).toBe("authenticated"));
-    rendered.queryClient.setQueryData(["plans"], [{ id: 10 }]);
-    return rendered;
-  }
 
-  it("clears the session and sends the user to /login with the current location when it expires", async () => {
-    const { queryClient } = await renderAuthenticated();
+    server.use(authHandlers.meUnauthorized());
+    await act(() => findracoApi.get("/user/me").catch(() => undefined));
 
-    await expireSession();
+    expect(navigate).toHaveBeenCalledExactlyOnceWith("/api/findraco/sign-in?return=%2Fplans%3Ftab%3Dmembers");
+  });
+});
 
-    expect(status()).toBe("anonymous");
-    expect(screen.getByTestId("user").textContent).toBe("");
-    expect(getAccessToken()).toBeNull();
-    expect(queryClient.getQueryCache().getAll()).toHaveLength(0);
+describe("AuthProvider signOut", () => {
+  it("clears what the session kept and posts the sign-out with the session's CSRF token", async () => {
+    server.use(authHandlers.session(SESSION), authHandlers.me(PROFILE));
+    renderApp();
+    await waitFor(() => expect(status()).toBe("authenticated"));
+    localStorage.setItem("activePlanId", "3");
+    let posted: Record<string, FormDataEntryValue> | null = null;
+    let action = "";
+    function capture(event: SubmitEvent) {
+      event.preventDefault();
+      const form = event.target as HTMLFormElement;
+      action = new URL(form.action).pathname;
+      posted = Object.fromEntries(new FormData(form));
+    }
+    document.addEventListener("submit", capture);
+
+    act(() => auth.signOut());
+
+    document.removeEventListener("submit", capture);
+    expect(action).toBe("/api/findraco/sign-out");
+    expect(posted).toEqual({ _csrf: "csrf-1" });
     expect(localStorage.getItem("activePlanId")).toBeNull();
-    expect(localStorage.getItem("hasSession")).toBeNull();
-    expect(currentLocation.pathname).toBe("/login");
-    expect(currentLocation.state).toMatchObject({
-      from: { pathname: "/plans", search: "?tab=members" },
-    });
-    expect(await screen.findAllByText(SESSION_EXPIRED_MESSAGE)).toHaveLength(1);
-  });
-
-  it.each([
-    ["the logout request succeeds", authHandlers.logout],
-    ["the logout request fails", authHandlers.logoutNetworkError],
-  ])("signs out without a toast when %s", async (_, logoutHandler) => {
-    const { queryClient } = await renderAuthenticated();
-    server.use(logoutHandler());
-    const requests = recordRequests();
-
-    await act(() => auth.signOut());
-
-    expect(paths(requests)).toEqual(["POST /auth/logout"]);
-    expect(status()).toBe("anonymous");
-    expect(screen.getByTestId("user").textContent).toBe("");
-    expect(getAccessToken()).toBeNull();
-    expect(queryClient.getQueryCache().getAll()).toHaveLength(0);
-    expect(localStorage.getItem("activePlanId")).toBeNull();
-    expect(localStorage.getItem("hasSession")).toBeNull();
-    expect(currentLocation.pathname).toBe("/login");
-    expect(expiryToasts()).toHaveLength(0);
-  });
-});
-
-describe("AuthProvider signIn", () => {
-  it("keeps the token in memory, sets the hint and loads the profile", async () => {
-    server.use(authHandlers.me(PROFILE));
-    const requests = recordRequests();
-    renderProvider("/login");
-    expect(status()).toBe("anonymous");
-
-    await act(() => auth.signIn("login-token"));
-
-    expect(getAccessToken()).toBe("login-token");
-    expect(localStorage.getItem("hasSession")).toBe("true");
-    expect(localStorage.getItem("accessToken")).toBeNull();
-    expect(paths(requests)).toEqual(["GET /user/me"]);
-    expect(requests[0].headers.get("Authorization")).toBe("Bearer login-token");
-    expect(status()).toBe("authenticated");
-    expect(screen.getByTestId("user").textContent).toBe("Ana Lima");
-  });
-});
-
-describe("AuthProvider language", () => {
-  const deviceLanguages = Object.getOwnPropertyDescriptor(window.navigator, "languages");
-
-  function stubDeviceLanguages(languages: string[]) {
-    Object.defineProperty(window.navigator, "languages", { value: languages, configurable: true });
-  }
-
-  afterEach(() => {
-    // jsdom defines `languages` on the prototype; dropping the own property restores it.
-    if (deviceLanguages) Object.defineProperty(window.navigator, "languages", deviceLanguages);
-    else Reflect.deleteProperty(window.navigator, "languages");
-  });
-
-  it("applies the saved language at sign-in", async () => {
-    server.use(authHandlers.me({ ...PROFILE, language: "pt-BR" }));
-    renderProvider("/login");
-    expect(i18n.language).toBe("en");
-
-    await act(() => auth.signIn("login-token"));
-
-    expect(i18n.language).toBe("pt-BR");
-  });
-
-  it("uses the device language when signed out", async () => {
-    stubDeviceLanguages(["pt-BR", "en"]);
-    server.use(authHandlers.me({ ...PROFILE, language: "en" }), authHandlers.logout());
-    renderProvider("/login");
-    await act(() => auth.signIn("login-token"));
-    expect(i18n.language).toBe("en");
-
-    await act(() => auth.signOut());
-
-    expect(i18n.language).toBe("pt-BR");
-  });
-});
-
-describe("AuthProvider with PrivateRoute", () => {
-  function renderApp(initialEntry: string) {
-    return renderSession(
-      <>
-        <Probe />
-        <Routes>
-          <Route path="/login" element={<div>Login page</div>} />
-          <Route path="/reset-password" element={<div>Reset page</div>} />
-          <Route element={<PrivateRoute />}>
-            <Route path="/plans" element={<div>Private page</div>} />
-          </Route>
-        </Routes>
-      </>,
-      initialEntry,
-    );
-  }
-
-  it("takes the user from a private page to /login with one expiry toast when the session expired at start-up", async () => {
-    localStorage.setItem("hasSession", "true");
-    server.use(authHandlers.refreshRejected());
-
-    renderApp("/plans?tab=members");
-
-    await screen.findByText("Login page");
-    expect(currentLocation.state).toMatchObject({
-      from: { pathname: "/plans", search: "?tab=members" },
-    });
-    expect(await screen.findAllByText(SESSION_EXPIRED_MESSAGE)).toHaveLength(1);
-    expect(localStorage.getItem("hasSession")).toBeNull();
-    expect(screen.queryByText("Private page")).toBeNull();
-  });
-
-  it("shows the expiry toast once when the session expires mid-session on a private page", async () => {
-    localStorage.setItem("hasSession", "true");
-    server.use(authHandlers.refresh({ token: "renewed-token" }), authHandlers.me(PROFILE));
-    renderApp("/plans?tab=members");
-    await screen.findByText("Private page");
-
-    await expireSession();
-
-    await screen.findByText("Login page");
-    expect(currentLocation.state).toMatchObject({
-      from: { pathname: "/plans", search: "?tab=members" },
-    });
-    expect(await screen.findAllByText(SESSION_EXPIRED_MESSAGE)).toHaveLength(1);
-  });
-
-  it("does not announce a start-up expiry found on a public page when the user later opens a private page", async () => {
-    localStorage.setItem("hasSession", "true");
-    server.use(authHandlers.refreshRejected());
-    renderApp("/reset-password?token=abc");
-    await waitFor(() => expect(status()).toBe("anonymous"));
-    expect(screen.getByText("Reset page")).toBeTruthy();
-
-    act(() => navigateTo("/plans"));
-
-    await screen.findByText("Login page");
-    expect(expiryToasts()).toHaveLength(0);
-  });
-
-  it("announces a start-up expiry only once, not again after signing in and out", async () => {
-    localStorage.setItem("hasSession", "true");
-    server.use(authHandlers.refreshRejected(), authHandlers.me(PROFILE), authHandlers.logout());
-    renderApp("/plans");
-    await screen.findByText("Login page");
-    expect(await screen.findAllByText(SESSION_EXPIRED_MESSAGE)).toHaveLength(1);
-
-    await act(() => auth.signIn("fresh-token"));
-    act(() => navigateTo("/plans"));
-    await screen.findByText("Private page");
-    await act(() => auth.signOut());
-    await screen.findByText("Login page");
-
-    act(() => navigateTo("/plans"));
-
-    await screen.findByText("Login page");
-    expect(expiryToasts()).toHaveLength(1);
-  });
-
-  it("redirects a visitor who never signed in without the expiry toast", async () => {
-    renderApp("/plans");
-
-    await screen.findByText("Login page");
-    expect(expiryToasts()).toHaveLength(0);
   });
 });

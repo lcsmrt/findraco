@@ -11,6 +11,7 @@ const meta = {
   parameters: { layout: "fullscreen" },
   args: {
     userName: "Ada Lovelace",
+    changePasswordUrl: "https://account.example/password?client_id=findraco",
     onSignOut: fn(),
     onOpenTimeZone: fn(),
     onOpenLanguage: fn(),
@@ -81,6 +82,7 @@ export const UpdateWaitingAndInstallable: Story = {
       "Install app",
       "Time zone",
       "Language / Idioma",
+      "Change password",
       "Logout",
     ]);
   },

@@ -111,7 +111,8 @@ public class BffSession {
                 .addFilterBefore(new BackChannelLogoutFilter(logoutTokens, sessions), CsrfFilter.class)
                 .addFilterAfter(new SignInFilter(routes.signIn(), health, resolver, requests), CsrfFilter.class)
                 .addFilterBefore(new TokenRefreshFilter(authorizedClients, refresher, clock), AuthorizationFilter.class)
-                .addFilterBefore(new SessionFilter(routes.session()), AuthorizationFilter.class);
+                .addFilterBefore(
+                        new SessionFilter(routes.session(), properties.account().issuer()), AuthorizationFilter.class);
     }
 
     /** The ID token's user, after the app has created or updated its local profile of them. */

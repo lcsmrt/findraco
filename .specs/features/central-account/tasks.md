@@ -443,8 +443,8 @@ T20 → T21 → T22
 
 **Done when**:
 
-- [ ] Flow tests for the Checks assigned to T17
-- [ ] findraco api and web build gates green
+- [x] Flow tests for the Checks assigned to T17
+- [x] findraco api and web build gates green
 
 **Tests**: unit
 **Gate**: build

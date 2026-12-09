@@ -1,24 +1,21 @@
+import { goToSignIn } from "@/api/clients/findracoApi";
 import { useAuth } from "@/app/providers/useAuth";
 import { useEffect } from "react";
-import { Navigate, Outlet, useLocation } from "react-router-dom";
-import { PATHS } from "./paths";
+import { Outlet, useLocation } from "react-router-dom";
 import { SessionStatusView } from "./SessionStatusView";
 
 export function PrivateRoute() {
-  const location = useLocation();
-  const { status, retry, announceSessionExpiry } = useAuth();
+  const { status, retry } = useAuth();
+  const { pathname, search, hash } = useLocation();
 
   useEffect(() => {
-    if (status === "anonymous") announceSessionExpiry();
-  }, [status, announceSessionExpiry]);
+    // No session: the account signs the user in and the API brings them back to this page.
+    if (status === "anonymous") goToSignIn(`${pathname}${search}${hash}`);
+  }, [status, pathname, search, hash]);
 
-  if (status === "loading" || status === "unreachable") {
-    return <SessionStatusView status={status} onRetry={retry} />;
+  if (status === "authenticated") {
+    return <Outlet />;
   }
 
-  if (status === "anonymous") {
-    return <Navigate to={PATHS.login} state={{ from: location }} replace />;
-  }
-
-  return <Outlet />;
+  return <SessionStatusView status={status === "unreachable" ? "unreachable" : "loading"} onRetry={retry} />;
 }

@@ -55,10 +55,9 @@ function authValue(): AuthContextValue {
     },
     setUser: vi.fn(),
     status: "authenticated",
-    signIn: vi.fn(),
+    accountUrl: "https://account.example",
     signOut: vi.fn(),
     retry: vi.fn(),
-    announceSessionExpiry: vi.fn(),
   };
 }
 

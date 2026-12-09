@@ -9,8 +9,11 @@ import { useState } from "react";
 import { InstallInstructionsDialogView } from "./InstallInstructionsDialogView";
 import { NavbarView } from "./NavbarView";
 
+// The account names the app on its pages and sends the user back to it.
+const CLIENT_ID = "findraco";
+
 export function Navbar() {
-  const { user, signOut } = useAuth();
+  const { user, accountUrl, signOut } = useAuth();
   const { state, update } = useAppUpdate();
   const { mode, install, instructionsOpen, closeInstructions } = useInstallApp();
   const [timeZoneOpen, setTimeZoneOpen] = useState(false);
@@ -20,6 +23,7 @@ export function Navbar() {
     <>
       <NavbarView
         userName={user?.name ?? ""}
+        changePasswordUrl={accountUrl ? `${accountUrl}/password?client_id=${CLIENT_ID}` : undefined}
         onSignOut={signOut}
         onOpenTimeZone={() => setTimeZoneOpen(true)}
         onOpenLanguage={() => setLanguageOpen(true)}

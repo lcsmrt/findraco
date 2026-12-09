@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Download, Globe, Languages, LogOut, Smartphone } from "lucide-react";
+import { Download, Globe, KeyRound, Languages, LogOut, Smartphone } from "lucide-react";
 import { Avatar, AvatarBadge, AvatarFallback } from "@/components/avatar/base/Avatar";
 import {
   DropdownMenu,
@@ -14,6 +14,8 @@ import { useTranslation } from "react-i18next";
 
 type NavbarViewProps = {
   userName: string;
+  /** The account's change-password page, once the session named the account. */
+  changePasswordUrl?: string;
   onSignOut: () => void;
   onOpenTimeZone: () => void;
   onOpenLanguage: () => void;
@@ -31,6 +33,7 @@ type NavbarViewProps = {
 
 export function NavbarView({
   userName,
+  changePasswordUrl,
   onSignOut,
   onOpenTimeZone,
   onOpenLanguage,
@@ -102,6 +105,15 @@ export function NavbarView({
               {t("app.navbarView.language")}
               <Languages className="text-foreground" />
             </DropdownMenuItem>
+            {changePasswordUrl && (
+              <DropdownMenuItem
+                className="hover:bg-muted flex h-full w-full items-center justify-between gap-2 hover:cursor-pointer"
+                render={<a href={changePasswordUrl} />}
+              >
+                {t("app.navbarView.changePassword")}
+                <KeyRound className="text-foreground" />
+              </DropdownMenuItem>
+            )}
             <DropdownMenuItem
               className="hover:bg-muted flex h-full w-full items-center justify-between gap-2 hover:cursor-pointer"
               onClick={onSignOut}

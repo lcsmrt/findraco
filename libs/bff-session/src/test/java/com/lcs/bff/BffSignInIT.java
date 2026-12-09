@@ -78,6 +78,8 @@ class BffSignInIT extends AbstractBffIT {
         Browser browser = signedIn("42", "sid-1");
         HttpResponse<String> session = browser.get("/api/test/session");
         assertThat(session.statusCode()).isEqualTo(200);
+        assertThat(session.body())
+                .contains("\"csrfHeader\":\"X-CSRF-TOKEN\"", "\"accountUrl\":\"" + ACCOUNT.issuer() + "\"");
         String token = session.body().replaceAll(".*\"csrfToken\":\"([^\"]+)\".*", "$1");
 
         assertThat(browser.post("/api/test/echo", Map.of(), Map.of()).statusCode())

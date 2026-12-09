@@ -73,10 +73,9 @@ function authValue(): AuthContextValue {
     user: { id: lucas.userId, name: lucas.name, email: lucas.email, timeZone: "America/Sao_Paulo", timeZoneMode: "AUTOMATIC", language: null },
     setUser: vi.fn(),
     status: "authenticated",
-    signIn: vi.fn(),
+    accountUrl: "https://account.example",
     signOut: vi.fn(),
     retry: vi.fn(),
-    announceSessionExpiry: vi.fn(),
   };
 }
 

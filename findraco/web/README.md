@@ -52,13 +52,11 @@ pnpm install
 pnpm --filter findraco-frontend dev   # or just `pnpm dev` to start backend + frontend together
 ```
 
-The dev server reads `.env.development` (already committed), which points at the local backend:
-
-```
-VITE_FINDRACO_API_URL=http://localhost:3000/api/findraco
-```
-
-No extra env setup is needed for local development — just make sure the backend is up first. The production build needs no env file at all: without the variable the axios client falls back to the same-origin `/api/findraco`, which the nginx container proxies to the API.
+The dev server proxies `/api`, the account's callback (`/login/oauth2`), its back-channel logout
+(`/logout/connect`), `/oauth2`, `/.well-known` and `/mcp` to the local API on port 3000, so the app and
+the API share one origin as in production, where the nginx container proxies the same paths. Signing in
+goes through the account: run `account/api` and `account/web` too (see their READMEs). No env file is
+needed.
 
 ### Other commands
 

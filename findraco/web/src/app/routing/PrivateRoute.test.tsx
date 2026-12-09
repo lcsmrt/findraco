@@ -1,6 +1,7 @@
 import { cleanup, fireEvent, screen } from "@testing-library/react";
-import { Route, Routes, useLocation } from "react-router-dom";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { Route, Routes } from "react-router-dom";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { setSignInNavigation } from "@/api/clients/findracoApi";
 import type { AuthContextValue, AuthStatus } from "@/app/providers/useAuth";
 import { renderWithProviders } from "@/test/renderWithProviders";
 import { PrivateRoute } from "./PrivateRoute";
@@ -10,22 +11,15 @@ function authValue(status: AuthStatus, retry: () => void): AuthContextValue {
     user: null,
     setUser: vi.fn(),
     status,
-    signIn: vi.fn(),
+    accountUrl: "https://account.example",
     signOut: vi.fn(),
     retry,
-    announceSessionExpiry: vi.fn(),
   };
-}
-
-function LoginProbe() {
-  const location = useLocation();
-  return <div data-testid="login">{JSON.stringify(location.state)}</div>;
 }
 
 function renderRoute(status: AuthStatus, retry = vi.fn()) {
   return renderWithProviders(
     <Routes>
-      <Route path="/login" element={<LoginProbe />} />
       <Route element={<PrivateRoute />}>
         <Route path="/plans" element={<div>Private page</div>} />
       </Route>
@@ -34,8 +28,15 @@ function renderRoute(status: AuthStatus, retry = vi.fn()) {
   );
 }
 
+const navigate = vi.fn();
+
+beforeEach(() => {
+  setSignInNavigation(navigate);
+});
+
 afterEach(() => {
   cleanup();
+  navigate.mockReset();
 });
 
 describe("PrivateRoute", () => {
@@ -56,14 +57,10 @@ describe("PrivateRoute", () => {
     expect(retry).toHaveBeenCalledTimes(1);
   });
 
-  it("redirects an anonymous user to /login carrying the path and query", () => {
+  it("sends an anonymous user to sign in at the account, to come back to the path and query", () => {
     renderRoute("anonymous");
 
-    const state = JSON.parse(screen.getByTestId("login").textContent ?? "null");
-    expect(state.from).toMatchObject({
-      pathname: "/plans",
-      search: "?tab=members",
-    });
+    expect(navigate).toHaveBeenCalledExactlyOnceWith("/api/findraco/sign-in?return=%2Fplans%3Ftab%3Dmembers");
     expect(screen.queryByText("Private page")).toBeNull();
   });
 
@@ -71,5 +68,6 @@ describe("PrivateRoute", () => {
     renderRoute("authenticated");
 
     expect(screen.getByText("Private page")).toBeTruthy();
+    expect(navigate).not.toHaveBeenCalled();
   });
 });

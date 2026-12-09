@@ -26,10 +26,9 @@ function authValue(user: User | null): AuthContextValue {
     user,
     setUser: () => {},
     status: user ? "authenticated" : "loading",
-    signIn: async () => {},
+    accountUrl: "https://account.example",
     signOut: async () => {},
     retry: () => {},
-    announceSessionExpiry: () => {},
   };
 }
 
