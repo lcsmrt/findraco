@@ -1,0 +1,17 @@
+{
+  "name": "e2e",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "test": "playwright test",
+    "stack:up": "./stack/prepare.sh && docker compose -f stack/compose.yml up -d --build --wait",
+    "stack:down": "docker compose -f stack/compose.yml down -v",
+    "typecheck": "tsc -p ."
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.1",
+    "@types/node": "^22.20.6",
+    "typescript": "~5.7.2"
+  }
+}

@@ -10,6 +10,7 @@ COPY findraco/api/package.json findraco/api/
 COPY findraco/web/package.json findraco/web/
 COPY daruma/web/package.json daruma/web/
 COPY account/web/package.json account/web/
+COPY e2e/package.json e2e/
 RUN pnpm install --frozen-lockfile --filter daruma-web...
 COPY daruma/web daruma/web
 RUN pnpm --filter daruma-web build

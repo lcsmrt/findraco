@@ -386,17 +386,52 @@ jobs:
         working-directory: account/api
         run: ./mvnw -B verify
 
+  # The cross-app flows in Chromium and WebKit against the whole system, built from this commit: account, findraco
+  # and Daruma on their own hosts behind TLS (e2e/stack/compose.yml). Any app or library change reaches it, since a
+  # sign-in crosses every app.
+  e2e:
+    needs: changes
+    if: >-
+      needs.changes.outputs.findraco == 'true'
+      || needs.changes.outputs.daruma == 'true'
+      || needs.changes.outputs.account == 'true'
+    runs-on: ubuntu-latest
+    env:
+      HUSKY: "0"
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          package-manager-cache: false
+
+      - name: Enable pnpm
+        run: corepack enable
+
+      - run: pnpm install --frozen-lockfile --filter e2e
+
+      - name: Typecheck
+        working-directory: e2e
+        run: pnpm typecheck
+
+      # Builds the six images, starts the stack, runs every flow in both browsers and stops the stack.
+      - name: Test
+        working-directory: e2e
+        run: pnpm exec playwright test
+
   # One stack and one deploy per app: a push that changes only Daruma redeploys only Daruma's stack. A skipped
   # app job would skip the deploy by default; `!cancelled()` lets it run, and each of the app's jobs must have
   # passed or been skipped as unchanged.
   deploy-findraco:
-    needs: [changes, findraco-web, findraco-api]
+    needs: [changes, findraco-web, findraco-api, e2e]
     if: >-
       !cancelled()
       && github.event_name == 'push' && github.ref == 'refs/heads/main'
       && needs.changes.outputs.findraco == 'true'
       && contains(fromJSON('["success", "skipped"]'), needs.findraco-web.result)
       && contains(fromJSON('["success", "skipped"]'), needs.findraco-api.result)
+      && contains(fromJSON('["success", "skipped"]'), needs.e2e.result)
     uses: ./.github/workflows/deploy-stack.yml
     with:
       stack-name: findraco
@@ -405,13 +440,14 @@ jobs:
     secrets: inherit
 
   deploy-daruma:
-    needs: [changes, daruma-web, daruma-api]
+    needs: [changes, daruma-web, daruma-api, e2e]
     if: >-
       !cancelled()
       && github.event_name == 'push' && github.ref == 'refs/heads/main'
       && needs.changes.outputs.daruma == 'true'
       && contains(fromJSON('["success", "skipped"]'), needs.daruma-web.result)
       && contains(fromJSON('["success", "skipped"]'), needs.daruma-api.result)
+      && contains(fromJSON('["success", "skipped"]'), needs.e2e.result)
     uses: ./.github/workflows/deploy-stack.yml
     with:
       stack-name: daruma
@@ -421,13 +457,14 @@ jobs:
     secrets: inherit
 
   deploy-account:
-    needs: [changes, account-web, account-api]
+    needs: [changes, account-web, account-api, e2e]
     if: >-
       !cancelled()
       && github.event_name == 'push' && github.ref == 'refs/heads/main'
       && needs.changes.outputs.account == 'true'
       && contains(fromJSON('["success", "skipped"]'), needs.account-web.result)
       && contains(fromJSON('["success", "skipped"]'), needs.account-api.result)
+      && contains(fromJSON('["success", "skipped"]'), needs.e2e.result)
     uses: ./.github/workflows/deploy-stack.yml
     with:
       stack-name: account

@@ -496,7 +496,7 @@ T20 → T21 → T22
 
 **Done when**:
 
-- [ ] Every e2e Check below passes locally
+- [x] Every e2e Check below passes locally
 
 **Tests**: e2e
 **Gate**: quick

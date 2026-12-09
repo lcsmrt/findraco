@@ -11,6 +11,7 @@ COPY findraco/api/package.json findraco/api/
 COPY findraco/web/package.json findraco/web/
 COPY daruma/web/package.json daruma/web/
 COPY account/web/package.json account/web/
+COPY e2e/package.json e2e/
 RUN pnpm install --frozen-lockfile --filter findraco-frontend...
 COPY findraco/web findraco/web
 RUN pnpm --filter findraco-frontend build
