@@ -3,8 +3,6 @@ package com.lcs.findraco;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.lcs.findraco.auth.config.CorsProperties;
-import com.lcs.findraco.auth.config.JwtProperties;
-import com.lcs.findraco.auth.config.SessionProperties;
 import com.lcs.findraco.plan.config.PlanPurgeProperties;
 import com.lcs.findraco.shared.config.AppProperties;
 import com.lcs.findraco.shared.config.OAuthProperties;
@@ -17,7 +15,6 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Duration;
-import java.util.Base64;
 import java.util.List;
 import java.util.Map;
 import java.util.Properties;
@@ -53,17 +50,9 @@ class ConfigurationPropertiesTest {
         }
     }
 
-    /** 48 random bytes, Base64-encoded: what {@code openssl rand -base64 48} prints. */
-    private static final String STRONG_KEY = Base64.getEncoder().encodeToString(new byte[48]);
-
     private static final Map<String, String> VALID = Map.of(
             "app.url", "http://localhost:5173",
             "app.version", "1.0.0",
-            "app.jwt.secret-key", STRONG_KEY,
-            "app.jwt.expiration", "900000",
-            "app.session.ttl", "P30D",
-            "app.session.reuse-grace", "PT30S",
-            "app.session.cookie-secure", "true",
             "app.cors.allowed-origins", "http://localhost:5173,https://findraco.app");
 
     private static final Map<String, String> VALID_RATE_LIMITS = Map.ofEntries(
@@ -75,37 +64,15 @@ class ConfigurationPropertiesTest {
             Map.entry("app.import.max-rows", "5000"),
             Map.entry("app.import.max-errors", "50"),
             Map.entry("app.import.draft-expiry-cron", "0 45 4 * * *"),
-            Map.entry("app.rate-limit.login-ip.capacity", "20"),
-            Map.entry("app.rate-limit.login-ip.period", "PT1M"),
-            Map.entry("app.rate-limit.login-email.capacity", "5"),
-            Map.entry("app.rate-limit.login-email.period", "PT1M"),
-            Map.entry("app.rate-limit.forgot-email.capacity", "3"),
-            Map.entry("app.rate-limit.forgot-email.period", "PT1H"),
-            Map.entry("app.rate-limit.forgot-ip.capacity", "10"),
-            Map.entry("app.rate-limit.forgot-ip.period", "PT1H"),
-            Map.entry("app.rate-limit.register-ip.capacity", "5"),
-            Map.entry("app.rate-limit.register-ip.period", "PT1H"),
             Map.entry("app.rate-limit.import-user.capacity", "10"),
             Map.entry("app.rate-limit.import-user.period", "PT1H"),
             Map.entry("app.rate-limit.mcp-user.capacity", "60"),
             Map.entry("app.rate-limit.mcp-user.period", "PT1M"),
-            Map.entry("app.oauth.issuer", "https://findraco.app"),
-            Map.entry("app.oauth.resources.findraco.uri", "https://findraco.app/mcp"),
-            Map.entry("app.oauth.resources.findraco.scopes", "findraco.mcp"),
-            Map.entry("app.oauth.resources.daruma-mcp.uri", "https://daruma.app/mcp"),
-            Map.entry("app.oauth.resources.daruma-mcp.scopes", "daruma.read,daruma.write,daruma.sensitive"),
-            Map.entry("app.oauth.default-resource", "findraco"),
-            Map.entry("app.oauth.daruma-api-audience", "https://daruma.app/api"),
-            Map.entry("app.oauth.signing-key", "/run/secrets/oauth-signing-key.pem"),
-            Map.entry("app.oauth.cimd.allowed-clients", "https://claude.ai/oauth/mcp-oauth-client-metadata"),
-            Map.entry("app.oauth.cimd.cache-ttl", "PT24H"),
-            Map.entry("app.oauth.grant-purge-cron", "0 15 4 * * *"));
+            Map.entry("app.oauth.resources.findraco.uri", "https://findraco.app/mcp"));
 
     @Configuration(proxyBeanMethods = false)
     @EnableConfigurationProperties({
         AppProperties.class,
-        JwtProperties.class,
-        SessionProperties.class,
         CorsProperties.class,
         RateLimitProperties.class,
         ImportProperties.class,
@@ -134,45 +101,12 @@ class ConfigurationPropertiesTest {
     void validValuesBindIntoEveryRecord() {
         runWith(Map.of()).run(context -> {
             assertThat(context).hasNotFailed();
-            assertThat(context.getBean(JwtProperties.class).expiration()).isEqualTo(Duration.ofMinutes(15));
-            assertThat(context.getBean(SessionProperties.class).ttl()).isEqualTo(Duration.ofDays(30));
+            assertThat(context.getBean(OAuthProperties.class).mcpResource().toString())
+                    .isEqualTo("https://findraco.app/mcp");
             assertThat(context.getBean(CorsProperties.class).allowedOrigins())
                     .isEqualTo(List.of("http://localhost:5173", "https://findraco.app"));
             assertThat(context.getBean(AppProperties.class).url()).isEqualTo("http://localhost:5173");
         });
-    }
-
-    @Test
-    void missingJwtSecretFailsStartup() {
-        assertStartupFailsOn(Map.of("app.jwt.secret-key", ""), "app.jwt", "secretKey");
-    }
-
-    @Test
-    void sixteenByteJwtSecretFailsStartup() {
-        String sixteenBytes = Base64.getEncoder().encodeToString(new byte[16]);
-
-        assertStartupFailsOn(Map.of("app.jwt.secret-key", sixteenBytes), "app.jwt", "secretKeyStrongEnough");
-    }
-
-    @Test
-    void jwtSecretThatIsNotBase64FailsStartup() {
-        assertStartupFailsOn(Map.of("app.jwt.secret-key", "not base64 at all !!!"), "app.jwt", "secretKeyStrongEnough");
-    }
-
-    @Test
-    void thirtyTwoByteJwtSecretStarts() {
-        runWith(Map.of("app.jwt.secret-key", Base64.getEncoder().encodeToString(new byte[32])))
-                .run(context -> assertThat(context).hasNotFailed());
-    }
-
-    @Test
-    void zeroJwtExpirationFailsStartup() {
-        assertStartupFailsOn(Map.of("app.jwt.expiration", "0"), "app.jwt", "expiration");
-    }
-
-    @Test
-    void negativeSessionReuseGraceFailsStartup() {
-        assertStartupFailsOn(Map.of("app.session.reuse-grace", "-PT1S"), "app.session", "reuseGrace");
     }
 
     @Test
@@ -217,34 +151,18 @@ class ConfigurationPropertiesTest {
 
     @Test
     void zeroRateLimitCapacityFailsStartup() {
-        assertStartupFailsOn(Map.of("app.rate-limit.login-ip.capacity", "0"), "app.rate-limit", "loginIp.capacity");
+        assertStartupFailsOn(Map.of("app.rate-limit.mcp-user.capacity", "0"), "app.rate-limit", "mcpUser.capacity");
+    }
+
+    @Test
+    void mcpResourceIsRequired() {
+        runWithout("app.oauth.resources.findraco.uri")
+                .run(context -> assertThat(context).hasFailed());
     }
 
     @Test
     void missingRateLimitRuleFailsStartup() {
         runWithout("app.rate-limit.import-user.capacity", "app.rate-limit.import-user.period")
-                .run(context -> assertThat(context).hasFailed());
-    }
-
-    @Test
-    void oauthRequiresSigningKey() {
-        runWithout("app.oauth.signing-key").run(context -> {
-            assertThat(context).hasFailed();
-            assertThat(context.getStartupFailure())
-                    .rootCause()
-                    .isInstanceOf(BindValidationException.class)
-                    .hasMessageContaining("on field 'signingKey'");
-        });
-    }
-
-    @Test
-    void defaultResourceMustBeAConfiguredResource() {
-        assertStartupFailsOn(Map.of("app.oauth.default-resource", "nowhere"), "app.oauth", "defaultResourceConfigured");
-    }
-
-    @Test
-    void everyResourceNeedsAtLeastOneScope() {
-        runWithout("app.oauth.resources.daruma-mcp.scopes")
                 .run(context -> assertThat(context).hasFailed());
     }
 

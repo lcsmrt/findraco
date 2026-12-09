@@ -478,8 +478,8 @@ T20 → T21 → T22
 
 **Done when**:
 
-- [ ] Flow tests for the Checks assigned to T19; SW config test denies the auth paths
-- [ ] Daruma api and web build gates green
+- [x] Flow tests for the Checks assigned to T19; SW config test denies the auth paths
+- [x] Daruma api and web build gates green
 
 **Tests**: unit
 **Gate**: build

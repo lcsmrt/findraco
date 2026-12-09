@@ -4,9 +4,11 @@ export type AuthStatus = "loading" | "authenticated" | "anonymous" | "unreachabl
 
 export type AuthContextValue = {
   status: AuthStatus;
-  signIn: (token: string) => void;
-  signOut: () => Promise<void>;
-  /** Tries to resume the session again after the API could not be reached at start-up. */
+  /** The account's origin, for what it owns (the password); null before the session was read. */
+  accountUrl: string | null;
+  /** Signs out of everything in this browser, through the account. */
+  signOut: () => void;
+  /** Reads the session again after the API could not be reached at start-up. */
   retry: () => void;
 };
 

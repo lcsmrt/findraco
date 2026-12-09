@@ -1,6 +1,4 @@
 export const PATHS = {
-  oauthLogin: "/oauth/login",
-  oauthConsent: "/oauth/consent",
   home: "/",
   overview: "/overview",
   transactions: "/transactions",

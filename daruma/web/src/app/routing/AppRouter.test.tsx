@@ -1,5 +1,6 @@
 import { screen, waitFor } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import { setSignInNavigation } from "@/api/clients/darumaApi";
 import { homeHandlers } from "@/api/services/home.handlers";
 import { profileHandlers } from "@/api/services/profile.handlers";
 import { sheetHandlers } from "@/api/services/sheet.handlers";
@@ -18,7 +19,12 @@ import type { AuthContextValue } from "../providers/useAuth";
 import { AppRouter } from "./AppRouter";
 import { PATHS } from "./paths";
 
-const anonymous: AuthContextValue = { status: "anonymous", signIn: () => {}, signOut: async () => {}, retry: () => {} };
+const anonymous: AuthContextValue = {
+  status: "anonymous",
+  accountUrl: "https://account.example",
+  signOut: () => {},
+  retry: () => {},
+};
 const signedIn: AuthContextValue = { ...anonymous, status: "authenticated" };
 
 function serveEveryScreen() {
@@ -34,11 +40,13 @@ function serveEveryScreen() {
 
 describe("AppRouter", () => {
   it("keeps Perfil behind the session", async () => {
+    const navigate = vi.fn();
+    setSignInNavigation(navigate);
     const requests = recordRequests();
 
     renderWithProviders(<AppRouter />, { auth: anonymous, route: PATHS.profile });
 
-    expect(await screen.findByLabelText("E-mail")).toBeTruthy();
+    await vi.waitFor(() => expect(navigate).toHaveBeenCalledExactlyOnceWith("/api/daruma/sign-in?return=%2Fperfil"));
     expect(screen.queryByRole("region", { name: "Dados" })).toBeNull();
     expect(requests).toHaveLength(0);
   });
@@ -75,7 +83,7 @@ describe("AppRouter", () => {
 
   it("gives every signed-in screen at most one primary button", async () => {
     let screensWithAPrimary = 0;
-    for (const route of Object.values(PATHS).filter((path) => path !== PATHS.login)) {
+    for (const route of Object.values(PATHS)) {
       serveEveryScreen();
       const { container, unmount } = renderWithProviders(<AppRouter />, { auth: signedIn, route });
       await screen.findByRole("heading", { level: 1 });
@@ -111,12 +119,7 @@ describe("AppRouter", () => {
     expect(screen.queryByRole("link", { name: /^Voltar/ })).toBeNull();
   });
 
-  it("shows the Daruma brand only on the login screen", async () => {
-    const login = renderWithProviders(<AppRouter />, { auth: anonymous, route: PATHS.login });
-    const brand = await screen.findByRole("heading", { level: 1, name: "Daruma" });
-    expect(brand.classList.contains("text-display")).toBe(true);
-    login.unmount();
-
+  it("shows no Daruma brand on a signed-in screen", async () => {
     serveEveryScreen();
     renderWithProviders(<AppRouter />, { auth: signedIn, route: PATHS.home });
     await screen.findByRole("heading", { level: 1, name: "Início" });

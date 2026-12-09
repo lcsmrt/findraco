@@ -1,5 +1,4 @@
 export const PATHS = {
-  login: "/entrar",
   home: "/",
   sheet: "/ficha",
   week: "/semana",

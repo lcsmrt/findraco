@@ -3,8 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { Route, Routes, useLocation } from "react-router-dom";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { accountHandlers } from "@/api/services/account.handlers";
-import { sessionHandlers } from "@/api/services/session.handlers";
-import { AuthProvider } from "@/app/providers/AuthProvider";
+import type { AuthContextValue } from "@/app/providers/useAuth";
 import { PATHS } from "@/app/routing/paths";
 import { recordRequests } from "@/test/recordRequests";
 import { renderWithProviders } from "@/test/renderWithProviders";
@@ -15,17 +14,23 @@ function LocationProbe() {
   return <output data-testid="location">{useLocation().pathname}</output>;
 }
 
+const auth: AuthContextValue = {
+  status: "authenticated",
+  accountUrl: "https://account.example",
+  signOut: vi.fn(),
+  retry: vi.fn(),
+};
+
 function renderAccount() {
   return renderWithProviders(
-    <AuthProvider>
+    <>
       <LocationProbe />
       <Routes>
         <Route path={PATHS.account} element={<AccountPage />} />
-        <Route path={PATHS.login} element={<output>sign-in</output>} />
         <Route path={PATHS.profile} element={<output>perfil</output>} />
       </Routes>
-    </AuthProvider>,
-    { route: PATHS.account },
+    </>,
+    { route: PATHS.account, auth },
   );
 }
 
@@ -35,6 +40,7 @@ afterEach(() => {
   Reflect.deleteProperty(URL, "createObjectURL");
   Reflect.deleteProperty(URL, "revokeObjectURL");
   vi.restoreAllMocks();
+  vi.mocked(auth.signOut).mockReset();
 });
 
 const EXPORT_SENTENCE =
@@ -49,12 +55,14 @@ describe("AccountPage", () => {
     const panels = screen.getAllByRole("region");
     expect(panels.map((panel) => within(panel).getByRole("heading").textContent)).toEqual([
       "Perfil",
+      "Acesso",
       "Meus dados",
       "Apagar meus dados",
     ]);
-    expect(panels[2].className).toContain("--panel-inset:var(--danger)");
+    expect(panels[3].className).toContain("--panel-inset:var(--danger)");
     expect(panels[0].className).not.toContain("--danger");
     expect(panels[1].className).not.toContain("--danger");
+    expect(panels[2].className).not.toContain("--danger");
     expect(container.lastElementChild?.lastElementChild?.textContent).toMatch(/^Daruma v\d/);
   });
 
@@ -70,8 +78,26 @@ describe("AccountPage", () => {
     expect(within(screen.getByRole("region", { name: "Apagar meus dados" })).getByText(DELETE_SENTENCE)).toBeTruthy();
   });
 
+  it("change password links to the account", () => {
+    renderAccount();
+
+    const changePassword = within(screen.getByRole("region", { name: "Acesso" })).getByRole("link", {
+      name: "Trocar senha",
+    });
+
+    expect(changePassword.getAttribute("href")).toBe("https://account.example/password?client_id=daruma");
+  });
+
+  it("sign out signs out of everything through the account", async () => {
+    renderAccount();
+
+    await userEvent.setup().click(screen.getByRole("button", { name: "Sair" }));
+
+    expect(auth.signOut).toHaveBeenCalledTimes(1);
+  });
+
   it("deletes only after typing APAGAR", async () => {
-    server.use(accountHandlers.deleteData(), sessionHandlers.logout());
+    server.use(accountHandlers.deleteData());
     const requests = recordRequests();
     renderAccount();
     const user = userEvent.setup();
@@ -85,8 +111,7 @@ describe("AccountPage", () => {
     expect(button.disabled).toBe(false);
     await user.click(button);
 
-    await screen.findByText("sign-in");
-    expect(screen.getByTestId("location").textContent).toBe(PATHS.login);
+    await vi.waitFor(() => expect(auth.signOut).toHaveBeenCalledTimes(1));
     const deletion = requests.find((request) => request.method === "DELETE");
     expect(await deletion?.json()).toEqual({ confirmation: "APAGAR" });
   });
@@ -129,6 +154,7 @@ describe("AccountPage", () => {
       "Não deu certo agora. Verifique a conexão e tente de novo.",
     );
     expect(screen.getByTestId("location").textContent).toBe(PATHS.account);
+    expect(auth.signOut).not.toHaveBeenCalled();
   });
 
   it("opens Perfil from the link", async () => {

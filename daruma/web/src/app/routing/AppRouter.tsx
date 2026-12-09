@@ -8,18 +8,13 @@ import { WeekPage } from "@/features/week/WeekPage";
 import { ProfilePage } from "@/features/profile/ProfilePage";
 import { HomePage } from "@/features/home/HomePage";
 import { NightFormPage } from "@/features/sleep/NightFormPage";
-import { LoginPage } from "@/features/auth/LoginPage";
 import { AppLayout } from "../layout/AppLayout";
-import { AuthLayout } from "../layout/AuthLayout";
 import { PATHS } from "./paths";
 import { RequireSession } from "./RequireSession";
 
 export function AppRouter() {
   return (
     <Routes>
-      <Route element={<AuthLayout />}>
-        <Route path={PATHS.login} element={<LoginPage />} />
-      </Route>
       <Route element={<RequireSession />}>
         <Route element={<AppLayout />}>
           <Route path={PATHS.home} element={<HomePage />} />

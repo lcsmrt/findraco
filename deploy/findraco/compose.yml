@@ -7,14 +7,12 @@ services:
     container_name: findraco-api
     # No published port: the web container reaches it as findraco-api:3000 on the stack's network,
     # and it reaches the shared Postgres as postgres:5432 on the platform's internal `db` network.
-    # `proxy` is shared by every stack: Daruma's stack reaches this API there as findraco-api:3000 (its web
-    # container proxies /api/account here, its API reads the JWKS here). Traefik routes nothing to it: no labels.
+    # It reaches the account at its public origin (token and keys). Traefik routes nothing to it: no labels.
     networks: [app, db, proxy]
     environment:
       - SPRING_DATASOURCE_URL=${SPRING_DATASOURCE_URL}
       - SPRING_DATASOURCE_USERNAME=${SPRING_DATASOURCE_USERNAME}
       - SPRING_DATASOURCE_PASSWORD=${SPRING_DATASOURCE_PASSWORD}
-      - JWT_SECRET_KEY=${JWT_SECRET_KEY}
       # Every interface of the container: it publishes no port, so only its networks reach it.
       - SERVER_ADDRESS=0.0.0.0
       - ALLOWED_ORIGINS=${ALLOWED_ORIGINS}
@@ -24,18 +22,8 @@ services:
       - ACCOUNT_URL=${ACCOUNT_URL:?set ACCOUNT_URL to the account's public origin, see DEPLOY.md}
       - FINDRACO_ORIGIN=${FINDRACO_ORIGIN:?set FINDRACO_ORIGIN to findraco's public origin, see DEPLOY.md}
       - FINDRACO_CLIENT_SECRET=${FINDRACO_CLIENT_SECRET:?set FINDRACO_CLIENT_SECRET to the account's findraco secret, see DEPLOY.md}
-      # Claude connector (see DEPLOY.md). No defaults: an unset value must stop the deploy instead of
-      # issuing tokens for a wrong origin or from a key that changes on each start.
-      - OAUTH_ISSUER=${OAUTH_ISSUER:?set OAUTH_ISSUER to the public origin, see DEPLOY.md}
+      # The Claude connector's resource: the public /mcp URL, the audience of the tokens the account issues for it.
       - MCP_RESOURCE=${MCP_RESOURCE:?set MCP_RESOURCE to the public /mcp URL, see DEPLOY.md}
-      - OAUTH_SIGNING_KEY=${OAUTH_SIGNING_KEY:?set OAUTH_SIGNING_KEY to the mounted key path, see DEPLOY.md}
-      # Daruma's public origin: the audience of the tokens issued for its API and its MCP connector. Daruma runs
-      # as its own stack (deploy/daruma/compose.yml); findraco still issues its tokens. No default, for the
-      # same reason as above.
-      - DARUMA_ORIGIN=${DARUMA_ORIGIN:?set DARUMA_ORIGIN to the public Daruma origin, see DEPLOY.md}
-    # The RSA signing key is a file on the VPS, read-only, never in the image or the repository.
-    volumes:
-      - ${OAUTH_SIGNING_KEY_FILE:?set OAUTH_SIGNING_KEY_FILE to the key on the VPS, see DEPLOY.md}:${OAUTH_SIGNING_KEY}:ro
     restart: unless-stopped
 
   findraco-web:
@@ -45,7 +33,7 @@ services:
     image: findraco-web
     container_name: findraco-web
     # Traefik (the platform stack) terminates TLS for findraco.lcsmrt.com and forwards here; nginx serves
-    # the SPA and proxies /api, /oauth2, /.well-known and /mcp to the API (see findraco/web/nginx.conf).
+    # the SPA and proxies /api, the account's callbacks, /.well-known and /mcp to the API (see findraco/web/nginx.conf).
     networks: [app, proxy]
     labels:
       - traefik.enable=true

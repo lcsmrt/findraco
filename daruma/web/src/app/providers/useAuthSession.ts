@@ -1,81 +1,55 @@
+import axios from "axios";
 import { useQueryClient } from "@tanstack/react-query";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { useNavigate } from "react-router-dom";
-import { setAccessToken } from "@/api/clients/accessToken";
-import { renewSession, setSessionExpiredHandler } from "@/api/clients/darumaApi";
-import { logout } from "@/api/services/useSessionService";
-import { PATHS } from "@/app/routing/paths";
+import { setCsrfToken } from "@/api/clients/csrfToken";
+import { getSession, signOut as signOutOfAccount } from "@/api/services/useSessionService";
 import type { AuthContextValue, AuthStatus } from "./useAuth";
-import { hasSessionHint, setSessionHint } from "./sessionHint";
+
+// Written by versions that kept a session hint in the browser; the session is now a cookie of the API.
+const LEGACY_KEYS = ["daruma-has-session"];
 
 /**
- * The session behind `AuthProvider`: resumes it at start-up when the device remembers one, signs in
- * and out, and ends it when the API reports it expired.
+ * The session behind `AuthProvider`: reads it at start-up (the account signed the browser in through the API) and
+ * signs out of everything. A missing session leaves the status anonymous, and the route guard sends the player to sign
+ * in.
  */
 export function useAuthSession(): AuthContextValue {
   const queryClient = useQueryClient();
-  const navigate = useNavigate();
-  const [status, setStatusState] = useState<AuthStatus>(() => (hasSessionHint() ? "loading" : "anonymous"));
-  const statusRef = useRef(status);
+  const [status, setStatus] = useState<AuthStatus>("loading");
+  const [accountUrl, setAccountUrl] = useState<string | null>(null);
+  const csrfTokenRef = useRef<string | null>(null);
 
-  const setStatus = useCallback((next: AuthStatus) => {
-    statusRef.current = next;
-    setStatusState(next);
-  }, []);
-
-  const endSession = useCallback(() => {
-    setAccessToken(null);
-    setSessionHint(false);
-    queryClient.clear();
-    setStatus("anonymous");
-  }, [queryClient, setStatus]);
-
-  useEffect(() => {
-    setSessionExpiredHandler(() => {
-      endSession();
-      navigate(PATHS.login, { replace: true });
-    });
-  }, [endSession, navigate]);
-
-  const resumeSession = useCallback(async () => {
+  const loadSession = useCallback(async () => {
     setStatus("loading");
     try {
-      await renewSession();
+      const session = await getSession();
+      csrfTokenRef.current = session.csrfToken;
+      setCsrfToken(session.csrfToken);
+      setAccountUrl(session.accountUrl);
       setStatus("authenticated");
-    } catch {
-      // An expired session already went through the handler (anonymous); anything else means the
-      // API could not be reached.
-      if (statusRef.current === "loading") setStatus("unreachable");
+    } catch (error: unknown) {
+      const noSession = axios.isAxiosError(error) && error.response?.status === 401;
+      setStatus(noSession ? "anonymous" : "unreachable");
     }
-  }, [setStatus]);
+  }, []);
 
   useEffect(() => {
-    // Start-up only; later sessions begin through signIn.
-    if (statusRef.current === "loading") void resumeSession();
-  }, [resumeSession]);
-
-  const signIn = useCallback(
-    (token: string) => {
-      setAccessToken(token);
-      setSessionHint(true);
-      setStatus("authenticated");
-    },
-    [setStatus],
-  );
-
-  const signOut = useCallback(async () => {
     try {
-      await logout();
+      LEGACY_KEYS.forEach((key) => localStorage.removeItem(key));
     } catch {
-      // Signing out must work offline too; the cookie then expires on its own.
+      // Storage can be blocked (private windows, site data off); there is nothing to clean then.
     }
-    endSession();
-    navigate(PATHS.login, { replace: true });
-  }, [endSession, navigate]);
+    void loadSession();
+  }, [loadSession]);
+
+  const signOut = useCallback(() => {
+    queryClient.clear();
+    if (csrfTokenRef.current) signOutOfAccount(csrfTokenRef.current);
+  }, [queryClient]);
 
   const retry = useCallback(() => {
-    void resumeSession();
-  }, [resumeSession]);
+    void loadSession();
+  }, [loadSession]);
 
-  return { status, signIn, signOut, retry };
+  return { status, accountUrl, signOut, retry };
 }

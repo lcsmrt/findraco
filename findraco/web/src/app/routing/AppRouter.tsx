@@ -1,13 +1,10 @@
 import { MainLayout } from "@/app/layout/MainLayout";
 import { Navigate, Route, Routes } from "react-router-dom";
 import { PATHS } from "./paths";
-import { AuthLayout } from "@/app/layout/AuthLayout";
 import { PrivateRoute } from "./PrivateRoute";
 import { NotFound } from "@/features/notFound/NotFoundPage";
 import { PlansPage } from "@/features/plans/PlansPage";
 import { AcceptInvitationPage } from "@/features/plans/AcceptInvitationPage";
-import { OAuthConsentPage } from "@/features/oauth/OAuthConsentPage";
-import { OAuthLoginPage } from "@/features/oauth/OAuthLoginPage";
 import { CategoriesPage } from "@/features/categories/CategoriesPage";
 import { ImportPage } from "@/features/imports/ImportPage";
 import { ContactStatementPage } from "@/features/contacts/ContactStatementPage";
@@ -20,12 +17,6 @@ import { PlanFiltersGate } from "./PlanFiltersGate";
 export function AppRouter() {
   return (
     <Routes>
-      {/* The sign-in and consent of Claude's connectors at this app's own authorization server. */}
-      <Route element={<AuthLayout />}>
-        <Route path={PATHS.oauthLogin} element={<OAuthLoginPage />} />
-        <Route path={PATHS.oauthConsent} element={<OAuthConsentPage />} />
-      </Route>
-
       <Route
         path={PATHS.home}
         element={<Navigate replace to={PATHS.overview} />}

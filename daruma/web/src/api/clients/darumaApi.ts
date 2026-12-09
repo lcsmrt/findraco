@@ -1,105 +1,68 @@
 import axios from "axios";
-import type { AuthenticationResponse } from "../dtos";
-import { getAccessToken, setAccessToken } from "./accessToken";
+import { getCsrfToken } from "./csrfToken";
 import { SessionExpiredError } from "./sessionExpiredError";
 
-const SESSION_RENEWAL_LOCK = "daruma-session-renewal";
-const SESSION_PATH = "/account/session/";
+const SIGN_IN_PATH = "/api/daruma/sign-in";
+/** The session probe: its 401 means "not signed in yet", which the session provider handles itself. */
+const SESSION_URL = "/daruma/session";
+const CSRF_HEADER = "X-CSRF-TOKEN";
+const SAFE_METHODS = ["get", "head", "options"];
 
-// In production the PWA is served by the nginx that proxies /api to the API, so a same-origin path is
-// all it needs. The variable only exists for a dev setup that skips the Vite proxy.
-export const darumaApi = axios.create({
-  baseURL: import.meta.env.VITE_DARUMA_API_URL ?? "/api",
-  withCredentials: true,
-});
+// The PWA and the API share one origin (nginx in production, Vite's proxy in development), so the session cookie
+// rides along with every request and there is no CORS.
+export const darumaApi = axios.create({ baseURL: "/api" });
 
-let onSessionExpired: (() => void) | undefined;
+/**
+ * The API's sign-in route, which sends the browser to the account and back to `returnPath`.
+ * @param returnPath A path of this app, with its query and hash.
+ */
+export function signInUrl(returnPath: string): string {
+  return `${SIGN_IN_PATH}?return=${encodeURIComponent(returnPath)}`;
+}
 
-function isUnauthorized(error: unknown): boolean {
-  return axios.isAxiosError(error) && error.response?.status === 401;
+function assignLocation(url: string): void {
+  window.location.assign(url);
+}
+
+let navigateToSignIn: (url: string) => void = assignLocation;
+
+/**
+ * Replaces how the browser is sent to the sign-in route; the app keeps the default, a full-page navigation, and tests
+ * record the address instead.
+ * @param handler Receives the sign-in address.
+ */
+export function setSignInNavigation(handler: (url: string) => void): void {
+  navigateToSignIn = handler;
 }
 
 /**
- * Registers what to do when the session can no longer be renewed.
- * @param handler Called once per failed renewal.
+ * Leaves the app for the account's sign-in, to come back to `returnPath`.
+ * @param returnPath The page to come back to; the one the browser is on when omitted.
  */
-export function setSessionExpiredHandler(handler: () => void): void {
-  onSessionExpired = handler;
-}
-
-async function requestNewAccessToken(): Promise<string> {
-  const { data } = await darumaApi.post<AuthenticationResponse>(`${SESSION_PATH}daruma/refresh`);
-  setAccessToken(data.token);
-  return data.token;
-}
-
-// Tabs share the cookie jar: the Web Lock makes them rotate the session token one after another.
-// Browsers without the API rely on the server's grace window.
-function requestNewAccessTokenExclusively(): Promise<string> {
-  return navigator.locks
-    ? navigator.locks.request(SESSION_RENEWAL_LOCK, requestNewAccessToken)
-    : requestNewAccessToken();
-}
-
-let pendingRenewal: Promise<string> | null = null;
-
-/**
- * Exchanges the session cookie for a new access token and stores it. Concurrent callers share one
- * request; a 401 answer fires the session-expired handler once.
- * @returns The new access token.
- */
-export function renewSession(): Promise<string> {
-  pendingRenewal ??= requestNewAccessTokenExclusively()
-    .catch((error: unknown) => {
-      if (isUnauthorized(error)) {
-        onSessionExpired?.();
-      }
-      throw error;
-    })
-    .finally(() => {
-      pendingRenewal = null;
-    });
-
-  return pendingRenewal;
+export function goToSignIn(returnPath?: string): void {
+  const { pathname, search, hash } = window.location;
+  navigateToSignIn(signInUrl(returnPath ?? `${pathname}${search}${hash}`));
 }
 
 darumaApi.interceptors.request.use((config) => {
   // The device's zone, so the API keeps the player's "tonight" right while the zone is automatic.
   config.headers["Time-Zone"] = Intl.DateTimeFormat().resolvedOptions().timeZone;
 
-  const accessToken = getAccessToken();
-  if (accessToken) {
-    config.headers.Authorization = `Bearer ${accessToken}`;
+  const csrfToken = getCsrfToken();
+  if (csrfToken && !SAFE_METHODS.includes((config.method ?? "get").toLowerCase())) {
+    config.headers[CSRF_HEADER] = csrfToken;
   }
   return config;
 });
 
 darumaApi.interceptors.response.use(
   (response) => response,
-  async (error: unknown) => {
-    if (
-      !axios.isAxiosError(error) ||
-      error.response?.status !== 401 ||
-      !error.config ||
-      error.config.sessionRetried ||
-      error.config.url?.startsWith(SESSION_PATH)
-    ) {
+  (error: unknown) => {
+    if (!axios.isAxiosError(error) || error.response?.status !== 401 || error.config?.url === SESSION_URL) {
       return Promise.reject(error);
     }
-
-    const { config } = error;
-
-    try {
-      await renewSession();
-    } catch (renewalError: unknown) {
-      // Expired session: the handler already ran and its screen is the only message.
-      if (isUnauthorized(renewalError)) {
-        return Promise.reject(new SessionExpiredError(error));
-      }
-      // Network failure: the caller sees the original error and stays signed in.
-      return Promise.reject(error);
-    }
-
-    return darumaApi.request({ ...config, sessionRetried: true });
+    // The session ended (signed out elsewhere, password changed): sign in again and come back here.
+    goToSignIn();
+    return Promise.reject(new SessionExpiredError(error));
   },
 );

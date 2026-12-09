@@ -134,7 +134,7 @@ export default defineConfig({
         globIgnores: ["findraco-logo.png"],
         navigateFallback: "index.html",
         // The API (its sign-in route too), the account's callback and back-channel logout, the OAuth
-        // authorization server and the MCP endpoint are never served from the shell, and nothing under
+        // paths and the MCP endpoint are never served from the shell, and nothing under
         // them is cached: an installed app must still reach them on a navigation.
         navigateFallbackDenylist: [
           /^\/api\//,
@@ -155,7 +155,6 @@ export default defineConfig({
       "/api": "http://localhost:3000",
       "/login/oauth2": "http://localhost:3000",
       "/logout/connect": "http://localhost:3000",
-      "/oauth2": "http://localhost:3000",
       "/.well-known": "http://localhost:3000",
       "/mcp": "http://localhost:3000",
     },

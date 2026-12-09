@@ -38,10 +38,6 @@
     }
   },
   "app": {
-    "authLayoutView": {
-      "findraco": "findraco",
-      "n2026Findraco": "© 2026 findraco"
-    },
     "bottomBarView": {
       "bottomBar": "Bottom bar",
       "newTransaction": "New Transaction"
@@ -423,28 +419,6 @@
       "backToTheHoard": "Back to the hoard",
       "notInTheHoard": "Not in the hoard",
       "theDragonSearchedEveryPile": "The dragon searched every pile of gold and couldn't find this page."
-    }
-  },
-  "oauth": {
-    "consent": {
-      "allow": "Allow",
-      "canDo": "It will be able to:",
-      "deny": "Deny",
-      "description": "{{name}} is asking for access to your findraco account.",
-      "descriptionDaruma": "{{name}} is asking for access to your Daruma data. You sign in with your findraco account.",
-      "loading": "Checking the app…",
-      "readCharacter": "Read your Daruma character and your week",
-      "readPlans": "Read your plans, categories and transactions",
-      "recordNights": "Record nights and mark folgas",
-      "redirectsTo": "After you choose, you return to {{host}}.",
-      "title": "Connect {{name}} to findraco",
-      "titleDaruma": "Connect {{name}} to Daruma",
-      "unknownDescription": "We could not find the app asking for access. Go back to it and start the connection again.",
-      "unknownTitle": "App not recognized",
-      "writeTransactions": "Create, confirm and edit transactions"
-    },
-    "login": {
-      "description": "Sign in to connect Claude to your findraco plans."
     }
   },
   "overview": {

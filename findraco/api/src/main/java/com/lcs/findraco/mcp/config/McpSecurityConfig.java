@@ -1,7 +1,6 @@
 package com.lcs.findraco.mcp.config;
 
 import com.lcs.bff.BffProperties;
-import com.lcs.findraco.auth.service.CimdRegisteredClientRepository;
 import com.lcs.findraco.mcp.controller.McpRoutes;
 import com.lcs.findraco.shared.config.OAuthProperties;
 import java.util.List;
@@ -36,6 +35,9 @@ import org.springframework.security.web.util.matcher.OrRequestMatcher;
 @Configuration
 public class McpSecurityConfig {
 
+    /** The scope the account grants findraco's connector, and the only one its MCP endpoint accepts. */
+    public static final String MCP_SCOPE = "findraco.mcp";
+
     @Bean
     @Order(2)
     public SecurityFilterChain mcpChain(HttpSecurity http, BffProperties bff, OAuthProperties properties)
@@ -68,7 +70,7 @@ public class McpSecurityConfig {
                             });
                             builder.scopes(scopes -> {
                                 scopes.clear();
-                                scopes.add(CimdRegisteredClientRepository.MCP_SCOPE);
+                                scopes.add(MCP_SCOPE);
                             });
                         })))
                 .csrf(AbstractHttpConfigurer::disable)
@@ -94,7 +96,7 @@ public class McpSecurityConfig {
     private static OAuth2TokenValidator<Jwt> scope() {
         return jwt -> {
             List<String> scopes = jwt.getClaimAsStringList("scope");
-            return scopes != null && scopes.contains(CimdRegisteredClientRepository.MCP_SCOPE)
+            return scopes != null && scopes.contains(MCP_SCOPE)
                     ? OAuth2TokenValidatorResult.success()
                     : OAuth2TokenValidatorResult.failure(
                             new OAuth2Error("invalid_token", "The token lacks the findraco.mcp scope.", null));

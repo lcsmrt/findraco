@@ -29,24 +29,6 @@ export const copy = {
     unreachable: "Não deu para abrir o Daruma. Verifique a conexão.",
     retry: "Tentar de novo",
   },
-  login: {
-    title: "Entrar",
-    email: "E-mail",
-    password: "Senha",
-    submit: "Entrar",
-    submitting: "Entrando…",
-    validation: {
-      emailRequired: "Informe o e-mail.",
-      emailInvalid: "Esse e-mail não parece certo.",
-      passwordRequired: "Informe a senha.",
-    },
-    errors: {
-      invalidCredentials: "E-mail ou senha incorretos.",
-      tooManyAttempts: "Muitas tentativas. Espere um pouco e tente de novo.",
-      offline: "Sem conexão — não deu para entrar.",
-      unknown: "Não deu para entrar agora. Tente de novo.",
-    },
-  },
   home: {
     energia: "Energia",
     saude: "Saúde",
@@ -309,6 +291,12 @@ export const copy = {
     profile: "Perfil",
     profileDescription: "Nascimento, sexo, peso, metas e VO2max.",
     openProfile: "Abrir o perfil",
+    access: {
+      title: "Acesso",
+      description: "Sua conta de acesso é a mesma do findraco: a senha se troca nela, e sair encerra as duas.",
+      changePassword: "Trocar senha",
+      signOut: "Sair",
+    },
     error: "Não deu certo agora. Verifique a conexão e tente de novo.",
     export: {
       title: "Meus dados",

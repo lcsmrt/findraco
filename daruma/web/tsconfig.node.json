@@ -20,5 +20,5 @@
     "noFallthroughCasesInSwitch": true,
     "noUncheckedSideEffectImports": true
   },
-  "include": ["vite.config.ts", "pwa-assets.config.ts", "eslint/**/*.ts"]
+  "include": ["vite.config.ts", "pwa-assets.config.ts", "src/pwaConfig.ts", "eslint/**/*.ts"]
 }

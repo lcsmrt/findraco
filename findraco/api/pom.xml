@@ -42,11 +42,7 @@
             <version>${project.version}</version>
         </dependency>
 
-        <!-- OAuth: the authorization server that issues Claude's tokens, the resource server that checks them on /mcp -->
-        <dependency>
-            <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-starter-security-oauth2-authorization-server</artifactId>
-        </dependency>
+        <!-- OAuth: the resource server that checks the account's connector tokens on /mcp -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-security-oauth2-resource-server</artifactId>
@@ -56,12 +52,6 @@
         <dependency>
             <groupId>org.springframework.ai</groupId>
             <artifactId>spring-ai-starter-mcp-server-webmvc</artifactId>
-        </dependency>
-
-        <!-- Argon2 password hashing (Spring Security's Argon2PasswordEncoder needs it) -->
-        <dependency>
-            <groupId>org.bouncycastle</groupId>
-            <artifactId>bcprov-jdk18on</artifactId>
         </dependency>
 
         <!-- Bank statement parsing -->

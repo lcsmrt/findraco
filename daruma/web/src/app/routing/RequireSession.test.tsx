@@ -1,9 +1,9 @@
-import { screen } from "@testing-library/react";
+import { fireEvent, screen } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
 import { useEffect } from "react";
-import { Route, Routes, useLocation } from "react-router-dom";
-import { describe, expect, it, vi } from "vitest";
-import { darumaApi } from "@/api/clients/darumaApi";
+import { Route, Routes } from "react-router-dom";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { darumaApi, setSignInNavigation } from "@/api/clients/darumaApi";
 import { recordRequests } from "@/test/recordRequests";
 import { renderWithProviders } from "@/test/renderWithProviders";
 import { server } from "@/test/server";
@@ -19,33 +19,40 @@ function DataScreen() {
   return <output>data screen</output>;
 }
 
-function LoginScreen() {
-  return <output>{`login at ${useLocation().pathname}`}</output>;
-}
-
 function renderGuarded(auth: AuthContextValue) {
   return renderWithProviders(
     <Routes>
-      <Route path={PATHS.login} element={<LoginScreen />} />
       <Route element={<RequireSession />}>
-        <Route path={PATHS.home} element={<DataScreen />} />
+        <Route path={PATHS.week} element={<DataScreen />} />
       </Route>
     </Routes>,
-    { auth, route: PATHS.home },
+    { auth, route: `${PATHS.week}?dia=2` },
   );
 }
 
-function session(status: AuthContextValue["status"]): AuthContextValue {
-  return { status, signIn: () => {}, signOut: async () => {}, retry: () => {} };
+function session(status: AuthContextValue["status"], retry = vi.fn()): AuthContextValue {
+  return { status, accountUrl: "https://account.example", signOut: () => {}, retry };
 }
 
+const navigate = vi.fn();
+
+beforeEach(() => {
+  setSignInNavigation(navigate);
+});
+
+afterEach(() => {
+  navigate.mockReset();
+});
+
 describe("RequireSession", () => {
-  it("sends an anonymous visitor to sign-in without requesting data", async () => {
+  it("sends an anonymous visitor to sign in at the account, to come back to the page, without requesting data", async () => {
     const requests = recordRequests();
 
     renderGuarded(session("anonymous"));
 
-    await screen.findByText(`login at ${PATHS.login}`);
+    await vi.waitFor(() =>
+      expect(navigate).toHaveBeenCalledExactlyOnceWith("/api/daruma/sign-in?return=%2Fsemana%3Fdia%3D2"),
+    );
     expect(screen.queryByText("data screen")).toBeNull();
     expect(requests).toHaveLength(0);
   });
@@ -58,5 +65,16 @@ describe("RequireSession", () => {
 
     await screen.findByText("data screen");
     await vi.waitFor(() => expect(requests).toHaveLength(1));
+    expect(navigate).not.toHaveBeenCalled();
+  });
+
+  it("offers a retry when the API could not be reached", () => {
+    const retry = vi.fn();
+    renderGuarded(session("unreachable", retry));
+
+    fireEvent.click(screen.getByRole("button", { name: "Tentar de novo" }));
+
+    expect(retry).toHaveBeenCalledTimes(1);
+    expect(screen.queryByText("data screen")).toBeNull();
   });
 });

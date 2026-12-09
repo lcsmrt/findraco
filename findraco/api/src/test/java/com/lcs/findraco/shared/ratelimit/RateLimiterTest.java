@@ -17,21 +17,13 @@ class RateLimiterTest {
 
     private final MutableClock clock = new MutableClock(Instant.parse("2026-01-01T00:00:00Z"));
     private final RateLimiter limiter = new RateLimiter(
-            new RateLimitProperties(
-                    THREE_PER_MINUTE,
-                    THREE_PER_MINUTE,
-                    THREE_PER_MINUTE,
-                    THREE_PER_MINUTE,
-                    THREE_PER_MINUTE,
-                    new RateLimitRule(1, Duration.ofHours(1)),
-                    THREE_PER_MINUTE),
-            clock);
+            new RateLimitProperties(new RateLimitRule(1, Duration.ofHours(1)), THREE_PER_MINUTE), clock);
 
     @Test
     void allowsTheCapacityAndRefusesTheNextCallWithTheWait() {
         consume(3, "1.2.3.4");
 
-        assertThatThrownBy(() -> limiter.consume(RateLimit.LOGIN_IP, "1.2.3.4"))
+        assertThatThrownBy(() -> limiter.consume(RateLimit.MCP_USER, "1.2.3.4"))
                 .isInstanceOfSatisfying(RateLimitedException.class, exception -> {
                     assertThat(exception.retryAfter()).isEqualTo(Duration.ofMinutes(1));
                     assertThat(exception.retryAfterSeconds()).isEqualTo(60);
@@ -43,7 +35,7 @@ class RateLimiterTest {
         consume(3, "1.2.3.4");
         clock.advance(Duration.ofSeconds(20));
 
-        assertThatThrownBy(() -> limiter.consume(RateLimit.LOGIN_IP, "1.2.3.4"))
+        assertThatThrownBy(() -> limiter.consume(RateLimit.MCP_USER, "1.2.3.4"))
                 .isInstanceOfSatisfying(
                         RateLimitedException.class,
                         exception -> assertThat(exception.retryAfterSeconds()).isEqualTo(40));
@@ -55,7 +47,7 @@ class RateLimiterTest {
         clock.advance(Duration.ofMinutes(1));
 
         assertThatCode(() -> consume(3, "1.2.3.4")).doesNotThrowAnyException();
-        assertThatThrownBy(() -> limiter.consume(RateLimit.LOGIN_IP, "1.2.3.4"))
+        assertThatThrownBy(() -> limiter.consume(RateLimit.MCP_USER, "1.2.3.4"))
                 .isInstanceOf(RateLimitedException.class);
     }
 
@@ -63,17 +55,17 @@ class RateLimiterTest {
     void keysAndLimitsAreIndependent() {
         consume(3, "1.2.3.4");
 
-        assertThatCode(() -> limiter.consume(RateLimit.LOGIN_IP, "5.6.7.8")).doesNotThrowAnyException();
-        assertThatCode(() -> limiter.consume(RateLimit.REGISTER_IP, "1.2.3.4")).doesNotThrowAnyException();
+        assertThatCode(() -> limiter.consume(RateLimit.MCP_USER, "5.6.7.8")).doesNotThrowAnyException();
+        assertThatCode(() -> limiter.consume(RateLimit.IMPORT_USER, "1.2.3.4")).doesNotThrowAnyException();
     }
 
     @Test
-    void emailKeysIgnoreCaseAndSurroundingSpaces() {
-        limiter.consume(RateLimit.LOGIN_EMAIL, "Ana@Example.com");
-        limiter.consume(RateLimit.LOGIN_EMAIL, " ana@example.com ");
-        limiter.consume(RateLimit.LOGIN_EMAIL, "ANA@example.com");
+    void keysIgnoreCaseAndSurroundingSpaces() {
+        limiter.consume(RateLimit.MCP_USER, "Ana@Example.com");
+        limiter.consume(RateLimit.MCP_USER, " ana@example.com ");
+        limiter.consume(RateLimit.MCP_USER, "ANA@example.com");
 
-        assertThatThrownBy(() -> limiter.consume(RateLimit.LOGIN_EMAIL, "ana@example.com"))
+        assertThatThrownBy(() -> limiter.consume(RateLimit.MCP_USER, "ana@example.com"))
                 .isInstanceOf(RateLimitedException.class);
     }
 
@@ -88,7 +80,7 @@ class RateLimiterTest {
 
     private void consume(int times, String key) {
         for (int call = 0; call < times; call++) {
-            limiter.consume(RateLimit.LOGIN_IP, key);
+            limiter.consume(RateLimit.MCP_USER, key);
         }
     }
 

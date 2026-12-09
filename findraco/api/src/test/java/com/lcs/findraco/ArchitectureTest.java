@@ -113,17 +113,14 @@ class ArchitectureTest {
     private static final String ROOT = "com.lcs.findraco";
 
     @ArchTest
-    static final ArchRule onlyThePasswordEncoderConfigBuildsAnEncoder = noClasses()
-            .that()
-            .doNotHaveFullyQualifiedName(ROOT + ".auth.config.PasswordEncoderConfig")
+    static final ArchRule noClassBuildsAPasswordEncoder = noClasses()
             .should()
             .callConstructorWhere(JavaCall.Predicates.target(
                     HasOwner.Predicates.With.owner(JavaClass.Predicates.assignableTo(PasswordEncoder.class))))
             .orShould()
             .callMethodWhere(JavaCall.Predicates.target(
                     HasOwner.Predicates.With.owner(JavaClass.Predicates.assignableTo(PasswordEncoderFactories.class))))
-            .because("sign-up, reset, login and the dummy hash must share one encoder, or a hash written by one "
-                    + "path cannot be checked, or re-hashed, by another");
+            .because("the account owns every password: findraco hashes and checks none");
 
     /**
      * The layers a feature may reach in another feature. A feature reads another's entities through a

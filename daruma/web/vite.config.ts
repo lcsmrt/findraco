@@ -7,6 +7,7 @@ import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
 import { VitePWA } from "vite-plugin-pwa";
 import { defineConfig } from "vite";
+import { NAVIGATE_FALLBACK_DENYLIST } from "./src/pwaConfig";
 
 const dirname = path.dirname(fileURLToPath(import.meta.url));
 const pkg = JSON.parse(readFileSync(new URL("./package.json", import.meta.url), "utf-8"));
@@ -42,10 +43,11 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ["**/*.{js,css,html,woff2,png,ico,svg}"],
-        // The shell is all the worker serves: the API, the MCP endpoint and the discovery documents
-        // always reach the server, so a navigation to them is never answered with index.html.
+        // The shell is all the worker serves: the API, the sign-in through the account, the MCP endpoint and
+        // the discovery documents always reach the server, so a navigation to them is never answered with
+        // index.html (src/pwaConfig.ts).
         navigateFallback: "index.html",
-        navigateFallbackDenylist: [/^\/api\//, /^\/mcp/, /^\/\.well-known\//],
+        navigateFallbackDenylist: NAVIGATE_FALLBACK_DENYLIST,
       },
     }),
   ],
@@ -57,9 +59,12 @@ export default defineConfig({
   server: {
     // The port the API's local default for DARUMA_ORIGIN names.
     port: 5174,
-    // Same origin as in production (nginx proxies /api), so the Daruma session cookie works without CORS.
+    // Same origin as in production (nginx proxies these), so the Daruma session cookie works without CORS and the
+    // account sends the browser back here.
     proxy: {
       "/api": "http://localhost:3000",
+      "/login/oauth2": "http://localhost:3000",
+      "/logout/connect": "http://localhost:3000",
     },
   },
   test: {

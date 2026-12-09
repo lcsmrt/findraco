@@ -1,12 +1,12 @@
-// Hand-written from findraco/api/daruma-openapi.json: the document carries no required-field or problem
+// Hand-written from daruma/api/daruma-openapi.json: the document carries no required-field or problem
 // schemas, so what the API always sends is stated here. Enum values are the API's uppercase ones.
 
-export type LoginRequest = {
-  body: { email: string; password: string };
-};
-
-export type AuthenticationResponse = {
-  token: string;
+/** GET /api/daruma/session: the signed-in session's CSRF token and where the account lives. */
+export type SessionResponse = {
+  csrfToken: string;
+  csrfHeader: string;
+  /** The account's origin, for what it owns (the password). */
+  accountUrl: string;
 };
 
 export type DeleteDataRequest = {

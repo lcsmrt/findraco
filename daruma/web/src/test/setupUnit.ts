@@ -1,6 +1,6 @@
 import { cleanup } from "@testing-library/react";
 import { afterAll, afterEach, beforeAll } from "vitest";
-import { setAccessToken } from "@/api/clients/accessToken";
+import { setCsrfToken } from "@/api/clients/csrfToken";
 import { server } from "./server";
 import { createUnhandledRequestRecorder } from "./unhandledRequests";
 
@@ -17,7 +17,7 @@ beforeAll(() => {
 afterEach(() => {
   cleanup();
   server.resetHandlers();
-  setAccessToken(null);
+  setCsrfToken(null);
   localStorage.clear();
   try {
     unhandledRequests.assertNone();

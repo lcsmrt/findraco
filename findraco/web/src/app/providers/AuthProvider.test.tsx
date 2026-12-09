@@ -49,7 +49,7 @@ function renderApp(route = "/plans?tab=members") {
     <AuthProvider>
       <Probe />
       <Routes>
-        <Route path="/oauth/login" element={<div>Connector sign-in</div>} />
+        <Route path="/public" element={<div>Public page</div>} />
         <Route element={<PrivateRoute />}>
           <Route path="/plans" element={<div>Private page</div>} />
         </Route>
@@ -107,10 +107,10 @@ describe("AuthProvider start-up", () => {
   it("leaves a public page alone when there is no session", async () => {
     server.use(authHandlers.noSession());
 
-    renderApp("/oauth/login");
+    renderApp("/public");
 
     await waitFor(() => expect(status()).toBe("anonymous"));
-    expect(screen.getByText("Connector sign-in")).toBeDefined();
+    expect(screen.getByText("Public page")).toBeDefined();
     expect(navigate).not.toHaveBeenCalled();
   });
 

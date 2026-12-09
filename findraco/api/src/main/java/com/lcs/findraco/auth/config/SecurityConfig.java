@@ -14,17 +14,10 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.Ordered;
 import org.springframework.core.annotation.Order;
-import org.springframework.security.authentication.AuthenticationManager;
-import org.springframework.security.authentication.AuthenticationProvider;
-import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
 import org.springframework.security.config.Customizer;
-import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.security.core.userdetails.UserDetailsPasswordService;
-import org.springframework.security.core.userdetails.UserDetailsService;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.access.intercept.AuthorizationFilter;
 import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher;
@@ -37,7 +30,6 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 @EnableWebSecurity
 public class SecurityConfig {
 
-    private final UserDetailsService userDetailsService;
     private final BffSession bffSession;
     private final ProblemAuthenticationEntryPoint authenticationEntryPoint;
     private final ProblemAccessDeniedHandler accessDeniedHandler;
@@ -46,12 +38,10 @@ public class SecurityConfig {
 
     public SecurityConfig(
             BffSession bffSession,
-            UserDetailsService userDetailsService,
             ProblemAuthenticationEntryPoint authenticationEntryPoint,
             ProblemAccessDeniedHandler accessDeniedHandler,
             CorsProperties corsProperties,
             List<PublicEndpoints> featurePublicEndpoints) {
-        this.userDetailsService = userDetailsService;
         this.bffSession = bffSession;
         this.authenticationEntryPoint = authenticationEntryPoint;
         this.accessDeniedHandler = accessDeniedHandler;
@@ -60,8 +50,7 @@ public class SecurityConfig {
     }
 
     /**
-     * The app's chain, and the catch-all: the authorization server's and the MCP endpoint's chains claim their own
-     * paths first, and every other path, known or not, is the app's (authenticated unless public). The web is signed
+     * The app's chain, and the catch-all: the MCP endpoint's chain claims its own paths first, and every other path, known or not, is the app's (authenticated unless public). The web is signed
      * in by the account's session ({@link BffSession}); a public route needs no session, so it needs no CSRF token.
      */
     @Bean
@@ -104,21 +93,6 @@ public class SecurityConfig {
                         },
                         AuthorizationFilter.class)
                 .build();
-    }
-
-    @Bean
-    public AuthenticationProvider authenticationProvider(
-            PasswordEncoder passwordEncoder, UserDetailsPasswordService userDetailsPasswordService) {
-        DaoAuthenticationProvider provider = new DaoAuthenticationProvider(userDetailsService);
-        provider.setPasswordEncoder(passwordEncoder);
-        provider.setUserDetailsPasswordService(userDetailsPasswordService);
-
-        return provider;
-    }
-
-    @Bean
-    public AuthenticationManager authenticationManager(AuthenticationConfiguration config) throws Exception {
-        return config.getAuthenticationManager();
     }
 
     @Bean
