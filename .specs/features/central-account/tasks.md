@@ -339,7 +339,7 @@ T20 → T21 → T22
 
 **Done when**:
 
-- [ ] Flow tests for the Checks assigned to T11
+- [x] Flow tests for the Checks assigned to T11
 
 **Tests**: unit
 **Gate**: quick
