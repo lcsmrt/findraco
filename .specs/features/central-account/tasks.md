@@ -374,8 +374,8 @@ T20 → T21 → T22
 
 **Done when**:
 
-- [ ] Unit tests for return-path validation and refresh outcome; IT with a fake OP for single-flight refresh, back-channel logout and account-down sign-in
-- [ ] Library build gate green
+- [x] Unit tests for return-path validation and refresh outcome; IT with a fake OP for single-flight refresh, back-channel logout and account-down sign-in
+- [x] Library build gate green
 
 **Tests**: integration
 **Gate**: build

@@ -20,6 +20,7 @@
     <description>The build standard shared by every Java app of the monorepo.</description>
 
     <modules>
+        <module>libs/bff-session</module>
         <module>findraco/api</module>
         <module>daruma/api</module>
         <module>account/api</module>
