@@ -660,6 +660,15 @@ Proof: run daruma-web | ✓ pwaConfig > auth paths bypass the service worker
 **C40** - Cancelling at the account's sign-in creates no app session (edge case)
 Proof: cd e2e && pnpm exec playwright test -g "cancelled sign-in opens no session"
 
+**C41** - findraco imports nothing from another app (ACCT-24, AC 5)
+Proof: cd findraco/api && ./mvnw -B -q test -Dtest='ArchitectureTest#importsNothingFromOtherApps'
+
+**C42** - findraco's MCP protected-resource metadata names the account as authorization server (ACCT-17, AC 1)
+Proof: cd findraco/api && ./mvnw -B -q verify -Dit.test='McpSecurityIT#protectedResourceMetadata' -Dsurefire.skip=true
+
+**C43** - A token for Daruma's audience gets 401 on findraco's MCP (ACCT-19, AC 3)
+Proof: cd findraco/api && ./mvnw -B -q verify -Dit.test='McpSecurityIT#tokenForDarumasAudienceIsRejected' -Dsurefire.skip=true
+
 ---
 
 ## Handoff

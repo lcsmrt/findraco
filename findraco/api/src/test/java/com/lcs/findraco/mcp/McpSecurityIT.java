@@ -23,6 +23,8 @@ import tools.jackson.databind.JsonNode;
 @TestPropertySource(properties = {"app.rate-limit.mcp-user.capacity=2", "app.rate-limit.mcp-user.period=PT1H"})
 class McpSecurityIT extends AbstractIntegrationTest {
 
+    private static final String DARUMA_MCP_AUDIENCE = "http://daruma.localhost/mcp";
+
     private static final String CHALLENGE =
             "Bearer resource_metadata=\"http://localhost/.well-known/oauth-protected-resource\"";
 
@@ -77,17 +79,29 @@ class McpSecurityIT extends AbstractIntegrationTest {
     @Test
     void wrongAudienceOrScopeRefused() throws Exception {
         User user = fixtures.aUser();
-        String initialize = "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"initialize\",\"params\":{}}";
 
         for (String token : List.of(
                 McpClient.token(ACCOUNT, user, "http://localhost/other", List.of(McpClient.SCOPE)),
                 McpClient.token(ACCOUNT, user, McpClient.RESOURCE, List.of("other.scope")))) {
-            mockMvc.perform(post("/mcp")
-                            .header(HttpHeaders.AUTHORIZATION, "Bearer " + token)
-                            .contentType("application/json")
-                            .content(initialize))
-                    .andExpect(status().isUnauthorized());
+            assertInitializeRefused(token);
         }
+    }
+
+    /** A token the account issues for Daruma's connector (its `daruma` resource) does not open findraco's MCP. */
+    @Test
+    void tokenForDarumasAudienceIsRejected() throws Exception {
+        User user = fixtures.aUser();
+
+        assertInitializeRefused(McpClient.token(ACCOUNT, user, DARUMA_MCP_AUDIENCE, List.of(McpClient.SCOPE)));
+    }
+
+    private void assertInitializeRefused(String token) throws Exception {
+        String initialize = "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"initialize\",\"params\":{}}";
+        mockMvc.perform(post("/mcp")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + token)
+                        .contentType("application/json")
+                        .content(initialize))
+                .andExpect(status().isUnauthorized());
     }
 
     @Test
