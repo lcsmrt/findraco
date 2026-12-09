@@ -322,7 +322,7 @@ T20 → T21 → T22
 
 **Done when**:
 
-- [ ] Sign-in flow test and stories green
+- [x] Sign-in flow test and stories green
 
 **Tests**: unit
 **Gate**: quick

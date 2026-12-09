@@ -1,0 +1,131 @@
+{
+  "account": {
+    "home": {
+      "changePassword": "Trocar senha",
+      "signOut": "Sair",
+      "signedInAs": "Conectado como {{email}}",
+      "title": "Sua conta"
+    }
+  },
+  "auth": {
+    "password": {
+      "characters": "A senha não pode ter caracteres de controle ou invisíveis.",
+      "length": "A senha precisa ter de 8 a 128 caracteres.",
+      "spacesHint": "Sua senha começa ou termina com um espaço."
+    },
+    "passwordInput": {
+      "hide": "Esconder senha",
+      "show": "Mostrar senha"
+    }
+  },
+  "changePassword": {
+    "cancel": "Voltar",
+    "confirm": "Trocar senha e desconectar",
+    "confirmPassword": "Confirme a nova senha",
+    "currentPassword": "Senha atual",
+    "doneDescription": "Seus outros aparelhos, os apps neles e os conectores do Claude foram desconectados.",
+    "doneTitle": "Senha trocada",
+    "newPassword": "Nova senha",
+    "submit": "Trocar senha",
+    "title": "Trocar sua senha",
+    "warning": "Trocar a senha desconecta você de todos os outros aparelhos e apps, e desconecta os conectores do Claude. Você vai precisar reconectá-los no Claude.",
+    "warningTitle": "Isto desconecta o Claude"
+  },
+  "client": {
+    "continueTo": "para continuar no {{app}}",
+    "goToAccount": "Ir para sua conta",
+    "returnTo": "Voltar para o {{app}}"
+  },
+  "common": {
+    "email": "E-mail",
+    "name": "Nome",
+    "password": "Senha",
+    "youExampleCom": "voce@exemplo.com"
+  },
+  "components": {
+    "spinner": {
+      "loading": "Carregando"
+    }
+  },
+  "consent": {
+    "allow": "Permitir",
+    "canDo": "Ele vai poder:",
+    "deny": "Negar",
+    "description": "{{name}} está pedindo acesso à sua conta.",
+    "loading": "Verificando o app…",
+    "readCharacter": "Ler seu personagem do Daruma e sua semana",
+    "readPlans": "Ler seus planos, categorias e transações do findraco",
+    "recordNights": "Registrar noites e marcar folgas no Daruma",
+    "redirectsTo": "Depois da sua escolha, você volta para {{host}}.",
+    "title": "Conectar {{name}}",
+    "unknownDescription": "Não encontramos o app que está pedindo acesso. Volte nele e comece a conexão de novo.",
+    "unknownTitle": "App não reconhecido",
+    "writeTransactions": "Criar, confirmar e editar transações do findraco"
+  },
+  "forgotPassword": {
+    "backToSignIn": "Voltar para entrar",
+    "description": "Vamos mandar por e-mail um link para escolher uma nova senha.",
+    "sentDescription": "Se alguma conta usa {{email}}, um link para redefinir a senha está a caminho.",
+    "sentTitle": "Confira seu e-mail",
+    "submit": "Enviar link",
+    "title": "Esqueceu sua senha?"
+  },
+  "forms": {
+    "invalidEmail": "Digite um e-mail válido.",
+    "passwordsDoNotMatch": "As senhas não são iguais.",
+    "pleaseConfirmTheNewPassword": "Confirme a nova senha.",
+    "pleaseEnterANewPassword": "Digite uma nova senha.",
+    "pleaseEnterYourCurrentPassword": "Digite sua senha atual.",
+    "pleaseEnterYourEmail": "Digite seu e-mail.",
+    "pleaseEnterYourName": "Digite seu nome.",
+    "pleaseEnterYourPassword": "Digite sua senha."
+  },
+  "problems": {
+    "current-password-wrong": "A senha atual não está certa.",
+    "email-taken": "Já existe uma conta com este e-mail.",
+    "forbidden": "Esta ação não é permitida.",
+    "internal": "Algo deu errado do nosso lado. Tente de novo em instantes.",
+    "invalid-credentials": "E-mail ou senha incorretos.",
+    "malformed-request": "Não foi possível ler o pedido.",
+    "network": "Não foi possível falar com a conta. Confira sua conexão e tente de novo.",
+    "not-found": "Não encontrado.",
+    "rate-limited": "Muitas tentativas. Espere um pouco e tente de novo.",
+    "reset-token-invalid": "Este link é inválido ou expirou. Peça um novo.",
+    "unauthenticated": "Entre para continuar.",
+    "unsupported-request": "Este pedido não é suportado.",
+    "validation-failed": "Alguns campos não são válidos."
+  },
+  "resetPassword": {
+    "checking": "Verificando o link…",
+    "confirmPassword": "Confirme a nova senha",
+    "doneDescription": "Sua senha foi trocada e você está conectado à sua conta. Todo o resto foi desconectado.",
+    "doneTitle": "Senha trocada",
+    "invalidDescription": "Este link é inválido ou expirou.",
+    "invalidTitle": "Link expirado",
+    "newPassword": "Nova senha",
+    "requestNew": "Pedir um novo link",
+    "submit": "Trocar senha",
+    "title": "Escolha uma nova senha"
+  },
+  "signIn": {
+    "continuing": "Conectado. Levando você para o {{app}}…",
+    "continuingAnywhere": "Conectado. Continuando…",
+    "continuingTitle": "Conectado",
+    "createAccount": "Criar uma conta",
+    "forgotPassword": "Esqueceu sua senha?",
+    "noAccount": "Ainda não tem conta?",
+    "submit": "Entrar",
+    "title": "Entrar"
+  },
+  "signUp": {
+    "haveAccount": "Já tem uma conta?",
+    "signIn": "Entrar",
+    "submit": "Criar conta",
+    "title": "Crie sua conta"
+  },
+  "signedOut": {
+    "description": "Você saiu da sua conta e de todos os apps neste aparelho.",
+    "signInAgain": "Entrar de novo",
+    "title": "Você saiu"
+  }
+}

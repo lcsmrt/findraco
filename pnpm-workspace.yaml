@@ -2,6 +2,7 @@ packages:
   - 'findraco/web'
   - 'findraco/api'
   - 'daruma/web'
+  - 'account/web'
 allowBuilds:
   esbuild: true
   msw: false
