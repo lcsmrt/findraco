@@ -1,11 +1,10 @@
 # Central Account verification
 
-**Verdict**: FAIL
-**Proofs**: `proofs.md` at dabbecba (41 pass); judged over the tree at eace402d
+**Verdict**: PASS
+**Proofs**: `proofs.md` at a6c382be; round 1 judged at eace402d, C41-C43 at 1dcf85d2
 **Verifier**: independent sub-agent (author != verifier)
 
-No security defect found. Two low findings: a cutover recovery gap the runbook hides, and three proofs that run only
-Daruma's half of a rule that also binds findraco.
+No security defect found. Both low findings are closed (63d70122, 1f821e07).
 
 ## Checks
 
@@ -51,6 +50,9 @@ Daruma's half of a rule that also binds findraco.
 | C38 | `SignInIT#overTheRateLimitAnswers429` | yes - 429 with `Retry-After`, from a second address too (per-e-mail bucket) |
 | C39 | `pwaConfig.test.ts` `auth paths bypass the service worker` | yes - and the worker has no runtime caching that could answer the API |
 | C40 | `e2e/tests/sign-in.spec.ts` `cancelled sign-in opens no session` | yes |
+| C41 | findraco `ArchitectureTest#importsNothingFromOtherApps` | yes - no class of `com.lcs.findraco..`, tests included, may depend on `com.lcs.daruma..` or `com.lcs.account..` |
+| C42 | `McpSecurityIT#protectedResourceMetadata` | yes - both metadata paths: `resource` is findraco's `/mcp`, `authorization_servers` is exactly the account's issuer (hamcrest `contains`), scopes exactly `findraco.mcp` |
+| C43 | `McpSecurityIT#tokenForDarumasAudienceIsRejected` | yes - an account-signed token with Daruma's MCP audience and the valid `findraco.mcp` scope gets 401, so only the audience check can refuse it |
 
 ## Findings
 
