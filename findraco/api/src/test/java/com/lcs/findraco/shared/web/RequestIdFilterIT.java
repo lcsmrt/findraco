@@ -3,7 +3,7 @@ package com.lcs.findraco.shared.web;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 
-import com.lcs.findraco.auth.controller.AuthRoutes;
+import com.lcs.findraco.plan.controller.PlanRoutes;
 import com.lcs.findraco.support.AbstractIntegrationTest;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
@@ -19,7 +19,7 @@ class RequestIdFilterIT extends AbstractIntegrationTest {
     }
 
     private static MockHttpServletRequestBuilder anyRequest() {
-        return get(AuthRoutes.AUTH + "/reset-password/validate").param("token", "unknown");
+        return get(PlanRoutes.INVITATION + "/{token}", "unknown");
     }
 
     @Test

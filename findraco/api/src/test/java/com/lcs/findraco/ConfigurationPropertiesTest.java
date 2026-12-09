@@ -4,8 +4,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import com.lcs.findraco.auth.config.CorsProperties;
 import com.lcs.findraco.auth.config.JwtProperties;
-import com.lcs.findraco.auth.config.MailExecutorProperties;
-import com.lcs.findraco.auth.config.MailProperties;
 import com.lcs.findraco.auth.config.SessionProperties;
 import com.lcs.findraco.plan.config.PlanPurgeProperties;
 import com.lcs.findraco.shared.config.AppProperties;
@@ -66,9 +64,7 @@ class ConfigurationPropertiesTest {
             "app.session.ttl", "P30D",
             "app.session.reuse-grace", "PT30S",
             "app.session.cookie-secure", "true",
-            "app.cors.allowed-origins", "http://localhost:5173,https://findraco.app",
-            "app.mail.smtp-port", "587",
-            "app.mail.from", "no-reply@findraco.local");
+            "app.cors.allowed-origins", "http://localhost:5173,https://findraco.app");
 
     private static final Map<String, String> VALID_RATE_LIMITS = Map.ofEntries(
             Map.entry("app.series.horizon-months", "12"),
@@ -79,9 +75,6 @@ class ConfigurationPropertiesTest {
             Map.entry("app.import.max-rows", "5000"),
             Map.entry("app.import.max-errors", "50"),
             Map.entry("app.import.draft-expiry-cron", "0 45 4 * * *"),
-            Map.entry("app.mail.executor.core-size", "2"),
-            Map.entry("app.mail.executor.max-size", "4"),
-            Map.entry("app.mail.executor.queue-capacity", "100"),
             Map.entry("app.rate-limit.login-ip.capacity", "20"),
             Map.entry("app.rate-limit.login-ip.period", "PT1M"),
             Map.entry("app.rate-limit.login-email.capacity", "5"),
@@ -108,17 +101,12 @@ class ConfigurationPropertiesTest {
             Map.entry("app.oauth.cimd.cache-ttl", "PT24H"),
             Map.entry("app.oauth.grant-purge-cron", "0 15 4 * * *"));
 
-    private static final Map<String, String> VALID_MAIL_STRINGS =
-            Map.of("app.mail.smtp-host", "", "app.mail.smtp-username", "", "app.mail.smtp-password", "");
-
     @Configuration(proxyBeanMethods = false)
     @EnableConfigurationProperties({
         AppProperties.class,
         JwtProperties.class,
         SessionProperties.class,
-        MailProperties.class,
         CorsProperties.class,
-        MailExecutorProperties.class,
         RateLimitProperties.class,
         ImportProperties.class,
         SeriesProperties.class,
@@ -150,7 +138,6 @@ class ConfigurationPropertiesTest {
             assertThat(context.getBean(SessionProperties.class).ttl()).isEqualTo(Duration.ofDays(30));
             assertThat(context.getBean(CorsProperties.class).allowedOrigins())
                     .isEqualTo(List.of("http://localhost:5173", "https://findraco.app"));
-            assertThat(context.getBean(MailProperties.class).smtpPort()).isEqualTo(587);
             assertThat(context.getBean(AppProperties.class).url()).isEqualTo("http://localhost:5173");
         });
     }
@@ -186,16 +173,6 @@ class ConfigurationPropertiesTest {
     @Test
     void negativeSessionReuseGraceFailsStartup() {
         assertStartupFailsOn(Map.of("app.session.reuse-grace", "-PT1S"), "app.session", "reuseGrace");
-    }
-
-    @Test
-    void outOfRangeSmtpPortFailsStartup() {
-        assertStartupFailsOn(Map.of("app.mail.smtp-port", "0"), "app.mail", "smtpPort");
-    }
-
-    @Test
-    void mailExecutorWithoutThreadsFailsStartup() {
-        assertStartupFailsOn(Map.of("app.mail.executor.core-size", "0"), "app.mail.executor", "coreSize");
     }
 
     @Test
@@ -288,7 +265,6 @@ class ConfigurationPropertiesTest {
 
     private static ApplicationContextRunner runWithout(String... keys) {
         Map<String, String> properties = new TreeMap<>(VALID);
-        properties.putAll(VALID_MAIL_STRINGS);
         properties.putAll(VALID_RATE_LIMITS);
         for (String key : keys) {
             properties.remove(key);
@@ -302,7 +278,6 @@ class ConfigurationPropertiesTest {
 
     private static ApplicationContextRunner runWith(Map<String, String> overrides) {
         Map<String, String> properties = new TreeMap<>(VALID);
-        properties.putAll(VALID_MAIL_STRINGS);
         properties.putAll(VALID_RATE_LIMITS);
         properties.putAll(overrides);
         String[] pairs = properties.entrySet().stream()

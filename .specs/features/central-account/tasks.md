@@ -426,7 +426,7 @@ T20 → T21 → T22
 
 **Done when**:
 
-- [ ] No sign-in or password route left in findraco's OpenAPI; suite green
+- [x] No sign-in or password route left in findraco's OpenAPI; suite green
 
 **Tests**: integration
 **Gate**: quick

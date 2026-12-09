@@ -1,7 +1,6 @@
 package com.lcs.findraco.auth.config;
 
 import com.lcs.bff.BffSession;
-import com.lcs.findraco.auth.controller.AuthRoutes;
 import com.lcs.findraco.shared.error.ProblemAccessDeniedHandler;
 import com.lcs.findraco.shared.error.ProblemAuthenticationEntryPoint;
 import com.lcs.findraco.shared.error.ProblemErrorController;
@@ -11,7 +10,6 @@ import com.lcs.findraco.shared.web.RequestHeaders;
 import com.lcs.findraco.shared.web.RequestIdFilter;
 import com.lcs.findraco.shared.web.RequestLogFilter;
 import java.util.List;
-import java.util.stream.Stream;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.Ordered;
@@ -69,20 +67,9 @@ public class SecurityConfig {
     @Bean
     @Order(Ordered.LOWEST_PRECEDENCE)
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
-        List<RequestMatcher> publicRoutes = Stream.concat(
-                        featurePublicEndpoints.stream()
-                                .flatMap(endpoints -> endpoints.patterns().stream()
-                                        .map(pattern -> PathPatternRequestMatcher.withDefaults()
-                                                .matcher(endpoints.method(), pattern))),
-                        Stream.of(
-                                        AuthRoutes.AUTH + "/login",
-                                        AuthRoutes.AUTH + "/refresh",
-                                        AuthRoutes.AUTH + "/logout",
-                                        AuthRoutes.AUTH + "/forgot-password",
-                                        AuthRoutes.AUTH + "/reset-password",
-                                        AuthRoutes.AUTH + "/reset-password/validate")
-                                .map(path ->
-                                        PathPatternRequestMatcher.withDefaults().matcher(path)))
+        List<RequestMatcher> publicRoutes = featurePublicEndpoints.stream()
+                .flatMap(endpoints -> endpoints.patterns().stream()
+                        .map(pattern -> PathPatternRequestMatcher.withDefaults().matcher(endpoints.method(), pattern)))
                 .map(RequestMatcher.class::cast)
                 .toList();
 

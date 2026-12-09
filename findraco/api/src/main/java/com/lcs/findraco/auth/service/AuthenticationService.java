@@ -17,31 +17,23 @@ import org.springframework.transaction.annotation.Transactional;
 public class AuthenticationService {
 
     private final AuthenticationManager authenticationManager;
-    private final SessionService sessionService;
     private final DarumaSessionService darumaSessionService;
     private final RateLimiter rateLimiter;
 
     public AuthenticationService(
             AuthenticationManager authenticationManager,
-            SessionService sessionService,
             DarumaSessionService darumaSessionService,
             RateLimiter rateLimiter) {
         this.authenticationManager = authenticationManager;
-        this.sessionService = sessionService;
         this.darumaSessionService = darumaSessionService;
         this.rateLimiter = rateLimiter;
     }
 
     /**
-     * Checks the credentials and opens a new persistent session for the user. Attempts are limited per
-     * client address and per e-mail, so a password cannot be guessed from many addresses either.
+     * Checks the credentials and opens a session of the Daruma PWA, until Daruma signs in through the account.
+     * Attempts are limited per client address and per e-mail, so a password cannot be guessed from many addresses
+     * either.
      */
-    @Transactional
-    public IssuedSession authenticate(LoginRequest dto, String ip) {
-        return sessionService.open(verified(dto, ip));
-    }
-
-    /** The same check and the same limits, opening a session of the Daruma PWA instead. */
     @Transactional
     public IssuedSession authenticateForDaruma(LoginRequest dto, String ip) {
         return darumaSessionService.open(verified(dto, ip));

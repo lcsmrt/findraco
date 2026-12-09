@@ -7,8 +7,6 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.lcs.findraco.auth.controller.AccountRoutes;
-import com.lcs.findraco.auth.controller.AuthRoutes;
-import com.lcs.findraco.auth.controller.SessionCookies;
 import com.lcs.findraco.shared.web.ApiRoutes;
 import com.lcs.findraco.support.AbstractIntegrationTest;
 import com.lcs.findraco.support.OAuthClientFlow;
@@ -16,15 +14,12 @@ import com.lcs.findraco.user.model.User;
 import com.nimbusds.jose.jwk.source.JWKSource;
 import com.nimbusds.jose.proc.SecurityContext;
 import jakarta.servlet.http.Cookie;
-import java.util.List;
 import java.util.Map;
-import javax.sql.DataSource;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
-import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
 import org.springframework.test.context.TestPropertySource;
@@ -49,15 +44,8 @@ class DarumaSessionIT extends AbstractIntegrationTest {
     @Autowired
     private JWKSource<SecurityContext> jwkSource;
 
-    @Autowired
-    private DataSource dataSource;
-
     private ResultActions darumaLogin(String email, String password) throws Exception {
         return submitLogin(DARUMA_PATH + "/login", email, password);
-    }
-
-    private ResultActions findracoLogin(String email, String password) throws Exception {
-        return submitLogin(AuthRoutes.AUTH + "/login", email, password);
     }
 
     private ResultActions submitLogin(String path, String email, String password) throws Exception {
@@ -68,11 +56,6 @@ class DarumaSessionIT extends AbstractIntegrationTest {
 
     private ResultActions darumaRefresh(String sessionToken) throws Exception {
         return mockMvc.perform(post(DARUMA_PATH + "/refresh").cookie(new Cookie(DARUMA_COOKIE, sessionToken)));
-    }
-
-    private ResultActions findracoRefresh(String sessionToken) throws Exception {
-        return mockMvc.perform(
-                post(AuthRoutes.AUTH + "/refresh").cookie(new Cookie(SessionCookies.NAME, sessionToken)));
     }
 
     private static String cookie(ResultActions result, String name) {
@@ -118,33 +101,6 @@ class DarumaSessionIT extends AbstractIntegrationTest {
     }
 
     @Test
-    void sessionsDoNotCrossProducts() throws Exception {
-        User user = fixtures.aUser();
-        String findracoToken = cookie(findracoLogin(user.getEmail(), "password"), SessionCookies.NAME);
-        String darumaToken = cookie(darumaLogin(user.getEmail(), "password"), DARUMA_COOKIE);
-
-        // A findraco session token never renews a Daruma session, and the reverse.
-        darumaRefresh(findracoToken).andExpect(problem(HttpStatus.UNAUTHORIZED, "session-invalid"));
-        findracoRefresh(darumaToken).andExpect(problem(HttpStatus.UNAUTHORIZED, "session-invalid"));
-
-        // The refused attempts revoked nothing: each product's own session still renews.
-        String renewedFindraco = cookie(findracoRefresh(findracoToken).andExpect(status().isOk()), SessionCookies.NAME);
-        String renewedDaruma = cookie(darumaRefresh(darumaToken).andExpect(status().isOk()), DARUMA_COOKIE);
-
-        // Signing out of one product with the other's token ends nothing.
-        mockMvc.perform(post(DARUMA_PATH + "/logout").cookie(new Cookie(DARUMA_COOKIE, renewedFindraco)))
-                .andExpect(status().isNoContent());
-        mockMvc.perform(post(AuthRoutes.AUTH + "/logout").cookie(new Cookie(SessionCookies.NAME, renewedDaruma)))
-                .andExpect(status().isNoContent());
-        findracoRefresh(renewedFindraco).andExpect(status().isOk());
-        darumaRefresh(renewedDaruma).andExpect(status().isOk());
-
-        List<String> audiences = new JdbcTemplate(dataSource)
-                .queryForList("SELECT DISTINCT audience FROM user_sessions ORDER BY audience", String.class);
-        assertThat(audiences).containsExactly("daruma", "findraco");
-    }
-
-    @Test
     void cookieIsHostOnlyOnItsOwnPathAndNeverSentToFindracoRoutes() throws Exception {
         MvcResult login = darumaLogin(fixtures.aUser().getEmail(), "password").andReturn();
 
@@ -158,7 +114,6 @@ class DarumaSessionIT extends AbstractIntegrationTest {
                 .contains("Path=" + DARUMA_PATH)
                 .contains("Max-Age=2592000")
                 .doesNotContain("Domain");
-        assertThat(DARUMA_PATH).isNotEqualTo(AuthRoutes.AUTH).doesNotStartWith(AuthRoutes.AUTH);
         assertThat(AccountRoutes.DARUMA_SESSION).isEqualTo(DARUMA_PATH);
     }
 
@@ -186,7 +141,6 @@ class DarumaSessionIT extends AbstractIntegrationTest {
 
         darumaLogin(user.getEmail(), "wrong").andExpect(problem(HttpStatus.TOO_MANY_REQUESTS, "rate-limited"));
         darumaLogin(user.getEmail(), "password").andExpect(problem(HttpStatus.TOO_MANY_REQUESTS, "rate-limited"));
-        findracoLogin(user.getEmail(), "password").andExpect(problem(HttpStatus.TOO_MANY_REQUESTS, "rate-limited"));
     }
 
     @Test

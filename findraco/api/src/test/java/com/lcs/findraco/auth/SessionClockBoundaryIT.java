@@ -5,9 +5,9 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.lcs.findraco.auth.config.SessionProperties;
 import com.lcs.findraco.auth.exception.AuthenticationExceptions;
+import com.lcs.findraco.auth.model.SessionAudience;
 import com.lcs.findraco.auth.model.UserSession;
 import com.lcs.findraco.auth.repository.UserSessionRepository;
-import com.lcs.findraco.auth.service.JwtService;
 import com.lcs.findraco.auth.service.OpaqueTokens;
 import com.lcs.findraco.auth.service.SessionService;
 import com.lcs.findraco.support.AbstractIntegrationTest;
@@ -36,17 +36,11 @@ class SessionClockBoundaryIT extends AbstractIntegrationTest {
     private UserSessionRepository repository;
 
     @Autowired
-    private JwtService jwtService;
-
-    @Autowired
     private TransactionTemplate transactionTemplate;
 
     private SessionService service() {
         return new SessionService(
-                repository,
-                jwtService,
-                Clock.fixed(NOW, ZoneOffset.UTC),
-                new SessionProperties(Duration.ofDays(30), GRACE, true));
+                repository, Clock.fixed(NOW, ZoneOffset.UTC), new SessionProperties(Duration.ofDays(30), GRACE, true));
     }
 
     @Test
@@ -55,9 +49,9 @@ class SessionClockBoundaryIT extends AbstractIntegrationTest {
         stored(user, "expiring", UUID.randomUUID(), NOW, null);
         stored(user, "lastSecond", UUID.randomUUID(), NOW.plusSeconds(1), null);
 
-        inTransaction(() -> assertThatThrownBy(() -> service().rotate("expiring"))
+        inTransaction(() -> assertThatThrownBy(() -> service().rotate("expiring", SessionAudience.DARUMA))
                 .isInstanceOf(AuthenticationExceptions.InvalidSessionException.class));
-        inTransaction(() -> service().rotate("lastSecond"));
+        inTransaction(() -> service().rotate("lastSecond", SessionAudience.DARUMA));
 
         assertThat(repository.findAll()).hasSize(3);
     }
@@ -69,7 +63,7 @@ class SessionClockBoundaryIT extends AbstractIntegrationTest {
         stored(user, "replaced", family, NOW.plus(Duration.ofDays(29)), NOW.minus(GRACE));
 
         try (CapturedLogs logs = CapturedLogs.of(SessionService.class)) {
-            inTransaction(() -> service().rotate("replaced"));
+            inTransaction(() -> service().rotate("replaced", SessionAudience.DARUMA));
 
             assertThat(logs.events()).isEmpty();
         }
@@ -92,7 +86,7 @@ class SessionClockBoundaryIT extends AbstractIntegrationTest {
 
         try (CapturedLogs logs = CapturedLogs.of(SessionService.class)) {
             // The exception is caught inside the transaction: the service commits the revocation with it.
-            inTransaction(() -> assertThatThrownBy(() -> service().rotate("replayed"))
+            inTransaction(() -> assertThatThrownBy(() -> service().rotate("replayed", SessionAudience.DARUMA))
                     .isInstanceOf(AuthenticationExceptions.InvalidSessionException.class));
 
             assertThat(logs.lines()).singleElement().asString().contains(family.toString());
@@ -103,6 +97,7 @@ class SessionClockBoundaryIT extends AbstractIntegrationTest {
     private void stored(User user, String rawToken, UUID family, Instant expiresAt, Instant replacedAt) {
         UserSession session = new UserSession();
         session.setUser(user);
+        session.setAudience(SessionAudience.DARUMA);
         session.setFamilyId(family);
         session.setTokenHash(OpaqueTokens.hash(rawToken));
         session.setExpiresAt(expiresAt);

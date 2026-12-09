@@ -33,11 +33,6 @@ services:
       # as its own stack (deploy/daruma/compose.yml); findraco still issues its tokens. No default, for the
       # same reason as above.
       - DARUMA_ORIGIN=${DARUMA_ORIGIN:?set DARUMA_ORIGIN to the public Daruma origin, see DEPLOY.md}
-      - SMTP_HOST=${SMTP_HOST:-}
-      - SMTP_PORT=${SMTP_PORT:-587}
-      - SMTP_USER=${SMTP_USER:-}
-      - SMTP_PASS=${SMTP_PASS:-}
-      - SMTP_FROM=${SMTP_FROM:-no-reply@findraco.local}
     # The RSA signing key is a file on the VPS, read-only, never in the image or the repository.
     volumes:
       - ${OAUTH_SIGNING_KEY_FILE:?set OAUTH_SIGNING_KEY_FILE to the key on the VPS, see DEPLOY.md}:${OAUTH_SIGNING_KEY}:ro

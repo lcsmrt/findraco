@@ -4,11 +4,9 @@ import static com.lcs.findraco.support.OAuthClientFlow.CLIENT_ID;
 import static com.lcs.findraco.support.OAuthClientFlow.claims;
 import static com.lcs.findraco.support.OAuthClientFlow.json;
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import com.lcs.findraco.auth.service.OpaqueTokens;
 import com.lcs.findraco.support.AbstractIntegrationTest;
 import com.lcs.findraco.support.OAuthClientFlow;
 import com.lcs.findraco.user.model.User;
@@ -17,7 +15,6 @@ import java.time.Duration;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
 import tools.jackson.databind.JsonNode;
 
@@ -87,31 +84,6 @@ class OAuthRefreshIT extends AbstractIntegrationTest {
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.error").value("invalid_grant"));
         assertThat(grantsOf(user)).isZero();
-    }
-
-    @Test
-    void passwordResetRevokesGrants() throws Exception {
-        User user = fixtures.aUser();
-        User other = fixtures.aUser();
-        String refreshToken = flow.connect(user).path("refresh_token").asString();
-        String otherRefreshToken = flow.connect(other).path("refresh_token").asString();
-        String resetToken = OpaqueTokens.generate();
-        jdbc.update(
-                "INSERT INTO password_reset_tokens (user_id, token_hash, expires_at) VALUES (?, ?, now() + interval "
-                        + "'1 hour')",
-                user.getId(),
-                OpaqueTokens.hash(resetToken));
-
-        mockMvc.perform(post("/api/findraco/auth/reset-password")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"token\": \"%s\", \"password\": \"a new password\"}".formatted(resetToken)))
-                .andExpect(status().isNoContent());
-
-        assertThat(grantsOf(user)).isZero();
-        flow.refresh(refreshToken, CLIENT_ID)
-                .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.error").value("invalid_grant"));
-        flow.refresh(otherRefreshToken, CLIENT_ID).andExpect(status().isOk());
     }
 
     @Test

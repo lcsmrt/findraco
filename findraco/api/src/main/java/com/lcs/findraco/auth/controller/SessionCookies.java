@@ -6,15 +6,13 @@ import org.springframework.http.ResponseCookie;
 import org.springframework.stereotype.Component;
 
 /**
- * Builds the session cookies, findraco's and Daruma's. Each is {@code HttpOnly} (no page script can read it), {@code SameSite=Strict}
- * and scoped to the auth endpoints, so it never rides along with a data request.
+ * Builds the Daruma PWA's session cookie, until Daruma signs in through the account. It is {@code HttpOnly} (no page
+ * script can read it), {@code SameSite=Strict} and scoped to the session endpoints, so it never rides along with a
+ * data request.
  */
 @Component
 public class SessionCookies {
 
-    public static final String NAME = "findraco_session";
-
-    /** Daruma's own cookie: another name, host-only like this one, and a path of its own. */
     public static final String DARUMA_NAME = "daruma_session";
 
     private final Duration ttl;
@@ -23,14 +21,6 @@ public class SessionCookies {
     public SessionCookies(SessionProperties properties) {
         this.ttl = properties.ttl();
         this.secure = properties.cookieSecure();
-    }
-
-    public ResponseCookie issue(String sessionToken) {
-        return build(NAME, AuthRoutes.AUTH, sessionToken, ttl);
-    }
-
-    public ResponseCookie clear() {
-        return build(NAME, AuthRoutes.AUTH, "", Duration.ZERO);
     }
 
     public ResponseCookie issueDaruma(String sessionToken) {
