@@ -356,8 +356,8 @@ T20 → T21 → T22
 
 **Done when**:
 
-- [ ] `docker compose -f deploy/account/compose.yml up` locally serves the sign-in page and discovery
-- [ ] Account api and web build gates green
+- [x] `docker compose -f deploy/account/compose.yml up` locally serves the sign-in page and discovery
+- [x] Account api and web build gates green
 
 **Tests**: none
 **Gate**: build

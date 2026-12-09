@@ -22,10 +22,13 @@ jobs:
     outputs:
       findraco: ${{ steps.diff.outputs.findraco }}
       daruma: ${{ steps.diff.outputs.daruma }}
+      account: ${{ steps.diff.outputs.account }}
       findraco_api: ${{ steps.diff.outputs.findraco_api }}
       findraco_web: ${{ steps.diff.outputs.findraco_web }}
       daruma_api: ${{ steps.diff.outputs.daruma_api }}
       daruma_web: ${{ steps.diff.outputs.daruma_web }}
+      account_api: ${{ steps.diff.outputs.account_api }}
+      account_web: ${{ steps.diff.outputs.account_web }}
       deployable: ${{ steps.diff.outputs.deployable }}
       base: ${{ steps.diff.outputs.base }}
     steps:
@@ -66,7 +69,7 @@ jobs:
           # The script prints only name=true|false lines; they become shell variables here.
           while IFS='=' read -r name value; do declare "$name=$value"; done <<< "$selection"
           deployable=false
-          if [[ "$findraco" == true || "$daruma" == true ]]; then deployable=true; fi
+          if [[ "$findraco" == true || "$daruma" == true || "$account" == true ]]; then deployable=true; fi
           # A merge of a branch that was up to date with main has the exact tree
           # its last push already passed with, so testing it again proves nothing.
           # The diff above still decides whether there is anything to deploy.
@@ -80,19 +83,25 @@ jobs:
                 findraco_web=false
                 daruma_api=false
                 daruma_web=false
+                account_api=false
+                account_web=false
                 break
               fi
             done
           fi
-          echo "base=${base:-none} findraco=$findraco daruma=$daruma deployable=$deployable" \
-            "findraco_api=$findraco_api findraco_web=$findraco_web daruma_api=$daruma_api daruma_web=$daruma_web"
+          echo "base=${base:-none} findraco=$findraco daruma=$daruma account=$account deployable=$deployable" \
+            "findraco_api=$findraco_api findraco_web=$findraco_web daruma_api=$daruma_api daruma_web=$daruma_web" \
+            "account_api=$account_api account_web=$account_web"
           {
             echo "findraco=$findraco"
             echo "daruma=$daruma"
+            echo "account=$account"
             echo "findraco_api=$findraco_api"
             echo "findraco_web=$findraco_web"
             echo "daruma_api=$daruma_api"
             echo "daruma_web=$daruma_web"
+            echo "account_api=$account_api"
+            echo "account_web=$account_web"
             echo "deployable=$deployable"
             echo "base=$usable_base"
           } >> "$GITHUB_OUTPUT"
@@ -285,6 +294,88 @@ jobs:
         working-directory: daruma/api
         run: ./mvnw -B verify
 
+  account-web:
+    needs: changes
+    if: needs.changes.outputs.account_web == 'true'
+    runs-on: ubuntu-latest
+    env:
+      HUSKY: "0"
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          package-manager-cache: false
+
+      # pnpm version comes from the root package.json "packageManager" field.
+      - name: Enable pnpm
+        run: corepack enable
+
+      - name: Locate the pnpm store
+        id: pnpm-store
+        run: echo "path=$(pnpm store path --silent)" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/cache@v6
+        with:
+          path: ${{ steps.pnpm-store.outputs.path }}
+          key: pnpm-store-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
+          restore-keys: pnpm-store-${{ runner.os }}-
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Lint
+        working-directory: account/web
+        run: pnpm lint
+
+      - name: Build
+        working-directory: account/web
+        run: pnpm build
+
+      # The storybook project runs every story in Chromium; same cached steps as the findraco-web job.
+      - name: Read the Playwright version
+        id: playwright
+        working-directory: account/web
+        run: echo "version=$(pnpm exec playwright --version | awk '{print $2}')" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/cache@v6
+        id: playwright-cache
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}
+
+      - name: Install Chromium
+        if: steps.playwright-cache.outputs.cache-hit != 'true'
+        working-directory: account/web
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: Install Chromium system dependencies
+        if: steps.playwright-cache.outputs.cache-hit == 'true'
+        working-directory: account/web
+        run: pnpm exec playwright install-deps chromium
+
+      # Small enough to run whole on every push that reaches this job.
+      - name: Test
+        working-directory: account/web
+        run: pnpm test
+
+  account-api:
+    needs: changes
+    if: needs.changes.outputs.account_api == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "25"
+          cache: maven
+
+      - name: Test
+        working-directory: account/api
+        run: ./mvnw -B verify
+
   # One stack and one deploy per app: a push that changes only Daruma redeploys only Daruma's stack. A skipped
   # app job would skip the deploy by default; `!cancelled()` lets it run, and each of the app's jobs must have
   # passed or been skipped as unchanged.
@@ -317,4 +408,20 @@ jobs:
       # Placeholder until the stack exists in Portainer: the deploy refuses to run on it, loudly, rather than
       # redeploying another app's stack.
       stack-id: "SET-THE-DARUMA-STACK-ID"
+    secrets: inherit
+
+  deploy-account:
+    needs: [changes, account-web, account-api]
+    if: >-
+      !cancelled()
+      && github.event_name == 'push' && github.ref == 'refs/heads/main'
+      && needs.changes.outputs.account == 'true'
+      && contains(fromJSON('["success", "skipped"]'), needs.account-web.result)
+      && contains(fromJSON('["success", "skipped"]'), needs.account-api.result)
+    uses: ./.github/workflows/deploy-stack.yml
+    with:
+      stack-name: account
+      # Placeholder until the stack exists in Portainer: the deploy refuses to run on it, loudly, rather than
+      # redeploying another app's stack.
+      stack-id: "SET-THE-ACCOUNT-STACK-ID"
     secrets: inherit

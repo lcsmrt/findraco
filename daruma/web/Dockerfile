@@ -9,6 +9,7 @@ COPY pnpm-workspace.yaml pnpm-lock.yaml package.json ./
 COPY findraco/api/package.json findraco/api/
 COPY findraco/web/package.json findraco/web/
 COPY daruma/web/package.json daruma/web/
+COPY account/web/package.json account/web/
 RUN pnpm install --frozen-lockfile --filter daruma-web...
 COPY daruma/web daruma/web
 RUN pnpm --filter daruma-web build
