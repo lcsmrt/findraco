@@ -78,23 +78,6 @@ class AuthenticationIT extends AbstractIntegrationTest {
     }
 
     @Test
-    void registerThenLoginIssuesTokenThatGrantsAuthenticatedAccess() throws Exception {
-        String email = "alice-" + System.nanoTime() + "@test.com";
-        register(email);
-
-        String token = login(email, "password123");
-        assertThat(token).isNotBlank();
-
-        mockMvc.perform(get(UserRoutes.USER + "/me").header(HttpHeaders.AUTHORIZATION, "Bearer " + token))
-                .andExpect(status().isOk())
-                .andExpect(result -> {
-                    JsonNode profile =
-                            objectMapper.readTree(result.getResponse().getContentAsString());
-                    assertThat(profile.get("email").asString()).isEqualTo(email);
-                });
-    }
-
-    @Test
     void registeringATakenEmailAnswers409() throws Exception {
         register("taken@test.com");
 
@@ -202,40 +185,6 @@ class AuthenticationIT extends AbstractIntegrationTest {
                 .isEqualTo(wrongPasswordBody.get("detail").asString());
     }
 
-    @Test
-    void registeredUserCanAccessTheirOwnAutoProvisionedPlan() throws Exception {
-        String email = "erin-" + System.nanoTime() + "@test.com";
-        String token = registerAndLogin(email);
-
-        // UserService.create() auto-provisions a default plan for every new user; the freshly
-        // minted token must be able to see it via the real plans endpoint.
-        mockMvc.perform(get(ApiRoutes.PLAN).header(HttpHeaders.AUTHORIZATION, "Bearer " + token))
-                .andExpect(status().isOk())
-                .andExpect(result -> {
-                    JsonNode plans = objectMapper.readTree(result.getResponse().getContentAsString());
-                    assertThat(plans.isArray()).isTrue();
-                    assertThat(plans).hasSize(1);
-                });
-    }
-
-    @Test
-    void tokenForUserACannotAccessUserBsNonSharedPlan() throws Exception {
-        String emailA = "frank-" + System.nanoTime() + "@test.com";
-        String emailB = "grace-" + System.nanoTime() + "@test.com";
-        String tokenA = registerAndLogin(emailA);
-        String tokenB = registerAndLogin(emailB);
-
-        Long planIdA = fetchOwnPlanId(tokenA);
-
-        // Non-member access must 404, never 403 — consistent with the two-layer plan
-        // authorization model verified against real tokens in PlanAuthorizationMatrixIT.
-        mockMvc.perform(get(ApiRoutes.PLAN + "/{id}", planIdA).header(HttpHeaders.AUTHORIZATION, "Bearer " + tokenB))
-                .andExpect(status().isNotFound());
-
-        mockMvc.perform(get(ApiRoutes.PLAN + "/{id}", planIdA).header(HttpHeaders.AUTHORIZATION, "Bearer " + tokenA))
-                .andExpect(status().isOk());
-    }
-
     // SESS-01: every way of lacking a usable access token answers 401 "Authentication required."
     // (JsonAuthenticationEntryPoint), never Spring's default empty 403.
 
@@ -319,13 +268,5 @@ class AuthenticationIT extends AbstractIntegrationTest {
     /** Same key derivation as JwtService (the Base64 text decoded), so only the secret or the expiry differs. */
     private static SecretKey signingKey(String base64Secret) {
         return Keys.hmacShaKeyFor(Base64.getDecoder().decode(base64Secret));
-    }
-
-    private Long fetchOwnPlanId(String token) throws Exception {
-        MvcResult result = mockMvc.perform(get(ApiRoutes.PLAN).header(HttpHeaders.AUTHORIZATION, "Bearer " + token))
-                .andExpect(status().isOk())
-                .andReturn();
-        JsonNode plans = objectMapper.readTree(result.getResponse().getContentAsString());
-        return plans.get(0).get("id").asLong();
     }
 }

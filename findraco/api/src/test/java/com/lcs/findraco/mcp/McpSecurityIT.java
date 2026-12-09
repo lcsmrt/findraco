@@ -11,14 +11,10 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import com.lcs.findraco.shared.web.ApiRoutes;
 import com.lcs.findraco.support.AbstractIntegrationTest;
 import com.lcs.findraco.support.McpClient;
-import com.lcs.findraco.support.OAuthClientFlow;
 import com.lcs.findraco.user.model.User;
-import com.nimbusds.jose.jwk.source.JWKSource;
-import com.nimbusds.jose.proc.SecurityContext;
 import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpHeaders;
 import org.springframework.test.context.TestPropertySource;
 import tools.jackson.databind.JsonNode;
@@ -29,9 +25,6 @@ class McpSecurityIT extends AbstractIntegrationTest {
 
     private static final String CHALLENGE =
             "Bearer resource_metadata=\"http://localhost/.well-known/oauth-protected-resource\"";
-
-    @Autowired
-    private JWKSource<SecurityContext> jwkSource;
 
     @Test
     void anonymousGetsResourceMetadataChallenge() throws Exception {
@@ -55,7 +48,7 @@ class McpSecurityIT extends AbstractIntegrationTest {
             mockMvc.perform(get(path))
                     .andExpect(status().isOk())
                     .andExpect(jsonPath("$.resource").value("http://localhost/mcp"))
-                    .andExpect(jsonPath("$.authorization_servers", contains("http://localhost")))
+                    .andExpect(jsonPath("$.authorization_servers", contains(ACCOUNT.issuer())))
                     .andExpect(jsonPath("$.scopes_supported", contains("findraco.mcp")));
         }
     }
@@ -63,8 +56,7 @@ class McpSecurityIT extends AbstractIntegrationTest {
     @Test
     void tokensDoNotCrossChains() throws Exception {
         User user = fixtures.aUser();
-        String mcpToken =
-                new OAuthClientFlow(mockMvc).connect(user).path("access_token").asString();
+        String mcpToken = McpClient.token(ACCOUNT, user);
 
         mockMvc.perform(get(ApiRoutes.PLAN).header(HttpHeaders.AUTHORIZATION, "Bearer " + mcpToken))
                 .andExpect(status().isUnauthorized());
@@ -88,8 +80,8 @@ class McpSecurityIT extends AbstractIntegrationTest {
         String initialize = "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"initialize\",\"params\":{}}";
 
         for (String token : List.of(
-                McpClient.token(jwkSource, user, List.of("http://localhost/other"), List.of(McpClient.SCOPE)),
-                McpClient.token(jwkSource, user, List.of(McpClient.RESOURCE), List.of("other.scope")))) {
+                McpClient.token(ACCOUNT, user, "http://localhost/other", List.of(McpClient.SCOPE)),
+                McpClient.token(ACCOUNT, user, McpClient.RESOURCE, List.of("other.scope")))) {
             mockMvc.perform(post("/mcp")
                             .header(HttpHeaders.AUTHORIZATION, "Bearer " + token)
                             .contentType("application/json")
@@ -102,7 +94,7 @@ class McpSecurityIT extends AbstractIntegrationTest {
     void rateLimitIsToolError() throws Exception {
         User user = fixtures.aUser();
         fixtures.aPlan(user);
-        McpClient client = new McpClient(mockMvc, McpClient.token(jwkSource, user));
+        McpClient client = new McpClient(mockMvc, McpClient.token(ACCOUNT, user));
 
         assertThat(client.callTool("list_plans", Map.of()).path("isError").asBoolean())
                 .isFalse();

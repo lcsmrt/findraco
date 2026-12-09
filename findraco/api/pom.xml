@@ -35,6 +35,13 @@
             <artifactId>spring-boot-starter-security</artifactId>
         </dependency>
 
+        <!-- The web signs in through the account: this API is its BFF (session, sign-in, sign-out) -->
+        <dependency>
+            <groupId>com.lcs</groupId>
+            <artifactId>bff-session</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+
         <!-- OAuth: the authorization server that issues Claude's tokens, the resource server that checks them on /mcp -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
@@ -144,6 +151,13 @@
         <dependency>
             <groupId>org.testcontainers</groupId>
             <artifactId>testcontainers-postgresql</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>com.lcs</groupId>
+            <artifactId>bff-session</artifactId>
+            <version>${project.version}</version>
+            <type>test-jar</type>
             <scope>test</scope>
         </dependency>
         <dependency>

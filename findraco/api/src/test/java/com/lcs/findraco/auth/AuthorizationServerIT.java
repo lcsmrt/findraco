@@ -20,6 +20,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.lcs.findraco.support.AbstractIntegrationTest;
+import com.lcs.findraco.support.BrowserSession;
 import com.lcs.findraco.support.OAuthClientFlow;
 import com.lcs.findraco.user.model.User;
 import jakarta.servlet.http.Cookie;
@@ -31,7 +32,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.mock.web.MockHttpSession;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 import org.springframework.util.MultiValueMap;
@@ -91,12 +91,12 @@ class AuthorizationServerIT extends AbstractIntegrationTest {
         User user = fixtures.aUser();
 
         MvcResult toLogin = mockMvc.perform(viaProxy.apply(authorizeRequest())).andReturn();
-        MockHttpSession session = (MockHttpSession) toLogin.getRequest().getSession(false);
+        BrowserSession session = BrowserSession.from(toLogin);
         Cookie csrf = toLogin.getResponse().getCookie("XSRF-TOKEN");
         String login = toLogin.getResponse().getRedirectedUrl();
 
         String failure = mockMvc.perform(viaProxy.apply(post("/oauth2/login")
-                        .session(session)
+                        .with(session)
                         .cookie(csrf)
                         .param("email", user.getEmail())
                         .param("password", "wrong")
@@ -104,16 +104,16 @@ class AuthorizationServerIT extends AbstractIntegrationTest {
                 .andReturn()
                 .getResponse()
                 .getRedirectedUrl();
-        String afterLogin = mockMvc.perform(viaProxy.apply(post("/oauth2/login")
-                        .session(session)
+        MvcResult signedIn = mockMvc.perform(viaProxy.apply(post("/oauth2/login")
+                        .with(session)
                         .cookie(csrf)
                         .param("email", user.getEmail())
                         .param("password", "password")
                         .param("_csrf", csrf.getValue())))
-                .andReturn()
-                .getResponse()
-                .getRedirectedUrl();
-        String consent = mockMvc.perform(viaProxy.apply(authorizeRequest().session(session)))
+                .andReturn();
+        session.follow(signedIn);
+        String afterLogin = signedIn.getResponse().getRedirectedUrl();
+        String consent = mockMvc.perform(viaProxy.apply(authorizeRequest().with(session)))
                 .andReturn()
                 .getResponse()
                 .getRedirectedUrl();
@@ -128,20 +128,20 @@ class AuthorizationServerIT extends AbstractIntegrationTest {
 
     @Test
     void loopbackRedirectAnyPort() throws Exception {
-        MockHttpSession session = flow.signIn(fixtures.aUser());
+        BrowserSession session = flow.signIn(fixtures.aUser());
         String loopback = "http://127.0.0.1:1/oauth/loopback-client";
 
         // The registered http://localhost/callback is met on whatever port the client's listener got (RFC 8252).
         MultiValueMap<String, String> anyPort = authorizeParams();
         anyPort.set("client_id", loopback);
         anyPort.set("redirect_uri", "http://localhost:54321/callback");
-        String consent = mockMvc.perform(authorizeRequest(anyPort).session(session))
+        String consent = mockMvc.perform(authorizeRequest(anyPort).with(session))
                 .andExpect(status().isFound())
                 .andReturn()
                 .getResponse()
                 .getRedirectedUrl();
         String callback = mockMvc.perform(post("/oauth2/authorize")
-                        .session(session)
+                        .with(session)
                         .param("client_id", loopback)
                         .param("state", queryParam(consent, "state"))
                         .param("scope", SCOPE)
@@ -162,7 +162,7 @@ class AuthorizationServerIT extends AbstractIntegrationTest {
             MultiValueMap<String, String> params = authorizeParams();
             params.set("client_id", loopback);
             params.set("redirect_uri", refused);
-            mockMvc.perform(authorizeRequest(params).session(session))
+            mockMvc.perform(authorizeRequest(params).with(session))
                     .andExpect(status().isBadRequest())
                     .andExpect(redirectedUrl(null));
         }
@@ -170,9 +170,9 @@ class AuthorizationServerIT extends AbstractIntegrationTest {
 
     @Test
     void signedInAuthorizeRedirectsToConsent() throws Exception {
-        MockHttpSession session = flow.signIn(fixtures.aUser());
+        BrowserSession session = flow.signIn(fixtures.aUser());
 
-        String consent = mockMvc.perform(authorizeRequest().session(session))
+        String consent = mockMvc.perform(authorizeRequest().with(session))
                 .andExpect(status().isFound())
                 .andReturn()
                 .getResponse()
@@ -197,12 +197,12 @@ class AuthorizationServerIT extends AbstractIntegrationTest {
 
     @Test
     void clientInfoNamesRequestedRedirectHost() throws Exception {
-        MockHttpSession session = flow.signIn(fixtures.aUser());
+        BrowserSession session = flow.signIn(fixtures.aUser());
         String loopback = "http://127.0.0.1:1/oauth/loopback-client";
         MultiValueMap<String, String> params = authorizeParams();
         params.set("client_id", loopback);
         params.set("redirect_uri", "http://localhost:54321/callback");
-        String consent = mockMvc.perform(authorizeRequest(params).session(session))
+        String consent = mockMvc.perform(authorizeRequest(params).with(session))
                 .andReturn()
                 .getResponse()
                 .getRedirectedUrl();
@@ -224,7 +224,7 @@ class AuthorizationServerIT extends AbstractIntegrationTest {
 
     @Test
     void allowIssuesSingleUseCode() throws Exception {
-        MockHttpSession session = flow.signIn(fixtures.aUser());
+        BrowserSession session = flow.signIn(fixtures.aUser());
 
         String callback = flow.decide(session, flow.consentState(session), "allow")
                 .andExpect(status().isFound())
@@ -276,7 +276,7 @@ class AuthorizationServerIT extends AbstractIntegrationTest {
 
     @Test
     void denyReturnsAccessDenied() throws Exception {
-        MockHttpSession session = flow.signIn(fixtures.aUser());
+        BrowserSession session = flow.signIn(fixtures.aUser());
 
         String callback = flow.decide(session, flow.consentState(session), "deny")
                 .andExpect(status().isFound())

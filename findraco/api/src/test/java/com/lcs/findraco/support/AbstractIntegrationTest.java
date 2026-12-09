@@ -1,5 +1,6 @@
 package com.lcs.findraco.support;
 
+import com.lcs.bff.fake.FakeAccount;
 import com.lcs.findraco.FindracoApplication;
 import java.sql.Connection;
 import java.time.LocalDate;
@@ -14,6 +15,8 @@ import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.ConnectionCallback;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.DynamicPropertyRegistry;
+import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
 
 @SpringBootTest(classes = FindracoApplication.class, webEnvironment = WebEnvironment.MOCK)
@@ -21,6 +24,14 @@ import org.springframework.test.web.servlet.MockMvc;
 @ActiveProfiles("test")
 @Import({TestcontainersConfig.class, TestSessions.class, Fixtures.class})
 public abstract class AbstractIntegrationTest {
+
+    /** The account, faked at its HTTP boundary: one for the JVM, so every IT shares one application context. */
+    protected static final FakeAccount ACCOUNT = new FakeAccount("findraco", "findraco-test-secret");
+
+    @DynamicPropertySource
+    static void account(DynamicPropertyRegistry registry) {
+        registry.add("app.bff.account.issuer", ACCOUNT::issuer);
+    }
 
     @Autowired
     protected MockMvc mockMvc;

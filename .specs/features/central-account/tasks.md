@@ -409,7 +409,7 @@ T20 → T21 → T22
 
 **Done when**:
 
-- [ ] Full findraco IT suite green on the session helper; MCP ITs green with account-issued tokens
+- [x] Full findraco IT suite green on the session helper; MCP ITs green with account-issued tokens
 
 **Tests**: integration
 **Gate**: quick

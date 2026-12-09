@@ -8,10 +8,10 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 
 import com.lcs.findraco.support.AbstractIntegrationTest;
+import com.lcs.findraco.support.BrowserSession;
 import com.lcs.findraco.support.OAuthClientFlow;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.springframework.mock.web.MockHttpSession;
 import org.springframework.test.web.servlet.ResultActions;
 import tools.jackson.databind.JsonNode;
 
@@ -32,9 +32,9 @@ class DarumaConsentPostIT extends AbstractIntegrationTest {
         flow = new OAuthClientFlow(mockMvc, DARUMA_RESOURCE, "daruma.read daruma.write");
     }
 
-    private ResultActions postConsent(MockHttpSession session, String state, String... scopeFields) throws Exception {
+    private ResultActions postConsent(BrowserSession session, String state, String... scopeFields) throws Exception {
         return mockMvc.perform(post("/oauth2/authorize")
-                .session(session)
+                .with(session)
                 .param("client_id", CLIENT_ID)
                 .param("state", state)
                 .param("scope", scopeFields)
@@ -43,7 +43,7 @@ class DarumaConsentPostIT extends AbstractIntegrationTest {
 
     @Test
     void consentPostedAsTheFormDoesYieldsACodeAndADarumaToken() throws Exception {
-        MockHttpSession session = flow.signIn(fixtures.aUser());
+        BrowserSession session = flow.signIn(fixtures.aUser());
         String state = flow.consentState(session);
 
         String callback = postConsent(session, state, "daruma.read", "daruma.write")
@@ -67,7 +67,7 @@ class DarumaConsentPostIT extends AbstractIntegrationTest {
 
     @Test
     void bothScopesFoldedIntoOneFieldAreNotAGrant() throws Exception {
-        MockHttpSession session = flow.signIn(fixtures.aUser());
+        BrowserSession session = flow.signIn(fixtures.aUser());
         String state = flow.consentState(session);
 
         String callback = postConsent(session, state, "daruma.read daruma.write")

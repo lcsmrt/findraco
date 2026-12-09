@@ -8,7 +8,6 @@ import jakarta.servlet.http.Cookie;
 import java.nio.charset.StandardCharsets;
 import java.util.Base64;
 import java.util.Objects;
-import org.springframework.mock.web.MockHttpSession;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.ResultActions;
@@ -82,26 +81,26 @@ public final class OAuthClientFlow {
     }
 
     /** Opens the authorization request anonymously, then posts the sign-in form; the session is signed in. */
-    public MockHttpSession signIn(User user) throws Exception {
+    public BrowserSession signIn(User user) throws Exception {
         MvcResult redirectToLogin = mockMvc.perform(authorizeRequest(authorizeParams(resource, scope)))
                 .andReturn();
         // The session the anonymous request opened holds the saved authorization request.
-        MockHttpSession session = (MockHttpSession)
-                Objects.requireNonNull(redirectToLogin.getRequest().getSession(false), "the sign-in session");
+        BrowserSession session = BrowserSession.from(redirectToLogin);
         Cookie csrf = Objects.requireNonNull(redirectToLogin.getResponse().getCookie("XSRF-TOKEN"), "the CSRF cookie");
-        mockMvc.perform(post("/oauth2/login")
-                .session(session)
-                .cookie(csrf)
-                .param("email", user.getEmail())
-                .param("password", "password")
-                .param("_csrf", csrf.getValue()));
+        session.follow(mockMvc.perform(post("/oauth2/login")
+                        .with(session)
+                        .cookie(csrf)
+                        .param("email", user.getEmail())
+                        .param("password", "password")
+                        .param("_csrf", csrf.getValue()))
+                .andReturn());
         return session;
     }
 
     /** The {@code state} the consent page posts back, from the redirect to it. */
-    public String consentState(MockHttpSession session) throws Exception {
+    public String consentState(BrowserSession session) throws Exception {
         String consent = mockMvc.perform(
-                        authorizeRequest(authorizeParams(resource, scope)).session(session))
+                        authorizeRequest(authorizeParams(resource, scope)).with(session))
                 .andReturn()
                 .getResponse()
                 .getRedirectedUrl();
@@ -109,9 +108,9 @@ public final class OAuthClientFlow {
     }
 
     /** The consent form's post, as the consent page sends it for "Allow" or "Deny". */
-    public ResultActions decide(MockHttpSession session, String state, String action) throws Exception {
+    public ResultActions decide(BrowserSession session, String state, String action) throws Exception {
         return mockMvc.perform(post("/oauth2/authorize")
-                .session(session)
+                .with(session)
                 .param("client_id", CLIENT_ID)
                 .param("state", state)
                 .param("scope", scope.split(" "))
@@ -120,7 +119,7 @@ public final class OAuthClientFlow {
 
     /** A code issued to the client after the user signs in and allows. */
     public String code(User user) throws Exception {
-        MockHttpSession session = signIn(user);
+        BrowserSession session = signIn(user);
         String callback = decide(session, consentState(session), "allow")
                 .andReturn()
                 .getResponse()

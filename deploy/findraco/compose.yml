@@ -19,6 +19,11 @@ services:
       - SERVER_ADDRESS=0.0.0.0
       - ALLOWED_ORIGINS=${ALLOWED_ORIGINS}
       - APP_URL=${APP_URL}
+      # The web signs in through the account (this API is its BFF): the account's origin, findraco's public
+      # origin (where the account sends the user back) and the secret the account registered for findraco.
+      - ACCOUNT_URL=${ACCOUNT_URL:?set ACCOUNT_URL to the account's public origin, see DEPLOY.md}
+      - FINDRACO_ORIGIN=${FINDRACO_ORIGIN:?set FINDRACO_ORIGIN to findraco's public origin, see DEPLOY.md}
+      - FINDRACO_CLIENT_SECRET=${FINDRACO_CLIENT_SECRET:?set FINDRACO_CLIENT_SECRET to the account's findraco secret, see DEPLOY.md}
       # Claude connector (see DEPLOY.md). No defaults: an unset value must stop the deploy instead of
       # issuing tokens for a wrong origin or from a key that changes on each start.
       - OAUTH_ISSUER=${OAUTH_ISSUER:?set OAUTH_ISSUER to the public origin, see DEPLOY.md}

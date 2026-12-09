@@ -1,13 +1,17 @@
 package com.lcs.findraco.auth.config;
 
+import com.lcs.bff.BffSession;
 import com.lcs.findraco.auth.controller.AuthRoutes;
 import com.lcs.findraco.shared.error.ProblemAccessDeniedHandler;
 import com.lcs.findraco.shared.error.ProblemAuthenticationEntryPoint;
 import com.lcs.findraco.shared.error.ProblemErrorController;
+import com.lcs.findraco.shared.security.AuthenticatedUser;
 import com.lcs.findraco.shared.security.PublicEndpoints;
 import com.lcs.findraco.shared.web.RequestHeaders;
 import com.lcs.findraco.shared.web.RequestIdFilter;
+import com.lcs.findraco.shared.web.RequestLogFilter;
 import java.util.List;
+import java.util.stream.Stream;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.Ordered;
@@ -19,13 +23,14 @@ import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
-import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
-import org.springframework.security.config.http.SessionCreationPolicy;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetailsPasswordService;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
-import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+import org.springframework.security.web.access.intercept.AuthorizationFilter;
+import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher;
+import org.springframework.security.web.util.matcher.RequestMatcher;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
@@ -35,21 +40,21 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 public class SecurityConfig {
 
     private final UserDetailsService userDetailsService;
-    private final JwtAuthenticationFilter jwtAuthenticationFilter;
+    private final BffSession bffSession;
     private final ProblemAuthenticationEntryPoint authenticationEntryPoint;
     private final ProblemAccessDeniedHandler accessDeniedHandler;
     private final CorsProperties corsProperties;
     private final List<PublicEndpoints> featurePublicEndpoints;
 
     public SecurityConfig(
-            JwtAuthenticationFilter jwtAuthenticationFilter,
+            BffSession bffSession,
             UserDetailsService userDetailsService,
             ProblemAuthenticationEntryPoint authenticationEntryPoint,
             ProblemAccessDeniedHandler accessDeniedHandler,
             CorsProperties corsProperties,
             List<PublicEndpoints> featurePublicEndpoints) {
         this.userDetailsService = userDetailsService;
-        this.jwtAuthenticationFilter = jwtAuthenticationFilter;
+        this.bffSession = bffSession;
         this.authenticationEntryPoint = authenticationEntryPoint;
         this.accessDeniedHandler = accessDeniedHandler;
         this.corsProperties = corsProperties;
@@ -58,25 +63,36 @@ public class SecurityConfig {
 
     /**
      * The app's chain, and the catch-all: the authorization server's and the MCP endpoint's chains claim their own
-     * paths first, and every other path, known or not, is the app's (authenticated unless public).
+     * paths first, and every other path, known or not, is the app's (authenticated unless public). The web is signed
+     * in by the account's session ({@link BffSession}); a public route needs no session, so it needs no CSRF token.
      */
     @Bean
     @Order(Ordered.LOWEST_PRECEDENCE)
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+        List<RequestMatcher> publicRoutes = Stream.concat(
+                        featurePublicEndpoints.stream()
+                                .flatMap(endpoints -> endpoints.patterns().stream()
+                                        .map(pattern -> PathPatternRequestMatcher.withDefaults()
+                                                .matcher(endpoints.method(), pattern))),
+                        Stream.of(
+                                        AuthRoutes.AUTH + "/login",
+                                        AuthRoutes.AUTH + "/refresh",
+                                        AuthRoutes.AUTH + "/logout",
+                                        AuthRoutes.AUTH + "/forgot-password",
+                                        AuthRoutes.AUTH + "/reset-password",
+                                        AuthRoutes.AUTH + "/reset-password/validate")
+                                .map(path ->
+                                        PathPatternRequestMatcher.withDefaults().matcher(path)))
+                .map(RequestMatcher.class::cast)
+                .toList();
 
-        return http.csrf(AbstractHttpConfigurer::disable)
+        return bffSession
+                .configure(http)
+                .csrf(csrf -> csrf.ignoringRequestMatchers(publicRoutes.toArray(RequestMatcher[]::new)))
                 .cors(Customizer.withDefaults())
                 .authorizeHttpRequests(request -> {
-                    featurePublicEndpoints.forEach(endpoints -> request.requestMatchers(
-                                    endpoints.method(), endpoints.patterns().toArray(String[]::new))
-                            .permitAll());
+                    publicRoutes.forEach(route -> request.requestMatchers(route).permitAll());
                     request.requestMatchers(
-                                    AuthRoutes.AUTH + "/login",
-                                    AuthRoutes.AUTH + "/refresh",
-                                    AuthRoutes.AUTH + "/logout",
-                                    AuthRoutes.AUTH + "/forgot-password",
-                                    AuthRoutes.AUTH + "/reset-password",
-                                    AuthRoutes.AUTH + "/reset-password/validate",
                                     "/swagger-ui/**",
                                     "/swagger-ui.html",
                                     "/v3/api-docs/**",
@@ -90,8 +106,16 @@ public class SecurityConfig {
                 .exceptionHandling(exceptions -> exceptions
                         .authenticationEntryPoint(authenticationEntryPoint)
                         .accessDeniedHandler(accessDeniedHandler))
-                .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-                .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)
+                // The request log names the session's user; the context is cleared before the log line is written.
+                .addFilterBefore(
+                        (request, response, chain) -> {
+                            AuthenticatedUser.of(
+                                            SecurityContextHolder.getContext().getAuthentication())
+                                    .ifPresent(user ->
+                                            request.setAttribute(RequestLogFilter.USER_ID_ATTRIBUTE, user.id()));
+                            chain.doFilter(request, response);
+                        },
+                        AuthorizationFilter.class)
                 .build();
     }
 
@@ -115,8 +139,8 @@ public class SecurityConfig {
         CorsConfiguration config = new CorsConfiguration();
         config.setAllowedOrigins(corsProperties.allowedOrigins());
         config.setAllowedMethods(List.of("GET", "POST", "PATCH", "PUT", "DELETE", "OPTIONS"));
-        config.setAllowedHeaders(
-                List.of("Authorization", "Content-Type", RequestIdFilter.HEADER, RequestHeaders.TIME_ZONE));
+        config.setAllowedHeaders(List.of(
+                "Authorization", "Content-Type", "X-CSRF-TOKEN", RequestIdFilter.HEADER, RequestHeaders.TIME_ZONE));
         config.setExposedHeaders(List.of(RequestIdFilter.HEADER));
         config.setAllowCredentials(true);
 

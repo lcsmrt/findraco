@@ -1,9 +1,9 @@
 package com.lcs.findraco.plan.controller;
 
-import com.lcs.findraco.auth.service.CustomUserDetails;
 import com.lcs.findraco.plan.service.PlanContext;
 import com.lcs.findraco.plan.service.PlanService;
 import com.lcs.findraco.shared.error.MalformedRequestException;
+import com.lcs.findraco.shared.security.AuthenticatedUser;
 import java.util.Map;
 import org.springframework.core.MethodParameter;
 import org.springframework.security.core.Authentication;
@@ -62,10 +62,8 @@ public class PlanContextArgumentResolver implements HandlerMethodArgumentResolve
 
     private long resolveUserId() {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        Object principal = authentication != null ? authentication.getPrincipal() : null;
-        if (principal instanceof CustomUserDetails customUserDetails) {
-            return customUserDetails.authenticatedUser().id();
-        }
-        throw new IllegalStateException("No authenticated user in the security context.");
+        return AuthenticatedUser.of(authentication)
+                .map(AuthenticatedUser::id)
+                .orElseThrow(() -> new IllegalStateException("No authenticated user in the security context."));
     }
 }

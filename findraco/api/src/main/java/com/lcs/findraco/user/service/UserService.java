@@ -82,6 +82,26 @@ public class UserService {
         return UserResponse.from(savedUser);
     }
 
+    /**
+     * The local profile of a user who signed in at the account, whose id is the account's ({@code users.id = sub}):
+     * an existing user keeps everything and takes the account's e-mail and name; a new one gets the first plan, named
+     * in {@code language}.
+     */
+    @Transactional
+    public void provision(long id, String email, String name, Language language) {
+        String normalized = EmailNormalizer.normalize(email);
+        Optional<User> existing = userRepository.findById(id);
+        if (existing.isPresent()) {
+            User user = existing.get();
+            user.setEmail(normalized);
+            user.setName(name);
+            return;
+        }
+        if (userRepository.insertAccountUser(id, normalized, name) == 1) {
+            planService.provisionDefaultPlan(load(id), language);
+        }
+    }
+
     @Transactional(readOnly = true)
     public Optional<User> findByEmail(String email) {
         return userRepository.findByEmail(EmailNormalizer.normalize(email));

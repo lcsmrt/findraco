@@ -1,8 +1,6 @@
 package com.lcs.findraco.auth;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.within;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -10,17 +8,13 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import com.lcs.findraco.auth.controller.AuthRoutes;
 import com.lcs.findraco.auth.service.OpaqueTokens;
 import com.lcs.findraco.support.AbstractIntegrationTest;
-import com.lcs.findraco.user.controller.UserRoutes;
 import com.lcs.findraco.user.model.User;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
 import jakarta.servlet.http.Cookie;
 import java.nio.charset.StandardCharsets;
 import java.sql.Timestamp;
-import java.time.Duration;
 import java.time.Instant;
-import java.time.OffsetDateTime;
-import java.time.temporal.ChronoUnit;
 import java.util.Base64;
 import java.util.Date;
 import java.util.List;
@@ -131,37 +125,6 @@ class SessionIT extends AbstractIntegrationTest {
     }
 
     // --- refresh (T6) -------------------------------------------------------------------------
-
-    @Test
-    void refreshWithAValidCookieReturnsAWorkingTokenAndRotatesTheCookie() throws Exception {
-        User user = fixtures.aUser();
-        String oldCookie = loginCookie(user);
-
-        MvcResult result = refresh(oldCookie).andExpect(status().isOk()).andReturn();
-
-        String token = objectMapper
-                .readTree(result.getResponse().getContentAsString())
-                .get("token")
-                .asString();
-        mockMvc.perform(get(UserRoutes.USER + "/me").header(HttpHeaders.AUTHORIZATION, "Bearer " + token))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.email").value(user.getEmail()));
-
-        MockCookie newCookie = sessionCookie(result);
-        assertThat(newCookie.getValue()).isNotBlank().isNotEqualTo(oldCookie);
-        assertThat(newCookie.isHttpOnly()).isTrue();
-        assertThat(newCookie.getSecure()).isTrue();
-        assertThat(newCookie.getSameSite()).isEqualTo("Strict");
-        assertThat(newCookie.getPath()).isEqualTo(COOKIE_PATH);
-        assertThat(newCookie.getMaxAge()).isEqualTo(THIRTY_DAYS_IN_SECONDS);
-
-        Instant expiresAt = jdbc.queryForObject(
-                        "SELECT expires_at FROM user_sessions WHERE token_hash = ?",
-                        OffsetDateTime.class,
-                        OpaqueTokens.hash(newCookie.getValue()))
-                .toInstant();
-        assertThat(expiresAt).isCloseTo(fixtures.now().plus(Duration.ofDays(30)), within(1, ChronoUnit.MINUTES));
-    }
 
     @Test
     void refreshWithoutACookieIsRejectedAndClearsTheCookie() throws Exception {

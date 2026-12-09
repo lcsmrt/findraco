@@ -1,10 +1,9 @@
 package com.lcs.findraco.mcp.config;
 
+import com.lcs.bff.BffProperties;
 import com.lcs.findraco.auth.service.CimdRegisteredClientRepository;
 import com.lcs.findraco.mcp.controller.McpRoutes;
 import com.lcs.findraco.shared.config.OAuthProperties;
-import com.nimbusds.jose.jwk.source.JWKSource;
-import com.nimbusds.jose.proc.SecurityContext;
 import java.util.List;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -28,22 +27,22 @@ import org.springframework.security.web.servlet.util.matcher.PathPatternRequestM
 import org.springframework.security.web.util.matcher.OrRequestMatcher;
 
 /**
- * The MCP endpoint's own filter chain: a resource server that accepts only the access tokens the authorization server
- * issued for it (signature, issuer, audience = the {@code /mcp} URL, scope {@code findraco.mcp}), stateless. Without a
- * valid token it answers {@code 401} and points to the protected-resource metadata, which Claude follows to the
- * authorization server. The app's own tokens fail the signature, and these tokens fail the app's chain, so neither
- * opens the other's routes.
+ * The MCP endpoint's own filter chain: a resource server that accepts only the access tokens the account issued for it
+ * (signature, issuer = the account, audience = the {@code /mcp} URL, scope {@code findraco.mcp}), stateless. The
+ * account's keys are fetched on the first token, so the app starts while the account is down. Without a valid token it
+ * answers {@code 401} and points to the protected-resource metadata, which names the account as authorization server
+ * for Claude to follow. The app session does not open this chain, and these tokens do not open the app's.
  */
 @Configuration
 public class McpSecurityConfig {
 
     @Bean
     @Order(2)
-    public SecurityFilterChain mcpChain(
-            HttpSecurity http, JWKSource<SecurityContext> jwkSource, OAuthProperties properties) throws Exception {
-        String issuer = properties.issuer().toString();
+    public SecurityFilterChain mcpChain(HttpSecurity http, BffProperties bff, OAuthProperties properties)
+            throws Exception {
+        String issuer = bff.account().issuer().toString();
         String resource = properties.mcpResource().toString();
-        String metadataUrl = issuer + McpRoutes.PROTECTED_RESOURCE_METADATA;
+        String metadataUrl = bff.originUrl(McpRoutes.PROTECTED_RESOURCE_METADATA);
 
         return http.securityMatcher(new OrRequestMatcher(
                         PathPatternRequestMatcher.withDefaults().matcher(McpRoutes.MCP),
@@ -59,7 +58,7 @@ public class McpSecurityConfig {
                         .permitAll()
                         .anyRequest()
                         .authenticated())
-                .oauth2ResourceServer(server -> server.jwt(jwt -> jwt.decoder(decoder(jwkSource, issuer, resource)))
+                .oauth2ResourceServer(server -> server.jwt(jwt -> jwt.decoder(decoder(issuer, resource)))
                         .authenticationEntryPoint(challenge(metadataUrl))
                         .protectedResourceMetadata(metadata -> metadata.protectedResourceMetadataCustomizer(builder -> {
                             builder.resource(resource);
@@ -77,8 +76,9 @@ public class McpSecurityConfig {
                 .build();
     }
 
-    private static NimbusJwtDecoder decoder(JWKSource<SecurityContext> jwkSource, String issuer, String resource) {
-        NimbusJwtDecoder decoder = NimbusJwtDecoder.withJwkSource(jwkSource).build();
+    private static NimbusJwtDecoder decoder(String issuer, String resource) {
+        NimbusJwtDecoder decoder = NimbusJwtDecoder.withJwkSetUri(issuer.replaceAll("/+$", "") + "/oauth2/jwks")
+                .build();
         decoder.setJwtValidator(new DelegatingOAuth2TokenValidator<>(
                 JwtValidators.createDefaultWithIssuer(issuer), audience(resource), scope()));
         return decoder;

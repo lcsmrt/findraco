@@ -2,20 +2,13 @@ package com.lcs.findraco.support;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 
+import com.lcs.bff.fake.FakeAccount;
 import com.lcs.findraco.user.model.User;
-import com.nimbusds.jose.jwk.source.JWKSource;
-import com.nimbusds.jose.proc.SecurityContext;
 import java.nio.charset.StandardCharsets;
-import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
-import org.springframework.security.oauth2.jose.jws.SignatureAlgorithm;
-import org.springframework.security.oauth2.jwt.JwsHeader;
-import org.springframework.security.oauth2.jwt.JwtClaimsSet;
-import org.springframework.security.oauth2.jwt.JwtEncoderParameters;
-import org.springframework.security.oauth2.jwt.NimbusJwtEncoder;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
@@ -29,7 +22,6 @@ import tools.jackson.databind.json.JsonMapper;
 public final class McpClient {
 
     public static final String RESOURCE = "http://localhost/mcp";
-    public static final String ISSUER = "http://localhost";
     public static final String SCOPE = "findraco.mcp";
 
     private static final JsonMapper JSON = JsonMapper.builder().build();
@@ -45,26 +37,13 @@ public final class McpClient {
         this.token = token;
     }
 
-    /** An access token as the authorization server signs it, with the given audience and scope. */
-    public static String token(
-            JWKSource<SecurityContext> jwkSource, User user, List<String> audience, List<String> scope) {
-        Instant now = Instant.now();
-        JwtClaimsSet claims = JwtClaimsSet.builder()
-                .issuer(ISSUER)
-                .subject(String.valueOf(user.getId()))
-                .audience(audience)
-                .claim("scope", scope)
-                .issuedAt(now)
-                .expiresAt(now.plusSeconds(900))
-                .build();
-        return new NimbusJwtEncoder(jwkSource)
-                .encode(JwtEncoderParameters.from(
-                        JwsHeader.with(SignatureAlgorithm.RS256).build(), claims))
-                .getTokenValue();
+    /** An access token as the account signs it for a connector, with the given audience and scope. */
+    public static String token(FakeAccount account, User user, String audience, List<String> scope) {
+        return account.accessToken(String.valueOf(user.getId()), audience, scope);
     }
 
-    public static String token(JWKSource<SecurityContext> jwkSource, User user) {
-        return token(jwkSource, user, List.of(RESOURCE), List.of(SCOPE));
+    public static String token(FakeAccount account, User user) {
+        return token(account, user, RESOURCE, List.of(SCOPE));
     }
 
     /** The raw request, for the cases where the chain answers before MCP does. */

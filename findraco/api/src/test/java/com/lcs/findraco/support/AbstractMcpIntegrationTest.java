@@ -11,8 +11,6 @@ import com.lcs.findraco.transaction.model.TransactionDetails;
 import com.lcs.findraco.transaction.model.TransactionDraft;
 import com.lcs.findraco.transaction.model.TransactionType;
 import com.lcs.findraco.user.model.User;
-import com.nimbusds.jose.jwk.source.JWKSource;
-import com.nimbusds.jose.proc.SecurityContext;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.ZoneId;
@@ -26,13 +24,10 @@ import tools.jackson.databind.JsonNode;
 public abstract class AbstractMcpIntegrationTest extends AbstractIntegrationTest {
 
     @Autowired
-    private JWKSource<SecurityContext> jwkSource;
-
-    @Autowired
     protected JdbcTemplate jdbc;
 
     protected McpClient clientOf(User user) {
-        return new McpClient(mockMvc, McpClient.token(jwkSource, user));
+        return new McpClient(mockMvc, McpClient.token(ACCOUNT, user));
     }
 
     protected Plan plan(User owner, String name, boolean isDefault) {

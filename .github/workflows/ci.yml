@@ -271,6 +271,11 @@ jobs:
           java-version: "25"
           cache: maven
 
+      # The BFF library first: its own tests, then installed with the parent pom for the app to build on.
+      - name: Library
+        working-directory: libs/bff-session
+        run: ./mvnw -B -f ../../pom.xml -N install && ./mvnw -B install
+
       # Every *Test (surefire), every *IT (failsafe, on a Testcontainers Postgres through the
       # runner's Docker) and the JaCoCo gate. A failure here keeps deploy from running.
       - name: Test
