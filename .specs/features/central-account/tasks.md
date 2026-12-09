@@ -530,7 +530,7 @@ T20 → T21 → T22
 
 **Done when**:
 
-- [ ] Full build gate and the whole e2e suite green
+- [x] Full build gate and the whole e2e suite green
 
 **Tests**: none
 **Gate**: build
