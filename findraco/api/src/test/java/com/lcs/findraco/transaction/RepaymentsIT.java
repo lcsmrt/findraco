@@ -448,7 +448,9 @@ class RepaymentsIT extends AbstractContactMoneyIT {
         restore(plan, owner, lunchDeletion);
 
         assertThat(allocationsOf(secondId)).containsExactly(lunchShare + "=100.00");
-        assertThat(shareStatuses(statement(plan, owner, mae))).containsExactly("PAID", "PARTIAL");
+        // By purchase, not by position: 10 and 8 days ago fall in different months early in a month.
+        assertThat(shareStatusesByTransaction(statement(plan, owner, mae)))
+                .containsOnly(Map.entry(dinner.getId(), "PAID"), Map.entry(lunch.getId(), "PARTIAL"));
     }
 
     @Test
@@ -646,6 +648,18 @@ class RepaymentsIT extends AbstractContactMoneyIT {
             }
         }
         throw new AssertionError("payment " + repaymentId + " not on the statement " + statement);
+    }
+
+    private static Map<Long, String> shareStatusesByTransaction(JsonNode statement) {
+        Map<Long, String> statuses = new LinkedHashMap<>();
+        for (JsonNode month : statement.path("months")) {
+            for (JsonNode share : month.path("shares")) {
+                statuses.put(
+                        share.path("transactionId").asLong(),
+                        share.path("status").asString());
+            }
+        }
+        return statuses;
     }
 
     private static List<String> shareStatuses(JsonNode statement) {
