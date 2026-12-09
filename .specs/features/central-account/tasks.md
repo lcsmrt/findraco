@@ -666,8 +666,8 @@ Proof: cd e2e && pnpm exec playwright test -g "cancelled sign-in opens no sessio
 
 The feature's live state, written as it happens - a compaction gives no warning.
 
-**Settled mid-build:** User authorized the whole run through deploy: "Sim fi vai agora ate o deploy" (2026-12-08).
-**Dispatched:** B1 (T1-T5, sonnet) 2026-12-08 at f2aacfd2; B1 returned (fac8285a..e0cf2fa1); B2 (T6-T12, opus) 2026-12-08 at e0cf2fa1
+**Settled mid-build:** B2 added an account consent page for Claude connectors and a signed-in account page (needed by ACCT-18/ACCT-14); the reset e-mail follows the page language. User authorized the whole run through deploy: "Sim fi vai agora ate o deploy" (2026-12-08).
+**Dispatched:** B1 (T1-T5, sonnet) 2026-12-08 at f2aacfd2; B1 returned (fac8285a..e0cf2fa1); B2 (T6-T12, opus) 2026-12-08 at e0cf2fa1; B2 returned (29bdea0a..b22bc1ba); B3 (T13-T17, opus) 2026-12-09 at b22bc1ba
 **Walked:** none
 
 ---
