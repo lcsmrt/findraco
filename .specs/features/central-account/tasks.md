@@ -513,7 +513,7 @@ T20 → T21 → T22
 
 **Done when**:
 
-- [ ] `deploy/cutover/test.sh` green
+- [x] `deploy/cutover/test.sh` green
 
 **Tests**: integration
 **Gate**: quick
