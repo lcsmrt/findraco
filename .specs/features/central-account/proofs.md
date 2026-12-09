@@ -1,9 +1,9 @@
 # central-account proofs
 
-**HEAD**: dabbecba
+**HEAD**: a6c382be
 **Tree**: clean
 **Shell**: /bin/sh
-**Result**: 41 pass, 0 fail
+**Result**: 44 pass, 0 fail
 
 | Check | Proof | Result |
 | --- | --- | --- |
@@ -14,7 +14,7 @@
 | C5 | `cd account/api && ./mvnw -B -q verify -Dit.test='AuthorizationIT#unregisteredRedirectUriIsRefusedWithoutRedire` | pass (report) |
 | C6 | `cd libs/bff-session && ./mvnw -B -q test -Dtest='ReturnPathTest#onlyRelativePathsAreAccepted'` | pass (report) |
 | C7 | `cd findraco/api && ./mvnw -B -q verify -Dit.test='OpenApiSnapshotIT#contractHasNoCredentialRoutes' -Dsurefire.` | pass |
-| C8 | `cd daruma/api && ./mvnw -B -q verify -Dit.test='DarumaOpenApiSnapshotIT#contractHasNoCredentialRoutes' -Dsuref` | pass |
+| C8 | `cd daruma/api && ./mvnw -B -q verify -Dit.test='DarumaOpenApiSnapshotIT#contractHasNoCredentialRoutes' -Dsuref` | pass (report) |
 | C9 | `cd e2e && pnpm exec playwright test -g "three apps answer on their own hosts"` | pass |
 | C10 | `cd e2e && pnpm exec playwright test -g "daruma serves with findraco stopped"` | pass |
 | C11 | `cd e2e && pnpm exec playwright test -g "account signs in to daruma with findraco stopped"` | pass |
@@ -30,10 +30,10 @@
 | C21 | `cd libs/bff-session && ./mvnw -B -q verify -Dit.test='BackChannelLogoutIT#logoutTokenEndsTheSessionWithThatSid` | pass (report) |
 | C22 | `run findraco-web / ✓ AccountMenu > change password links to the account` | pass |
 | C23 | `run daruma-web / ✓ AccountPage > change password links to the account` | pass |
-| C24 | `cd daruma/api && ./mvnw -B -q verify -Dit.test='DarumaMcpServerIT#resourceMetadataNamesTheAccount' -Dsurefire.` | pass |
+| C24 | `cd daruma/api && ./mvnw -B -q verify -Dit.test='DarumaMcpServerIT#resourceMetadataNamesTheAccount' -Dsurefire.` | pass (report) |
 | C25 | `cd account/api && ./mvnw -B -q verify -Dit.test='CimdClientIT#onlyAllowlistedMetadataDocumentsRegister' -Dsure` | pass (report) |
-| C26 | `cd daruma/api && ./mvnw -B -q verify -Dit.test='DarumaMcpServerIT#tokenForAnotherAudienceIsRejected' -Dsurefir` | pass |
-| C27 | `cd daruma/api && ./mvnw -B -q verify -Dit.test='DarumaToolScopeIT#accountTokenReachesToolsWithTodaysScopes' -D` | pass |
+| C26 | `cd daruma/api && ./mvnw -B -q verify -Dit.test='DarumaMcpServerIT#tokenForAnotherAudienceIsRejected' -Dsurefir` | pass (report) |
+| C27 | `cd daruma/api && ./mvnw -B -q verify -Dit.test='DarumaToolScopeIT#accountTokenReachesToolsWithTodaysScopes' -D` | pass (report) |
 | C28 | `cd deploy/cutover && ./test.sh users` | pass |
 | C29 | `cd deploy/cutover && ./test.sh daruma` | pass |
 | C30 | `cd findraco/api && ./mvnw -B -q verify -Dit.test='LocalUserProvisioningIT#existingUserKeepsTheirPlans' -Dsuref` | pass |
@@ -47,6 +47,9 @@
 | C38 | `cd account/api && ./mvnw -B -q verify -Dit.test='SignInIT#overTheRateLimitAnswers429' -Dsurefire.skip=true` | pass (report) |
 | C39 | `run daruma-web / ✓ pwaConfig > auth paths bypass the service worker` | pass |
 | C40 | `cd e2e && pnpm exec playwright test -g "cancelled sign-in opens no session"` | pass |
+| C41 | `cd findraco/api && ./mvnw -B -q test -Dtest='ArchitectureTest#importsNothingFromOtherApps'` | pass (report) |
+| C42 | `cd findraco/api && ./mvnw -B -q verify -Dit.test='McpSecurityIT#protectedResourceMetadata' -Dsurefire.skip=tru` | pass (report) |
+| C43 | `cd findraco/api && ./mvnw -B -q verify -Dit.test='McpSecurityIT#tokenForDarumasAudienceIsRejected' -Dsurefire.` | pass (report) |
 | Build | `./scripts/build-gate.sh` | pass |
 
 ## Output
@@ -74,21 +77,21 @@ The width(0) and height(0) of chart should be greater than 0,
 `Run daruma-web` - exit 0
 
 ```
- ✓ |unit| src/lib/duration.test.ts > withUnit > joins number and unit with a no-break space 0ms
- ✓ |unit| src/lib/duration.test.ts > nightDuration > counts a night across midnight and one inside the same day 0ms
- ✓ |unit| src/lib/recordError.test.ts > recordErrorMessage > shows nothing when the record did not fail 1ms
- ✓ |unit| src/lib/recordError.test.ts > recordErrorMessage > says nothing was recorded when the API was not reached (DARUMA-02 AC 6) 0ms
- ✓ |unit| src/lib/recordError.test.ts > recordErrorMessage > shows the rule's own text from a Daruma refusal (DARUMA-01 AC 3) 0ms
  ✓ |unit| src/lib/recordError.test.ts > recordErrorMessage > shows the detail of a Daruma clash, such as a taken machine name (TRR-02 AC 8) 0ms
  ✓ |unit| src/lib/recordError.test.ts > recordErrorMessage > keeps the generic line for a 409 without a Daruma detail 0ms
  ✓ |unit| src/lib/recordError.test.ts > recordErrorMessage > falls back to a generic line for any other answer 0ms
  ✓ |unit| src/lib/recordError.test.ts > recordErrorMessage > shows nothing when the session expired, because the sign-in screen took over 0ms
+ ✓ |unit| src/features/week/utils/saudeLine.test.ts > saudeLine > writes no change, already at max and the signed change with the value 1ms
+ ✓ |unit| src/features/week/utils/saudeLine.test.ts > saudeLine > writes nothing when the week has no Saúde change 0ms
+ ✓ |unit| src/components/companion/spritePath.test.ts > spritePath > picks the sprite of the animal and mood 1ms
+ ✓ |unit| src/components/companion/spritePath.test.ts > spritePath > points at a sprite file that ships with the app 0ms
+ ✓ |unit| src/lib/nights.test.ts > nightPoints > writes 2/3 · boa and 1/3 · abaixo da meta 1ms
  ✓ |unit| src/components/chart/trimSeries.test.ts > trimSeries > drops the periods without a value 1ms
 
  Test Files  63 passed (63)
       Tests  256 passed (256)
-   Start at  09:14:10
-   Duration  13.38s (transform 1.03s, setup 7.76s, collect 5.63s, tests 14.90s, environment 28.10s, prepare 2.89s)
+   Start at  09:37:31
+   Duration  13.38s (transform 1.07s, setup 7.54s, collect 5.68s, tests 14.83s, environment 27.66s, prepare 3.16s)
 ```
 
 `Run account-web` - exit 0
@@ -97,8 +100,8 @@ The width(0) and height(0) of chart should be greater than 0,
 
  Test Files  18 passed (18)
       Tests  58 passed (58)
-   Start at  09:14:25
-   Duration  4.19s (transform 412ms, setup 3.42s, collect 2.26s, tests 3.18s, environment 7.93s, prepare 843ms)
+   Start at  09:37:45
+   Duration  4.17s (transform 393ms, setup 3.38s, collect 2.43s, tests 3.13s, environment 7.77s, prepare 861ms)
 
 No story files found for the specified pattern: src/**/*.mdx
 stderr | src/features/signIn/SignInPage.test.tsx > SignInPage > names the calling app
@@ -114,35 +117,15 @@ Not implemented: navigation to another Document
 `cd findraco/api && ./mvnw -B -q verify '-Dit.test=OpenApiSnapshotIT#contractHasNoCredentialRoutes,LocalUserPro` - exit 0
 
 ```
-2026-12-09T09:15:04.274-03:00  INFO 1823638 --- [           main] [] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
-2026-12-09T09:15:04.275-03:00  INFO 1823638 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
-2026-12-09T09:15:04.276-03:00  INFO 1823638 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
-2026-12-09T09:15:04.314-03:00  INFO 1823638 --- [           main] [] c.l.f.user.LocalUserProvisioningIT       : Started LocalUserProvisioningIT in 11.851 seconds (process running for 13.167)
-2026-12-09T09:15:04.830-03:00  INFO 1823638 --- [           main] [1bd800b1-a4f4-4d2c-b9a2-3f79c5c7bd82] c.l.f.shared.web.RequestLogFilter        : GET - 302 101ms userId=- planId=-
-2026-12-09T09:15:05.012-03:00  INFO 1823638 --- [           main] [889f55fd-2e01-468b-8c65-e7c15b581afa] c.l.f.shared.web.RequestLogFilter        : GET - 302 128ms userId=- planId=-
-2026-12-09T09:15:05.136-03:00  INFO 1823638 --- [           main] [3715e8cc-c9ab-4db1-b53f-3b9a45acf0e7] c.l.f.shared.web.RequestLogFilter        : GET /api/findraco/plan 200 120ms userId=1 planId=-
-2026-12-09T09:15:05.805-03:00  INFO 1823638 --- [           main] [0f1f162b-ae6c-4dd9-8959-8a0365f004d7] o.springdoc.api.AbstractOpenApiResource  : Init duration for springdoc-openapi is: 575 ms
-2026-12-09T09:15:05.852-03:00  INFO 1823638 --- [           main] [0f1f162b-ae6c-4dd9-8959-8a0365f004d7] c.l.f.shared.web.RequestLogFilter        : GET /v3/api-docs 200 632ms userId=- planId=-
-Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
-OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
-WARNING: A Java agent has been loaded dynamically (/home/lcs/.m2/repository/net/bytebuddy/byte-buddy-agent/1.18.17/byte-buddy-agent-1.18.17.jar)
-WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
-WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
-WARNING: Dynamic loading of agents will be disallowed by default in a future release
-```
-
-`cd daruma/api && ./mvnw -B -q verify '-Dit.test=DarumaOpenApiSnapshotIT#contractHasNoCredentialRoutes,DarumaMc` - exit 0
-
-```
-2026-12-09T09:15:32.978-03:00  INFO 1824150 --- [           main] [] o.f.core.internal.command.DbValidate     : Successfully validated 7 migrations (execution time 00:00.009s)
-2026-12-09T09:15:32.999-03:00  INFO 1824150 --- [           main] [] o.f.core.internal.command.DbMigrate      : Current version of schema "daruma": 6
-2026-12-09T09:15:33.000-03:00  INFO 1824150 --- [           main] [] o.f.core.internal.command.DbMigrate      : Schema "daruma" is up to date. No migration necessary.
-2026-12-09T09:15:33.152-03:00  INFO 1824150 --- [           main] [] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
-2026-12-09T09:15:33.152-03:00  INFO 1824150 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
-2026-12-09T09:15:33.153-03:00  INFO 1824150 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
-2026-12-09T09:15:33.168-03:00  INFO 1824150 --- [           main] [] c.l.d.shared.DarumaOpenApiSnapshotIT     : Started DarumaOpenApiSnapshotIT in 0.424 seconds (process running for 8.379)
-2026-12-09T09:15:33.602-03:00  INFO 1824150 --- [           main] [8d80bb0f-c135-4068-a432-26af7a0b5229] o.springdoc.api.AbstractOpenApiResource  : Init duration for springdoc-openapi is: 378 ms
-2026-12-09T09:15:33.628-03:00  INFO 1824150 --- [           main] [8d80bb0f-c135-4068-a432-26af7a0b5229] c.l.daruma.shared.web.RequestLogFilter   : GET /v3/api-docs 200 412ms userId=- planId=-
+2026-12-09T09:38:12.563-03:00  INFO 1858261 --- [           main] [] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-12-09T09:38:12.563-03:00  INFO 1858261 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-09T09:38:12.564-03:00  INFO 1858261 --- [           main] [] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
+2026-12-09T09:38:12.598-03:00  INFO 1858261 --- [           main] [] c.l.f.user.LocalUserProvisioningIT       : Started LocalUserProvisioningIT in 10.134 seconds (process running for 11.487)
+2026-12-09T09:38:13.126-03:00  INFO 1858261 --- [           main] [2115ecb1-2584-4fba-b5f9-9fa67d708677] c.l.f.shared.web.RequestLogFilter        : GET - 302 103ms userId=- planId=-
+2026-12-09T09:38:13.304-03:00  INFO 1858261 --- [           main] [95a42f06-6cee-4336-bb56-7beb1d425a55] c.l.f.shared.web.RequestLogFilter        : GET - 302 134ms userId=- planId=-
+2026-12-09T09:38:13.440-03:00  INFO 1858261 --- [           main] [4ba286c5-a108-45c0-915d-7a8dcee47e73] c.l.f.shared.web.RequestLogFilter        : GET /api/findraco/plan 200 129ms userId=1 planId=-
+2026-12-09T09:38:14.046-03:00  INFO 1858261 --- [           main] [af132c13-b19c-45d4-8fbe-fdaee8293133] o.springdoc.api.AbstractOpenApiResource  : Init duration for springdoc-openapi is: 527 ms
+2026-12-09T09:38:14.091-03:00  INFO 1858261 --- [           main] [af132c13-b19c-45d4-8fbe-fdaee8293133] c.l.f.shared.web.RequestLogFilter        : GET /v3/api-docs 200 583ms userId=- planId=-
 Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
 OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
 WARNING: A Java agent has been loaded dynamically (/home/lcs/.m2/repository/net/bytebuddy/byte-buddy-agent/1.18.17/byte-buddy-agent-1.18.17.jar)
@@ -157,12 +140,12 @@ WARNING: Dynamic loading of agents will be disallowed by default in a future rel
  Container e2e-daruma-api-1 Stopped 
  Container e2e-daruma-api-1 Removing 
  Container e2e-daruma-api-1 Removed 
- Container e2e-account-api-1 Stopped 
- Container e2e-account-api-1 Removing 
- Container e2e-account-api-1 Removed 
  Container e2e-findraco-api-1 Stopped 
  Container e2e-findraco-api-1 Removing 
  Container e2e-findraco-api-1 Removed 
+ Container e2e-account-api-1 Stopped 
+ Container e2e-account-api-1 Removing 
+ Container e2e-account-api-1 Removed 
  Container e2e-postgres-1 Stopping 
  Container e2e-postgres-1 Stopped 
  Container e2e-postgres-1 Removing 
@@ -174,12 +157,12 @@ WARNING: Dynamic loading of agents will be disallowed by default in a future rel
 `cd e2e && pnpm exec playwright test -g "sign-in returns to the starting page"` - exit 0
 
 ```
- Container e2e-daruma-api-1 Stopped 
- Container e2e-daruma-api-1 Removing 
- Container e2e-daruma-api-1 Removed 
  Container e2e-account-api-1 Stopped 
  Container e2e-account-api-1 Removing 
  Container e2e-account-api-1 Removed 
+ Container e2e-daruma-api-1 Stopped 
+ Container e2e-daruma-api-1 Removing 
+ Container e2e-daruma-api-1 Removed 
  Container e2e-findraco-api-1 Stopped 
  Container e2e-findraco-api-1 Removing 
  Container e2e-findraco-api-1 Removed 
@@ -214,15 +197,15 @@ WARNING: Dynamic loading of agents will be disallowed by default in a future rel
 `cd e2e && pnpm exec playwright test -g "three apps answer on their own hosts"` - exit 0
 
 ```
- Container e2e-findraco-api-1 Stopped 
- Container e2e-findraco-api-1 Removing 
- Container e2e-findraco-api-1 Removed 
- Container e2e-account-api-1 Stopped 
- Container e2e-account-api-1 Removing 
  Container e2e-daruma-api-1 Stopped 
  Container e2e-daruma-api-1 Removing 
- Container e2e-account-api-1 Removed 
  Container e2e-daruma-api-1 Removed 
+ Container e2e-account-api-1 Stopped 
+ Container e2e-account-api-1 Removing 
+ Container e2e-findraco-api-1 Stopped 
+ Container e2e-findraco-api-1 Removing 
+ Container e2e-account-api-1 Removed 
+ Container e2e-findraco-api-1 Removed 
  Container e2e-postgres-1 Stopping 
  Container e2e-postgres-1 Stopped 
  Container e2e-postgres-1 Removing 
@@ -237,12 +220,12 @@ WARNING: Dynamic loading of agents will be disallowed by default in a future rel
  Container e2e-findraco-api-1 Stopped 
  Container e2e-findraco-api-1 Removing 
  Container e2e-findraco-api-1 Removed 
- Container e2e-daruma-api-1 Stopped 
- Container e2e-daruma-api-1 Removing 
  Container e2e-account-api-1 Stopped 
  Container e2e-account-api-1 Removing 
- Container e2e-daruma-api-1 Removed 
  Container e2e-account-api-1 Removed 
+ Container e2e-daruma-api-1 Stopped 
+ Container e2e-daruma-api-1 Removing 
+ Container e2e-daruma-api-1 Removed 
  Container e2e-postgres-1 Stopping 
  Container e2e-postgres-1 Stopped 
  Container e2e-postgres-1 Removing 
@@ -418,12 +401,12 @@ cutover sessions: passed
 `cd e2e && pnpm exec playwright test -g "cancelled sign-in opens no session"` - exit 0
 
 ```
- Container e2e-daruma-api-1 Stopped 
- Container e2e-daruma-api-1 Removing 
- Container e2e-daruma-api-1 Removed 
  Container e2e-account-api-1 Stopped 
  Container e2e-account-api-1 Removing 
  Container e2e-account-api-1 Removed 
+ Container e2e-daruma-api-1 Stopped 
+ Container e2e-daruma-api-1 Removing 
+ Container e2e-daruma-api-1 Removed 
  Container e2e-findraco-api-1 Stopped 
  Container e2e-findraco-api-1 Removing 
  Container e2e-findraco-api-1 Removed 
