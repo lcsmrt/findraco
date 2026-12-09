@@ -7,9 +7,9 @@ import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Component;
 
 /**
- * Runs Daruma's migrations on its own DataSource, with a history table inside schema {@code daruma}. It is
- * deliberately not a {@link Flyway} bean, so Spring Boot's auto-configured Flyway for findraco does not see it. A
- * repository that depends on this bean cannot run a query before the schema exists.
+ * Runs Daruma's migrations on its own DataSource, with a history table inside schema {@code daruma}, which it creates
+ * on a new database (the cutover restores it, history included, on the existing one). A repository that depends on
+ * this bean cannot run a query before the schema exists.
  */
 @Component
 public class DarumaMigrations implements InitializingBean {
@@ -26,7 +26,7 @@ public class DarumaMigrations implements InitializingBean {
                 .dataSource(dataSource)
                 .schemas(DarumaPersistenceConfig.SCHEMA)
                 .defaultSchema(DarumaPersistenceConfig.SCHEMA)
-                .createSchemas(false)
+                .createSchemas(true)
                 .locations("classpath:db/daruma")
                 .load()
                 .migrate();

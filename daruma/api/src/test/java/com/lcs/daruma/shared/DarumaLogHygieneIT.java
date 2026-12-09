@@ -5,28 +5,21 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.lcs.daruma.sleep.controller.SleepRoutes;
-import com.lcs.daruma.support.AbstractIntegrationTest;
+import com.lcs.daruma.support.AbstractDarumaIT;
 import com.lcs.daruma.support.CapturedLogs;
-import com.lcs.daruma.support.DarumaTokens;
 import com.lcs.daruma.support.McpClient;
-import com.nimbusds.jose.jwk.source.JWKSource;
-import com.nimbusds.jose.proc.SecurityContext;
 import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import tools.jackson.databind.ObjectMapper;
 
 /** What Daruma writes to the log: routes, statuses and durations, never what a player recorded. */
-class DarumaLogHygieneIT extends AbstractIntegrationTest {
+class DarumaLogHygieneIT extends AbstractDarumaIT {
 
     @Autowired
     private ObjectMapper objectMapper;
-
-    @Autowired
-    private JWKSource<SecurityContext> jwkSource;
 
     /**
      * Daruma's facts are the most personal thing the app stores: a record logs route, status, duration and the user
@@ -40,7 +33,7 @@ class DarumaLogHygieneIT extends AbstractIntegrationTest {
 
         try (CapturedLogs logs = CapturedLogs.all()) {
             mockMvc.perform(post(SleepRoutes.SLEEP)
-                            .header(HttpHeaders.AUTHORIZATION, "Bearer " + DarumaTokens.api(jwkSource, subject))
+                            .with(asPlayer(subject))
                             .contentType(MediaType.APPLICATION_JSON)
                             .content(objectMapper.writeValueAsString(Map.of(
                                     "night", "2026-01-01",
@@ -49,10 +42,7 @@ class DarumaLogHygieneIT extends AbstractIntegrationTest {
                                     "wakeFeeling", 2,
                                     "idempotencyKey", key))))
                     .andExpect(status().isOk());
-            McpClient claude = new McpClient(
-                    mockMvc,
-                    DarumaTokens.token(jwkSource, subject, DarumaTokens.MCP_AUDIENCE, DarumaTokens.READ_WRITE),
-                    "/daruma/mcp");
+            McpClient claude = mcpClient(subject, READ_WRITE);
             claude.callJson(
                     "registrar_noite",
                     Map.of(
@@ -88,10 +78,7 @@ class DarumaLogHygieneIT extends AbstractIntegrationTest {
     @Test
     void darumaWorkoutAndReadingLogNoFactContent() throws Exception {
         String subject = "hygiene-trainee";
-        McpClient claude = new McpClient(
-                mockMvc,
-                DarumaTokens.token(jwkSource, subject, DarumaTokens.MCP_AUDIENCE, DarumaTokens.READ_WRITE),
-                "/daruma/mcp");
+        McpClient claude = mcpClient(subject, READ_WRITE);
         List<String> lines;
 
         try (CapturedLogs logs = CapturedLogs.all()) {

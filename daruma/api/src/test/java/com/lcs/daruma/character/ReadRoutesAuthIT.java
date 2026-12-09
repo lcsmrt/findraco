@@ -13,7 +13,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 
-/** Who may read Início, Ficha, Semana, Treino and the export: the read scope on a token for the API audience. */
+/** Who may read Início, Ficha, Semana, Treino and the export: the web's session, signed in through the account. */
 class ReadRoutesAuthIT extends AbstractDarumaIT {
 
     private static final String PLAYER = "player-auth";
@@ -26,7 +26,7 @@ class ReadRoutesAuthIT extends AbstractDarumaIT {
             DarumaAccountRoutes.EXPORT);
 
     @Test
-    void withoutATokenTheAnswerIsAnUnauthenticatedDarumaProblem() throws Exception {
+    void withoutASessionTheAnswerIsAnUnauthenticatedDarumaProblem() throws Exception {
         for (String route : READ_ROUTES) {
             mockMvc.perform(get(route)).andExpect(problem(HttpStatus.UNAUTHORIZED, "unauthenticated"));
             mockMvc.perform(get(route).header(HttpHeaders.AUTHORIZATION, "Bearer not-a-jwt"))
@@ -35,7 +35,7 @@ class ReadRoutesAuthIT extends AbstractDarumaIT {
     }
 
     @Test
-    void aTokenForAnotherAudienceIsUnauthenticated() throws Exception {
+    void theConnectorsTokenIsUnauthenticated() throws Exception {
         String mcpToken = token(PLAYER, MCP_AUDIENCE, READ_WRITE);
 
         for (String route : READ_ROUTES) {
@@ -45,22 +45,9 @@ class ReadRoutesAuthIT extends AbstractDarumaIT {
     }
 
     @Test
-    void readingNeedsTheReadScope() throws Exception {
-        String writeOnly = apiToken(PLAYER, List.of("daruma.write"));
-
+    void aSessionReadsEveryRoute() throws Exception {
         for (String route : READ_ROUTES) {
-            mockMvc.perform(get(route).header(HttpHeaders.AUTHORIZATION, "Bearer " + writeOnly))
-                    .andExpect(status().isForbidden());
-        }
-    }
-
-    @Test
-    void aReadScopeTokenReadsEveryRoute() throws Exception {
-        String readOnly = apiToken(PLAYER, List.of("daruma.read"));
-
-        for (String route : READ_ROUTES) {
-            mockMvc.perform(get(route).header(HttpHeaders.AUTHORIZATION, "Bearer " + readOnly))
-                    .andExpect(status().isOk());
+            mockMvc.perform(get(route).with(asPlayer(PLAYER))).andExpect(status().isOk());
         }
     }
 }

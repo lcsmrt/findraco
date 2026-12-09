@@ -15,7 +15,6 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
-import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.ResultActions;
@@ -351,33 +350,6 @@ class ProfileAppIT extends AbstractDarumaIT {
                 .andExpect(jsonPath("$.detail").value("Esse dia ainda não chegou."));
 
         assertThat(count("bodyweight_facts")).isZero();
-    }
-
-    @Test
-    void aReadOnlyTokenCannotWrite() throws Exception {
-        String readOnly = "Bearer " + apiToken(PLAYER, List.of("daruma.read"));
-        Map<String, String> writes = Map.of(
-                ProfileRoutes.PROFILE, "{\"sex\":\"M\"}",
-                ProfileRoutes.TARGETS, "{\"trainingPerWeek\":4}",
-                ProfileRoutes.WEIGHT, "{\"kg\":80}",
-                ProfileRoutes.VO2MAX, "{\"source\":\"lab\",\"value\":48}");
-
-        for (Map.Entry<String, String> write : writes.entrySet()) {
-            var request = write.getKey().equals(ProfileRoutes.WEIGHT)
-                            || write.getKey().equals(ProfileRoutes.VO2MAX)
-                    ? post(write.getKey())
-                    : put(write.getKey());
-            mockMvc.perform(request.header(HttpHeaders.AUTHORIZATION, readOnly)
-                            .contentType(MediaType.APPLICATION_JSON)
-                            .content(write.getValue()))
-                    .andExpect(status().isForbidden());
-        }
-
-        assertThat(count("player_profile")
-                        + count("player_settings")
-                        + count("bodyweight_facts")
-                        + count("vo2max_facts"))
-                .isZero();
     }
 
     private ResultActions postVo2max(String json) throws Exception {

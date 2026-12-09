@@ -461,7 +461,7 @@ T20 → T21 → T22
 
 **Done when**:
 
-- [ ] Daruma IT suite green on the session helper; MCP ITs green with account tokens
+- [x] Daruma IT suite green on the session helper; MCP ITs green with account tokens
 
 **Tests**: integration
 **Gate**: quick

@@ -6,23 +6,23 @@ services:
     image: daruma-api
     container_name: daruma-api
     # No published port: daruma-web reaches it as daruma-api:3000 on the stack's network, and it reaches the shared
-    # Postgres as postgres:5432 on the platform's internal `db` network. It joins `proxy` only to read the token
-    # issuer's keys from findraco-api (see OAUTH_JWKS_URI); Traefik routes nothing to it: no labels.
+    # Postgres as postgres:5432 on the platform's internal `db` network. It reaches the account at its public origin
+    # (token and keys); Traefik routes nothing to it: no labels.
     networks: [app, db, proxy]
     environment:
-      - SPRING_DATASOURCE_URL=${SPRING_DATASOURCE_URL}
-      # Daruma's own database role: it sees only schema `daruma` (daruma/api/scripts/daruma-roles.sql).
+      # Daruma's own database and role (daruma/api/scripts/daruma-database.sql).
+      - DARUMA_DATASOURCE_URL=${DARUMA_DATASOURCE_URL:?set DARUMA_DATASOURCE_URL to the daruma database, see DEPLOY.md}
       - DARUMA_DATASOURCE_USERNAME=${DARUMA_DATASOURCE_USERNAME:?set DARUMA_DATASOURCE_USERNAME to the daruma role}
       - DARUMA_DATASOURCE_PASSWORD=${DARUMA_DATASOURCE_PASSWORD:?set DARUMA_DATASOURCE_PASSWORD to the daruma role password}
       # Every interface of the container: it publishes no port, so only its networks reach it.
       - SERVER_ADDRESS=0.0.0.0
-      # The authorization server whose tokens Daruma accepts (findraco's, until the account service): its public
-      # origin, the issuer the tokens name, and where it publishes its keys, read on the first token. No defaults:
-      # an unset value must stop the deploy instead of accepting tokens from a wrong issuer.
-      - OAUTH_ISSUER=${OAUTH_ISSUER:?set OAUTH_ISSUER to the issuer's public origin, see DEPLOY.md}
-      - OAUTH_JWKS_URI=${OAUTH_JWKS_URI:-http://findraco-api:3000/oauth2/jwks}
-      # Daruma's public origin: the audience of its API and MCP tokens.
+      # The web signs in through the account (this API is its BFF), and the account issues the connector's tokens:
+      # the account's public origin (the issuer, exactly as the account's own ACCOUNT_URL), Daruma's public origin
+      # (where the account sends the user back, the audience of the connector's tokens) and the secret the account
+      # registered for Daruma. No defaults: an unset value must stop the deploy.
+      - ACCOUNT_URL=${ACCOUNT_URL:?set ACCOUNT_URL to the account's public origin, see DEPLOY.md}
       - DARUMA_ORIGIN=${DARUMA_ORIGIN:?set DARUMA_ORIGIN to the public Daruma origin, see DEPLOY.md}
+      - DARUMA_CLIENT_SECRET=${DARUMA_CLIENT_SECRET:?set DARUMA_CLIENT_SECRET to the account's daruma secret, see DEPLOY.md}
     restart: unless-stopped
 
   daruma-web:

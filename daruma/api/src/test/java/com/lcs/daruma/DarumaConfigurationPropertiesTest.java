@@ -24,10 +24,8 @@ import org.springframework.core.io.support.PropertiesLoaderUtils;
 class DarumaConfigurationPropertiesTest {
 
     private static final Map<String, String> VALID = Map.ofEntries(
-            Map.entry("app.oauth.issuer", "https://findraco.app"),
-            Map.entry("app.oauth.jwks-uri", "https://findraco.app/oauth2/jwks"),
             Map.entry("app.oauth.resources.daruma-mcp.uri", "https://daruma.app/mcp"),
-            Map.entry("app.oauth.daruma-api-audience", "https://daruma.app/api"),
+            Map.entry("app.daruma.datasource.url", "jdbc:postgresql://db/daruma"),
             Map.entry("app.daruma.datasource.username", "daruma"),
             Map.entry("app.daruma.datasource.password", "secret"),
             Map.entry("app.daruma.datasource.pool-max-size", "3"),
@@ -60,12 +58,14 @@ class DarumaConfigurationPropertiesTest {
     }
 
     @Test
-    void darumaReadsItsIssuerAudienceAndMcpResourceFromTheOauthKeys() {
+    void darumaDatabaseIsRequired() {
+        assertStartupFailsOn(Map.of("app.daruma.datasource.url", ""), "app.daruma.datasource", "url");
+    }
+
+    @Test
+    void darumaReadsItsMcpResourceFromTheOauthKeys() {
         runWith(Map.of()).run(context -> {
             DarumaAuthProperties properties = context.getBean(DarumaAuthProperties.class);
-            assertThat(properties.issuer().toString()).isEqualTo("https://findraco.app");
-            assertThat(properties.jwksUri().toString()).isEqualTo("https://findraco.app/oauth2/jwks");
-            assertThat(properties.darumaApiAudience().toString()).isEqualTo("https://daruma.app/api");
             assertThat(properties.mcpResource().toString()).isEqualTo("https://daruma.app/mcp");
         });
     }

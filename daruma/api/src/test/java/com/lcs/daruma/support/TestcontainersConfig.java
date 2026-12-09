@@ -1,8 +1,6 @@
 package com.lcs.daruma.support;
 
 import org.springframework.boot.test.context.TestConfiguration;
-import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
-import org.springframework.context.annotation.Bean;
 import org.testcontainers.postgresql.PostgreSQLContainer;
 import org.testcontainers.utility.DockerImageName;
 
@@ -22,9 +20,8 @@ public class TestcontainersConfig {
         POSTGRES.start();
     }
 
-    @Bean
-    @ServiceConnection
-    PostgreSQLContainer postgresContainer() {
-        return POSTGRES;
+    /** Where the application connects, as role daruma (the init script creates it and gives it the database). */
+    static String jdbcUrl() {
+        return POSTGRES.getJdbcUrl();
     }
 }

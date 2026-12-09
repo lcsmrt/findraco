@@ -1,5 +1,6 @@
 package com.lcs.daruma.shared.config;
 
+import com.lcs.bff.BffRoutes;
 import io.swagger.v3.core.jackson.ModelResolver;
 import io.swagger.v3.oas.models.Components;
 import io.swagger.v3.oas.models.OpenAPI;
@@ -16,7 +17,8 @@ import org.springframework.context.annotation.Configuration;
 @Configuration(proxyBeanMethods = false)
 public class OpenApiConfig {
 
-    private static final String BEARER_SCHEME = "bearerAuth";
+    private static final String SESSION_SCHEME = "sessionCookie";
+    private static final String CSRF_SCHEME = "csrfHeader";
 
     static {
         // Every enum becomes a named schema, so generated clients get one type per enum.
@@ -32,15 +34,23 @@ public class OpenApiConfig {
                         .description("API for personal finance management.")
                         .contact(new Contact().name("Lucas Martins").email("lucas.mrt.dev@gmail.com"))
                         .license(new License().name("MIT License").url("https://opensource.org/licenses/MIT")))
-                .addSecurityItem(new SecurityRequirement().addList(BEARER_SCHEME))
+                // The web's session from a sign-in through the account (GET /api/daruma/sign-in); a state change also
+                // sends the session's CSRF token (GET /api/daruma/session).
+                .addSecurityItem(
+                        new SecurityRequirement().addList(SESSION_SCHEME).addList(CSRF_SCHEME))
                 .components(new Components()
                         .addSecuritySchemes(
-                                BEARER_SCHEME,
+                                SESSION_SCHEME,
                                 new SecurityScheme()
-                                        .name(BEARER_SCHEME)
-                                        .type(SecurityScheme.Type.HTTP)
-                                        .scheme("bearer")
-                                        .bearerFormat("JWT")))
+                                        .type(SecurityScheme.Type.APIKEY)
+                                        .in(SecurityScheme.In.COOKIE)
+                                        .name(new BffRoutes("daruma").cookie()))
+                        .addSecuritySchemes(
+                                CSRF_SCHEME,
+                                new SecurityScheme()
+                                        .type(SecurityScheme.Type.APIKEY)
+                                        .in(SecurityScheme.In.HEADER)
+                                        .name("X-CSRF-TOKEN")))
                 .tags(List.of(
                         new Tag().name("Authentication").description("Login and token issuance."),
                         new Tag()

@@ -4,7 +4,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.lcs.daruma.support.AbstractIntegrationTest;
-import java.sql.SQLException;
 import java.util.List;
 import javax.sql.DataSource;
 import org.junit.jupiter.api.Test;
@@ -55,34 +54,27 @@ class DarumaIsolationIT extends AbstractIntegrationTest {
     }
 
     @Test
-    void darumaRoleCannotReadFindracoAndHasItsOwnHistory() {
+    void darumaRoleOwnsItsDatabaseAndHasItsOwnHistory() {
         JdbcTemplate daruma = new JdbcTemplate(darumaDataSource);
-        JdbcTemplate admin = new JdbcTemplate(adminDataSource);
 
         assertThat(daruma.queryForObject("SELECT current_user", String.class)).isEqualTo("daruma");
+        assertThat(daruma.queryForObject("SELECT current_schema()", String.class))
+                .isEqualTo("daruma");
 
-        assertThatThrownBy(() -> daruma.queryForList("SELECT * FROM public.users"))
-                .hasRootCauseInstanceOf(SQLException.class)
-                .rootCause()
-                .extracting(cause -> ((SQLException) cause).getSQLState())
-                .isEqualTo("42501");
-        assertThat(admin.queryForObject("SELECT has_schema_privilege('daruma', 'public', 'USAGE')", Boolean.class))
-                .isFalse();
-
-        assertThat(admin.queryForList(
-                        "SELECT version FROM daruma.flyway_schema_history WHERE success ORDER BY installed_rank",
+        assertThat(daruma.queryForList(
+                        "SELECT version FROM daruma.flyway_schema_history WHERE success AND type = 'SQL' "
+                                + "ORDER BY installed_rank",
                         String.class))
-                .containsExactly("1", "2", "3", "4", "5");
-        assertThat(admin.queryForObject("SELECT to_regclass('public.flyway_schema_history')", String.class))
+                .containsExactly("1", "2", "3", "4", "5", "6");
+        assertThat(daruma.queryForObject("SELECT to_regclass('public.flyway_schema_history')", String.class))
                 .isNull();
     }
 
     @Test
-    void darumasTransactionManagerIsNeverTheDefaultOne() {
+    void darumasTransactionManagerIsTheOnlyOne() {
         assertThat(context.getBean(PlatformTransactionManager.class))
-                .isSameAs(context.getBean("transactionManager"))
-                .isNotSameAs(context.getBean("darumaTransactionManager"));
+                .isSameAs(context.getBean("darumaTransactionManager"));
         assertThat(context.getBeanNamesForType(PlatformTransactionManager.class))
-                .containsExactlyInAnyOrder("transactionManager", "darumaTransactionManager");
+                .containsExactly("darumaTransactionManager");
     }
 }

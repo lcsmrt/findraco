@@ -25,7 +25,14 @@
             <artifactId>spring-boot-starter-webmvc</artifactId>
         </dependency>
 
-        <!-- Security: a resource server for the access tokens the authorization server issues -->
+        <!-- The web signs in through the account: this API is its BFF (session, sign-in, sign-out) -->
+        <dependency>
+            <groupId>com.lcs</groupId>
+            <artifactId>bff-session</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+
+        <!-- Security: a resource server for the connector's access tokens the account issues (/mcp) -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-security</artifactId>
@@ -99,6 +106,13 @@
         <dependency>
             <groupId>org.testcontainers</groupId>
             <artifactId>testcontainers-postgresql</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>com.lcs</groupId>
+            <artifactId>bff-session</artifactId>
+            <version>${project.version}</version>
+            <type>test-jar</type>
             <scope>test</scope>
         </dependency>
         <dependency>

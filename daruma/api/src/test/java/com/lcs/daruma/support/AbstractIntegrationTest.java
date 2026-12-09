@@ -13,13 +13,22 @@ import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.ConnectionCallback;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.DynamicPropertyRegistry;
+import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
 
 @SpringBootTest(classes = DarumaApplication.class, webEnvironment = WebEnvironment.MOCK)
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
-@Import({TestcontainersConfig.class, TestJwkSourceConfig.class})
+@Import(TestcontainersConfig.class)
 public abstract class AbstractIntegrationTest {
+
+    /** Daruma's database is the container's, as role daruma; the account is the fake one, shared by the JVM. */
+    @DynamicPropertySource
+    static void databaseAndAccount(DynamicPropertyRegistry registry) {
+        registry.add("app.daruma.datasource.url", TestcontainersConfig::jdbcUrl);
+        registry.add("app.bff.account.issuer", DarumaTokens.ACCOUNT::issuer);
+    }
 
     @Autowired
     protected MockMvc mockMvc;

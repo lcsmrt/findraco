@@ -13,6 +13,7 @@ import org.springframework.test.web.servlet.MvcResult;
 import tools.jackson.databind.JsonNode;
 
 /**
+ * The account's connector token reaches the tools with today's scopes ({@code daruma.read}, {@code daruma.write}).
  * Each tool needs its scope, checked before the server runs it: a token without it gets the MCP step-up answer and the
  * tool never runs.
  */
@@ -56,6 +57,18 @@ class DarumaToolScopeIT extends AbstractDarumaIT {
         assertThat(count("sleep_facts")).isZero();
         assertThat(count("bodyweight_facts")).isZero();
         assertThat(count("players")).isZero();
+    }
+
+    @Test
+    void accountTokenReachesToolsWithTodaysScopes() throws Exception {
+        McpClient claude = mcpClient("player-scope", READ_WRITE);
+
+        JsonNode read = claude.callJson("ver_personagem", Map.of());
+        JsonNode write = claude.callTool("registrar_peso", Map.of("kg", 80));
+
+        assertThat(read.path("result").path("rulesVersion").asInt()).isEqualTo(5);
+        assertThat(write.path("isError").asBoolean(false)).isFalse();
+        assertThat(count("bodyweight_facts")).isEqualTo(1);
     }
 
     @Test

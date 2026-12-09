@@ -1,10 +1,9 @@
 package com.lcs.daruma.mcp.config;
 
+import com.lcs.bff.BffProperties;
 import com.lcs.daruma.mcp.controller.DarumaMcpRoutes;
 import com.lcs.daruma.shared.config.DarumaAuthProperties;
 import com.lcs.daruma.shared.security.DarumaJwtDecoders;
-import com.nimbusds.jose.jwk.source.JWKSource;
-import com.nimbusds.jose.proc.SecurityContext;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.annotation.Order;
@@ -22,11 +21,11 @@ import org.springframework.security.web.util.matcher.OrRequestMatcher;
 import tools.jackson.databind.ObjectMapper;
 
 /**
- * The chain of Daruma's MCP endpoint: a resource server that accepts only the access tokens the authorization server
- * issued for Daruma's MCP resource (signature, issuer, audience = the {@code /mcp} URL on Daruma's host), stateless.
- * Without a valid token it answers 401 and points to the protected-resource metadata, with the scopes to ask for,
- * which is where Claude starts the OAuth flow. Scopes are enforced per tool by {@link DarumaToolScopeFilter}. Ordered
- * before findraco's catch-all chain, after its own {@code /mcp} chain, which never matches these paths.
+ * The chain of Daruma's MCP endpoint: a resource server that accepts only the access tokens the account issued for
+ * Daruma's MCP resource (signature, issuer = the account, audience = the {@code /mcp} URL on Daruma's host),
+ * stateless. Without a valid token it answers 401 and points to the protected-resource metadata, with the scopes to
+ * ask for, which names the account for Claude to sign in at. Scopes are enforced per tool by
+ * {@link DarumaToolScopeFilter}. Ordered before the web's catch-all chain; the web's session does not open it.
  */
 @Configuration
 public class DarumaMcpSecurityConfig {
@@ -35,7 +34,7 @@ public class DarumaMcpSecurityConfig {
     @Order(4)
     public SecurityFilterChain darumaMcpChain(
             HttpSecurity http,
-            JWKSource<SecurityContext> jwkSource,
+            BffProperties bff,
             DarumaAuthProperties properties,
             DarumaToolScopes scopes,
             ObjectMapper objectMapper)
@@ -54,8 +53,8 @@ public class DarumaMcpSecurityConfig {
                         .permitAll()
                         .anyRequest()
                         .authenticated())
-                .oauth2ResourceServer(server -> server.jwt(jwt -> jwt.decoder(DarumaJwtDecoders.forAudience(
-                                jwkSource, properties.issuer(), properties.mcpResource())))
+                .oauth2ResourceServer(server -> server.jwt(jwt -> jwt.decoder(
+                                DarumaJwtDecoders.forAudience(bff.account().issuer(), properties.mcpResource())))
                         .authenticationEntryPoint(challenge(metadataUrl)))
                 .addFilterAfter(
                         new DarumaToolScopeFilter(scopes, objectMapper, metadataUrl),

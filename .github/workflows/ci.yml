@@ -295,6 +295,11 @@ jobs:
           java-version: "25"
           cache: maven
 
+      # The BFF library first: its own tests, then installed with the parent pom for the app to build on.
+      - name: Library
+        working-directory: libs/bff-session
+        run: ./mvnw -B -f ../../pom.xml -N install && ./mvnw -B install
+
       - name: Test
         working-directory: daruma/api
         run: ./mvnw -B verify

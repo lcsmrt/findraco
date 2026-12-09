@@ -1906,11 +1906,15 @@
       }
     },
     "securitySchemes" : {
-      "bearerAuth" : {
-        "bearerFormat" : "JWT",
-        "name" : "bearerAuth",
-        "scheme" : "bearer",
-        "type" : "http"
+      "csrfHeader" : {
+        "in" : "header",
+        "name" : "X-CSRF-TOKEN",
+        "type" : "apiKey"
+      },
+      "sessionCookie" : {
+        "in" : "cookie",
+        "name" : "__Host-DARUMASESSION",
+        "type" : "apiKey"
       }
     }
   },
@@ -2569,7 +2573,8 @@
     }
   },
   "security" : [ {
-    "bearerAuth" : [ ]
+    "csrfHeader" : [ ],
+    "sessionCookie" : [ ]
   } ],
   "tags" : [ {
     "description" : "Login and token issuance.",

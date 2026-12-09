@@ -2,10 +2,9 @@ package com.lcs.daruma.support;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.lcs.bff.fake.FakeAccount;
 import com.lcs.daruma.night.model.NightClock;
 import com.lcs.daruma.night.model.PlayerZones;
-import com.nimbusds.jose.jwk.source.JWKSource;
-import com.nimbusds.jose.proc.SecurityContext;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -13,25 +12,26 @@ import java.time.ZoneOffset;
 import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
-import org.springframework.http.HttpHeaders;
 import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.session.Session;
+import org.springframework.session.SessionRepository;
 import org.springframework.test.web.servlet.request.RequestPostProcessor;
 import tools.jackson.databind.JsonNode;
 
 /**
- * What the Daruma ITs share: access tokens as the authorization server signs them (a Daruma player is only an issuer
- * and a subject), and direct access to schema {@code daruma} for seeding and
- * counting rows.
+ * What the Daruma ITs share: the web's session of a player and the connector's access tokens as the account signs
+ * them (a Daruma player is only the account as issuer and a subject), and direct access to schema {@code daruma} for
+ * seeding and counting rows.
  */
 public abstract class AbstractDarumaIT extends AbstractIntegrationTest {
 
+    protected static final FakeAccount ACCOUNT = DarumaTokens.ACCOUNT;
     public static final String ISSUER = DarumaTokens.ISSUER;
-    public static final String API_AUDIENCE = DarumaTokens.API_AUDIENCE;
     public static final String MCP_AUDIENCE = DarumaTokens.MCP_AUDIENCE;
     public static final List<String> READ_WRITE = DarumaTokens.READ_WRITE;
 
     @Autowired
-    private JWKSource<SecurityContext> jwkSource;
+    private SessionRepository<? extends Session> sessions;
 
     @Autowired
     private Clock clock;
@@ -45,13 +45,8 @@ public abstract class AbstractDarumaIT extends AbstractIntegrationTest {
         return new NightClock(clock.instant(), PlayerZones.DEFAULT).gameToday();
     }
 
-    /** A bearer token for the Daruma API of {@code subject}, with the given scopes. */
-    protected String apiToken(String subject, List<String> scopes) {
-        return token(subject, API_AUDIENCE, scopes);
-    }
-
     protected String token(String subject, String audience, List<String> scopes) {
-        return DarumaTokens.token(jwkSource, subject, audience, scopes);
+        return DarumaTokens.token(subject, audience, scopes);
     }
 
     /** Claude as the player {@code subject}: a client of Daruma's MCP endpoint with a token of the given scopes. */
@@ -59,12 +54,9 @@ public abstract class AbstractDarumaIT extends AbstractIntegrationTest {
         return new McpClient(mockMvc, token(subject, MCP_AUDIENCE, scopes), "/daruma/mcp");
     }
 
-    /** Signs a request in as the Daruma player {@code subject}, with read and write scope. */
+    /** Signs a request in as the Daruma player {@code subject}: the web's session, with its CSRF token. */
     protected RequestPostProcessor asPlayer(String subject) {
-        return request -> {
-            request.addHeader(HttpHeaders.AUTHORIZATION, "Bearer " + apiToken(subject, READ_WRITE));
-            return request;
-        };
+        return TestSessions.asPlayer(sessions, subject);
     }
 
     /** The player row of (ISSUER, subject), created when missing, and its id. */

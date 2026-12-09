@@ -5,31 +5,28 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.lcs.daruma.character.controller.CharacterRoutes;
-import com.lcs.daruma.support.AbstractIntegrationTest;
-import com.lcs.daruma.support.DarumaTokens;
+import com.lcs.daruma.support.AbstractDarumaIT;
 import com.nimbusds.jose.JOSEException;
 import com.nimbusds.jose.JWSAlgorithm;
 import com.nimbusds.jose.JWSHeader;
 import com.nimbusds.jose.crypto.MACSigner;
-import com.nimbusds.jose.jwk.source.JWKSource;
-import com.nimbusds.jose.proc.SecurityContext;
 import com.nimbusds.jwt.JWTClaimsSet;
 import com.nimbusds.jwt.SignedJWT;
 import java.util.List;
 import org.junit.jupiter.api.Test;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpHeaders;
 
-/** Daruma accepts only the tokens issued for it: another audience, another signature or the other resource is a 401. */
-class DarumaResourceAudienceIT extends AbstractIntegrationTest {
+/**
+ * The web's session and the connector's tokens open only their own side: no bearer token opens the API, and the
+ * session does not open the MCP endpoint.
+ */
+class DarumaResourceAudienceIT extends AbstractDarumaIT {
 
     private static final String FINDRACO_MCP_AUDIENCE = "http://localhost/mcp";
+    private static final String INITIALIZE = "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"initialize\",\"params\":{}}";
 
-    @Autowired
-    private JWKSource<SecurityContext> jwkSource;
-
-    /** What findraco signs its own session tokens with: a shared secret (HS256), never the issuer's RSA key. */
-    private static String sessionToken() throws JOSEException {
+    /** What findraco signed its own web tokens with: a shared secret (HS256), never the account's RSA key. */
+    private static String hmacToken() throws JOSEException {
         SignedJWT jwt = new SignedJWT(
                 new JWSHeader(JWSAlgorithm.HS256),
                 new JWTClaimsSet.Builder().subject("1").build());
@@ -38,33 +35,24 @@ class DarumaResourceAudienceIT extends AbstractIntegrationTest {
     }
 
     @Test
-    void findracoTokensAreRefusedByDaruma() throws Exception {
-        String sessionToken = "Bearer " + sessionToken();
-        String mcpToken =
-                "Bearer " + DarumaTokens.token(jwkSource, "1", FINDRACO_MCP_AUDIENCE, List.of("findraco.mcp"));
+    void noBearerTokenOpensTheApi() throws Exception {
+        List<String> tokens = List.of(
+                hmacToken(),
+                token("1", FINDRACO_MCP_AUDIENCE, List.of("findraco.mcp")),
+                token("player-x", MCP_AUDIENCE, READ_WRITE));
 
-        for (String bearer : List.of(sessionToken, mcpToken)) {
-            mockMvc.perform(get(CharacterRoutes.HOME).header(HttpHeaders.AUTHORIZATION, bearer))
-                    .andExpect(status().isUnauthorized());
-            mockMvc.perform(post("/daruma/mcp")
-                            .header(HttpHeaders.AUTHORIZATION, bearer)
-                            .contentType("application/json")
-                            .content("{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"initialize\",\"params\":{}}"))
+        for (String bearer : tokens) {
+            mockMvc.perform(get(CharacterRoutes.HOME).header(HttpHeaders.AUTHORIZATION, "Bearer " + bearer))
                     .andExpect(status().isUnauthorized());
         }
     }
 
     @Test
-    void darumaMcpAndApiTokensAreNotInterchangeable() throws Exception {
-        String apiToken = DarumaTokens.token(jwkSource, "player-x", DarumaTokens.API_AUDIENCE, DarumaTokens.READ_WRITE);
-        String mcpToken = DarumaTokens.token(jwkSource, "player-x", DarumaTokens.MCP_AUDIENCE, DarumaTokens.READ_WRITE);
-
+    void theWebsSessionDoesNotOpenTheMcpEndpoint() throws Exception {
         mockMvc.perform(post("/daruma/mcp")
-                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + apiToken)
+                        .with(asPlayer("player-x"))
                         .contentType("application/json")
-                        .content("{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"initialize\",\"params\":{}}"))
-                .andExpect(status().isUnauthorized());
-        mockMvc.perform(get(CharacterRoutes.HOME).header(HttpHeaders.AUTHORIZATION, "Bearer " + mcpToken))
+                        .content(INITIALIZE))
                 .andExpect(status().isUnauthorized());
     }
 }

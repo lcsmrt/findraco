@@ -11,7 +11,10 @@ import java.util.Optional;
 import org.jspecify.annotations.Nullable;
 import org.springframework.stereotype.Service;
 
-/** Who plays: a player exists once something was written for them, and reads never create one. */
+/**
+ * Who plays: a player exists once they signed in through the account or something was written for them; reads never
+ * create one.
+ */
 @Service
 public class PlayerService {
 
@@ -24,6 +27,12 @@ public class PlayerService {
     @DarumaTransactional(readOnly = true)
     public Optional<Player> find(PlayerRef ref) {
         return players.find(ref);
+    }
+
+    /** The player of an account user who signed in, created at their first sign-in in the default zone. */
+    @DarumaTransactional
+    public Player findOrCreate(PlayerRef ref, Instant now) {
+        return players.lockOrCreate(ref, PlayerZones.DEFAULT, now);
     }
 
     /** The player's row, created on the first write and locked until the surrounding write transaction ends. */

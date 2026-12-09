@@ -7,12 +7,13 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.validation.annotation.Validated;
 
 /**
- * The database account of Daruma: the same server as findraco (its JDBC URL), a role of its own that sees only schema
- * {@code daruma}. {@code poolMaxSize} bounds its connections so Daruma cannot starve findraco's pool.
+ * Daruma's database: its own ({@code url}), reached as its own role, which owns schema {@code daruma}.
+ * {@code poolMaxSize} bounds its connections on the shared Postgres.
  */
 @Validated
 @ConfigurationProperties("app.daruma.datasource")
 public record DarumaDataSourceProperties(
+        @NotBlank String url,
         @NotBlank String username,
         @NotBlank String password,
         @Min(1) @Max(20) int poolMaxSize) {}

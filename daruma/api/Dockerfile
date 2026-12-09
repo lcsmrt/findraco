@@ -5,6 +5,10 @@ WORKDIR /app
 COPY pom.xml ./
 # Error Prone runs inside javac and needs the jdk.compiler exports in jvm.config.
 COPY .mvn/jvm.config .mvn/
+# The BFF library this API is built on, installed with the parent pom into the build's local repository.
+COPY libs/bff-session/pom.xml libs/bff-session/
+COPY libs/bff-session/src libs/bff-session/src
+RUN mvn -B -N install && mvn -B -f libs/bff-session/pom.xml -DskipTests install
 COPY daruma/api/pom.xml daruma/api/
 RUN mvn -B -f daruma/api/pom.xml dependency:go-offline
 COPY daruma/api/src daruma/api/src
