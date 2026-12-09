@@ -436,7 +436,7 @@ jobs:
     with:
       stack-name: findraco
       # The id in the stack's Portainer URL (…/docker/stacks/findraco?id=<id>).
-      stack-id: "1"
+      stack-id: "4"
     secrets: inherit
 
   deploy-daruma:
@@ -453,7 +453,7 @@ jobs:
       stack-name: daruma
       # Placeholder until the stack exists in Portainer: the deploy refuses to run on it, loudly, rather than
       # redeploying another app's stack.
-      stack-id: "SET-THE-DARUMA-STACK-ID"
+      stack-id: "5"
     secrets: inherit
 
   deploy-account:
@@ -470,5 +470,5 @@ jobs:
       stack-name: account
       # Placeholder until the stack exists in Portainer: the deploy refuses to run on it, loudly, rather than
       # redeploying another app's stack.
-      stack-id: "SET-THE-ACCOUNT-STACK-ID"
+      stack-id: "6"
     secrets: inherit
