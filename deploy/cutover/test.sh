@@ -5,14 +5,15 @@
 #                        and the script refuses to run while findraco-api is up
 #   ./test.sh daruma     every Daruma table keeps its row count in the new database; players name the account issuer
 #   ./test.sh sessions   no pre-cutover session or grant reaches the new stack's stores; nothing was deleted
+#   ./test.sh failures   a failed users or Daruma check leaves the targets as they were, and a rerun then succeeds
 #
 # The schemas are the apps' own migrations (findraco up to the cutover, the account's, Daruma's in findraco's database
 # as role daruma), plus test/seed.sql.
 set -euo pipefail
 cd "$(dirname "$0")"
 root=$(cd ../.. && pwd)
-mode=${1:?usage: ./test.sh users|daruma|sessions}
-[[ "$mode" =~ ^(users|daruma|sessions)$ ]] || { echo "usage: ./test.sh users|daruma|sessions" >&2; exit 2; }
+mode=${1:?usage: ./test.sh users|daruma|sessions|failures}
+[[ "$mode" =~ ^(users|daruma|sessions|failures)$ ]] || { echo "usage: ./test.sh users|daruma|sessions|failures" >&2; exit 2; }
 
 container=cutover-test-$$
 issuer=https://account.example.test
@@ -62,7 +63,7 @@ psql_in -v daruma_password=daruma -d postgres < "$root"/daruma/api/scripts/darum
 
 run_cutover() {
   FINDRACO_DB=findraco ACCOUNT_ISSUER=$issuer \
-    PSQL="docker exec -i $container psql -U postgres" PG_DUMP="docker exec -i $container pg_dump -U postgres" \
+    PSQL="docker exec -i $container psql -U postgres" PG_DUMP="${PG_DUMP:-docker exec -i $container pg_dump -U postgres}" \
     DOCKER="$1" ./cutover.sh
 }
 
@@ -70,7 +71,41 @@ run_cutover() {
 printf '#!/bin/sh\nexit 0\n' > "$work/stopped" && chmod +x "$work/stopped"
 printf '#!/bin/sh\necho postgres\necho findraco-api\n' > "$work/running" && chmod +x "$work/running"
 
+# pg_dump with one night_facts row lost on the way, so the restored table has fewer rows than the source.
+printf '#!/bin/sh\ndocker exec -i %s pg_dump -U postgres "$@" | awk %s\n' "$container" \
+  "'skip { skip = 0; next } /^COPY daruma.night_facts / { skip = 1 } { print }'" > "$work/short-dump"
+chmod +x "$work/short-dump"
+
 case "$mode" in
+  failures)
+    # An e-mail with a space and capitals: the copy normalises it, and the digest must compare the normalised source.
+    value findraco "UPDATE users SET email = ' Bruno@Example.com' WHERE name = 'Bruno'" > /dev/null
+    psql_in -d account -c "CREATE FUNCTION corrupt() RETURNS trigger LANGUAGE plpgsql AS
+      \$\$ BEGIN NEW.password_hash := 'tampered'; RETURN NEW; END \$\$" \
+      -c "CREATE TRIGGER corrupt BEFORE INSERT ON users FOR EACH ROW EXECUTE FUNCTION corrupt()"
+    if run_cutover "$work/stopped" > "$work/bad-users.log" 2>&1; then
+      echo "FAIL a user copy that differs was accepted" >&2
+      exit 1
+    fi
+    check "the mismatch is reported" "$(grep -c 'the copied users differ' "$work/bad-users.log")" 1
+    check "the differing rows are listed" "$(grep -c 'users that differ' "$work/bad-users.log")" 1
+    check "a mismatching user copy leaves the account empty" "$(value account 'SELECT count(*) FROM users')" 0
+    psql_in -d account -c "DROP TRIGGER corrupt ON users"
+
+    PG_DUMP="$work/short-dump" run_cutover "$work/stopped" > "$work/bad-daruma.log" 2>&1 \
+      && { echo "FAIL a Daruma restore that differs was accepted" >&2; exit 1; }
+    check "the Daruma mismatch is reported" "$(grep -c 'dropped schema daruma' "$work/bad-daruma.log")" 1
+    check "a mismatching Daruma restore leaves the new database without the schema" \
+      "$(value daruma "SELECT count(*) FROM pg_namespace WHERE nspname = 'daruma'")" 0
+    check "the users of that run are taken back" "$(value account 'SELECT count(*) FROM users')" 0
+    check "findraco's daruma schema is untouched" "$(value findraco 'SELECT count(*) FROM daruma.night_facts')" 6
+
+    run_cutover "$work/stopped" > "$work/retry.log"
+    check "the rerun copies the users, normalised" \
+      "$(value account "SELECT string_agg(email, ',' ORDER BY id) FROM users")" \
+      "ana@example.com,bruno@example.com,carla@example.com"
+    check "the rerun restores Daruma" "$(value daruma 'SELECT count(*) FROM daruma.night_facts')" 6
+    ;;
   users)
     if run_cutover "$work/running" > "$work/refused.log" 2>&1; then
       echo "FAIL the cutover ran while findraco-api was up" >&2

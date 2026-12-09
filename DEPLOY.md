@@ -245,10 +245,13 @@ container (`PSQL`/`PG_DUMP` pointing at it), with `DOCKER=true` so the stopped-a
 - [ ] **Freeze**: `docker stop findraco-api daruma-api`.
 - [ ] **Cutover script**, from a checkout on the VPS:
   `FINDRACO_DB=<findraco's database> ACCOUNT_ISSUER=https://account.lcsmrt.com ./deploy/cutover/cutover.sh`.
-  It refuses while either API runs, copies the users (counts and password hashes compared), advances the account's
-  id sequence, restores schema `daruma` into the `daruma` database (row counts per table printed and compared) and
-  rewrites `players.issuer`. It deletes nothing. Any `cutover:` error stops here: start the two APIs again
-  (`docker start findraco-api daruma-api`) and the system is as before.
+  It refuses while either API runs, copies the users (one transaction with the digest check and the id sequence),
+  restores schema `daruma` into the `daruma` database (row counts per table printed and compared) and rewrites
+  `players.issuer`. It deletes nothing of findraco's. A failed check leaves nothing behind: a user mismatch rolls the
+  copy back and lists the rows that differ; a Daruma count mismatch drops the restored schema from the new
+  database and empties the account's users, and says so. Fix the cause and simply run the step again. Any
+  `cutover:` error stops here: start the two APIs again (`docker start findraco-api daruma-api`) and the system is as
+  before. After a successful run a second one is refused.
 - [ ] **Merge** the rest of the feature; CI deploys findraco, Daruma and the account (the e2e job gates them).
 - [ ] **Check**: sign in at `https://findraco.lcsmrt.com` with the old password (it goes through the account and
   comes back), the plans are there; open `https://daruma.lcsmrt.com` - it opens signed in with no form, with the

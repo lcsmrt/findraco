@@ -11,8 +11,9 @@
 #
 # It deletes nothing: findraco's users, sessions and OAuth tables and the `daruma` schema stay where they are until the
 # contract step, so redeploying the previous images rolls everything back. It copies no session and no authorization,
-# so every pre-cutover session and connector grant is invalid afterwards. A second run refuses, since the account
-# already has users.
+# so every pre-cutover session and connector grant is invalid afterwards. A second run after a success refuses, since
+# the account already has users. A failed check undoes what the run did (the users copy is one transaction; a Daruma
+# count mismatch drops the restored schema from Daruma's database and empties the account's users), so rerun it.
 #
 # Environment:
 #   FINDRACO_DB      findraco's database (required)
@@ -61,25 +62,39 @@ echo "findraco-api and daruma-api are stopped"
 [[ "$(query "$FINDRACO_DB" "SELECT count(*) FROM users WHERE password IS NULL")" == 0 ]] \
   || fail "findraco has users without a password; they cannot sign in at the account"
 
-echo "== 2. Users to the account"
-# The account keeps e-mails trimmed and lower-case; findraco's are already, and the digest below proves it.
-"${PSQL_CMD[@]}" -v ON_ERROR_STOP=1 -X -q -d "$FINDRACO_DB" -c "COPY (
-    SELECT id, lower(btrim(email)), coalesce(nullif(btrim(name), ''), split_part(email, '@', 1)), password, now()
-    FROM users ORDER BY id) TO STDOUT" \
-  | "${PSQL_CMD[@]}" -v ON_ERROR_STOP=1 -X -q -1 -d "$ACCOUNT_DB" \
-      -c "COPY users (id, email, name, password_hash, created_at) FROM STDIN"
-
-digest="SELECT count(*) || ' ' || md5(coalesce(string_agg(id || ':' || email || ':' || HASH, E'\n' ORDER BY id), ''))
-        FROM users"
-source=$(query "$FINDRACO_DB" "${digest//HASH/password}")
-copied=$(query "$ACCOUNT_DB" "${digest//HASH/password_hash}")
-echo "findraco users: $source"
-echo "account users:  $copied"
-[[ "$source" == "$copied" ]] || fail "the copied users differ from findraco's (count or digest)"
-
-echo "== 3. The account's id sequence"
-query "$ACCOUNT_DB" "SELECT setval(pg_get_serial_sequence('users', 'id'), (SELECT max(id) FROM users))
-                     WHERE EXISTS (SELECT 1 FROM users)" > /dev/null
+echo "== 2. Users to the account, with the id sequence"
+# The account keeps e-mails trimmed and lower-case, so the source side of the digest is normalised the same way.
+# The copy, the digest comparison and the sequence all run in ONE transaction: a difference rolls everything back.
+digest="SELECT count(*) || ' ' || md5(coalesce(string_agg(id || ':' || EMAIL || ':' || HASH, E'\n' ORDER BY id), ''))"
+source=$(query "$FINDRACO_DB" "$(sed -e 's/EMAIL/lower(btrim(email))/' -e 's/HASH/password/' <<< "$digest") FROM users")
+copied_sql="$(sed -e 's/EMAIL/email/' -e 's/HASH/password_hash/' <<< "$digest") AS concat FROM users"
+echo "findraco users (e-mails normalised): $source"
+if ! {
+  echo "CREATE TEMP TABLE incoming (LIKE users) ON COMMIT DROP;"
+  echo "COPY incoming (id, email, name, password_hash, created_at) FROM STDIN;"
+  "${PSQL_CMD[@]}" -v ON_ERROR_STOP=1 -X -q -d "$FINDRACO_DB" -c "COPY (
+      SELECT id, lower(btrim(email)), coalesce(nullif(btrim(name), ''), split_part(email, '@', 1)), password, now()
+      FROM users ORDER BY id) TO STDOUT"
+  echo '\.'
+  echo "INSERT INTO users (id, email, name, password_hash, created_at)
+        SELECT id, email, name, password_hash, created_at FROM incoming;"
+  echo "$copied_sql \\gset"
+  echo "SELECT :'concat' = :'expected' AS same \\gset"
+  echo '\if :same'
+  echo "  SELECT setval(pg_get_serial_sequence('users', 'id'), (SELECT max(id) FROM users))
+          WHERE EXISTS (SELECT 1 FROM users);"
+  echo '\else'
+  echo "  \\echo 'cutover: users that differ between findraco and the account (id, e-mail, hash):'"
+  echo "  SELECT i.id AS source_id, u.id AS account_id, i.email AS source_email, u.email AS account_email,
+                 i.password_hash = u.password_hash AS same_hash
+          FROM incoming i FULL JOIN users u ON u.id = i.id
+          WHERE u.id IS NULL OR i.id IS NULL OR u.email <> i.email OR u.password_hash <> i.password_hash;"
+  echo "  DO \$\$ BEGIN RAISE EXCEPTION 'the copied users differ from findraco''s (count or digest)'; END \$\$;"
+  echo '\endif'
+} | "${PSQL_CMD[@]}" -v ON_ERROR_STOP=1 -v expected="$source" -X -q -1 -d "$ACCOUNT_DB" -f -; then
+  fail "no user was copied: the account's users are as before (the copy was one transaction); nothing to clean up, run it again after fixing the cause"
+fi
+echo "account users:  $source"
 echo "next id: $(query "$ACCOUNT_DB" "SELECT coalesce(max(id), 0) + 1 FROM users")"
 
 echo "== 4. Schema daruma to its own database"
@@ -95,7 +110,13 @@ for table in $tables; do
   printf '%-32s %8s %8s\n' "$table" "$before" "$after"
   [[ "$before" == "$after" ]] || mismatch=1
 done
-[[ "$mismatch" == 0 ]] || fail "a Daruma table has another row count in $DARUMA_DB"
+if [[ "$mismatch" != 0 ]]; then
+  # Only the schema this run restored into Daruma's own database; findraco's database is never touched.
+  query "$DARUMA_DB" "DROP SCHEMA daruma CASCADE" > /dev/null
+  # Step 2 already committed the users, and a retry refuses an account that has them: take them back too.
+  query "$ACCOUNT_DB" "DELETE FROM users; SELECT setval(pg_get_serial_sequence('users', 'id'), 1, false)" > /dev/null
+  fail "a Daruma table has another row count in $DARUMA_DB: dropped schema daruma from $DARUMA_DB and emptied the account's users; findraco is untouched, run it again after fixing the cause"
+fi
 
 echo "== 5. Players to the account's issuer"
 updated=$(printf "UPDATE daruma.players SET issuer = :'issuer';\n" \
