@@ -424,7 +424,8 @@ jobs:
   # app job would skip the deploy by default; `!cancelled()` lets it run, and each of the app's jobs must have
   # passed or been skipped as unchanged.
   deploy-findraco:
-    needs: [changes, findraco-web, findraco-api, e2e]
+    # After account: the VPS builds one stack at a time.
+    needs: [changes, findraco-web, findraco-api, e2e, deploy-account]
     if: >-
       !cancelled()
       && github.event_name == 'push' && github.ref == 'refs/heads/main'
@@ -440,7 +441,7 @@ jobs:
     secrets: inherit
 
   deploy-daruma:
-    needs: [changes, daruma-web, daruma-api, e2e]
+    needs: [changes, daruma-web, daruma-api, e2e, deploy-findraco]
     if: >-
       !cancelled()
       && github.event_name == 'push' && github.ref == 'refs/heads/main'
@@ -451,8 +452,7 @@ jobs:
     uses: ./.github/workflows/deploy-stack.yml
     with:
       stack-name: daruma
-      # Placeholder until the stack exists in Portainer: the deploy refuses to run on it, loudly, rather than
-      # redeploying another app's stack.
+      # The id in the stack's Portainer URL (…/docker/stacks/daruma?id=<id>).
       stack-id: "5"
     secrets: inherit
 
@@ -468,7 +468,6 @@ jobs:
     uses: ./.github/workflows/deploy-stack.yml
     with:
       stack-name: account
-      # Placeholder until the stack exists in Portainer: the deploy refuses to run on it, loudly, rather than
-      # redeploying another app's stack.
+      # The id in the stack's Portainer URL (…/docker/stacks/account?id=<id>).
       stack-id: "6"
     secrets: inherit

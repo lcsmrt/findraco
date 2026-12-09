@@ -53,7 +53,7 @@
 ### CI and deploy (GitHub Actions)
 
 **Location:** `.github/workflows/ci.yml`.
-**Flow:** a push runs the jobs of the apps it changed (frontend lint, build, tests; backend `./mvnw -B verify`); a push to `main` that passes redeploys the Portainer stack through its API. Nothing deploys without passing the gates. Steps done by hand on the VPS are in `DEPLOY.md`.
+**Flow:** a push runs the jobs of the apps it changed (frontend lint, build, tests; backend `./mvnw -B verify`); a push to `main` that passes redeploys each changed app's Portainer stack through its API, one stack at a time, and waits until the stack's new containers are running (Portainer answers before its build ends). Nothing deploys without passing the gates. Steps done by hand on the VPS are in `DEPLOY.md`.
 
 ### Containers
 
