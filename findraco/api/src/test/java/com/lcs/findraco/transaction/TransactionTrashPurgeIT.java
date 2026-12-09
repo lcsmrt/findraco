@@ -94,7 +94,7 @@ class TransactionTrashPurgeIT extends AbstractIntegrationTest {
                 List.of(Map.of("description", "Item", "amount", new BigDecimal("10.00"), "quantity", 1)));
         long id = objectMapper
                 .readTree(mockMvc.perform(post(TX, plan.getId())
-                                .with(testAuthHelper.asUser(owner))
+                                .with(testSessions.asUser(owner))
                                 .contentType(MediaType.APPLICATION_JSON)
                                 .content(objectMapper.writeValueAsString(body)))
                         .andExpect(status().isCreated())
@@ -103,7 +103,7 @@ class TransactionTrashPurgeIT extends AbstractIntegrationTest {
                         .getContentAsString())
                 .get("id")
                 .asLong();
-        return deletionId(mockMvc.perform(delete(TX + "/{id}", plan.getId(), id).with(testAuthHelper.asUser(owner)))
+        return deletionId(mockMvc.perform(delete(TX + "/{id}", plan.getId(), id).with(testSessions.asUser(owner)))
                 .andExpect(status().isOk())
                 .andReturn()
                 .getResponse()
@@ -121,7 +121,7 @@ class TransactionTrashPurgeIT extends AbstractIntegrationTest {
                 "splitMode", "EQUAL");
         String seriesId = objectMapper
                 .readTree(mockMvc.perform(post(TX + "/series", plan.getId())
-                                .with(testAuthHelper.asUser(owner))
+                                .with(testSessions.asUser(owner))
                                 .contentType(MediaType.APPLICATION_JSON)
                                 .content(objectMapper.writeValueAsString(body)))
                         .andExpect(status().isCreated())
@@ -132,7 +132,7 @@ class TransactionTrashPurgeIT extends AbstractIntegrationTest {
                 .asString();
         return deletionId(mockMvc.perform(delete(TX + "/series/{seriesId}", plan.getId(), seriesId)
                         .param("scope", "ALL")
-                        .with(testAuthHelper.asUser(owner)))
+                        .with(testSessions.asUser(owner)))
                 .andExpect(status().isOk())
                 .andReturn()
                 .getResponse()

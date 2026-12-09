@@ -100,7 +100,7 @@ class PlanArchiveRaceIT extends AbstractIntegrationTest {
         MvcResult restoreAnswer = raceAgainst(
                 plan,
                 () -> mockMvc.perform(post(ApiRoutes.PLAN + "/{id}/restore", plan.getId())
-                                .with(testAuthHelper.asUser(owner)))
+                                .with(testSessions.asUser(owner)))
                         .andReturn(),
                 locked -> assertThat(planRepository.deleteArchivedBefore(plan.getId(), Instant.now()))
                         .isEqualTo(1));
@@ -117,7 +117,7 @@ class PlanArchiveRaceIT extends AbstractIntegrationTest {
         MvcResult deleteAnswer = raceAgainst(
                 plan,
                 () -> mockMvc.perform(delete(ApiRoutes.PLAN + "/{id}/permanent", plan.getId())
-                                .with(testAuthHelper.asUser(owner)))
+                                .with(testSessions.asUser(owner)))
                         .andReturn(),
                 locked -> locked.setDeletedAt(null));
 

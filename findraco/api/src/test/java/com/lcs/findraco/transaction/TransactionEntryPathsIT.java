@@ -59,9 +59,9 @@ class TransactionEntryPathsIT extends AbstractIntegrationTest {
         mockMvc.perform(multipart(ImportRoutes.DRAFT, plan.getId())
                         .file(new MockMultipartFile(
                                 "file", "nubank.csv", "text/csv", csv.getBytes(StandardCharsets.UTF_8)))
-                        .with(testAuthHelper.asUser(owner)))
+                        .with(testSessions.asUser(owner)))
                 .andExpect(status().isCreated());
-        mockMvc.perform(post(ImportRoutes.DRAFT + "/commit", plan.getId()).with(testAuthHelper.asUser(owner)))
+        mockMvc.perform(post(ImportRoutes.DRAFT + "/commit", plan.getId()).with(testSessions.asUser(owner)))
                 .andExpect(status().isOk());
 
         assertThat(count("SELECT COUNT(*) FROM transactions")).isEqualTo(2);
@@ -94,7 +94,7 @@ class TransactionEntryPathsIT extends AbstractIntegrationTest {
 
     private ResultActions create(Plan plan, User asUser, Map<String, Object> body) throws Exception {
         return mockMvc.perform(post(TransactionRoutes.TRANSACTION, plan.getId())
-                .with(testAuthHelper.asUser(asUser))
+                .with(testSessions.asUser(asUser))
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(body)));
     }

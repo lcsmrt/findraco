@@ -56,7 +56,7 @@ import tools.jackson.databind.ObjectMapper;
 
 /**
  * Drives the real security filter chain + {@link PlanContextArgumentResolver} +
- * {@link PlanAuthorization} end-to-end (real JWTs via {@code testAuthHelper.asUser}, no
+ * {@link PlanAuthorization} end-to-end (real JWTs via {@code testSessions.asUser}, no
  * {@code @WithMockUser} — see design TD-6) across the full role matrix: OWNER / EDITOR /
  * CONTRIBUTOR / VIEWER / non-member, for the five representative actions read, create,
  * edit-own, edit-others and manage-plan. Per AD-004: everyone on a plan can read everything,
@@ -98,7 +98,7 @@ class PlanAuthorizationMatrixIT extends AbstractIntegrationTest {
                                     TransactionRoutes.TRANSACTION + "/{id}",
                                     cast.plan().getId(),
                                     tx.getId())
-                            .with(testAuthHelper.asUser(member)))
+                            .with(testSessions.asUser(member)))
                     .andExpect(status().isOk());
         }
     }
@@ -110,7 +110,7 @@ class PlanAuthorizationMatrixIT extends AbstractIntegrationTest {
                 fixtures.aTransaction(cast.plan(), cast.owner(), new BigDecimal("50.00"), TransactionType.DEBIT);
 
         mockMvc.perform(get(TransactionRoutes.TRANSACTION + "/{id}", cast.plan().getId(), tx.getId())
-                        .with(testAuthHelper.asUser(cast.nonMember())))
+                        .with(testSessions.asUser(cast.nonMember())))
                 .andExpect(status().isNotFound());
     }
 
@@ -120,7 +120,7 @@ class PlanAuthorizationMatrixIT extends AbstractIntegrationTest {
 
         for (User member : List.of(cast.owner(), cast.editor(), cast.contributor())) {
             mockMvc.perform(post(TransactionRoutes.TRANSACTION, cast.plan().getId())
-                            .with(testAuthHelper.asUser(member))
+                            .with(testSessions.asUser(member))
                             .contentType(MediaType.APPLICATION_JSON)
                             .content(transactionBody("30.00", "Groceries")))
                     .andExpect(status().isCreated());
@@ -133,7 +133,7 @@ class PlanAuthorizationMatrixIT extends AbstractIntegrationTest {
         long countBefore = transactionRepository.count();
 
         mockMvc.perform(post(TransactionRoutes.TRANSACTION, cast.plan().getId())
-                        .with(testAuthHelper.asUser(cast.viewer()))
+                        .with(testSessions.asUser(cast.viewer()))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(transactionBody("30.00", "Groceries")))
                 .andExpect(status().isForbidden());
@@ -146,7 +146,7 @@ class PlanAuthorizationMatrixIT extends AbstractIntegrationTest {
         PlanCast cast = castPlan();
 
         mockMvc.perform(post(TransactionRoutes.TRANSACTION, cast.plan().getId())
-                        .with(testAuthHelper.asUser(cast.nonMember()))
+                        .with(testSessions.asUser(cast.nonMember()))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(transactionBody("30.00", "Groceries")))
                 .andExpect(status().isNotFound());
@@ -164,7 +164,7 @@ class PlanAuthorizationMatrixIT extends AbstractIntegrationTest {
                                     TransactionRoutes.TRANSACTION + "/{id}",
                                     cast.plan().getId(),
                                     own.getId())
-                            .with(testAuthHelper.asUser(member))
+                            .with(testSessions.asUser(member))
                             .contentType(MediaType.APPLICATION_JSON)
                             .content(transactionEditBody("41.00", "Updated by owner of the row")))
                     .andExpect(status().isOk());
@@ -180,7 +180,7 @@ class PlanAuthorizationMatrixIT extends AbstractIntegrationTest {
                 fixtures.aTransaction(cast.plan(), cast.viewer(), new BigDecimal("40.00"), TransactionType.DEBIT);
 
         mockMvc.perform(put(TransactionRoutes.TRANSACTION + "/{id}", cast.plan().getId(), ownedByViewer.getId())
-                        .with(testAuthHelper.asUser(cast.viewer()))
+                        .with(testSessions.asUser(cast.viewer()))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(transactionEditBody("999.00", "Should not persist")))
                 .andExpect(status().isForbidden());
@@ -200,7 +200,7 @@ class PlanAuthorizationMatrixIT extends AbstractIntegrationTest {
                                     TransactionRoutes.TRANSACTION + "/{id}",
                                     cast.plan().getId(),
                                     ownedByContributor.getId())
-                            .with(testAuthHelper.asUser(member))
+                            .with(testSessions.asUser(member))
                             .contentType(MediaType.APPLICATION_JSON)
                             .content(transactionEditBody("61.00", "Edited by non-owner-of-the-row")))
                     .andExpect(status().isOk());
@@ -214,7 +214,7 @@ class PlanAuthorizationMatrixIT extends AbstractIntegrationTest {
                 fixtures.aTransaction(cast.plan(), cast.owner(), new BigDecimal("70.00"), TransactionType.DEBIT);
 
         mockMvc.perform(put(TransactionRoutes.TRANSACTION + "/{id}", cast.plan().getId(), ownedByOwner.getId())
-                        .with(testAuthHelper.asUser(cast.contributor()))
+                        .with(testSessions.asUser(cast.contributor()))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(transactionEditBody("999.00", "Should not persist")))
                 .andExpect(status().isForbidden());
@@ -223,7 +223,7 @@ class PlanAuthorizationMatrixIT extends AbstractIntegrationTest {
 
         MvcResult getResult = mockMvc.perform(
                         get(TransactionRoutes.TRANSACTION + "/{id}", cast.plan().getId(), ownedByOwner.getId())
-                                .with(testAuthHelper.asUser(cast.owner())))
+                                .with(testSessions.asUser(cast.owner())))
                 .andExpect(status().isOk())
                 .andReturn();
         JsonNode persisted = objectMapper.readTree(getResult.getResponse().getContentAsString());
@@ -238,7 +238,7 @@ class PlanAuthorizationMatrixIT extends AbstractIntegrationTest {
                 fixtures.aTransaction(cast.plan(), cast.owner(), new BigDecimal("70.00"), TransactionType.DEBIT);
 
         mockMvc.perform(put(TransactionRoutes.TRANSACTION + "/{id}", cast.plan().getId(), ownedByOwner.getId())
-                        .with(testAuthHelper.asUser(cast.viewer()))
+                        .with(testSessions.asUser(cast.viewer()))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(transactionEditBody("999.00", "Should not persist")))
                 .andExpect(status().isForbidden());
@@ -253,7 +253,7 @@ class PlanAuthorizationMatrixIT extends AbstractIntegrationTest {
                 fixtures.aTransaction(cast.plan(), cast.owner(), new BigDecimal("70.00"), TransactionType.DEBIT);
 
         mockMvc.perform(put(TransactionRoutes.TRANSACTION + "/{id}", cast.plan().getId(), tx.getId())
-                        .with(testAuthHelper.asUser(cast.nonMember()))
+                        .with(testSessions.asUser(cast.nonMember()))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(transactionEditBody("999.00", "Should not persist")))
                 .andExpect(status().isNotFound());
@@ -266,7 +266,7 @@ class PlanAuthorizationMatrixIT extends AbstractIntegrationTest {
         PlanCast cast = castPlan();
 
         mockMvc.perform(put(ApiRoutes.PLAN + "/{id}", cast.plan().getId())
-                        .with(testAuthHelper.asUser(cast.owner()))
+                        .with(testSessions.asUser(cast.owner()))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(Map.of("name", "Renamed by owner"))))
                 .andExpect(status().isOk());
@@ -278,13 +278,13 @@ class PlanAuthorizationMatrixIT extends AbstractIntegrationTest {
 
         for (User member : List.of(cast.editor(), cast.contributor(), cast.viewer())) {
             mockMvc.perform(put(ApiRoutes.PLAN + "/{id}", cast.plan().getId())
-                            .with(testAuthHelper.asUser(member))
+                            .with(testSessions.asUser(member))
                             .contentType(MediaType.APPLICATION_JSON)
                             .content(objectMapper.writeValueAsString(Map.of("name", "Should not persist"))))
                     .andExpect(status().isForbidden());
         }
 
-        mockMvc.perform(get(ApiRoutes.PLAN + "/{id}", cast.plan().getId()).with(testAuthHelper.asUser(cast.owner())))
+        mockMvc.perform(get(ApiRoutes.PLAN + "/{id}", cast.plan().getId()).with(testSessions.asUser(cast.owner())))
                 .andExpect(status().isOk())
                 .andExpect(result -> {
                     JsonNode plan = objectMapper.readTree(result.getResponse().getContentAsString());
@@ -298,7 +298,7 @@ class PlanAuthorizationMatrixIT extends AbstractIntegrationTest {
         PlanCast cast = castPlan();
 
         mockMvc.perform(put(ApiRoutes.PLAN + "/{id}", cast.plan().getId())
-                        .with(testAuthHelper.asUser(cast.nonMember()))
+                        .with(testSessions.asUser(cast.nonMember()))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(Map.of("name", "Should not persist"))))
                 .andExpect(status().isNotFound());
@@ -857,7 +857,7 @@ class PlanAuthorizationMatrixIT extends AbstractIntegrationTest {
         Scene scene = scene(who, row.needsDraft(), row.needsBatch());
         RequestBuilder call = row.call().apply(scene);
         RequestBuilder signedIn =
-                context -> testAuthHelper.asUser(scene.caller()).postProcessRequest(call.buildRequest(context));
+                context -> testSessions.asUser(scene.caller()).postProcessRequest(call.buildRequest(context));
         return mockMvc.perform(signedIn).andReturn().getResponse().getStatus();
     }
 
@@ -903,7 +903,7 @@ class PlanAuthorizationMatrixIT extends AbstractIntegrationTest {
 
         JsonNode series = objectMapper.readTree(
                 mockMvc.perform(post(TX + "/series", cast.plan().getId())
-                                .with(testAuthHelper.asUser(cast.owner()))
+                                .with(testSessions.asUser(cast.owner()))
                                 .contentType(MediaType.APPLICATION_JSON)
                                 .content(json(installment())))
                         .andExpect(status().isCreated())
@@ -915,7 +915,7 @@ class PlanAuthorizationMatrixIT extends AbstractIntegrationTest {
         long invitationId = objectMapper
                 .readTree(mockMvc.perform(
                                 post(PlanRoutes.PLAN_INVITATION, cast.plan().getId())
-                                        .with(testAuthHelper.asUser(cast.owner()))
+                                        .with(testSessions.asUser(cast.owner()))
                                         .contentType(MediaType.APPLICATION_JSON)
                                         .content("{\"role\":\"VIEWER\",\"type\":\"LINK\"}"))
                         .andExpect(status().isCreated())
@@ -929,7 +929,7 @@ class PlanAuthorizationMatrixIT extends AbstractIntegrationTest {
                 fixtures.aTransaction(cast.plan(), cast.owner(), new BigDecimal("20.00"), TransactionType.DEBIT);
         long deletionId = objectMapper
                 .readTree(mockMvc.perform(delete(TX + "/{id}", cast.plan().getId(), trashed.getId())
-                                .with(testAuthHelper.asUser(cast.owner())))
+                                .with(testSessions.asUser(cast.owner())))
                         .andExpect(status().isOk())
                         .andReturn()
                         .getResponse()
@@ -966,10 +966,10 @@ class PlanAuthorizationMatrixIT extends AbstractIntegrationTest {
     private long importBatchOf(User importer, Plan plan) {
         try {
             openDraftAs(importer, plan);
-            mockMvc.perform(post(IMPORTS + "/draft/commit", plan.getId()).with(testAuthHelper.asUser(importer)))
+            mockMvc.perform(post(IMPORTS + "/draft/commit", plan.getId()).with(testSessions.asUser(importer)))
                     .andExpect(status().isOk());
             return objectMapper
-                    .readTree(mockMvc.perform(get(IMPORTS, plan.getId()).with(testAuthHelper.asUser(importer)))
+                    .readTree(mockMvc.perform(get(IMPORTS, plan.getId()).with(testSessions.asUser(importer)))
                             .andReturn()
                             .getResponse()
                             .getContentAsString())
@@ -995,7 +995,7 @@ class PlanAuthorizationMatrixIT extends AbstractIntegrationTest {
                                     "text/csv",
                                     "date,amount,id,description\n15/07/2026,-50.00,ref-9,Coffee\n"
                                             .getBytes(StandardCharsets.UTF_8)))
-                            .with(testAuthHelper.asUser(caller)))
+                            .with(testSessions.asUser(caller)))
                     .andReturn();
             if (result.getResponse().getStatus() != 201) {
                 return 0;
@@ -1078,7 +1078,7 @@ class PlanAuthorizationMatrixIT extends AbstractIntegrationTest {
                     permissions,
                     mockMvc.perform(
                             post(TransactionRoutes.TRANSACTION, cast.plan().getId())
-                                    .with(testAuthHelper.asUser(member))
+                                    .with(testSessions.asUser(member))
                                     .contentType(MediaType.APPLICATION_JSON)
                                     .content(transactionBody("30.00", "Groceries"))));
             assertAgree(
@@ -1087,7 +1087,7 @@ class PlanAuthorizationMatrixIT extends AbstractIntegrationTest {
                     permissions,
                     mockMvc.perform(post(
                                     TransactionRoutes.TRANSACTION, cast.plan().getId())
-                            .with(testAuthHelper.asUser(member))
+                            .with(testSessions.asUser(member))
                             .contentType(MediaType.APPLICATION_JSON)
                             .content(attributedBody(cast.editor().equals(member) ? cast.owner() : cast.editor()))));
             assertAgree(
@@ -1095,7 +1095,7 @@ class PlanAuthorizationMatrixIT extends AbstractIntegrationTest {
                     "manageCategories",
                     permissions,
                     mockMvc.perform(post(CategoryRoutes.CATEGORY, cast.plan().getId())
-                            .with(testAuthHelper.asUser(member))
+                            .with(testSessions.asUser(member))
                             .contentType(MediaType.APPLICATION_JSON)
                             .content(objectMapper.writeValueAsString(
                                     Map.of("type", "DEBIT", "description", "Food " + member.getId())))));
@@ -1105,7 +1105,7 @@ class PlanAuthorizationMatrixIT extends AbstractIntegrationTest {
                     "managePlan",
                     permissions,
                     mockMvc.perform(put(ApiRoutes.PLAN + "/{id}", cast.plan().getId())
-                            .with(testAuthHelper.asUser(member))
+                            .with(testSessions.asUser(member))
                             .contentType(MediaType.APPLICATION_JSON)
                             .content(objectMapper.writeValueAsString(Map.of("name", "Renamed")))));
         }
@@ -1124,7 +1124,7 @@ class PlanAuthorizationMatrixIT extends AbstractIntegrationTest {
                                                 TransactionRoutes.TRANSACTION + "/{id}",
                                                 cast.plan().getId(),
                                                 row.getId())
-                                        .with(testAuthHelper.asUser(member)))
+                                        .with(testSessions.asUser(member)))
                                 .andExpect(status().isOk()))
                         .get("permissions");
 
@@ -1136,7 +1136,7 @@ class PlanAuthorizationMatrixIT extends AbstractIntegrationTest {
                                         TransactionRoutes.TRANSACTION + "/{id}",
                                         cast.plan().getId(),
                                         row.getId())
-                                .with(testAuthHelper.asUser(member))
+                                .with(testSessions.asUser(member))
                                 .contentType(MediaType.APPLICATION_JSON)
                                 .content(transactionEditBody("41.00", "Edited"))));
                 assertAgree(
@@ -1147,20 +1147,20 @@ class PlanAuthorizationMatrixIT extends AbstractIntegrationTest {
                                         TransactionRoutes.TRANSACTION + "/{id}",
                                         cast.plan().getId(),
                                         row.getId())
-                                .with(testAuthHelper.asUser(member))));
+                                .with(testSessions.asUser(member))));
             }
         }
 
         Transaction row =
                 fixtures.aTransaction(cast.plan(), cast.owner(), new BigDecimal("40.00"), TransactionType.DEBIT);
         mockMvc.perform(get(TransactionRoutes.TRANSACTION + "/{id}", cast.plan().getId(), row.getId())
-                        .with(testAuthHelper.asUser(cast.nonMember())))
+                        .with(testSessions.asUser(cast.nonMember())))
                 .andExpect(status().isNotFound());
         mockMvc.perform(delete(
                                 TransactionRoutes.TRANSACTION + "/{id}",
                                 cast.plan().getId(),
                                 row.getId())
-                        .with(testAuthHelper.asUser(cast.nonMember())))
+                        .with(testSessions.asUser(cast.nonMember())))
                 .andExpect(status().isNotFound());
     }
 
@@ -1169,7 +1169,7 @@ class PlanAuthorizationMatrixIT extends AbstractIntegrationTest {
         PlanCast cast = castPlan();
 
         JsonNode owner = read(mockMvc.perform(
-                        get(ApiRoutes.PLAN + "/{id}", cast.plan().getId()).with(testAuthHelper.asUser(cast.owner())))
+                        get(ApiRoutes.PLAN + "/{id}", cast.plan().getId()).with(testSessions.asUser(cast.owner())))
                 .andExpect(status().isOk()));
         assertThat(owner.get("isDefault").isBoolean()).isTrue();
         assertThat(owner.get("permissions").properties())
@@ -1193,7 +1193,7 @@ class PlanAuthorizationMatrixIT extends AbstractIntegrationTest {
     /** A member's flags from the plan they read; a non-member reads nothing (404), so every flag is false. */
     private JsonNode planPermissions(PlanCast cast, User member) throws Exception {
         MvcResult result = mockMvc.perform(
-                        get(ApiRoutes.PLAN + "/{id}", cast.plan().getId()).with(testAuthHelper.asUser(member)))
+                        get(ApiRoutes.PLAN + "/{id}", cast.plan().getId()).with(testSessions.asUser(member)))
                 .andReturn();
         if (result.getResponse().getStatus() == 404) {
             return objectMapper.readTree("{}");

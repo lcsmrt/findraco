@@ -81,7 +81,7 @@ class RateLimitIT extends AbstractIntegrationTest {
         MockMultipartFile file =
                 new MockMultipartFile("file", "nubank.csv", "text/csv", "header\n".getBytes(StandardCharsets.UTF_8));
         return mockMvc.perform(
-                multipart(ImportRoutes.DRAFT, plan.getId()).file(file).with(testAuthHelper.asUser(user)));
+                multipart(ImportRoutes.DRAFT, plan.getId()).file(file).with(testSessions.asUser(user)));
     }
 
     private static org.springframework.test.web.servlet.request.RequestPostProcessor from(String ip) {

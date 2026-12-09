@@ -392,7 +392,7 @@ T20 → T21 → T22
 
 **Done when**:
 
-- [ ] Same test count before and after; helper ready for T15
+- [x] Same test count before and after; helper ready for T15
 
 **Tests**: integration
 **Gate**: quick

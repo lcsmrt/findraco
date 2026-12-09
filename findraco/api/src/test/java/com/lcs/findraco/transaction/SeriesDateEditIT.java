@@ -369,7 +369,7 @@ class SeriesDateEditIT extends AbstractIntegrationTest {
                         gymBody())
                 .andExpect(status().isOk());
 
-        mockMvc.perform(post(TX + "/trash/{id}/restore", plan.getId(), deletion).with(testAuthHelper.asUser(owner)))
+        mockMvc.perform(post(TX + "/trash/{id}/restore", plan.getId(), deletion).with(testSessions.asUser(owner)))
                 .andExpect(problem(HttpStatus.CONFLICT, "trash-series-changed"));
         assertThat(dates(seriesId))
                 .containsExactly(LocalDate.of(2026, 3, 18), LocalDate.of(2026, 5, 18), LocalDate.of(2026, 6, 18));
@@ -648,7 +648,7 @@ class SeriesDateEditIT extends AbstractIntegrationTest {
 
     private JsonNode createSeries(Plan plan, User user, Map<String, Object> body) throws Exception {
         return json(mockMvc.perform(post(TX + "/series", plan.getId())
-                        .with(testAuthHelper.asUser(user))
+                        .with(testSessions.asUser(user))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(body)))
                 .andExpect(status().isCreated()));
@@ -674,7 +674,7 @@ class SeriesDateEditIT extends AbstractIntegrationTest {
         request.put("version", fixtures.seriesVersion(seriesId));
         request.put("series", series);
         return mockMvc.perform(put(TX + "/series/{seriesId}", plan.getId(), seriesId)
-                .with(testAuthHelper.asUser(user))
+                .with(testSessions.asUser(user))
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(request)));
     }
@@ -685,7 +685,7 @@ class SeriesDateEditIT extends AbstractIntegrationTest {
         body.put("startDate", date.toString());
         body.put("version", fixtures.transactionVersion(id));
         mockMvc.perform(post(TX + "/{id}/confirm", plan.getId(), id)
-                        .with(testAuthHelper.asUser(user))
+                        .with(testSessions.asUser(user))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(body)))
                 .andExpect(status().isOk());
@@ -695,7 +695,7 @@ class SeriesDateEditIT extends AbstractIntegrationTest {
         return json(mockMvc.perform(delete(TX + "/series/{seriesId}", plan.getId(), seriesId)
                                 .param("scope", "THIS_ONE")
                                 .param("pivotOccurrenceId", Long.toString(pivot))
-                                .with(testAuthHelper.asUser(user)))
+                                .with(testSessions.asUser(user)))
                         .andExpect(status().isOk()))
                 .get("deletionId")
                 .asLong();

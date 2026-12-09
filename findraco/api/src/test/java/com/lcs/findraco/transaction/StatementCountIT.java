@@ -58,7 +58,7 @@ class StatementCountIT extends AbstractIntegrationTest {
 
         mockMvc.perform(get(TransactionRoutes.TRANSACTION, plan.getId())
                         .param("size", String.valueOf(rows))
-                        .with(testAuthHelper.asUser(owner)))
+                        .with(testSessions.asUser(owner)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.content.length()").value(rows))
                 .andExpect(jsonPath("$.content[0].participants.length()").value(2))
@@ -88,7 +88,7 @@ class StatementCountIT extends AbstractIntegrationTest {
                     "items",
                     List.of(Map.of("description", "Item", "amount", "40.00", "categoryId", child.getId())));
             mockMvc.perform(post(TransactionRoutes.TRANSACTION, plan.getId())
-                            .with(testAuthHelper.asUser(owner))
+                            .with(testSessions.asUser(owner))
                             .contentType(MediaType.APPLICATION_JSON)
                             .content(objectMapper.writeValueAsString(body)))
                     .andExpect(status().isCreated());

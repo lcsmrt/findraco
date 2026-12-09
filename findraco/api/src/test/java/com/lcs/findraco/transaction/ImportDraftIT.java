@@ -125,7 +125,7 @@ class ImportDraftIT extends AbstractIntegrationTest {
                 .andExpect(jsonPath("$.errors.length()").value(1));
 
         assertThat(draftRepository.count()).isZero();
-        mockMvc.perform(get(ImportRoutes.DRAFT, plan.getId()).with(testAuthHelper.asUser(owner)))
+        mockMvc.perform(get(ImportRoutes.DRAFT, plan.getId()).with(testSessions.asUser(owner)))
                 .andExpect(problem(HttpStatus.NOT_FOUND, "import-draft-not-found"));
     }
 
@@ -138,7 +138,7 @@ class ImportDraftIT extends AbstractIntegrationTest {
         String other = "date,amount,id,description\n20/07/2026,-9.00,nu-9,Snack\n";
         upload(plan, owner, other, "second.csv").andExpect(problem(HttpStatus.CONFLICT, "import-draft-exists"));
 
-        mockMvc.perform(get(ImportRoutes.DRAFT, plan.getId()).with(testAuthHelper.asUser(owner)))
+        mockMvc.perform(get(ImportRoutes.DRAFT, plan.getId()).with(testSessions.asUser(owner)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.fileName").value("nubank.csv"))
                 .andExpect(jsonPath("$.rows.length()").value(5));
@@ -159,6 +159,6 @@ class ImportDraftIT extends AbstractIntegrationTest {
     private ResultActions upload(Plan plan, User caller, String csv, String fileName) throws Exception {
         return mockMvc.perform(multipart(ImportRoutes.DRAFT, plan.getId())
                 .file(new MockMultipartFile("file", fileName, "text/csv", csv.getBytes(StandardCharsets.UTF_8)))
-                .with(testAuthHelper.asUser(caller)));
+                .with(testSessions.asUser(caller)));
     }
 }

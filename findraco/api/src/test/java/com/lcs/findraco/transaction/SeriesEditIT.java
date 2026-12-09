@@ -336,7 +336,7 @@ class SeriesEditIT extends AbstractIntegrationTest {
                 recurringBody("Forever", "10.00", LocalDate.of(2020, 1, 1), LocalDate.of(2030, 1, 1));
 
         MvcResult result = mockMvc.perform(post(TransactionRoutes.TRANSACTION + "/series", plan.getId())
-                        .with(testAuthHelper.asUser(owner))
+                        .with(testSessions.asUser(owner))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(body)))
                 .andExpect(problem(HttpStatus.UNPROCESSABLE_CONTENT, "series-too-many-occurrences"))
@@ -392,7 +392,7 @@ class SeriesEditIT extends AbstractIntegrationTest {
 
         MvcResult result = mockMvc.perform(
                         put(TransactionRoutes.TRANSACTION + "/series/{seriesId}", plan.getId(), seriesId)
-                                .with(testAuthHelper.asUser(owner))
+                                .with(testSessions.asUser(owner))
                                 .contentType(MediaType.APPLICATION_JSON)
                                 .content(objectMapper.writeValueAsString(nested(editBody))))
                 .andExpect(problem(HttpStatus.UNPROCESSABLE_CONTENT, "series-too-many-occurrences"))
@@ -431,7 +431,7 @@ class SeriesEditIT extends AbstractIntegrationTest {
 
         for (Long id : beyondNewEndIds) {
             mockMvc.perform(get(TransactionRoutes.TRANSACTION + "/{id}", plan.getId(), id)
-                            .with(testAuthHelper.asUser(owner)))
+                            .with(testSessions.asUser(owner)))
                     .andExpect(status().isNotFound());
         }
 
@@ -506,7 +506,7 @@ class SeriesEditIT extends AbstractIntegrationTest {
         assertThat(created.get("count").asInt()).isEqualTo(OPEN_ENDED_HORIZON_MONTHS + 1);
 
         mockMvc.perform(delete(TransactionRoutes.TRANSACTION + "/series/{seriesId}", plan.getId(), seriesId)
-                        .with(testAuthHelper.asUser(owner))
+                        .with(testSessions.asUser(owner))
                         .param("scope", "ALL"))
                 .andExpect(status().isOk());
 
@@ -515,7 +515,7 @@ class SeriesEditIT extends AbstractIntegrationTest {
                                     TransactionRoutes.TRANSACTION + "/{id}",
                                     plan.getId(),
                                     occ.get("id").asLong())
-                            .with(testAuthHelper.asUser(owner)))
+                            .with(testSessions.asUser(owner)))
                     .andExpect(status().isNotFound());
         }
 
@@ -525,7 +525,7 @@ class SeriesEditIT extends AbstractIntegrationTest {
                 .isEmpty();
 
         mockMvc.perform(get(TransactionRoutes.TRANSACTION + "/series/{seriesId}", plan.getId(), seriesId)
-                        .with(testAuthHelper.asUser(owner)))
+                        .with(testSessions.asUser(owner)))
                 .andExpect(status().isNotFound());
     }
 
@@ -541,7 +541,7 @@ class SeriesEditIT extends AbstractIntegrationTest {
         long march = created.get("occurrences").get(2).get("id").asLong();
 
         mockMvc.perform(delete(TransactionRoutes.TRANSACTION + "/series/{seriesId}", plan.getId(), seriesId)
-                        .with(testAuthHelper.asUser(owner))
+                        .with(testSessions.asUser(owner))
                         .param("scope", "THIS_ONE")
                         .param("pivotOccurrenceId", String.valueOf(march)))
                 .andExpect(status().isOk());
@@ -567,7 +567,7 @@ class SeriesEditIT extends AbstractIntegrationTest {
         String seriesId = created.get("seriesId").asString();
 
         mockMvc.perform(delete(TransactionRoutes.TRANSACTION + "/series/{seriesId}", plan.getId(), seriesId)
-                        .with(testAuthHelper.asUser(owner)))
+                        .with(testSessions.asUser(owner)))
                 .andExpect(problem(HttpStatus.BAD_REQUEST, "malformed-request"));
 
         assertThat(transactionRepository.findAllByPlanAndSeriesId(plan, seriesId))
@@ -584,7 +584,7 @@ class SeriesEditIT extends AbstractIntegrationTest {
         long fifth = created.get("occurrences").get(4).get("id").asLong();
 
         mockMvc.perform(delete(TransactionRoutes.TRANSACTION + "/series/{seriesId}", plan.getId(), seriesId)
-                        .with(testAuthHelper.asUser(owner))
+                        .with(testSessions.asUser(owner))
                         .param("scope", "THIS_AND_FOLLOWING")
                         .param("pivotOccurrenceId", String.valueOf(fifth)))
                 .andExpect(status().isOk());
@@ -601,7 +601,7 @@ class SeriesEditIT extends AbstractIntegrationTest {
         LocalDate start = LocalDate.of(2026, 1, 1);
 
         mockMvc.perform(post(TransactionRoutes.TRANSACTION + "/series", plan.getId())
-                        .with(testAuthHelper.asUser(owner))
+                        .with(testSessions.asUser(owner))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(
                                 recurringBody("Gym", "50.00", start, start.minusMonths(1)))))
@@ -728,7 +728,7 @@ class SeriesEditIT extends AbstractIntegrationTest {
 
     private JsonNode createSeries(Plan plan, User asUser, Map<String, Object> body) throws Exception {
         MvcResult result = mockMvc.perform(post(TransactionRoutes.TRANSACTION + "/series", plan.getId())
-                        .with(testAuthHelper.asUser(asUser))
+                        .with(testSessions.asUser(asUser))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(body)))
                 .andExpect(status().isCreated())
@@ -743,7 +743,7 @@ class SeriesEditIT extends AbstractIntegrationTest {
         versioned.putIfAbsent("version", fixtures.seriesVersion(seriesId));
         MvcResult result = mockMvc.perform(
                         put(TransactionRoutes.TRANSACTION + "/series/{seriesId}", plan.getId(), seriesId)
-                                .with(testAuthHelper.asUser(asUser))
+                                .with(testSessions.asUser(asUser))
                                 .contentType(MediaType.APPLICATION_JSON)
                                 .content(objectMapper.writeValueAsString(nested(versioned))))
                 .andExpect(expectedStatus)
@@ -766,7 +766,7 @@ class SeriesEditIT extends AbstractIntegrationTest {
 
     private JsonNode fetchOccurrence(Plan plan, User asUser, long id) throws Exception {
         MvcResult result = mockMvc.perform(get(TransactionRoutes.TRANSACTION + "/{id}", plan.getId(), id)
-                        .with(testAuthHelper.asUser(asUser)))
+                        .with(testSessions.asUser(asUser)))
                 .andExpect(status().isOk())
                 .andReturn();
         return objectMapper.readTree(result.getResponse().getContentAsString());
@@ -775,7 +775,7 @@ class SeriesEditIT extends AbstractIntegrationTest {
     private JsonNode fetchSeriesDefinition(Plan plan, User asUser, String seriesId) throws Exception {
         MvcResult result = mockMvc.perform(
                         get(TransactionRoutes.TRANSACTION + "/series/{seriesId}", plan.getId(), seriesId)
-                                .with(testAuthHelper.asUser(asUser)))
+                                .with(testSessions.asUser(asUser)))
                 .andExpect(status().isOk())
                 .andReturn();
         return objectMapper.readTree(result.getResponse().getContentAsString());

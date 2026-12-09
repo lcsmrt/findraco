@@ -393,7 +393,7 @@ class DashboardPartitionIT extends AbstractIntegrationTest {
         assertThat(delivery.get("spent").decimalValue()).isEqualByComparingTo("60.00");
 
         mockMvc.perform(put(CategoryRoutes.CATEGORY + "/{id}", plan.getId(), deliveryId)
-                        .with(testAuthHelper.asUser(owner))
+                        .with(testSessions.asUser(owner))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(Map.of(
                                 "type",
@@ -497,7 +497,7 @@ class DashboardPartitionIT extends AbstractIntegrationTest {
         String requestBody = objectMapper.writeValueAsString(body);
 
         MvcResult result = mockMvc.perform(post(CategoryRoutes.CATEGORY, plan.getId())
-                        .with(testAuthHelper.asUser(asUser))
+                        .with(testSessions.asUser(asUser))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(requestBody))
                 .andExpect(status().isCreated())
@@ -510,7 +510,7 @@ class DashboardPartitionIT extends AbstractIntegrationTest {
         String requestBody = objectMapper.writeValueAsString(body);
 
         MvcResult result = mockMvc.perform(post(TransactionRoutes.TRANSACTION, plan.getId())
-                        .with(testAuthHelper.asUser(asUser))
+                        .with(testSessions.asUser(asUser))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(requestBody))
                 .andExpect(status().isCreated())
@@ -529,7 +529,7 @@ class DashboardPartitionIT extends AbstractIntegrationTest {
 
     private JsonNode fetchSpending(Plan plan, User asUser, LocalDate startDate, LocalDate endDate) throws Exception {
         MvcResult result = mockMvc.perform(get(CategoryRoutes.CATEGORY + "/spending", plan.getId())
-                        .with(testAuthHelper.asUser(asUser))
+                        .with(testSessions.asUser(asUser))
                         .param("startDate", startDate.toString())
                         .param("endDate", endDate.toString()))
                 .andExpect(status().isOk())
@@ -540,7 +540,7 @@ class DashboardPartitionIT extends AbstractIntegrationTest {
 
     private JsonNode fetchDashboard(Plan plan, User asUser, LocalDate startDate, LocalDate endDate) throws Exception {
         MvcResult result = mockMvc.perform(get(DashboardRoutes.DASHBOARD, plan.getId())
-                        .with(testAuthHelper.asUser(asUser))
+                        .with(testSessions.asUser(asUser))
                         .param("startDate", startDate.toString())
                         .param("endDate", endDate.toString()))
                 .andExpect(status().isOk())

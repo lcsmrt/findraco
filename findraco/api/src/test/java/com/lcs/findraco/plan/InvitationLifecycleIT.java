@@ -115,7 +115,7 @@ class InvitationLifecycleIT extends AbstractIntegrationTest {
         Plan plan = fixtures.aPlan(owner);
 
         mockMvc.perform(post(PlanRoutes.PLAN_INVITATION, plan.getId())
-                        .with(testAuthHelper.asUser(owner))
+                        .with(testSessions.asUser(owner))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"role\":\"OWNER\",\"type\":\"LINK\"}"))
                 .andExpect(problem(HttpStatus.UNPROCESSABLE_CONTENT, "validation-failed"))
@@ -144,7 +144,7 @@ class InvitationLifecycleIT extends AbstractIntegrationTest {
         User invitee = fixtures.aUser();
 
         MvcResult created = mockMvc.perform(post(PlanRoutes.PLAN_INVITATION, plan.getId())
-                        .with(testAuthHelper.asUser(owner))
+                        .with(testSessions.asUser(owner))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(invitationBody(PlanRole.EDITOR, "LINK", null, null))))
                 .andExpect(status().isCreated())
@@ -154,7 +154,7 @@ class InvitationLifecycleIT extends AbstractIntegrationTest {
         long invitationId = createdBody.get("id").asLong();
 
         mockMvc.perform(delete(PlanRoutes.PLAN_INVITATION + "/{invitationId}", plan.getId(), invitationId)
-                        .with(testAuthHelper.asUser(owner)))
+                        .with(testSessions.asUser(owner)))
                 .andExpect(status().isNoContent());
 
         acceptAs(token, invitee).andExpect(problem(HttpStatus.CONFLICT, "invitation-revoked"));
@@ -168,7 +168,7 @@ class InvitationLifecycleIT extends AbstractIntegrationTest {
         Plan plan = fixtures.aPlan(owner);
 
         mockMvc.perform(post(PlanRoutes.PLAN_INVITATION, plan.getId())
-                        .with(testAuthHelper.asUser(owner))
+                        .with(testSessions.asUser(owner))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(invitationBody(PlanRole.EDITOR, "EMAIL", null, null))))
                 .andExpect(problem(HttpStatus.UNPROCESSABLE_CONTENT, "invitation-email-required"));
@@ -183,7 +183,7 @@ class InvitationLifecycleIT extends AbstractIntegrationTest {
         plan.setDeletedAt(fixtures.now());
         planRepository.save(plan);
 
-        mockMvc.perform(get(PlanRoutes.INVITATION + "/{token}", token).with(testAuthHelper.asUser(invitee)))
+        mockMvc.perform(get(PlanRoutes.INVITATION + "/{token}", token).with(testSessions.asUser(invitee)))
                 .andExpect(problem(HttpStatus.NOT_FOUND, "invitation-not-found"));
         acceptAs(token, invitee).andExpect(problem(HttpStatus.NOT_FOUND, "invitation-not-found"));
 
@@ -193,7 +193,7 @@ class InvitationLifecycleIT extends AbstractIntegrationTest {
     private String createInvitation(Plan plan, User owner, PlanRole role, String type, String email, Instant expiresAt)
             throws Exception {
         MvcResult result = mockMvc.perform(post(PlanRoutes.PLAN_INVITATION, plan.getId())
-                        .with(testAuthHelper.asUser(owner))
+                        .with(testSessions.asUser(owner))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(invitationBody(role, type, email, expiresAt))))
                 .andExpect(status().isCreated())
@@ -217,6 +217,6 @@ class InvitationLifecycleIT extends AbstractIntegrationTest {
 
     private org.springframework.test.web.servlet.ResultActions acceptAs(String token, User actor) throws Exception {
         return mockMvc.perform(
-                post(PlanRoutes.INVITATION + "/{token}/accept", token).with(testAuthHelper.asUser(actor)));
+                post(PlanRoutes.INVITATION + "/{token}/accept", token).with(testSessions.asUser(actor)));
     }
 }

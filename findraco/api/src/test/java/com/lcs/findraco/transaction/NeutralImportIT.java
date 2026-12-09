@@ -40,9 +40,9 @@ class NeutralImportIT extends AbstractIntegrationTest {
         mockMvc.perform(multipart(ImportRoutes.DRAFT, plan.getId())
                         .file(new MockMultipartFile(
                                 "file", "nubank.csv", "text/csv", STATEMENT.getBytes(StandardCharsets.UTF_8)))
-                        .with(testAuthHelper.asUser(owner)))
+                        .with(testSessions.asUser(owner)))
                 .andExpect(status().isCreated());
-        mockMvc.perform(post(ImportRoutes.DRAFT + "/commit", plan.getId()).with(testAuthHelper.asUser(owner)))
+        mockMvc.perform(post(ImportRoutes.DRAFT + "/commit", plan.getId()).with(testSessions.asUser(owner)))
                 .andExpect(status().isOk());
 
         List<Transaction> imported = transactionRepository.findAllByPlan(plan);

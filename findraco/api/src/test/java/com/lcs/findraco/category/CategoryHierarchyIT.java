@@ -252,7 +252,7 @@ class CategoryHierarchyIT extends AbstractIntegrationTest {
 
     private ResultActions create(Plan plan, User asUser, Map<String, Object> body) throws Exception {
         return mockMvc.perform(post(CategoryRoutes.CATEGORY, plan.getId())
-                .with(testAuthHelper.asUser(asUser))
+                .with(testSessions.asUser(asUser))
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(body)));
     }
@@ -262,7 +262,7 @@ class CategoryHierarchyIT extends AbstractIntegrationTest {
         Map<String, Object> versioned = new HashMap<>(body);
         versioned.putIfAbsent("version", fixtures.categoryVersion(id));
         return mockMvc.perform(put(CategoryRoutes.CATEGORY + "/{id}", plan.getId(), id)
-                .with(testAuthHelper.asUser(asUser))
+                .with(testSessions.asUser(asUser))
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(versioned)));
     }

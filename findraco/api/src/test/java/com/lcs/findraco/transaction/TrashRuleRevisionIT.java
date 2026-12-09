@@ -303,7 +303,7 @@ class TrashRuleRevisionIT extends AbstractIntegrationTest {
 
     private JsonNode definition(Plan plan, User user, String seriesId) throws Exception {
         return json(mockMvc.perform(
-                        get(TX + "/series/{seriesId}", plan.getId(), seriesId).with(testAuthHelper.asUser(user)))
+                        get(TX + "/series/{seriesId}", plan.getId(), seriesId).with(testSessions.asUser(user)))
                 .andExpect(status().isOk()));
     }
 
@@ -317,7 +317,7 @@ class TrashRuleRevisionIT extends AbstractIntegrationTest {
 
     private JsonNode createSeries(Plan plan, User user, Map<String, Object> body) throws Exception {
         return json(mockMvc.perform(post(TX + "/series", plan.getId())
-                        .with(testAuthHelper.asUser(user))
+                        .with(testSessions.asUser(user))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(body)))
                 .andExpect(status().isCreated()));
@@ -334,7 +334,7 @@ class TrashRuleRevisionIT extends AbstractIntegrationTest {
         request.put("version", fixtures.seriesVersion(seriesId));
         request.put("series", series);
         return mockMvc.perform(put(TX + "/series/{seriesId}", plan.getId(), seriesId)
-                .with(testAuthHelper.asUser(user))
+                .with(testSessions.asUser(user))
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(request)));
     }
@@ -343,7 +343,7 @@ class TrashRuleRevisionIT extends AbstractIntegrationTest {
         return json(mockMvc.perform(delete(TX + "/series/{seriesId}", plan.getId(), seriesId)
                                 .param("scope", scope)
                                 .param("pivotOccurrenceId", Long.toString(pivot))
-                                .with(testAuthHelper.asUser(user)))
+                                .with(testSessions.asUser(user)))
                         .andExpect(status().isOk()))
                 .get("deletionId")
                 .asLong();
@@ -351,12 +351,12 @@ class TrashRuleRevisionIT extends AbstractIntegrationTest {
 
     private ResultActions restore(Plan plan, User user, long deletionId) throws Exception {
         return mockMvc.perform(
-                post(TX + "/trash/{id}/restore", plan.getId(), deletionId).with(testAuthHelper.asUser(user)));
+                post(TX + "/trash/{id}/restore", plan.getId(), deletionId).with(testSessions.asUser(user)));
     }
 
     private List<Long> listedIds(Plan plan, User user) throws Exception {
         JsonNode page =
-                json(mockMvc.perform(get(TX, plan.getId()).param("size", "100").with(testAuthHelper.asUser(user)))
+                json(mockMvc.perform(get(TX, plan.getId()).param("size", "100").with(testSessions.asUser(user)))
                         .andExpect(status().isOk()));
         List<Long> ids = new ArrayList<>();
         page.get("content").forEach(row -> ids.add(row.get("id").asLong()));
@@ -364,7 +364,7 @@ class TrashRuleRevisionIT extends AbstractIntegrationTest {
     }
 
     private JsonNode fetch(Plan plan, User user, long id) throws Exception {
-        return json(mockMvc.perform(get(TX + "/{id}", plan.getId(), id).with(testAuthHelper.asUser(user)))
+        return json(mockMvc.perform(get(TX + "/{id}", plan.getId(), id).with(testSessions.asUser(user)))
                 .andExpect(status().isOk()));
     }
 }

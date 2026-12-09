@@ -67,7 +67,7 @@ class ImportDraftExpiryIT extends AbstractIntegrationTest {
         mockMvc.perform(multipart(ImportRoutes.DRAFT, plan.getId())
                         .file(new MockMultipartFile(
                                 "file", "nubank.csv", "text/csv", csv.getBytes(StandardCharsets.UTF_8)))
-                        .with(testAuthHelper.asUser(caller)))
+                        .with(testSessions.asUser(caller)))
                 .andExpect(status().isCreated());
     }
 

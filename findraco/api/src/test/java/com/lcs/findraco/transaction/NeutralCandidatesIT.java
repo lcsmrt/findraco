@@ -71,7 +71,7 @@ class NeutralCandidatesIT extends AbstractIntegrationTest {
         imported(plan, owner, "60.00", day, null, null);
         Transaction trashed = imported(plan, owner, "90.00", day, "Pagamento de fatura", null);
         mockMvc.perform(delete(TransactionRoutes.TRANSACTION + "/{id}", plan.getId(), trashed.getId())
-                        .with(testAuthHelper.asUser(owner)))
+                        .with(testSessions.asUser(owner)))
                 .andExpect(status().isOk());
 
         JsonNode page = candidates(plan, owner, "");
@@ -227,7 +227,7 @@ class NeutralCandidatesIT extends AbstractIntegrationTest {
                 .andExpect(problem(HttpStatus.FORBIDDEN, "not-transaction-creator"));
         apply(plan, contributor, theirs.getId(), "CARD_BILL_PAYMENT", fixtures.transactionVersion(theirs.getId()))
                 .andExpect(status().isOk());
-        mockMvc.perform(get(CANDIDATES, plan.getId()).with(testAuthHelper.asUser(outsider)))
+        mockMvc.perform(get(CANDIDATES, plan.getId()).with(testSessions.asUser(outsider)))
                 .andExpect(status().isNotFound());
         apply(plan, outsider, ownersRow.getId(), "CARD_BILL_PAYMENT", fixtures.transactionVersion(ownersRow.getId()))
                 .andExpect(status().isNotFound());
@@ -240,7 +240,7 @@ class NeutralCandidatesIT extends AbstractIntegrationTest {
 
     private BigDecimal expenses(Plan plan, User caller) throws Exception {
         return read(mockMvc.perform(get(DashboardRoutes.DASHBOARD, plan.getId())
-                                .with(testAuthHelper.asUser(caller))
+                                .with(testSessions.asUser(caller))
                                 .param("startDate", "2026-11-01")
                                 .param("endDate", "2026-11-30"))
                         .andExpect(status().isOk()))
@@ -250,7 +250,7 @@ class NeutralCandidatesIT extends AbstractIntegrationTest {
 
     private BigDecimal spentIn(Plan plan, User caller, String categoryName) throws Exception {
         JsonNode tree = read(mockMvc.perform(get(CategoryRoutes.CATEGORY + "/spending", plan.getId())
-                        .with(testAuthHelper.asUser(caller))
+                        .with(testSessions.asUser(caller))
                         .param("startDate", "2026-11-01")
                         .param("endDate", "2026-11-30"))
                 .andExpect(status().isOk()));
@@ -264,13 +264,13 @@ class NeutralCandidatesIT extends AbstractIntegrationTest {
 
     private ResultActions apply(Plan plan, User caller, long id, String kind, long version) throws Exception {
         return mockMvc.perform(post(TransactionRoutes.TRANSACTION + "/{id}/kind", plan.getId(), id)
-                .with(testAuthHelper.asUser(caller))
+                .with(testSessions.asUser(caller))
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(Map.of("kind", kind, "version", version))));
     }
 
     private JsonNode candidates(Plan plan, User caller, String query) throws Exception {
-        return read(mockMvc.perform(get(CANDIDATES + query, plan.getId()).with(testAuthHelper.asUser(caller)))
+        return read(mockMvc.perform(get(CANDIDATES + query, plan.getId()).with(testSessions.asUser(caller)))
                 .andExpect(status().isOk()));
     }
 

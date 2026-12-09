@@ -342,7 +342,7 @@ class CategoryMemberLimitIT extends AbstractIntegrationTest {
 
         removeMember(plan, owner, partner).andExpect(status().isNoContent());
         String token = createLinkInvitation(plan, owner);
-        mockMvc.perform(post(PlanRoutes.INVITATION + "/{token}/accept", token).with(testAuthHelper.asUser(partner)))
+        mockMvc.perform(post(PlanRoutes.INVITATION + "/{token}/accept", token).with(testSessions.asUser(partner)))
                 .andExpect(status().isCreated());
 
         JsonNode fetched = json(
@@ -459,7 +459,7 @@ class CategoryMemberLimitIT extends AbstractIntegrationTest {
         body.put("role", PlanRole.EDITOR.name());
         body.put("type", "LINK");
         MvcResult result = mockMvc.perform(post(PlanRoutes.PLAN_INVITATION, plan.getId())
-                        .with(testAuthHelper.asUser(owner))
+                        .with(testSessions.asUser(owner))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(body)))
                 .andExpect(status().isCreated())
@@ -469,17 +469,17 @@ class CategoryMemberLimitIT extends AbstractIntegrationTest {
 
     private ResultActions removeMember(Plan plan, User asUser, User member) throws Exception {
         return mockMvc.perform(delete(ApiRoutes.PLAN + "/{id}/members/{userId}", plan.getId(), member.getId())
-                .with(testAuthHelper.asUser(asUser)));
+                .with(testSessions.asUser(asUser)));
     }
 
     private ResultActions fetch(Plan plan, User asUser, Long id) throws Exception {
         return mockMvc.perform(
-                get(CategoryRoutes.CATEGORY + "/{id}", plan.getId(), id).with(testAuthHelper.asUser(asUser)));
+                get(CategoryRoutes.CATEGORY + "/{id}", plan.getId(), id).with(testSessions.asUser(asUser)));
     }
 
     private ResultActions create(Plan plan, User asUser, Map<String, Object> body) throws Exception {
         return mockMvc.perform(post(CategoryRoutes.CATEGORY, plan.getId())
-                .with(testAuthHelper.asUser(asUser))
+                .with(testSessions.asUser(asUser))
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(body)));
     }
@@ -489,7 +489,7 @@ class CategoryMemberLimitIT extends AbstractIntegrationTest {
         Map<String, Object> versioned = new HashMap<>(body);
         versioned.putIfAbsent("version", fixtures.categoryVersion(id));
         return mockMvc.perform(put(CategoryRoutes.CATEGORY + "/{id}", plan.getId(), id)
-                .with(testAuthHelper.asUser(asUser))
+                .with(testSessions.asUser(asUser))
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(versioned)));
     }

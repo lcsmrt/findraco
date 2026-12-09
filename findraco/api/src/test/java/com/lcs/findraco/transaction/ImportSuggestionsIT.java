@@ -66,7 +66,7 @@ class ImportSuggestionsIT extends AbstractIntegrationTest {
         // The newest one is in the trash, so the plan no longer remembers it.
         Transaction trashed = remembered(plan, owner, "PIX ENEL", old, owner);
         mockMvc.perform(delete(TransactionRoutes.TRANSACTION + "/{id}", plan.getId(), trashed.getId())
-                        .with(testAuthHelper.asUser(owner)))
+                        .with(testSessions.asUser(owner)))
                 .andExpect(status().isOk());
 
         JsonNode row = upload(plan, owner, "15/07/2026,-120.00,nu-1,  pix  ENEL\n")
@@ -180,7 +180,7 @@ class ImportSuggestionsIT extends AbstractIntegrationTest {
         return objectMapper.readTree(mockMvc.perform(multipart(ImportRoutes.DRAFT, plan.getId())
                         .file(new MockMultipartFile(
                                 "file", "nubank.csv", "text/csv", csv.getBytes(StandardCharsets.UTF_8)))
-                        .with(testAuthHelper.asUser(caller)))
+                        .with(testSessions.asUser(caller)))
                 .andExpect(status().isCreated())
                 .andReturn()
                 .getResponse()

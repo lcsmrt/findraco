@@ -101,7 +101,7 @@ class TimeZoneIT extends AbstractIntegrationTest {
     }
 
     private ResultActions me(User user, String header) throws Exception {
-        var request = get(UserRoutes.USER + "/me").with(testAuthHelper.asUser(user));
+        var request = get(UserRoutes.USER + "/me").with(testSessions.asUser(user));
         if (header != null) {
             request.header(RequestHeaders.TIME_ZONE, header);
         }
@@ -110,7 +110,7 @@ class TimeZoneIT extends AbstractIntegrationTest {
 
     private ResultActions setTimeZone(User user, String body, String header) throws Exception {
         var request = patch(UserRoutes.TIME_ZONE)
-                .with(testAuthHelper.asUser(user))
+                .with(testSessions.asUser(user))
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(body);
         if (header != null) {

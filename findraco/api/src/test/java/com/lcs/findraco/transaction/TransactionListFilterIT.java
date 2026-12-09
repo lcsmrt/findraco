@@ -217,12 +217,12 @@ class TransactionListFilterIT extends AbstractIntegrationTest {
         Category food = fixtures.aCategory(plan, TransactionType.DEBIT, "Food");
 
         mockMvc.perform(get(TransactionRoutes.TRANSACTION, plan.getId())
-                        .with(testAuthHelper.asUser(owner))
+                        .with(testSessions.asUser(owner))
                         .param("uncategorized", "true")
                         .param("categoryId", food.getId().toString()))
                 .andExpect(problem(HttpStatus.BAD_REQUEST, "malformed-request"));
         mockMvc.perform(get(TransactionRoutes.TRANSACTION, plan.getId())
-                        .with(testAuthHelper.asUser(owner))
+                        .with(testSessions.asUser(owner))
                         .param("status", "LATER"))
                 .andExpect(problem(HttpStatus.BAD_REQUEST, "malformed-request"));
     }
@@ -234,7 +234,7 @@ class TransactionListFilterIT extends AbstractIntegrationTest {
         Plan plan = fixtures.aPlan(owner);
 
         mockMvc.perform(get(TransactionRoutes.TRANSACTION, plan.getId())
-                        .with(testAuthHelper.asUser(stranger))
+                        .with(testSessions.asUser(stranger))
                         .param("uncategorized", "true")
                         .param("status", "PENDING"))
                 .andExpect(status().isNotFound());
@@ -269,7 +269,7 @@ class TransactionListFilterIT extends AbstractIntegrationTest {
     }
 
     private JsonNode page(Plan plan, User asUser, String... params) throws Exception {
-        var request = get(TransactionRoutes.TRANSACTION, plan.getId()).with(testAuthHelper.asUser(asUser));
+        var request = get(TransactionRoutes.TRANSACTION, plan.getId()).with(testSessions.asUser(asUser));
         for (int i = 0; i < params.length; i += 2) {
             request = request.param(params[i], params[i + 1]);
         }

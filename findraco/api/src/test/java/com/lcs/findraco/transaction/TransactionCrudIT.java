@@ -62,7 +62,7 @@ class TransactionCrudIT extends AbstractIntegrationTest {
         long transactionId = created.get("id").asLong();
 
         mockMvc.perform(put(TransactionRoutes.TRANSACTION + "/{id}", plan.getId(), transactionId)
-                        .with(testAuthHelper.asUser(owner))
+                        .with(testSessions.asUser(owner))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(versioned(
                                 transactionId,
@@ -111,7 +111,7 @@ class TransactionCrudIT extends AbstractIntegrationTest {
         withoutItems.remove("items");
 
         mockMvc.perform(put(TransactionRoutes.TRANSACTION + "/{id}", plan.getId(), transactionId)
-                        .with(testAuthHelper.asUser(owner))
+                        .with(testSessions.asUser(owner))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(versioned(transactionId, objectMapper.writeValueAsString(withoutItems))))
                 .andExpect(problem(HttpStatus.UNPROCESSABLE_CONTENT, "validation-failed"))
@@ -119,7 +119,7 @@ class TransactionCrudIT extends AbstractIntegrationTest {
         assertThat(fetchTransaction(plan, owner, transactionId).get("items")).hasSize(1);
 
         mockMvc.perform(put(TransactionRoutes.TRANSACTION + "/{id}", plan.getId(), transactionId)
-                        .with(testAuthHelper.asUser(owner))
+                        .with(testSessions.asUser(owner))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(versioned(
                                 transactionId, requestBody("DEBIT", "120.00", "Groceries", owner, List.of()))))
@@ -139,7 +139,7 @@ class TransactionCrudIT extends AbstractIntegrationTest {
         long transactionId = created.get("id").asLong();
 
         mockMvc.perform(put(TransactionRoutes.TRANSACTION + "/{id}", plan.getId(), transactionId)
-                        .with(testAuthHelper.asUser(owner))
+                        .with(testSessions.asUser(owner))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(versioned(transactionId, splitRequestBody("100.00", List.of(owner)))))
                 .andExpect(status().isOk());
@@ -165,7 +165,7 @@ class TransactionCrudIT extends AbstractIntegrationTest {
         // .applyItems throws TransactionExceptions.ItemsTotalExceedsAmountException,
         // mapped to 400 by GlobalExceptionHandler.
         mockMvc.perform(put(TransactionRoutes.TRANSACTION + "/{id}", plan.getId(), transactionId)
-                        .with(testAuthHelper.asUser(owner))
+                        .with(testSessions.asUser(owner))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(versioned(
                                 transactionId,
@@ -194,7 +194,7 @@ class TransactionCrudIT extends AbstractIntegrationTest {
         // description carries @NotBlank on CreateTransactionRequest: a blank value fails
         // bean validation before the service is even invoked (MethodArgumentNotValidException -> 400).
         mockMvc.perform(put(TransactionRoutes.TRANSACTION + "/{id}", plan.getId(), transactionId)
-                        .with(testAuthHelper.asUser(owner))
+                        .with(testSessions.asUser(owner))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(versioned(transactionId, requestBody("DEBIT", "100.00", "   ", owner, List.of()))))
                 .andExpect(problem(HttpStatus.UNPROCESSABLE_CONTENT, "validation-failed"));
@@ -212,7 +212,7 @@ class TransactionCrudIT extends AbstractIntegrationTest {
         // TransactionItemRequest.amount carries @Positive: a negative item amount fails bean validation.
         // (TransactionService.applyItems also redundantly re-checks this server-side.)
         mockMvc.perform(put(TransactionRoutes.TRANSACTION + "/{id}", plan.getId(), transactionId)
-                        .with(testAuthHelper.asUser(owner))
+                        .with(testSessions.asUser(owner))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(versioned(
                                 transactionId,
@@ -238,7 +238,7 @@ class TransactionCrudIT extends AbstractIntegrationTest {
         // CreateTransactionRequest.amount carries @Positive: a negative (or zero) top-level
         // amount fails bean validation before the service is invoked, same as TransactionItemRequest.amount.
         mockMvc.perform(put(TransactionRoutes.TRANSACTION + "/{id}", plan.getId(), transactionId)
-                        .with(testAuthHelper.asUser(owner))
+                        .with(testSessions.asUser(owner))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(versioned(
                                 transactionId, requestBody("DEBIT", "-50.00", "Groceries", owner, List.of()))))
@@ -261,7 +261,7 @@ class TransactionCrudIT extends AbstractIntegrationTest {
 
         // A category of the other type breaks a rule of the request itself: 422, never a 500.
         mockMvc.perform(put(TransactionRoutes.TRANSACTION + "/{id}", plan.getId(), transactionId)
-                        .with(testAuthHelper.asUser(owner))
+                        .with(testSessions.asUser(owner))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(versioned(
                                 transactionId,
@@ -305,7 +305,7 @@ class TransactionCrudIT extends AbstractIntegrationTest {
         long transactionId = created.get("id").asLong();
 
         mockMvc.perform(put(TransactionRoutes.TRANSACTION + "/{id}", plan.getId(), transactionId)
-                        .with(testAuthHelper.asUser(owner))
+                        .with(testSessions.asUser(owner))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(versioned(
                                 transactionId,
@@ -331,7 +331,7 @@ class TransactionCrudIT extends AbstractIntegrationTest {
 
     private JsonNode createTransaction(Plan plan, User asUser, String body) throws Exception {
         MvcResult result = mockMvc.perform(post(TransactionRoutes.TRANSACTION, plan.getId())
-                        .with(testAuthHelper.asUser(asUser))
+                        .with(testSessions.asUser(asUser))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(body))
                 .andExpect(status().isCreated())
@@ -350,7 +350,7 @@ class TransactionCrudIT extends AbstractIntegrationTest {
 
     private JsonNode fetchTransaction(Plan plan, User asUser, long transactionId) throws Exception {
         MvcResult result = mockMvc.perform(get(TransactionRoutes.TRANSACTION + "/{id}", plan.getId(), transactionId)
-                        .with(testAuthHelper.asUser(asUser)))
+                        .with(testSessions.asUser(asUser)))
                 .andExpect(status().isOk())
                 .andReturn();
         return objectMapper.readTree(result.getResponse().getContentAsString());
@@ -358,7 +358,7 @@ class TransactionCrudIT extends AbstractIntegrationTest {
 
     private long createCategory(Plan plan, User asUser, String type, String description) throws Exception {
         MvcResult result = mockMvc.perform(post(CategoryRoutes.CATEGORY, plan.getId())
-                        .with(testAuthHelper.asUser(asUser))
+                        .with(testSessions.asUser(asUser))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(Map.of(
                                 "type", type,
@@ -378,7 +378,7 @@ class TransactionCrudIT extends AbstractIntegrationTest {
         String percent = splitRequestBody("100.00", List.of(owner)).replace("\"EQUAL\"", "\"PERCENT\"");
 
         mockMvc.perform(post(TransactionRoutes.TRANSACTION, plan.getId())
-                        .with(testAuthHelper.asUser(owner))
+                        .with(testSessions.asUser(owner))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(percent))
                 .andExpect(problem(HttpStatus.BAD_REQUEST, "malformed-request"));

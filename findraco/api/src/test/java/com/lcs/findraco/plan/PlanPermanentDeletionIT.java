@@ -80,7 +80,7 @@ class PlanPermanentDeletionIT extends AbstractIntegrationTest {
 
     private ResultActions deleteNow(Plan plan, User caller) throws Exception {
         return mockMvc.perform(
-                delete(ApiRoutes.PLAN + "/{id}/permanent", plan.getId()).with(testAuthHelper.asUser(caller)));
+                delete(ApiRoutes.PLAN + "/{id}/permanent", plan.getId()).with(testSessions.asUser(caller)));
     }
 
     private Map<String, Long> rowsOf(Plan plan) {
@@ -96,7 +96,7 @@ class PlanPermanentDeletionIT extends AbstractIntegrationTest {
 
     private String postJson(String route, Plan plan, User caller, Object body) throws Exception {
         return mockMvc.perform(post(route, plan.getId())
-                        .with(testAuthHelper.asUser(caller))
+                        .with(testSessions.asUser(caller))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(body)))
                 .andExpect(status().isCreated())
@@ -189,7 +189,7 @@ class PlanPermanentDeletionIT extends AbstractIntegrationTest {
                                 series.get("seriesId").asString())
                         .param("scope", "THIS_ONE")
                         .param("pivotOccurrenceId", String.valueOf(occurrence))
-                        .with(testAuthHelper.asUser(owner)))
+                        .with(testSessions.asUser(owner)))
                 .andExpect(status().isOk());
         return objectMapper
                 .readTree(postJson(PlanRoutes.PLAN_INVITATION, plan, owner, Map.of("role", "VIEWER", "type", "LINK")))
@@ -268,12 +268,12 @@ class PlanPermanentDeletionIT extends AbstractIntegrationTest {
         Plan plan = fixtures.aPlan(owner);
         fixtures.aPlan(owner);
         fixtures.addMember(plan, member, PlanRole.EDITOR);
-        mockMvc.perform(delete(ApiRoutes.PLAN + "/{id}", plan.getId()).with(testAuthHelper.asUser(owner)))
+        mockMvc.perform(delete(ApiRoutes.PLAN + "/{id}", plan.getId()).with(testSessions.asUser(owner)))
                 .andExpect(status().isNoContent());
 
         deleteNow(plan, owner).andExpect(status().isNoContent());
 
-        mockMvc.perform(get(ApiRoutes.PLAN).with(testAuthHelper.asUser(member)))
+        mockMvc.perform(get(ApiRoutes.PLAN).with(testSessions.asUser(member)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.length()").value(1))
                 .andExpect(jsonPath("$[0].isDefault").value(true))

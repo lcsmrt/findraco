@@ -243,7 +243,7 @@ class ContactSharesIT extends AbstractIntegrationTest {
         }
 
         JsonNode after = readBody(mockMvc.perform(get(TransactionRoutes.TRANSACTION + "/{id}", plan.getId(), id)
-                        .with(testAuthHelper.asUser(owner)))
+                        .with(testSessions.asUser(owner)))
                 .andExpect(status().isOk()));
         assertShares(after, "member:" + owner.getId() + "=40.00", "contact:" + mae.getId() + "=40.00");
         assertThat(after.path("version").asLong())
@@ -377,7 +377,7 @@ class ContactSharesIT extends AbstractIntegrationTest {
         String seriesId = created.path("seriesId").asString();
         JsonNode definition = readBody(
                 mockMvc.perform(get(TransactionRoutes.TRANSACTION + "/series/{seriesId}", plan.getId(), seriesId)
-                                .with(testAuthHelper.asUser(owner)))
+                                .with(testSessions.asUser(owner)))
                         .andExpect(status().isOk()));
         assertThat(definition.path("participants").get(0).path("contactId").asLong())
                 .isEqualTo(irma.getId());
@@ -435,7 +435,7 @@ class ContactSharesIT extends AbstractIntegrationTest {
 
     private ResultActions period(MockHttpServletRequestBuilder request, User caller) throws Exception {
         LocalDate first = fixtures.today(caller).withDayOfMonth(1);
-        return mockMvc.perform(request.with(testAuthHelper.asUser(caller))
+        return mockMvc.perform(request.with(testSessions.asUser(caller))
                 .param("startDate", first.toString())
                 .param("endDate", first.plusMonths(1).minusDays(1).toString()));
     }
@@ -504,7 +504,7 @@ class ContactSharesIT extends AbstractIntegrationTest {
     }
 
     private ResultActions send(MockHttpServletRequestBuilder request, User caller, Object body) throws Exception {
-        MockHttpServletRequestBuilder signed = request.with(testAuthHelper.asUser(caller));
+        MockHttpServletRequestBuilder signed = request.with(testSessions.asUser(caller));
         if (body != null) {
             signed = signed.contentType(MediaType.APPLICATION_JSON).content(objectMapper.writeValueAsString(body));
         }

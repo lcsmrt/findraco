@@ -144,7 +144,7 @@ class ContactRoleMatrixIT extends AbstractIntegrationTest {
                     case OUTSIDER -> outsider;
                 };
 
-        int status = mockMvc.perform(row.call().apply(plan, contact).with(testAuthHelper.asUser(caller)))
+        int status = mockMvc.perform(row.call().apply(plan, contact).with(testSessions.asUser(caller)))
                 .andReturn()
                 .getResponse()
                 .getStatus();
@@ -162,7 +162,7 @@ class ContactRoleMatrixIT extends AbstractIntegrationTest {
         User editor = member(plan, PlanRole.EDITOR);
 
         for (User caller : List.of(owner, editor)) {
-            int status = mockMvc.perform(row.call().apply(plan, foreign).with(testAuthHelper.asUser(caller)))
+            int status = mockMvc.perform(row.call().apply(plan, foreign).with(testSessions.asUser(caller)))
                     .andReturn()
                     .getResponse()
                     .getStatus();

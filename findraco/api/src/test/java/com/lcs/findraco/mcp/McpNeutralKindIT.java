@@ -147,7 +147,7 @@ class McpNeutralKindIT extends AbstractMcpIntegrationTest {
                         "kind",
                         "REFUND"));
         JsonNode dashboard = objectMapper.readTree(mockMvc.perform(get(DashboardRoutes.DASHBOARD, plan.getId())
-                        .with(testAuthHelper.asUser(user))
+                        .with(testSessions.asUser(user))
                         .param("startDate", "2026-11-01")
                         .param("endDate", "2026-11-30"))
                 .andReturn()

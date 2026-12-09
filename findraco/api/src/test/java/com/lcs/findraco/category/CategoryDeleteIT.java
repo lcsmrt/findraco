@@ -326,7 +326,7 @@ class CategoryDeleteIT extends AbstractIntegrationTest {
 
     private ResultActions fetchUsage(Plan plan, User asUser, Long id) throws Exception {
         return mockMvc.perform(
-                get(CategoryRoutes.CATEGORY + "/{id}/usage", plan.getId(), id).with(testAuthHelper.asUser(asUser)));
+                get(CategoryRoutes.CATEGORY + "/{id}/usage", plan.getId(), id).with(testSessions.asUser(asUser)));
     }
 
     private JsonNode readUsage(ResultActions result) throws Exception {
@@ -335,7 +335,7 @@ class CategoryDeleteIT extends AbstractIntegrationTest {
 
     private ResultActions deleteCategory(Plan plan, User asUser, Long id, Long reassignTo) throws Exception {
         var request =
-                delete(CategoryRoutes.CATEGORY + "/{id}", plan.getId(), id).with(testAuthHelper.asUser(asUser));
+                delete(CategoryRoutes.CATEGORY + "/{id}", plan.getId(), id).with(testSessions.asUser(asUser));
         if (reassignTo != null) {
             request.param("reassignTo", reassignTo.toString());
         }

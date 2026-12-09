@@ -177,7 +177,7 @@ class McpReadToolsIT extends AbstractMcpIntegrationTest {
         McpClient client = clientOf(user);
 
         JsonNode dashboard = objectMapper.readTree(mockMvc.perform(get(DashboardRoutes.DASHBOARD, plan.getId())
-                        .with(testAuthHelper.asUser(user))
+                        .with(testSessions.asUser(user))
                         .param("startDate", month.atDay(1).toString())
                         .param("endDate", month.atEndOfMonth().toString()))
                 .andReturn()
@@ -214,7 +214,7 @@ class McpReadToolsIT extends AbstractMcpIntegrationTest {
 
         JsonNode endpoint =
                 objectMapper.readTree(mockMvc.perform(get(CategoryRoutes.CATEGORY + "/spending", plan.getId())
-                                .with(testAuthHelper.asUser(user))
+                                .with(testSessions.asUser(user))
                                 .param("startDate", month.atDay(1).toString())
                                 .param("endDate", month.atEndOfMonth().toString()))
                         .andReturn()

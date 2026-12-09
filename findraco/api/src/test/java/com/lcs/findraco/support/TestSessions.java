@@ -7,19 +7,20 @@ import org.springframework.boot.test.context.TestComponent;
 import org.springframework.http.HttpHeaders;
 import org.springframework.test.web.servlet.request.RequestPostProcessor;
 
+/**
+ * Signs a request in as a user, the way the app's web is signed in. Every IT goes through {@link #asUser}, so how the
+ * web is signed in changes here alone. Until the app runs on the account's session, that is still its own access
+ * token.
+ */
 @TestComponent
-public class TestAuthHelper {
+public class TestSessions {
 
     @Autowired
     private JwtService jwtService;
 
-    public String bearerFor(User user) {
-        return "Bearer " + jwtService.generateToken(user.getId());
-    }
-
     public RequestPostProcessor asUser(User user) {
         return request -> {
-            request.addHeader(HttpHeaders.AUTHORIZATION, bearerFor(user));
+            request.addHeader(HttpHeaders.AUTHORIZATION, "Bearer " + jwtService.generateToken(user.getId()));
             return request;
         };
     }

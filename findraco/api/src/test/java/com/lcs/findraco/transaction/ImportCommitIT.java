@@ -128,7 +128,7 @@ class ImportCommitIT extends AbstractIntegrationTest {
                 .andExpect(jsonPath("$.linked").value(1))
                 .andExpect(jsonPath("$.ignored").value(2));
 
-        mockMvc.perform(get(TransactionRoutes.TRANSACTION, plan.getId()).with(testAuthHelper.asUser(owner)))
+        mockMvc.perform(get(TransactionRoutes.TRANSACTION, plan.getId()).with(testSessions.asUser(owner)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.totalElements").value(2));
         assertThat(transactionRepository
@@ -162,7 +162,7 @@ class ImportCommitIT extends AbstractIntegrationTest {
 
         JsonNode linked = objectMapper.readTree(
                 mockMvc.perform(get(TransactionRoutes.TRANSACTION + "/{id}", plan.getId(), forecast.getId())
-                                .with(testAuthHelper.asUser(owner)))
+                                .with(testSessions.asUser(owner)))
                         .andReturn()
                         .getResponse()
                         .getContentAsString());
@@ -185,7 +185,7 @@ class ImportCommitIT extends AbstractIntegrationTest {
         // A new series waits for a member's confirmation: its first occurrence is pending, not actual.
         JsonNode series =
                 objectMapper.readTree(mockMvc.perform(post(TransactionRoutes.TRANSACTION + "/series", plan.getId())
-                                .with(testAuthHelper.asUser(owner))
+                                .with(testSessions.asUser(owner))
                                 .contentType(MediaType.APPLICATION_JSON)
                                 .content(objectMapper.writeValueAsString(Map.of(
                                         "type", "DEBIT",
@@ -208,7 +208,7 @@ class ImportCommitIT extends AbstractIntegrationTest {
         commit(plan, owner).andExpect(jsonPath("$.linked").value(1));
 
         mockMvc.perform(get(TransactionRoutes.TRANSACTION + "/{id}", plan.getId(), id)
-                        .with(testAuthHelper.asUser(owner)))
+                        .with(testSessions.asUser(owner)))
                 .andExpect(jsonPath("$.status").value("ACTUAL"))
                 .andExpect(jsonPath("$.startDate").value("2026-07-15"));
     }
@@ -243,7 +243,7 @@ class ImportCommitIT extends AbstractIntegrationTest {
         JsonNode draft = open(plan, owner, "date,amount,id,description\n15/07/2026,-50.00,nu-1,Pix ENEL\n");
         assertThat(draft.get("rows").get(0).get("linkTransactionId").asLong()).isEqualTo(forecast.getId());
         mockMvc.perform(delete(TransactionRoutes.TRANSACTION + "/{id}", plan.getId(), forecast.getId())
-                        .with(testAuthHelper.asUser(owner)))
+                        .with(testSessions.asUser(owner)))
                 .andExpect(status().isOk());
 
         commit(plan, owner)
@@ -298,7 +298,7 @@ class ImportCommitIT extends AbstractIntegrationTest {
 
         commit(plan, owner).andExpect(status().isOk());
 
-        mockMvc.perform(get(ImportRoutes.DRAFT, plan.getId()).with(testAuthHelper.asUser(owner)))
+        mockMvc.perform(get(ImportRoutes.DRAFT, plan.getId()).with(testSessions.asUser(owner)))
                 .andExpect(status().isNotFound());
         assertThat(jdbc.queryForObject("SELECT count(*) FROM import_drafts", Long.class))
                 .isZero();
@@ -332,7 +332,7 @@ class ImportCommitIT extends AbstractIntegrationTest {
                 .isNull();
         assertThat(jdbc.queryForObject("SELECT count(*) FROM import_batches", Long.class))
                 .isZero();
-        mockMvc.perform(get(ImportRoutes.DRAFT, plan.getId()).with(testAuthHelper.asUser(owner)))
+        mockMvc.perform(get(ImportRoutes.DRAFT, plan.getId()).with(testSessions.asUser(owner)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.rows.length()").value(2));
     }
@@ -413,7 +413,7 @@ class ImportCommitIT extends AbstractIntegrationTest {
 
     private ResultActions commit(Plan plan, User caller) throws Exception {
         return mockMvc.perform(
-                post(ImportRoutes.DRAFT + "/commit", plan.getId()).with(testAuthHelper.asUser(caller)));
+                post(ImportRoutes.DRAFT + "/commit", plan.getId()).with(testSessions.asUser(caller)));
     }
 
     private void change(
@@ -429,7 +429,7 @@ class ImportCommitIT extends AbstractIntegrationTest {
                         .map(person -> Map.of("memberId", person.getId()))
                         .toList());
         mockMvc.perform(patch(ImportRoutes.DRAFT + "/rows/{rowId}", plan.getId(), rowId)
-                        .with(testAuthHelper.asUser(caller))
+                        .with(testSessions.asUser(caller))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(body)))
                 .andExpect(status().isOk());
@@ -439,7 +439,7 @@ class ImportCommitIT extends AbstractIntegrationTest {
         return objectMapper.readTree(mockMvc.perform(multipart(ImportRoutes.DRAFT, plan.getId())
                         .file(new MockMultipartFile(
                                 "file", "nubank.csv", "text/csv", csv.getBytes(StandardCharsets.UTF_8)))
-                        .with(testAuthHelper.asUser(caller)))
+                        .with(testSessions.asUser(caller)))
                 .andExpect(status().isCreated())
                 .andReturn()
                 .getResponse()

@@ -69,7 +69,7 @@ class McpSecurityIT extends AbstractIntegrationTest {
         mockMvc.perform(get(ApiRoutes.PLAN).header(HttpHeaders.AUTHORIZATION, "Bearer " + mcpToken))
                 .andExpect(status().isUnauthorized());
         mockMvc.perform(post("/mcp")
-                        .header(HttpHeaders.AUTHORIZATION, testAuthHelper.bearerFor(user))
+                        .with(testSessions.asUser(user))
                         .contentType("application/json")
                         .content("{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"initialize\",\"params\":{}}"))
                 .andExpect(status().isUnauthorized());

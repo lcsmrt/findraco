@@ -32,7 +32,7 @@ class PlanKeepsAPlanIT extends AbstractIntegrationTest {
         fixtures.addMember(plan, member, PlanRole.EDITOR);
 
         mockMvc.perform(delete(ApiRoutes.PLAN + "/{id}/members/{userId}", plan.getId(), member.getId())
-                        .with(testAuthHelper.asUser(owner)))
+                        .with(testSessions.asUser(owner)))
                 .andExpect(status().isNoContent());
 
         assertThatHasOnlyAPersonalPlan(member, plan);
@@ -49,7 +49,7 @@ class PlanKeepsAPlanIT extends AbstractIntegrationTest {
         fixtures.addMember(plan, memberWithAnotherPlan, PlanRole.EDITOR);
         fixtures.aPlan(memberWithAnotherPlan);
 
-        mockMvc.perform(delete(ApiRoutes.PLAN + "/{id}", plan.getId()).with(testAuthHelper.asUser(owner)))
+        mockMvc.perform(delete(ApiRoutes.PLAN + "/{id}", plan.getId()).with(testSessions.asUser(owner)))
                 .andExpect(status().isNoContent());
 
         assertThatHasOnlyAPersonalPlan(member, plan);
@@ -65,13 +65,13 @@ class PlanKeepsAPlanIT extends AbstractIntegrationTest {
         User member = fixtures.aUser();
         fixtures.addMember(plan, member, PlanRole.EDITOR);
 
-        mockMvc.perform(post(ApiRoutes.PLAN + "/{id}/leave", plan.getId()).with(testAuthHelper.asUser(member)))
+        mockMvc.perform(post(ApiRoutes.PLAN + "/{id}/leave", plan.getId()).with(testSessions.asUser(member)))
                 .andExpect(problem(HttpStatus.CONFLICT, "last-plan"));
         assertThat(membershipRepository.findAllByUserId(member.getId())).hasSize(1);
 
         Plan second = fixtures.aPlan(owner);
         fixtures.addMember(second, member, PlanRole.EDITOR);
-        mockMvc.perform(post(ApiRoutes.PLAN + "/{id}/leave", second.getId()).with(testAuthHelper.asUser(member)))
+        mockMvc.perform(post(ApiRoutes.PLAN + "/{id}/leave", second.getId()).with(testSessions.asUser(member)))
                 .andExpect(status().isNoContent());
 
         List<PlanMembership> left = membershipRepository.findAllByUserId(member.getId());

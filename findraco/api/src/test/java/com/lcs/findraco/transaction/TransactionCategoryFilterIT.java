@@ -79,7 +79,7 @@ class TransactionCategoryFilterIT extends AbstractIntegrationTest {
 
     private JsonNode list(Plan plan, User asUser, Long categoryId) throws Exception {
         MvcResult result = mockMvc.perform(get(TransactionRoutes.TRANSACTION, plan.getId())
-                        .with(testAuthHelper.asUser(asUser))
+                        .with(testSessions.asUser(asUser))
                         .param("categoryId", categoryId.toString()))
                 .andExpect(status().isOk())
                 .andReturn();

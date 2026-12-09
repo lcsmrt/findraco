@@ -71,7 +71,7 @@ class CsvImportIT extends AbstractIntegrationTest {
                 .containsExactlyInAnyOrder("nu-ext-1", "nu-ext-2", "nu-ext-3");
 
         MvcResult listResult = mockMvc.perform(
-                        get(TransactionRoutes.TRANSACTION, plan.getId()).with(testAuthHelper.asUser(owner)))
+                        get(TransactionRoutes.TRANSACTION, plan.getId()).with(testSessions.asUser(owner)))
                 .andExpect(status().isOk())
                 .andReturn();
         JsonNode listBody = objectMapper.readTree(listResult.getResponse().getContentAsString());
@@ -186,7 +186,7 @@ class CsvImportIT extends AbstractIntegrationTest {
 
         mockMvc.perform(multipart(ImportRoutes.DRAFT, plan.getId())
                         .file(new MockMultipartFile("file", "nubank.csv", "text/csv", bytes))
-                        .with(testAuthHelper.asUser(owner)))
+                        .with(testSessions.asUser(owner)))
                 .andExpect(problem(HttpStatus.UNPROCESSABLE_CONTENT, "csv-encoding-invalid"))
                 .andExpect(jsonPath("$.detail").value(org.hamcrest.Matchers.containsString("line 2")));
     }
@@ -214,14 +214,14 @@ class CsvImportIT extends AbstractIntegrationTest {
         return mockMvc.perform(multipart(ImportRoutes.DRAFT, plan.getId())
                 .file(new MockMultipartFile(
                         "file", "nubank.csv", "text/csv", csvContent.getBytes(StandardCharsets.UTF_8)))
-                .with(testAuthHelper.asUser(asUser)));
+                .with(testSessions.asUser(asUser)));
     }
 
     /** Opens a draft of the file and commits it as proposed; answers the commit's counts. */
     private JsonNode importCsv(Plan plan, User asUser, String csvContent) throws Exception {
         upload(plan, asUser, csvContent).andExpect(status().isCreated());
         MvcResult result = mockMvc.perform(
-                        post(ImportRoutes.DRAFT + "/commit", plan.getId()).with(testAuthHelper.asUser(asUser)))
+                        post(ImportRoutes.DRAFT + "/commit", plan.getId()).with(testSessions.asUser(asUser)))
                 .andExpect(status().isOk())
                 .andReturn();
         return objectMapper.readTree(result.getResponse().getContentAsString());

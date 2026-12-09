@@ -96,7 +96,7 @@ class TransactionPagingIT extends AbstractIntegrationTest {
     }
 
     private JsonNode list(Plan plan, User owner, String... params) throws Exception {
-        var request = get(TransactionRoutes.TRANSACTION, plan.getId()).with(testAuthHelper.asUser(owner));
+        var request = get(TransactionRoutes.TRANSACTION, plan.getId()).with(testSessions.asUser(owner));
         for (int i = 0; i < params.length; i += 2) {
             request = request.param(params[i], params[i + 1]);
         }

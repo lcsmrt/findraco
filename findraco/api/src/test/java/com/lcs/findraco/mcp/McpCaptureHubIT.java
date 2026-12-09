@@ -65,7 +65,7 @@ class McpCaptureHubIT extends AbstractMcpIntegrationTest {
     }
 
     private JsonNode stored(Plan plan, User reader, long id) throws Exception {
-        return json(mockMvc.perform(get(TX + "/{id}", plan.getId(), id).with(testAuthHelper.asUser(reader)))
+        return json(mockMvc.perform(get(TX + "/{id}", plan.getId(), id).with(testSessions.asUser(reader)))
                 .andReturn()
                 .getResponse()
                 .getContentAsString());
@@ -197,7 +197,7 @@ class McpCaptureHubIT extends AbstractMcpIntegrationTest {
                         Map.of("memberId", marina.getId()),
                         Map.of("memberId", bia.getId())));
         JsonNode viaApp = json(mockMvc.perform(post(TX, plan.getId())
-                        .with(testAuthHelper.asUser(ana))
+                        .with(testSessions.asUser(ana))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(body)))
                 .andExpect(status().isCreated())
@@ -410,7 +410,7 @@ class McpCaptureHubIT extends AbstractMcpIntegrationTest {
 
         assertThat(ids(pending)).containsExactly(overdue.getId());
         JsonNode viaApp = json(mockMvc.perform(
-                        get(TX, plan.getId()).with(testAuthHelper.asUser(ana)).param("status", "PENDING"))
+                        get(TX, plan.getId()).with(testSessions.asUser(ana)).param("status", "PENDING"))
                 .andReturn()
                 .getResponse()
                 .getContentAsString());
@@ -470,7 +470,7 @@ class McpCaptureHubIT extends AbstractMcpIntegrationTest {
         assertThat(deleted.path("description").asString()).isEqualTo("Duplicada");
         assertThat(deleted.path("count").asLong()).isEqualTo(1);
         assertThat(ids(listed(client))).containsExactly(keep.getId());
-        JsonNode trash = json(mockMvc.perform(get(TX + "/trash", plan.getId()).with(testAuthHelper.asUser(ana)))
+        JsonNode trash = json(mockMvc.perform(get(TX + "/trash", plan.getId()).with(testSessions.asUser(ana)))
                 .andReturn()
                 .getResponse()
                 .getContentAsString());
@@ -624,7 +624,7 @@ class McpCaptureHubIT extends AbstractMcpIntegrationTest {
 
     private JsonNode createSeries(Plan plan, User user, Map<String, Object> body) throws Exception {
         return json(mockMvc.perform(post(TX + "/series", plan.getId())
-                        .with(testAuthHelper.asUser(user))
+                        .with(testSessions.asUser(user))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(body)))
                 .andExpect(status().isCreated())

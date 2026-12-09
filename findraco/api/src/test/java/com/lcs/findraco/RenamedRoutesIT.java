@@ -21,9 +21,9 @@ class RenamedRoutesIT extends AbstractIntegrationTest {
         User user = fixtures.aUser();
         Plan plan = fixtures.aPlan(user);
 
-        mockMvc.perform(get(TransactionRoutes.TRANSACTION, plan.getId()).with(testAuthHelper.asUser(user)))
+        mockMvc.perform(get(TransactionRoutes.TRANSACTION, plan.getId()).with(testSessions.asUser(user)))
                 .andExpect(status().isOk());
-        mockMvc.perform(get(CategoryRoutes.CATEGORY, plan.getId()).with(testAuthHelper.asUser(user)))
+        mockMvc.perform(get(CategoryRoutes.CATEGORY, plan.getId()).with(testSessions.asUser(user)))
                 .andExpect(status().isOk());
     }
 
@@ -33,10 +33,9 @@ class RenamedRoutesIT extends AbstractIntegrationTest {
         Plan plan = fixtures.aPlan(user);
         String old = ApiRoutes.PLAN + "/{planId}/financial-transaction";
 
-        mockMvc.perform(get(old, plan.getId()).with(testAuthHelper.asUser(user)))
-                .andExpect(status().isNotFound());
+        mockMvc.perform(get(old, plan.getId()).with(testSessions.asUser(user))).andExpect(status().isNotFound());
         mockMvc.perform(post(old, plan.getId())
-                        .with(testAuthHelper.asUser(user))
+                        .with(testSessions.asUser(user))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{}"))
                 .andExpect(status().isNotFound());
@@ -48,9 +47,8 @@ class RenamedRoutesIT extends AbstractIntegrationTest {
         Plan plan = fixtures.aPlan(user);
         String old = ApiRoutes.PLAN + "/{planId}/financial-transaction-category";
 
-        mockMvc.perform(get(old, plan.getId()).with(testAuthHelper.asUser(user)))
-                .andExpect(status().isNotFound());
-        mockMvc.perform(get(old + "/spending", plan.getId()).with(testAuthHelper.asUser(user)))
+        mockMvc.perform(get(old, plan.getId()).with(testSessions.asUser(user))).andExpect(status().isNotFound());
+        mockMvc.perform(get(old + "/spending", plan.getId()).with(testSessions.asUser(user)))
                 .andExpect(status().isNotFound());
     }
 }

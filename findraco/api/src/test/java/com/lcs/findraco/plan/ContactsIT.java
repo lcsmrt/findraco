@@ -123,7 +123,7 @@ class ContactsIT extends AbstractIntegrationTest {
         assertThat(renamed.path("version").asLong()).isGreaterThan(version);
         JsonNode stored =
                 readBody(mockMvc.perform(get(TransactionRoutes.TRANSACTION + "/{id}", plan.getId(), row.getId())
-                                .with(testAuthHelper.asUser(owner)))
+                                .with(testSessions.asUser(owner)))
                         .andExpect(status().isOk()));
         assertThat(stored.path("participants").get(0).path("contactName").asString())
                 .isEqualTo("Mamãe");
@@ -197,7 +197,7 @@ class ContactsIT extends AbstractIntegrationTest {
         assertThat(names(list(plan, owner, true))).containsExactly("Credit", "Owes", "Settled");
         JsonNode stored =
                 readBody(mockMvc.perform(get(TransactionRoutes.TRANSACTION + "/{id}", plan.getId(), paid.getId())
-                                .with(testAuthHelper.asUser(owner)))
+                                .with(testSessions.asUser(owner)))
                         .andExpect(status().isOk()));
         assertThat(stored.path("participants").get(0).path("contactName").asString())
                 .isEqualTo("Settled");
@@ -280,7 +280,7 @@ class ContactsIT extends AbstractIntegrationTest {
         send(post(TransactionRoutes.TRANSACTION + "/series", plan.getId()), owner, monthlySeriesWith(inSeries))
                 .andExpect(status().isCreated());
         mockMvc.perform(delete(TransactionRoutes.TRANSACTION + "/{id}", plan.getId(), trashedRow.getId())
-                        .with(testAuthHelper.asUser(owner)))
+                        .with(testSessions.asUser(owner)))
                 .andExpect(status().isOk());
 
         for (Contact used : List.of(trashed, live, repaid, inSeries)) {
@@ -375,7 +375,7 @@ class ContactsIT extends AbstractIntegrationTest {
 
     private JsonNode list(Plan plan, User caller, boolean archived) throws Exception {
         return readBody(mockMvc.perform(get(ContactRoutes.CONTACT, plan.getId())
-                        .with(testAuthHelper.asUser(caller))
+                        .with(testSessions.asUser(caller))
                         .param("archived", String.valueOf(archived)))
                 .andExpect(status().isOk()));
     }
@@ -387,7 +387,7 @@ class ContactsIT extends AbstractIntegrationTest {
     }
 
     private ResultActions send(MockHttpServletRequestBuilder request, User caller, Object body) throws Exception {
-        MockHttpServletRequestBuilder signed = request.with(testAuthHelper.asUser(caller));
+        MockHttpServletRequestBuilder signed = request.with(testSessions.asUser(caller));
         if (body != null) {
             signed = signed.contentType(MediaType.APPLICATION_JSON).content(objectMapper.writeValueAsString(body));
         }

@@ -98,7 +98,7 @@ class SeriesHorizonIT extends AbstractIntegrationTest {
                 "interval", "MONTHLY",
                 "splitMode", "EQUAL");
         String json = mockMvc.perform(post(TransactionRoutes.TRANSACTION + "/series", plan.getId())
-                        .with(testAuthHelper.asUser(owner))
+                        .with(testSessions.asUser(owner))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(body)))
                 .andExpect(status().isCreated())
@@ -110,7 +110,7 @@ class SeriesHorizonIT extends AbstractIntegrationTest {
 
     private void readDashboard(Plan plan, User owner, LocalDate start, LocalDate end) throws Exception {
         mockMvc.perform(get(DashboardRoutes.DASHBOARD, plan.getId())
-                        .with(testAuthHelper.asUser(owner))
+                        .with(testSessions.asUser(owner))
                         .param("startDate", start.toString())
                         .param("endDate", end.toString()))
                 .andExpect(status().isOk());
@@ -118,7 +118,7 @@ class SeriesHorizonIT extends AbstractIntegrationTest {
 
     private void readSpending(Plan plan, User owner, LocalDate start, LocalDate end) throws Exception {
         mockMvc.perform(get(CategoryRoutes.CATEGORY + "/spending", plan.getId())
-                        .with(testAuthHelper.asUser(owner))
+                        .with(testSessions.asUser(owner))
                         .param("startDate", start.toString())
                         .param("endDate", end.toString()))
                 .andExpect(status().isOk());

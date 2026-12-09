@@ -259,7 +259,7 @@ class SeriesConfirmationIT extends AbstractIntegrationTest {
         body.put("startDate", date.toString());
         body.put("version", fixtures.transactionVersion(id));
         mockMvc.perform(post(TransactionRoutes.TRANSACTION + "/{id}/confirm", plan.getId(), id)
-                        .with(testAuthHelper.asUser(asUser))
+                        .with(testSessions.asUser(asUser))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(body)))
                 .andExpect(status().isOk());
@@ -330,7 +330,7 @@ class SeriesConfirmationIT extends AbstractIntegrationTest {
 
     private void sendEdit(Plan plan, User asUser, String seriesId, Map<String, Object> request) throws Exception {
         mockMvc.perform(put(TransactionRoutes.TRANSACTION + "/series/{seriesId}", plan.getId(), seriesId)
-                        .with(testAuthHelper.asUser(asUser))
+                        .with(testSessions.asUser(asUser))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(request)))
                 .andExpect(status().isOk());
@@ -338,7 +338,7 @@ class SeriesConfirmationIT extends AbstractIntegrationTest {
 
     private JsonNode createSeries(Plan plan, User asUser, Map<String, Object> body) throws Exception {
         MvcResult result = mockMvc.perform(post(TransactionRoutes.TRANSACTION + "/series", plan.getId())
-                        .with(testAuthHelper.asUser(asUser))
+                        .with(testSessions.asUser(asUser))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(body)))
                 .andExpect(status().isCreated())
@@ -349,7 +349,7 @@ class SeriesConfirmationIT extends AbstractIntegrationTest {
     private JsonNode fetchDefinition(Plan plan, User asUser, String seriesId) throws Exception {
         MvcResult result = mockMvc.perform(
                         get(TransactionRoutes.TRANSACTION + "/series/{seriesId}", plan.getId(), seriesId)
-                                .with(testAuthHelper.asUser(asUser)))
+                                .with(testSessions.asUser(asUser)))
                 .andExpect(status().isOk())
                 .andReturn();
         return objectMapper.readTree(result.getResponse().getContentAsString());

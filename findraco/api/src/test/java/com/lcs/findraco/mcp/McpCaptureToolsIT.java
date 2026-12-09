@@ -40,7 +40,7 @@ class McpCaptureToolsIT extends AbstractMcpIntegrationTest {
     /** The transaction as the API of the app returns it, to see what really got stored. */
     private JsonNode stored(Plan plan, User reader, long id) throws Exception {
         return objectMapper.readTree(mockMvc.perform(get(TransactionRoutes.TRANSACTION + "/{id}", plan.getId(), id)
-                        .with(testAuthHelper.asUser(reader)))
+                        .with(testSessions.asUser(reader)))
                 .andReturn()
                 .getResponse()
                 .getContentAsString());

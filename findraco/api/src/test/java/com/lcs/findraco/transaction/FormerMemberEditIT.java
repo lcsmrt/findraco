@@ -70,7 +70,7 @@ class FormerMemberEditIT extends AbstractIntegrationTest {
         LocalDate start = LocalDate.of(2026, 1, 15);
         Map<String, Object> body = series("Gym", "80.00", start, List.of(owner, ana));
         JsonNode created = json(mockMvc.perform(post(TX + "/series", plan.getId())
-                        .with(testAuthHelper.asUser(owner))
+                        .with(testSessions.asUser(owner))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(body)))
                 .andExpect(status().isCreated()));
@@ -83,7 +83,7 @@ class FormerMemberEditIT extends AbstractIntegrationTest {
         request.put("version", fixtures.seriesVersion(seriesId));
         request.put("series", edit);
         JsonNode edited = json(mockMvc.perform(put(TX + "/series/{seriesId}", plan.getId(), seriesId)
-                        .with(testAuthHelper.asUser(owner))
+                        .with(testSessions.asUser(owner))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(request)))
                 .andExpect(status().isOk()));
@@ -159,7 +159,7 @@ class FormerMemberEditIT extends AbstractIntegrationTest {
 
     private JsonNode createSeries(Plan plan, User user, Map<String, Object> body) throws Exception {
         return json(mockMvc.perform(post(TX + "/series", plan.getId())
-                        .with(testAuthHelper.asUser(user))
+                        .with(testSessions.asUser(user))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(body)))
                 .andExpect(status().isCreated()));
@@ -174,7 +174,7 @@ class FormerMemberEditIT extends AbstractIntegrationTest {
         request.put("version", fixtures.seriesVersion(seriesId));
         request.put("series", series);
         return mockMvc.perform(put(TX + "/series/{seriesId}", plan.getId(), seriesId)
-                .with(testAuthHelper.asUser(user))
+                .with(testSessions.asUser(user))
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(request)));
     }
@@ -198,7 +198,7 @@ class FormerMemberEditIT extends AbstractIntegrationTest {
         body.put("splitMode", "EQUAL");
         body.put("participants", participants(members));
         return mockMvc.perform(post(TX, plan.getId())
-                .with(testAuthHelper.asUser(user))
+                .with(testSessions.asUser(user))
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(body)));
     }
@@ -215,7 +215,7 @@ class FormerMemberEditIT extends AbstractIntegrationTest {
         body.put("items", List.of());
         body.put("version", version.asLong());
         return mockMvc.perform(put(TX + "/{id}", plan.getId(), id)
-                .with(testAuthHelper.asUser(user))
+                .with(testSessions.asUser(user))
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(body)));
     }
@@ -235,7 +235,7 @@ class FormerMemberEditIT extends AbstractIntegrationTest {
     }
 
     private JsonNode fetch(Plan plan, User user, long id) throws Exception {
-        return json(mockMvc.perform(get(TX + "/{id}", plan.getId(), id).with(testAuthHelper.asUser(user)))
+        return json(mockMvc.perform(get(TX + "/{id}", plan.getId(), id).with(testSessions.asUser(user)))
                 .andExpect(status().isOk()));
     }
 

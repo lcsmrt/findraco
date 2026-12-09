@@ -63,7 +63,7 @@ class OptimisticLockingIT extends AbstractIntegrationTest {
                 .andExpect(problem(HttpStatus.CONFLICT, "stale-version"));
 
         JsonNode stored = read(mockMvc.perform(get(TransactionRoutes.TRANSACTION + "/{id}", plan.getId(), id)
-                        .with(testAuthHelper.asUser(owner)))
+                        .with(testSessions.asUser(owner)))
                 .andExpect(status().isOk()));
         assertThat(stored.get("splitMode").asString()).isEqualTo("EXACT");
         assertThat(stored.get("participants")).hasSize(2);
@@ -125,14 +125,14 @@ class OptimisticLockingIT extends AbstractIntegrationTest {
                 .andExpect(problem(HttpStatus.CONFLICT, "stale-version"));
 
         JsonNode stored = read(mockMvc.perform(
-                        get(CategoryRoutes.CATEGORY + "/{id}", plan.getId(), id).with(testAuthHelper.asUser(owner)))
+                        get(CategoryRoutes.CATEGORY + "/{id}", plan.getId(), id).with(testSessions.asUser(owner)))
                 .andExpect(status().isOk()));
         assertThat(stored.get("description").asString()).isEqualTo("Groceries");
     }
 
     private ResultActions perform(MockHttpServletRequestBuilder request, User asUser, Map<String, Object> body)
             throws Exception {
-        return mockMvc.perform(request.with(testAuthHelper.asUser(asUser))
+        return mockMvc.perform(request.with(testSessions.asUser(asUser))
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(body)));
     }
@@ -144,7 +144,7 @@ class OptimisticLockingIT extends AbstractIntegrationTest {
 
     private JsonNode definition(Plan plan, User asUser, String seriesId) throws Exception {
         return read(mockMvc.perform(get(TransactionRoutes.TRANSACTION + "/series/{seriesId}", plan.getId(), seriesId)
-                        .with(testAuthHelper.asUser(asUser)))
+                        .with(testSessions.asUser(asUser)))
                 .andExpect(status().isOk()));
     }
 

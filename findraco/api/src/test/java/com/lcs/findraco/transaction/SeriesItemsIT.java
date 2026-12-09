@@ -75,7 +75,7 @@ class SeriesItemsIT extends AbstractIntegrationTest {
         createSeries(plan, owner, body).andExpect(status().isCreated());
 
         JsonNode page = json(mockMvc.perform(
-                        get(TX, plan.getId()).with(testAuthHelper.asUser(owner)).param("size", "50"))
+                        get(TX, plan.getId()).with(testSessions.asUser(owner)).param("size", "50"))
                 .andExpect(status().isOk()));
 
         assertThat(page.get("content")).hasSize(12);
@@ -146,7 +146,7 @@ class SeriesItemsIT extends AbstractIntegrationTest {
         confirmation.put("startDate", occurrence.get("startDate").asString());
         confirmation.put("version", fixtures.transactionVersion(id));
         mockMvc.perform(post(TX + "/{id}/confirm", plan.getId(), id)
-                        .with(testAuthHelper.asUser(owner))
+                        .with(testSessions.asUser(owner))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(confirmation)))
                 .andExpect(problem(HttpStatus.UNPROCESSABLE_CONTENT, "items-exceed-amount"));
@@ -175,7 +175,7 @@ class SeriesItemsIT extends AbstractIntegrationTest {
         for (JsonNode occurrence : occurrences) {
             LocalDate date = LocalDate.parse(occurrence.get("startDate").asString());
             JsonNode spending = json(mockMvc.perform(get(CategoryRoutes.CATEGORY + "/spending", plan.getId())
-                            .with(testAuthHelper.asUser(owner))
+                            .with(testSessions.asUser(owner))
                             .param("startDate", date.minusDays(1).toString())
                             .param("endDate", date.plusDays(1).toString()))
                     .andExpect(status().isOk()));
@@ -198,13 +198,13 @@ class SeriesItemsIT extends AbstractIntegrationTest {
                 .get("id")
                 .asLong();
         long deletionId = json(mockMvc.perform(
-                                delete(TX + "/{id}", plan.getId(), id).with(testAuthHelper.asUser(owner)))
+                                delete(TX + "/{id}", plan.getId(), id).with(testSessions.asUser(owner)))
                         .andExpect(status().isOk()))
                 .get("deletionId")
                 .asLong();
 
         mockMvc.perform(post(TX + "/trash/{id}/restore", plan.getId(), deletionId)
-                        .with(testAuthHelper.asUser(owner)))
+                        .with(testSessions.asUser(owner)))
                 .andExpect(status().isOk());
 
         assertHomeAndLeisure(fetch(plan, owner, id), home, leisure);
@@ -358,7 +358,7 @@ class SeriesItemsIT extends AbstractIntegrationTest {
 
         mockMvc.perform(delete(CategoryRoutes.CATEGORY + "/{id}", plan.getId(), home.getId())
                         .param("reassignTo", house.getId().toString())
-                        .with(testAuthHelper.asUser(owner)))
+                        .with(testSessions.asUser(owner)))
                 .andExpect(status().isNoContent());
 
         assertThat(jdbc.queryForList("SELECT category_id FROM recurrence_definition_items ORDER BY id", Long.class))
@@ -377,10 +377,10 @@ class SeriesItemsIT extends AbstractIntegrationTest {
         // A trashed series keeps no claim on a category: deleting it clears the series' items too.
         mockMvc.perform(delete(TX + "/series/{seriesId}", plan.getId(), seriesId)
                         .param("scope", "ALL")
-                        .with(testAuthHelper.asUser(owner)))
+                        .with(testSessions.asUser(owner)))
                 .andExpect(status().isOk());
         mockMvc.perform(delete(CategoryRoutes.CATEGORY + "/{id}", plan.getId(), leisure.getId())
-                        .with(testAuthHelper.asUser(owner)))
+                        .with(testSessions.asUser(owner)))
                 .andExpect(status().isNoContent());
 
         assertThat(jdbc.queryForObject(
@@ -418,7 +418,7 @@ class SeriesItemsIT extends AbstractIntegrationTest {
         request.put("version", fixtures.seriesVersion(seriesId));
         request.put("series", series);
         return mockMvc.perform(put(TX + "/series/{seriesId}", plan.getId(), seriesId)
-                .with(testAuthHelper.asUser(owner))
+                .with(testSessions.asUser(owner))
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(request)));
     }
@@ -484,13 +484,13 @@ class SeriesItemsIT extends AbstractIntegrationTest {
 
     private ResultActions createSeries(Plan plan, User owner, Map<String, Object> body) throws Exception {
         return mockMvc.perform(post(TX + "/series", plan.getId())
-                .with(testAuthHelper.asUser(owner))
+                .with(testSessions.asUser(owner))
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(body)));
     }
 
     private JsonNode fetch(Plan plan, User owner, long id) throws Exception {
-        return json(mockMvc.perform(get(TX + "/{id}", plan.getId(), id).with(testAuthHelper.asUser(owner)))
+        return json(mockMvc.perform(get(TX + "/{id}", plan.getId(), id).with(testSessions.asUser(owner)))
                 .andExpect(status().isOk()));
     }
 

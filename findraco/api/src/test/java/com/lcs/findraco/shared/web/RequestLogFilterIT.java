@@ -43,7 +43,7 @@ class RequestLogFilterIT extends AbstractIntegrationTest {
         User user = fixtures.aUser();
         Plan plan = fixtures.aPlan(user);
 
-        mockMvc.perform(get(CategoryRoutes.CATEGORY, plan.getId()).with(testAuthHelper.asUser(user)));
+        mockMvc.perform(get(CategoryRoutes.CATEGORY, plan.getId()).with(testSessions.asUser(user)));
 
         ILoggingEvent line = onlyLine();
         assertThat(line.getLevel()).isEqualTo(Level.INFO);
@@ -58,7 +58,7 @@ class RequestLogFilterIT extends AbstractIntegrationTest {
         Plan plan = fixtures.aPlan(user);
 
         mockMvc.perform(get(TransactionRoutes.TRANSACTION + "/{id}", plan.getId(), 987654)
-                .with(testAuthHelper.asUser(user)));
+                .with(testSessions.asUser(user)));
 
         ILoggingEvent line = onlyLine();
         assertThat(line.getFormattedMessage())
@@ -74,7 +74,7 @@ class RequestLogFilterIT extends AbstractIntegrationTest {
         User stranger = fixtures.aUser();
         Plan plan = fixtures.aPlan(owner);
 
-        mockMvc.perform(get(CategoryRoutes.CATEGORY, plan.getId()).with(testAuthHelper.asUser(stranger)));
+        mockMvc.perform(get(CategoryRoutes.CATEGORY, plan.getId()).with(testSessions.asUser(stranger)));
 
         ILoggingEvent line = onlyLine();
         assertThat(line.getFormattedMessage())

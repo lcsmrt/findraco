@@ -162,7 +162,7 @@ class CategorySpendingIT extends AbstractIntegrationTest {
         Plan plan = fixtures.aPlan(owner);
 
         mockMvc.perform(get(CategoryRoutes.CATEGORY + "/spending", plan.getId())
-                        .with(testAuthHelper.asUser(owner))
+                        .with(testSessions.asUser(owner))
                         .param("startDate", today().toString()))
                 .andExpect(problem(HttpStatus.UNPROCESSABLE_CONTENT, "validation-failed"));
     }
@@ -387,7 +387,7 @@ class CategorySpendingIT extends AbstractIntegrationTest {
 
     private ResultActions removeMember(Plan plan, User asUser, User member) throws Exception {
         return mockMvc.perform(delete(ApiRoutes.PLAN + "/{id}/members/{userId}", plan.getId(), member.getId())
-                .with(testAuthHelper.asUser(asUser)));
+                .with(testSessions.asUser(asUser)));
     }
 
     /** The removed member accepts a new link invitation from the plan OWNER. */
@@ -396,13 +396,13 @@ class CategorySpendingIT extends AbstractIntegrationTest {
         body.put("role", PlanRole.EDITOR.name());
         body.put("type", "LINK");
         String token = readSpending(mockMvc.perform(post(PlanRoutes.PLAN_INVITATION, plan.getId())
-                                .with(testAuthHelper.asUser(owner))
+                                .with(testSessions.asUser(owner))
                                 .contentType(MediaType.APPLICATION_JSON)
                                 .content(objectMapper.writeValueAsString(body)))
                         .andExpect(status().isCreated()))
                 .get("token")
                 .asString();
-        mockMvc.perform(post(PlanRoutes.INVITATION + "/{token}/accept", token).with(testAuthHelper.asUser(member)))
+        mockMvc.perform(post(PlanRoutes.INVITATION + "/{token}/accept", token).with(testSessions.asUser(member)))
                 .andExpect(status().isCreated());
     }
 
@@ -431,7 +431,7 @@ class CategorySpendingIT extends AbstractIntegrationTest {
 
     private ResultActions fetchSpending(Plan plan, User asUser, LocalDate start, LocalDate end) throws Exception {
         return mockMvc.perform(get(CategoryRoutes.CATEGORY + "/spending", plan.getId())
-                .with(testAuthHelper.asUser(asUser))
+                .with(testSessions.asUser(asUser))
                 .param("startDate", start.toString())
                 .param("endDate", end.toString()));
     }

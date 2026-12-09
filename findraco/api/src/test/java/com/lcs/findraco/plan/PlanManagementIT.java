@@ -44,10 +44,10 @@ class PlanManagementIT extends AbstractIntegrationTest {
         Plan plan = fixtures.aPlan(owner);
         fixtures.aPlan(owner);
 
-        mockMvc.perform(delete(ApiRoutes.PLAN + "/{id}", plan.getId()).with(testAuthHelper.asUser(owner)))
+        mockMvc.perform(delete(ApiRoutes.PLAN + "/{id}", plan.getId()).with(testSessions.asUser(owner)))
                 .andExpect(status().isNoContent());
 
-        mockMvc.perform(get(ApiRoutes.PLAN + "/{id}", plan.getId()).with(testAuthHelper.asUser(owner)))
+        mockMvc.perform(get(ApiRoutes.PLAN + "/{id}", plan.getId()).with(testSessions.asUser(owner)))
                 .andExpect(problem(HttpStatus.NOT_FOUND, "plan-not-found"));
     }
 
@@ -56,7 +56,7 @@ class PlanManagementIT extends AbstractIntegrationTest {
         User owner = fixtures.aUser();
         Plan plan = fixtures.aPlan(owner);
 
-        mockMvc.perform(delete(ApiRoutes.PLAN + "/{id}", plan.getId()).with(testAuthHelper.asUser(owner)))
+        mockMvc.perform(delete(ApiRoutes.PLAN + "/{id}", plan.getId()).with(testSessions.asUser(owner)))
                 .andExpect(problem(HttpStatus.CONFLICT, "last-plan"));
     }
 
@@ -68,7 +68,7 @@ class PlanManagementIT extends AbstractIntegrationTest {
         fixtures.addMember(plan, editor, PlanRole.EDITOR);
         fixtures.aPlan(editor);
 
-        mockMvc.perform(delete(ApiRoutes.PLAN + "/{id}", plan.getId()).with(testAuthHelper.asUser(editor)))
+        mockMvc.perform(delete(ApiRoutes.PLAN + "/{id}", plan.getId()).with(testSessions.asUser(editor)))
                 .andExpect(problem(HttpStatus.FORBIDDEN, "insufficient-role"));
     }
 
@@ -80,7 +80,7 @@ class PlanManagementIT extends AbstractIntegrationTest {
         Plan plan = fixtures.aPlan(owner);
         fixtures.aPlan(owner);
 
-        mockMvc.perform(post(ApiRoutes.PLAN + "/{id}/leave", plan.getId()).with(testAuthHelper.asUser(owner)))
+        mockMvc.perform(post(ApiRoutes.PLAN + "/{id}/leave", plan.getId()).with(testSessions.asUser(owner)))
                 .andExpect(problem(HttpStatus.CONFLICT, "last-owner"));
     }
 
@@ -88,8 +88,7 @@ class PlanManagementIT extends AbstractIntegrationTest {
     void aNonMemberLeavingAPlanAnswersNotFound() throws Exception {
         Plan plan = fixtures.aPlan(fixtures.aUser());
 
-        mockMvc.perform(post(ApiRoutes.PLAN + "/{id}/leave", plan.getId())
-                        .with(testAuthHelper.asUser(fixtures.aUser())))
+        mockMvc.perform(post(ApiRoutes.PLAN + "/{id}/leave", plan.getId()).with(testSessions.asUser(fixtures.aUser())))
                 .andExpect(problem(HttpStatus.NOT_FOUND, "plan-not-found"));
     }
 
@@ -219,7 +218,7 @@ class PlanManagementIT extends AbstractIntegrationTest {
         createInvitation(plan, owner, "LINK", null);
         createInvitation(plan, owner, "EMAIL", "friend@example.com");
 
-        mockMvc.perform(get(PlanRoutes.PLAN_INVITATION, plan.getId()).with(testAuthHelper.asUser(owner)))
+        mockMvc.perform(get(PlanRoutes.PLAN_INVITATION, plan.getId()).with(testSessions.asUser(owner)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.length()").value(2));
     }
@@ -231,7 +230,7 @@ class PlanManagementIT extends AbstractIntegrationTest {
         User editor = fixtures.aUser();
         fixtures.addMember(plan, editor, PlanRole.EDITOR);
 
-        mockMvc.perform(get(PlanRoutes.PLAN_INVITATION, plan.getId()).with(testAuthHelper.asUser(editor)))
+        mockMvc.perform(get(PlanRoutes.PLAN_INVITATION, plan.getId()).with(testSessions.asUser(editor)))
                 .andExpect(problem(HttpStatus.FORBIDDEN, "insufficient-role"));
     }
 
@@ -269,7 +268,7 @@ class PlanManagementIT extends AbstractIntegrationTest {
                 .get("id")
                 .asLong();
         mockMvc.perform(delete(PlanRoutes.PLAN_INVITATION + "/{id}", plan.getId(), id)
-                        .with(testAuthHelper.asUser(owner)))
+                        .with(testSessions.asUser(owner)))
                 .andExpect(status().isNoContent());
 
         mockMvc.perform(get(PlanRoutes.INVITATION + "/{token}", token))
@@ -285,7 +284,7 @@ class PlanManagementIT extends AbstractIntegrationTest {
         body.put("type", "LINK");
         body.put("expiresAt", fixtures.now().minus(Duration.ofDays(1)).toString());
         MvcResult created = mockMvc.perform(post(PlanRoutes.PLAN_INVITATION, plan.getId())
-                        .with(testAuthHelper.asUser(owner))
+                        .with(testSessions.asUser(owner))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(body)))
                 .andExpect(status().isCreated())
@@ -312,14 +311,14 @@ class PlanManagementIT extends AbstractIntegrationTest {
             body.put("previousOwnerRole", previousOwnerRole);
         }
         return mockMvc.perform(post(ApiRoutes.PLAN + "/{id}/transfer", plan.getId())
-                .with(testAuthHelper.asUser(actor))
+                .with(testSessions.asUser(actor))
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(body)));
     }
 
     private ResultActions changeRole(Plan plan, User actor, Long targetId, String role) throws Exception {
         return mockMvc.perform(put(ApiRoutes.PLAN + "/{id}/members/{userId}", plan.getId(), targetId)
-                .with(testAuthHelper.asUser(actor))
+                .with(testSessions.asUser(actor))
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(Map.of("role", role))));
     }
@@ -340,7 +339,7 @@ class PlanManagementIT extends AbstractIntegrationTest {
             body.put("email", email);
         }
         return mockMvc.perform(post(PlanRoutes.PLAN_INVITATION, plan.getId())
-                        .with(testAuthHelper.asUser(owner))
+                        .with(testSessions.asUser(owner))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(body)))
                 .andExpect(status().isCreated())

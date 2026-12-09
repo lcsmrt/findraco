@@ -229,7 +229,7 @@ class BoundedInputsIT extends AbstractIntegrationTest {
 
     private ResultActions send(MockHttpServletRequestBuilder request, User asUser, Map<String, Object> body)
             throws Exception {
-        return mockMvc.perform(request.with(testAuthHelper.asUser(asUser))
+        return mockMvc.perform(request.with(testSessions.asUser(asUser))
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(body)));
     }

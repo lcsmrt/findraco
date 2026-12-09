@@ -94,7 +94,7 @@ class ConcurrentImportIT extends AbstractIntegrationTest {
 
         mockMvc.perform(multipart(ImportRoutes.DRAFT, plan.getId())
                         .file(file("date,amount,id,description\n15/07/2026,0.00,zero-1,Nothing\n"))
-                        .with(testAuthHelper.asUser(owner)))
+                        .with(testSessions.asUser(owner)))
                 .andExpect(status().isUnprocessableContent());
         assertThat(transactionRepository.findAllByPlan(plan)).isEmpty();
     }
@@ -112,7 +112,7 @@ class ConcurrentImportIT extends AbstractIntegrationTest {
                 plan,
                 seriesId,
                 () -> mockMvc.perform(put(TransactionRoutes.TRANSACTION + "/series/{seriesId}", plan.getId(), seriesId)
-                                .with(testAuthHelper.asUser(owner))
+                                .with(testSessions.asUser(owner))
                                 .contentType(MediaType.APPLICATION_JSON)
                                 .content(objectMapper.writeValueAsString(edit)))
                         .andReturn());
@@ -129,7 +129,7 @@ class ConcurrentImportIT extends AbstractIntegrationTest {
                 seriesId,
                 () -> mockMvc.perform(
                                 delete(TransactionRoutes.TRANSACTION + "/series/{seriesId}", plan.getId(), seriesId)
-                                        .with(testAuthHelper.asUser(owner))
+                                        .with(testSessions.asUser(owner))
                                         .param("scope", "ALL"))
                         .andReturn());
     }
@@ -172,7 +172,7 @@ class ConcurrentImportIT extends AbstractIntegrationTest {
 
     private String createOpenEndedSeries(Plan plan, User owner) throws Exception {
         MvcResult result = mockMvc.perform(post(TransactionRoutes.TRANSACTION + "/series", plan.getId())
-                        .with(testAuthHelper.asUser(owner))
+                        .with(testSessions.asUser(owner))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(openEndedBody("Streaming"))))
                 .andExpect(status().isCreated())
@@ -203,10 +203,10 @@ class ConcurrentImportIT extends AbstractIntegrationTest {
     private JsonNode importCsv(Plan plan, User asUser, String csv) throws Exception {
         mockMvc.perform(multipart(ImportRoutes.DRAFT, plan.getId())
                         .file(file(csv))
-                        .with(testAuthHelper.asUser(asUser)))
+                        .with(testSessions.asUser(asUser)))
                 .andExpect(status().isCreated());
         MvcResult result = mockMvc.perform(
-                        post(ImportRoutes.DRAFT + "/commit", plan.getId()).with(testAuthHelper.asUser(asUser)))
+                        post(ImportRoutes.DRAFT + "/commit", plan.getId()).with(testSessions.asUser(asUser)))
                 .andExpect(status().isOk())
                 .andReturn();
         return objectMapper.readTree(result.getResponse().getContentAsString());

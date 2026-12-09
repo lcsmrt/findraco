@@ -63,7 +63,7 @@ class TransactionStatusIT extends AbstractIntegrationTest {
         Plan plan = fixtures.aPlan(owner);
 
         MvcResult created = mockMvc.perform(post(TransactionRoutes.TRANSACTION, plan.getId())
-                        .with(testAuthHelper.asUser(owner))
+                        .with(testSessions.asUser(owner))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(Map.of(
                                 "type",
@@ -111,7 +111,7 @@ class TransactionStatusIT extends AbstractIntegrationTest {
 
     private JsonNode list(Plan plan, User reader) throws Exception {
         MvcResult result = mockMvc.perform(
-                        get(TransactionRoutes.TRANSACTION, plan.getId()).with(testAuthHelper.asUser(reader)))
+                        get(TransactionRoutes.TRANSACTION, plan.getId()).with(testSessions.asUser(reader)))
                 .andExpect(status().isOk())
                 .andReturn();
         return objectMapper.readTree(result.getResponse().getContentAsString()).get("content");

@@ -91,14 +91,14 @@ class SignUpDefaultsIT extends AbstractIntegrationTest {
         fixtures.addMember(sharedPlan, member, PlanRole.EDITOR);
         if (!savedLanguage.equals("NONE")) {
             mockMvc.perform(patch(UserRoutes.LANGUAGE)
-                            .with(testAuthHelper.asUser(member))
+                            .with(testSessions.asUser(member))
                             .contentType(MediaType.APPLICATION_JSON)
                             .content(objectMapper.writeValueAsString(Map.of("language", savedLanguage))))
                     .andExpect(status().isOk());
         }
 
         mockMvc.perform(delete(ApiRoutes.PLAN + "/{id}/members/{userId}", sharedPlan.getId(), member.getId())
-                        .with(testAuthHelper.asUser(owner)))
+                        .with(testSessions.asUser(owner)))
                 .andExpect(status().isNoContent());
 
         assertThat(planNamesOf(member.getId())).containsExactly(expectedName);
@@ -123,7 +123,7 @@ class SignUpDefaultsIT extends AbstractIntegrationTest {
     /** The names the user sees on their plan list, read through the API as that user. */
     private List<String> planNamesOf(long userId) throws Exception {
         User user = userRepository.findById(userId).orElseThrow();
-        String json = mockMvc.perform(get(ApiRoutes.PLAN).with(testAuthHelper.asUser(user)))
+        String json = mockMvc.perform(get(ApiRoutes.PLAN).with(testSessions.asUser(user)))
                 .andExpect(status().isOk())
                 .andReturn()
                 .getResponse()

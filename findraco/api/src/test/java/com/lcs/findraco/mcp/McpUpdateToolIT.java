@@ -91,7 +91,7 @@ class McpUpdateToolIT extends AbstractMcpIntegrationTest {
 
     private JsonNode stored(Plan plan, User reader, long id) throws Exception {
         return objectMapper.readTree(mockMvc.perform(get(TransactionRoutes.TRANSACTION + "/{id}", plan.getId(), id)
-                        .with(testAuthHelper.asUser(reader)))
+                        .with(testSessions.asUser(reader)))
                 .andReturn()
                 .getResponse()
                 .getContentAsString());
@@ -157,7 +157,7 @@ class McpUpdateToolIT extends AbstractMcpIntegrationTest {
     private JsonNode series(Plan plan, User user, LocalDate start, int count, List<TransactionItemRequest> items)
             throws Exception {
         return objectMapper.readTree(mockMvc.perform(post(TransactionRoutes.TRANSACTION + "/series", plan.getId())
-                        .with(testAuthHelper.asUser(user))
+                        .with(testSessions.asUser(user))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(new CreateSeriesRequest(
                                 TransactionType.DEBIT,

@@ -81,7 +81,7 @@ class ImportLinkIT extends AbstractIntegrationTest {
         existing(plan, owner, "has a bank reference", "120.00", TransactionType.DEBIT, BANK_DAY, null, "nu-other");
         Transaction trashed = existing(plan, owner, "trashed", "120.00", TransactionType.DEBIT, BANK_DAY, null, null);
         mockMvc.perform(delete(TransactionRoutes.TRANSACTION + "/{id}", plan.getId(), trashed.getId())
-                        .with(testAuthHelper.asUser(owner)))
+                        .with(testSessions.asUser(owner)))
                 .andExpect(status().isOk());
 
         JsonNode row = upload(plan, owner, "15/07/2026,-120.00,nu-1,Pix ENEL\n")
@@ -137,7 +137,7 @@ class ImportLinkIT extends AbstractIntegrationTest {
         return objectMapper.readTree(mockMvc.perform(multipart(ImportRoutes.DRAFT, plan.getId())
                         .file(new MockMultipartFile(
                                 "file", "nubank.csv", "text/csv", csv.getBytes(StandardCharsets.UTF_8)))
-                        .with(testAuthHelper.asUser(caller)))
+                        .with(testSessions.asUser(caller)))
                 .andExpect(status().isCreated())
                 .andReturn()
                 .getResponse()
@@ -146,7 +146,7 @@ class ImportLinkIT extends AbstractIntegrationTest {
 
     private JsonNode fetchDraft(Plan plan, User caller) throws Exception {
         return objectMapper.readTree(
-                mockMvc.perform(get(ImportRoutes.DRAFT, plan.getId()).with(testAuthHelper.asUser(caller)))
+                mockMvc.perform(get(ImportRoutes.DRAFT, plan.getId()).with(testSessions.asUser(caller)))
                         .andExpect(status().isOk())
                         .andReturn()
                         .getResponse()

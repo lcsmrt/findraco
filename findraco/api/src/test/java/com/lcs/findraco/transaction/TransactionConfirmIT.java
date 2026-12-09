@@ -144,7 +144,7 @@ class TransactionConfirmIT extends AbstractIntegrationTest {
         body.put("startDate", date.toString());
         body.put("version", version);
         return mockMvc.perform(post(TransactionRoutes.TRANSACTION + "/{id}/confirm", plan.getId(), id)
-                .with(testAuthHelper.asUser(caller))
+                .with(testSessions.asUser(caller))
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(body)));
     }
@@ -164,7 +164,7 @@ class TransactionConfirmIT extends AbstractIntegrationTest {
 
     private JsonNode createSeries(Plan plan, User owner) throws Exception {
         MvcResult result = mockMvc.perform(post(TransactionRoutes.TRANSACTION + "/series", plan.getId())
-                        .with(testAuthHelper.asUser(owner))
+                        .with(testSessions.asUser(owner))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(seriesBody())))
                 .andExpect(status().isCreated())
@@ -180,7 +180,7 @@ class TransactionConfirmIT extends AbstractIntegrationTest {
         request.put("version", fixtures.seriesVersion(seriesId));
         request.put("series", series);
         mockMvc.perform(put(TransactionRoutes.TRANSACTION + "/series/{seriesId}", plan.getId(), seriesId)
-                        .with(testAuthHelper.asUser(owner))
+                        .with(testSessions.asUser(owner))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(request)))
                 .andExpect(status().isOk());

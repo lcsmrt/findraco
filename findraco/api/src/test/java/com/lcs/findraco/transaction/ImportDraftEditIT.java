@@ -201,10 +201,10 @@ class ImportDraftEditIT extends AbstractIntegrationTest {
         Plan plan = fixtures.aPlan(owner);
         open(plan, owner, STATEMENT);
 
-        mockMvc.perform(delete(ImportRoutes.DRAFT, plan.getId()).with(testAuthHelper.asUser(owner)))
+        mockMvc.perform(delete(ImportRoutes.DRAFT, plan.getId()).with(testSessions.asUser(owner)))
                 .andExpect(status().isNoContent());
 
-        mockMvc.perform(get(ImportRoutes.DRAFT, plan.getId()).with(testAuthHelper.asUser(owner)))
+        mockMvc.perform(get(ImportRoutes.DRAFT, plan.getId()).with(testSessions.asUser(owner)))
                 .andExpect(problem(HttpStatus.NOT_FOUND, "import-draft-not-found"));
         assertThat(jdbc.queryForObject("SELECT count(*) FROM import_drafts", Long.class))
                 .isZero();
@@ -223,7 +223,7 @@ class ImportDraftEditIT extends AbstractIntegrationTest {
         fixtures.addMember(plan, editor, PlanRole.EDITOR);
         long ownersRow = rowId(open(plan, owner, STATEMENT), 0);
 
-        mockMvc.perform(get(ImportRoutes.DRAFT, plan.getId()).with(testAuthHelper.asUser(editor)))
+        mockMvc.perform(get(ImportRoutes.DRAFT, plan.getId()).with(testSessions.asUser(editor)))
                 .andExpect(problem(HttpStatus.NOT_FOUND, "import-draft-not-found"));
         sendChange(plan, editor, ownersRow, change("IGNORE", "Hijacked", null, editor))
                 .andExpect(problem(HttpStatus.NOT_FOUND, "import-draft-not-found"));
@@ -231,7 +231,7 @@ class ImportDraftEditIT extends AbstractIntegrationTest {
         open(plan, editor, STATEMENT);
         sendChange(plan, editor, ownersRow, change("IGNORE", "Hijacked", null, editor))
                 .andExpect(problem(HttpStatus.NOT_FOUND, "import-draft-not-found"));
-        mockMvc.perform(delete(ImportRoutes.DRAFT, plan.getId()).with(testAuthHelper.asUser(editor)))
+        mockMvc.perform(delete(ImportRoutes.DRAFT, plan.getId()).with(testSessions.asUser(editor)))
                 .andExpect(status().isNoContent());
 
         JsonNode rows = fetch(plan, owner).get("rows");
@@ -251,7 +251,7 @@ class ImportDraftEditIT extends AbstractIntegrationTest {
 
     private ResultActions sendChange(Plan plan, User caller, long rowId, Map<String, Object> body) throws Exception {
         return mockMvc.perform(patch(ImportRoutes.DRAFT + "/rows/{rowId}", plan.getId(), rowId)
-                .with(testAuthHelper.asUser(caller))
+                .with(testSessions.asUser(caller))
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(body)));
     }
@@ -265,7 +265,7 @@ class ImportDraftEditIT extends AbstractIntegrationTest {
         return objectMapper.readTree(mockMvc.perform(multipart(ImportRoutes.DRAFT, plan.getId())
                         .file(new MockMultipartFile(
                                 "file", "nubank.csv", "text/csv", csv.getBytes(StandardCharsets.UTF_8)))
-                        .with(testAuthHelper.asUser(caller)))
+                        .with(testSessions.asUser(caller)))
                 .andExpect(status().isCreated())
                 .andReturn()
                 .getResponse()
@@ -274,7 +274,7 @@ class ImportDraftEditIT extends AbstractIntegrationTest {
 
     private JsonNode fetch(Plan plan, User caller) throws Exception {
         return objectMapper.readTree(
-                mockMvc.perform(get(ImportRoutes.DRAFT, plan.getId()).with(testAuthHelper.asUser(caller)))
+                mockMvc.perform(get(ImportRoutes.DRAFT, plan.getId()).with(testSessions.asUser(caller)))
                         .andExpect(status().isOk())
                         .andReturn()
                         .getResponse()

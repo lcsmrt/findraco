@@ -156,7 +156,7 @@ class NeutralMovementsIT extends AbstractIntegrationTest {
         row(plan, owner, TransactionType.DEBIT, "30.00", NOVEMBER, food, null);
 
         JsonNode uncategorized = readBody(mockMvc.perform(get(TransactionRoutes.TRANSACTION, plan.getId())
-                        .with(testAuthHelper.asUser(owner))
+                        .with(testSessions.asUser(owner))
                         .param("uncategorized", "true"))
                 .andExpect(status().isOk()));
 
@@ -298,7 +298,7 @@ class NeutralMovementsIT extends AbstractIntegrationTest {
         row(plan, owner, TransactionType.DEBIT, "70.00", NOVEMBER.minusMonths(1), null, TransactionKind.SAVINGS);
         Transaction trashed = row(plan, owner, TransactionType.DEBIT, "99.00", NOVEMBER, null, TransactionKind.SAVINGS);
         mockMvc.perform(delete(TransactionRoutes.TRANSACTION + "/{id}", plan.getId(), trashed.getId())
-                        .with(testAuthHelper.asUser(owner)))
+                        .with(testSessions.asUser(owner)))
                 .andExpect(status().isOk());
 
         JsonNode summary = summary(plan, owner);
@@ -404,7 +404,7 @@ class NeutralMovementsIT extends AbstractIntegrationTest {
     }
 
     private MockHttpServletRequestBuilder period(MockHttpServletRequestBuilder request, User caller) {
-        return request.with(testAuthHelper.asUser(caller))
+        return request.with(testSessions.asUser(caller))
                 .param("startDate", "2026-11-01")
                 .param("endDate", "2026-11-30");
     }
@@ -428,7 +428,7 @@ class NeutralMovementsIT extends AbstractIntegrationTest {
     }
 
     private JsonNode list(Plan plan, User caller, String kind) throws Exception {
-        var request = get(TransactionRoutes.TRANSACTION, plan.getId()).with(testAuthHelper.asUser(caller));
+        var request = get(TransactionRoutes.TRANSACTION, plan.getId()).with(testSessions.asUser(caller));
         if (kind != null) {
             request = request.param("kind", kind);
         }
@@ -480,7 +480,7 @@ class NeutralMovementsIT extends AbstractIntegrationTest {
 
     private ResultActions send(MockHttpServletRequestBuilder request, User caller, Map<String, Object> body)
             throws Exception {
-        return mockMvc.perform(request.with(testAuthHelper.asUser(caller))
+        return mockMvc.perform(request.with(testSessions.asUser(caller))
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(body)));
     }

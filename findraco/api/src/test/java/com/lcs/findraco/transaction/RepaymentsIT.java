@@ -100,7 +100,7 @@ class RepaymentsIT extends AbstractContactMoneyIT {
                 .andExpect(status().isOk()));
         assertThat(listed.path("content")).hasSize(2);
         JsonNode onlyRepayments = readBody(mockMvc.perform(get(TransactionRoutes.TRANSACTION, plan.getId())
-                        .with(testAuthHelper.asUser(owner))
+                        .with(testSessions.asUser(owner))
                         .param("kind", "REPAYMENT"))
                 .andExpect(status().isOk()));
         assertThat(onlyRepayments.path("content")).hasSize(1);
@@ -661,7 +661,7 @@ class RepaymentsIT extends AbstractContactMoneyIT {
     private JsonNode month(String route, Plan plan, User caller) throws Exception {
         LocalDate first = fixtures.today(caller).withDayOfMonth(1);
         return readBody(mockMvc.perform(get(route, plan.getId())
-                        .with(testAuthHelper.asUser(caller))
+                        .with(testSessions.asUser(caller))
                         .param("startDate", first.toString())
                         .param("endDate", first.plusMonths(1).minusDays(1).toString()))
                 .andExpect(status().isOk()));

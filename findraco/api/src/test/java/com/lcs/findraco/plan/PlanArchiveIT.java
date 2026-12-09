@@ -49,17 +49,17 @@ class PlanArchiveIT extends AbstractIntegrationTest {
     }
 
     private ResultActions list(User caller) throws Exception {
-        return mockMvc.perform(get(ApiRoutes.PLAN + "/archived").with(testAuthHelper.asUser(caller)));
+        return mockMvc.perform(get(ApiRoutes.PLAN + "/archived").with(testSessions.asUser(caller)));
     }
 
     private ResultActions restore(Plan plan, User caller) throws Exception {
         return mockMvc.perform(
-                post(ApiRoutes.PLAN + "/{id}/restore", plan.getId()).with(testAuthHelper.asUser(caller)));
+                post(ApiRoutes.PLAN + "/{id}/restore", plan.getId()).with(testSessions.asUser(caller)));
     }
 
     private void postJson(String route, Plan plan, User caller, Object body) throws Exception {
         mockMvc.perform(post(route, plan.getId())
-                        .with(testAuthHelper.asUser(caller))
+                        .with(testSessions.asUser(caller))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(body)))
                 .andExpect(status().isCreated());
@@ -132,10 +132,10 @@ class PlanArchiveIT extends AbstractIntegrationTest {
 
         assertThat(planRepository.findById(plan.getId()).orElseThrow().getDeletedAt())
                 .isNull();
-        mockMvc.perform(get(ApiRoutes.PLAN).with(testAuthHelper.asUser(editor)))
+        mockMvc.perform(get(ApiRoutes.PLAN).with(testSessions.asUser(editor)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[?(@.id == " + plan.getId() + ")].myRole").value("EDITOR"));
-        mockMvc.perform(get(ApiRoutes.PLAN).with(testAuthHelper.asUser(owner)))
+        mockMvc.perform(get(ApiRoutes.PLAN).with(testSessions.asUser(owner)))
                 .andExpect(jsonPath("$[?(@.id == " + plan.getId() + ")].myRole").value("OWNER"));
         list(owner).andExpect(jsonPath("$.length()").value(0));
     }
@@ -166,7 +166,7 @@ class PlanArchiveIT extends AbstractIntegrationTest {
     void restoringAnUnknownPlanAnswersNotFound() throws Exception {
         User owner = fixtures.aUser();
 
-        mockMvc.perform(post(ApiRoutes.PLAN + "/{id}/restore", 999_999L).with(testAuthHelper.asUser(owner)))
+        mockMvc.perform(post(ApiRoutes.PLAN + "/{id}/restore", 999_999L).with(testSessions.asUser(owner)))
                 .andExpect(problem(HttpStatus.NOT_FOUND, "plan-not-found"));
     }
 
@@ -219,14 +219,14 @@ class PlanArchiveIT extends AbstractIntegrationTest {
         Map<String, Long> before = dataOf(plan);
         assertThat(before.values()).allMatch(n -> n > 0);
 
-        mockMvc.perform(delete(ApiRoutes.PLAN + "/{id}", plan.getId()).with(testAuthHelper.asUser(owner)))
+        mockMvc.perform(delete(ApiRoutes.PLAN + "/{id}", plan.getId()).with(testSessions.asUser(owner)))
                 .andExpect(status().isNoContent());
         restore(plan, owner).andExpect(status().isOk());
 
         assertThat(dataOf(plan)).isEqualTo(before);
-        mockMvc.perform(get(ApiRoutes.PLAN).with(testAuthHelper.asUser(owner)))
+        mockMvc.perform(get(ApiRoutes.PLAN).with(testSessions.asUser(owner)))
                 .andExpect(jsonPath("$[?(@.id == " + plan.getId() + ")].myRole").value("OWNER"));
-        mockMvc.perform(get(ApiRoutes.PLAN).with(testAuthHelper.asUser(editor)))
+        mockMvc.perform(get(ApiRoutes.PLAN).with(testSessions.asUser(editor)))
                 .andExpect(jsonPath("$[?(@.id == " + plan.getId() + ")].myRole").value("EDITOR"));
     }
 }

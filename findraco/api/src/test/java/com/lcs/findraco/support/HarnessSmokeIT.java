@@ -42,7 +42,7 @@ class HarnessSmokeIT extends AbstractIntegrationTest {
     void authenticatedRequestSucceedsAndUnauthenticatedIsRejected() throws Exception {
         User user = fixtures.aUser();
 
-        mockMvc.perform(get(ApiRoutes.PLAN).with(testAuthHelper.asUser(user))).andExpect(status().is2xxSuccessful());
+        mockMvc.perform(get(ApiRoutes.PLAN).with(testSessions.asUser(user))).andExpect(status().is2xxSuccessful());
 
         mockMvc.perform(get(ApiRoutes.PLAN)).andExpect(status().is4xxClientError());
     }

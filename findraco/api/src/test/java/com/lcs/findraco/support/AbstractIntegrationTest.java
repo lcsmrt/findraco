@@ -19,14 +19,14 @@ import org.springframework.test.web.servlet.MockMvc;
 @SpringBootTest(classes = FindracoApplication.class, webEnvironment = WebEnvironment.MOCK)
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
-@Import({TestcontainersConfig.class, TestAuthHelper.class, Fixtures.class})
+@Import({TestcontainersConfig.class, TestSessions.class, Fixtures.class})
 public abstract class AbstractIntegrationTest {
 
     @Autowired
     protected MockMvc mockMvc;
 
     @Autowired
-    protected TestAuthHelper testAuthHelper;
+    protected TestSessions testSessions;
 
     @Autowired
     protected Fixtures fixtures;

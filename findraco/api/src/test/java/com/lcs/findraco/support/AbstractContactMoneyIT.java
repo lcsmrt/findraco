@@ -69,7 +69,7 @@ public abstract class AbstractContactMoneyIT extends AbstractIntegrationTest {
     }
 
     protected ResultActions send(MockHttpServletRequestBuilder request, User caller, Object body) throws Exception {
-        MockHttpServletRequestBuilder signed = request.with(testAuthHelper.asUser(caller));
+        MockHttpServletRequestBuilder signed = request.with(testSessions.asUser(caller));
         if (body != null) {
             signed = signed.contentType(MediaType.APPLICATION_JSON).content(objectMapper.writeValueAsString(body));
         }
@@ -83,7 +83,7 @@ public abstract class AbstractContactMoneyIT extends AbstractIntegrationTest {
     /** What the contact owes or holds in credit, as the list reports it, as "owed 50.00" or "credit 20.00". */
     protected String balanceOf(Plan plan, User caller, Contact contact) throws Exception {
         JsonNode contacts = readBody(mockMvc.perform(get(ContactRoutes.CONTACT, plan.getId())
-                        .with(testAuthHelper.asUser(caller))
+                        .with(testSessions.asUser(caller))
                         .param("archived", "true"))
                 .andExpect(status().isOk()));
         for (JsonNode node : contacts) {
@@ -100,7 +100,7 @@ public abstract class AbstractContactMoneyIT extends AbstractIntegrationTest {
 
     protected JsonNode statement(Plan plan, User caller, Contact contact) throws Exception {
         return readBody(mockMvc.perform(get(ContactRoutes.CONTACT + "/{id}/statement", plan.getId(), contact.getId())
-                        .with(testAuthHelper.asUser(caller)))
+                        .with(testSessions.asUser(caller)))
                 .andExpect(status().isOk()));
     }
 

@@ -100,7 +100,7 @@ class DashboardTrendIT extends AbstractIntegrationTest {
         User owner = fixtures.aUser();
         Plan plan = fixtures.aPlan(owner);
 
-        fetch(get(DashboardRoutes.DASHBOARD + "/trend", plan.getId()).with(testAuthHelper.asUser(owner)))
+        fetch(get(DashboardRoutes.DASHBOARD + "/trend", plan.getId()).with(testSessions.asUser(owner)))
                 .andExpect(problem(HttpStatus.UNPROCESSABLE_CONTENT, "validation-failed"));
     }
 
@@ -169,7 +169,7 @@ class DashboardTrendIT extends AbstractIntegrationTest {
     }
 
     private MockHttpServletRequestBuilder withRange(MockHttpServletRequestBuilder request, User asUser) {
-        return request.with(testAuthHelper.asUser(asUser))
+        return request.with(testSessions.asUser(asUser))
                 .param("startDate", START.toString())
                 .param("endDate", END.toString());
     }

@@ -25,7 +25,7 @@ class UserLanguageIT extends AbstractIntegrationTest {
     @Test
     void storesTheLanguageAndReturnsIt() throws Exception {
         User user = fixtures.aUser();
-        mockMvc.perform(get(UserRoutes.USER + "/me").with(testAuthHelper.asUser(user)))
+        mockMvc.perform(get(UserRoutes.USER + "/me").with(testSessions.asUser(user)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.language").isEmpty());
 
@@ -34,7 +34,7 @@ class UserLanguageIT extends AbstractIntegrationTest {
                 .andExpect(jsonPath("$.language").value("pt-BR"));
 
         assertThat(storedLanguage(user)).isEqualTo("pt-BR");
-        mockMvc.perform(get(UserRoutes.USER + "/me").with(testAuthHelper.asUser(user)))
+        mockMvc.perform(get(UserRoutes.USER + "/me").with(testSessions.asUser(user)))
                 .andExpect(jsonPath("$.language").value("pt-BR"));
     }
 
@@ -52,7 +52,7 @@ class UserLanguageIT extends AbstractIntegrationTest {
 
     private ResultActions setLanguage(User user, String body) throws Exception {
         return mockMvc.perform(patch(UserRoutes.LANGUAGE)
-                .with(testAuthHelper.asUser(user))
+                .with(testSessions.asUser(user))
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(body));
     }

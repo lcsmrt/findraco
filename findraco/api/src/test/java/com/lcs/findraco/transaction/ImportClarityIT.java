@@ -97,7 +97,7 @@ class ImportClarityIT extends AbstractIntegrationTest {
         existing(plan, owner, "has a bank reference", "6.66", BANK_DAY.plusDays(15), "nu-other");
         Transaction trashed = existing(plan, owner, "trashed", "6.66", BANK_DAY.plusDays(15));
         mockMvc.perform(delete(TransactionRoutes.TRANSACTION + "/{id}", plan.getId(), trashed.getId())
-                        .with(testAuthHelper.asUser(owner)))
+                        .with(testSessions.asUser(owner)))
                 .andExpect(status().isOk());
 
         JsonNode row = open(plan, owner, HEADER + ROW).get("rows").get(0);
@@ -223,11 +223,11 @@ class ImportClarityIT extends AbstractIntegrationTest {
         mockMvc.perform(multipart(ImportRoutes.DRAFT, plan.getId())
                         .file(new MockMultipartFile(
                                 "file", "nubank.csv", "text/csv", HEADER.getBytes(StandardCharsets.UTF_8)))
-                        .with(testAuthHelper.asUser(owner)))
+                        .with(testSessions.asUser(owner)))
                 .andExpect(status().isUnprocessableContent())
                 .andExpect(jsonPath("$.type").value("urn:findraco:problem:import-file-empty"));
 
-        mockMvc.perform(get(ImportRoutes.DRAFT, plan.getId()).with(testAuthHelper.asUser(owner)))
+        mockMvc.perform(get(ImportRoutes.DRAFT, plan.getId()).with(testSessions.asUser(owner)))
                 .andExpect(status().isNotFound());
     }
 
@@ -295,20 +295,20 @@ class ImportClarityIT extends AbstractIntegrationTest {
         body.put("people", List.of(Map.of("memberId", caller.getId())));
         body.put("linkTransactionId", linkId);
         return mockMvc.perform(patch(ImportRoutes.DRAFT + "/rows/{rowId}", plan.getId(), rowId)
-                .with(testAuthHelper.asUser(caller))
+                .with(testSessions.asUser(caller))
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(body)));
     }
 
     private ResultActions postTo(Plan plan, User caller, String route) throws Exception {
-        return mockMvc.perform(post(route, plan.getId()).with(testAuthHelper.asUser(caller)));
+        return mockMvc.perform(post(route, plan.getId()).with(testSessions.asUser(caller)));
     }
 
     private JsonNode open(Plan plan, User caller, String csv) throws Exception {
         return objectMapper.readTree(mockMvc.perform(multipart(ImportRoutes.DRAFT, plan.getId())
                         .file(new MockMultipartFile(
                                 "file", "nubank.csv", "text/csv", csv.getBytes(StandardCharsets.UTF_8)))
-                        .with(testAuthHelper.asUser(caller)))
+                        .with(testSessions.asUser(caller)))
                 .andExpect(status().isCreated())
                 .andReturn()
                 .getResponse()
@@ -317,7 +317,7 @@ class ImportClarityIT extends AbstractIntegrationTest {
 
     private JsonNode fetch(Plan plan, User caller) throws Exception {
         return objectMapper.readTree(
-                mockMvc.perform(get(ImportRoutes.DRAFT, plan.getId()).with(testAuthHelper.asUser(caller)))
+                mockMvc.perform(get(ImportRoutes.DRAFT, plan.getId()).with(testSessions.asUser(caller)))
                         .andExpect(status().isOk())
                         .andReturn()
                         .getResponse()

@@ -118,7 +118,7 @@ class OpenEndedSeriesIT extends AbstractIntegrationTest {
         // parcelsNumber intentionally omitted
 
         MvcResult result = mockMvc.perform(post(TransactionRoutes.TRANSACTION + "/series", plan.getId())
-                        .with(testAuthHelper.asUser(owner))
+                        .with(testSessions.asUser(owner))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(body)))
                 .andExpect(problem(HttpStatus.UNPROCESSABLE_CONTENT, "series-parcels-required"))
@@ -159,7 +159,7 @@ class OpenEndedSeriesIT extends AbstractIntegrationTest {
 
     private JsonNode createSeries(Plan plan, User asUser, Map<String, Object> body) throws Exception {
         MvcResult result = mockMvc.perform(post(TransactionRoutes.TRANSACTION + "/series", plan.getId())
-                        .with(testAuthHelper.asUser(asUser))
+                        .with(testSessions.asUser(asUser))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(body)))
                 .andExpect(status().isCreated())
@@ -170,7 +170,7 @@ class OpenEndedSeriesIT extends AbstractIntegrationTest {
     private JsonNode fetchSeriesDefinition(Plan plan, User asUser, String seriesId) throws Exception {
         MvcResult result = mockMvc.perform(
                         get(TransactionRoutes.TRANSACTION + "/series/{seriesId}", plan.getId(), seriesId)
-                                .with(testAuthHelper.asUser(asUser)))
+                                .with(testSessions.asUser(asUser)))
                 .andExpect(status().isOk())
                 .andReturn();
         return objectMapper.readTree(result.getResponse().getContentAsString());
@@ -178,7 +178,7 @@ class OpenEndedSeriesIT extends AbstractIntegrationTest {
 
     private JsonNode fetchDashboard(Plan plan, User asUser, LocalDate startDate, LocalDate endDate) throws Exception {
         MvcResult result = mockMvc.perform(get(DashboardRoutes.DASHBOARD, plan.getId())
-                        .with(testAuthHelper.asUser(asUser))
+                        .with(testSessions.asUser(asUser))
                         .param("startDate", startDate.toString())
                         .param("endDate", endDate.toString()))
                 .andExpect(status().isOk())

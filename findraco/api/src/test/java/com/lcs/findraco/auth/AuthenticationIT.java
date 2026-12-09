@@ -37,7 +37,7 @@ import tools.jackson.databind.ObjectMapper;
  * shortcuts and no {@code @WithMockUser} — to prove the auth slice actually issues and honors
  * JWTs, and that the two-layer plan authorization model (see {@link PlanAuthorizationMatrixIT})
  * holds when the caller mints their token through the real endpoints instead of
- * {@code testAuthHelper}.
+ * {@code testSessions}.
  */
 class AuthenticationIT extends AbstractIntegrationTest {
 
@@ -301,11 +301,10 @@ class AuthenticationIT extends AbstractIntegrationTest {
     @Test
     void tokenStaysValidWhenTheEmailChanges() throws Exception {
         User user = fixtures.aUser();
-        String bearer = testAuthHelper.bearerFor(user);
         user.setEmail("renamed-" + System.nanoTime() + "@test.com");
         userRepository.save(user);
 
-        mockMvc.perform(get(UserRoutes.USER + "/me").header(HttpHeaders.AUTHORIZATION, bearer))
+        mockMvc.perform(get(UserRoutes.USER + "/me").with(testSessions.asUser(user)))
                 .andExpect(status().isOk());
     }
 

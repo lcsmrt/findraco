@@ -104,7 +104,7 @@ class DashboardActualIT extends AbstractIntegrationTest {
         // The period is the next month itself: today ± 30 days misses its second day when today is the 1st.
         JsonNode summary = summary(plan, owner, day, day.plusDays(5));
         JsonNode trend = read(get(DashboardRoutes.DASHBOARD + "/trend", plan.getId())
-                .with(testAuthHelper.asUser(owner))
+                .with(testSessions.asUser(owner))
                 .param("startDate", day.toString())
                 .param("endDate", day.plusDays(5).toString()));
 
@@ -202,7 +202,7 @@ class DashboardActualIT extends AbstractIntegrationTest {
 
     private JsonNode summary(Plan plan, User reader, LocalDate from, LocalDate to) throws Exception {
         return read(get(DashboardRoutes.DASHBOARD, plan.getId())
-                .with(testAuthHelper.asUser(reader))
+                .with(testSessions.asUser(reader))
                 .param("startDate", from.toString())
                 .param("endDate", to.toString()));
     }

@@ -71,7 +71,7 @@ class TransactionTrashIT extends AbstractIntegrationTest {
         long doomed = createTransaction(plan, owner, "Fuel", "50.00", november, null);
         assertThat(expenses(plan, owner, november)).isEqualByComparingTo("150.00");
 
-        mockMvc.perform(delete(TX + "/{id}", plan.getId(), doomed).with(testAuthHelper.asUser(owner)))
+        mockMvc.perform(delete(TX + "/{id}", plan.getId(), doomed).with(testSessions.asUser(owner)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.deletionId").isNumber());
 
@@ -110,7 +110,7 @@ class TransactionTrashIT extends AbstractIntegrationTest {
         String seriesId = series.get("seriesId").asString();
         long march = series.get("occurrences").get(2).get("id").asLong();
 
-        mockMvc.perform(delete(TX + "/{id}", plan.getId(), march).with(testAuthHelper.asUser(owner)))
+        mockMvc.perform(delete(TX + "/{id}", plan.getId(), march).with(testSessions.asUser(owner)))
                 .andExpect(status().isOk());
 
         Map<String, Object> edit = recurring("Gym 2", "60.00", start, start.plusMonths(4));
@@ -131,7 +131,7 @@ class TransactionTrashIT extends AbstractIntegrationTest {
         Plan plan = fixtures.aPlan(owner);
         LocalDate day = LocalDate.of(2026, 11, 10);
         long id = createTransaction(plan, owner, "Fuel", "50.00", day, null);
-        mockMvc.perform(delete(TX + "/{id}", plan.getId(), id).with(testAuthHelper.asUser(owner)))
+        mockMvc.perform(delete(TX + "/{id}", plan.getId(), id).with(testSessions.asUser(owner)))
                 .andExpect(status().isOk());
         String updateBody = objectMapper.writeValueAsString(Map.of(
                 "type",
@@ -149,19 +149,19 @@ class TransactionTrashIT extends AbstractIntegrationTest {
         String confirmBody = objectMapper.writeValueAsString(
                 Map.of("amount", new BigDecimal("1.00"), "startDate", day.toString(), "version", 0));
 
-        mockMvc.perform(get(TX + "/{id}", plan.getId(), id).with(testAuthHelper.asUser(owner)))
+        mockMvc.perform(get(TX + "/{id}", plan.getId(), id).with(testSessions.asUser(owner)))
                 .andExpect(problem(HttpStatus.NOT_FOUND, "transaction-not-found"));
         mockMvc.perform(put(TX + "/{id}", plan.getId(), id)
-                        .with(testAuthHelper.asUser(owner))
+                        .with(testSessions.asUser(owner))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(updateBody))
                 .andExpect(problem(HttpStatus.NOT_FOUND, "transaction-not-found"));
         mockMvc.perform(post(TX + "/{id}/confirm", plan.getId(), id)
-                        .with(testAuthHelper.asUser(owner))
+                        .with(testSessions.asUser(owner))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(confirmBody))
                 .andExpect(problem(HttpStatus.NOT_FOUND, "transaction-not-found"));
-        mockMvc.perform(delete(TX + "/{id}", plan.getId(), id).with(testAuthHelper.asUser(owner)))
+        mockMvc.perform(delete(TX + "/{id}", plan.getId(), id).with(testSessions.asUser(owner)))
                 .andExpect(problem(HttpStatus.NOT_FOUND, "transaction-not-found"));
 
         String seriesId = createSeries(plan, owner, installment("Laptop", "300.00", day, 3))
@@ -170,7 +170,7 @@ class TransactionTrashIT extends AbstractIntegrationTest {
         deleteSeries(plan, owner, seriesId, "ALL", null);
         mockMvc.perform(delete(TX + "/series/{seriesId}", plan.getId(), seriesId)
                         .param("scope", "ALL")
-                        .with(testAuthHelper.asUser(owner)))
+                        .with(testSessions.asUser(owner)))
                 .andExpect(problem(HttpStatus.NOT_FOUND, "series-not-found"));
     }
 
@@ -216,13 +216,13 @@ class TransactionTrashIT extends AbstractIntegrationTest {
                         "categoryId",
                         groceries.getId())));
         long trashed = json(mockMvc.perform(post(TX, plan.getId())
-                                .with(testAuthHelper.asUser(owner))
+                                .with(testSessions.asUser(owner))
                                 .contentType(MediaType.APPLICATION_JSON)
                                 .content(objectMapper.writeValueAsString(trashedBody)))
                         .andExpect(status().isCreated()))
                 .get("id")
                 .asLong();
-        mockMvc.perform(delete(TX + "/{id}", plan.getId(), trashed).with(testAuthHelper.asUser(owner)))
+        mockMvc.perform(delete(TX + "/{id}", plan.getId(), trashed).with(testSessions.asUser(owner)))
                 .andExpect(status().isOk());
         String from = "2026-11-01";
         String to = "2026-11-30";
@@ -230,7 +230,7 @@ class TransactionTrashIT extends AbstractIntegrationTest {
         JsonNode summary = json(mockMvc.perform(get(DashboardRoutes.DASHBOARD, plan.getId())
                         .param("startDate", from)
                         .param("endDate", to)
-                        .with(testAuthHelper.asUser(owner)))
+                        .with(testSessions.asUser(owner)))
                 .andExpect(status().isOk()));
         assertThat(summary.get("totalExpenses").decimalValue()).isEqualByComparingTo("100.00");
         assertThat(summary.get("actualExpenses").decimalValue()).isEqualByComparingTo("100.00");
@@ -240,14 +240,14 @@ class TransactionTrashIT extends AbstractIntegrationTest {
         JsonNode trend = json(mockMvc.perform(get(DashboardRoutes.DASHBOARD + "/trend", plan.getId())
                         .param("startDate", from)
                         .param("endDate", to)
-                        .with(testAuthHelper.asUser(owner)))
+                        .with(testSessions.asUser(owner)))
                 .andExpect(status().isOk()));
         assertThat(trend.get(0).get("expenses").decimalValue()).isEqualByComparingTo("100.00");
 
         JsonNode spending = json(mockMvc.perform(get(CategoryRoutes.CATEGORY + "/spending", plan.getId())
                         .param("startDate", from)
                         .param("endDate", to)
-                        .with(testAuthHelper.asUser(owner)))
+                        .with(testSessions.asUser(owner)))
                 .andExpect(status().isOk()));
         assertThat(findSpent(spending, category.getId())).isEqualByComparingTo("100.00");
         // The trashed row's item would move 10.00 into Groceries if the item reader counted it.
@@ -256,12 +256,12 @@ class TransactionTrashIT extends AbstractIntegrationTest {
 
         JsonNode usage =
                 json(mockMvc.perform(get(CategoryRoutes.CATEGORY + "/{id}/usage", plan.getId(), category.getId())
-                                .with(testAuthHelper.asUser(owner)))
+                                .with(testSessions.asUser(owner)))
                         .andExpect(status().isOk()));
         assertThat(usage.get("transactions").asLong()).isEqualTo(1);
 
         JsonNode searched = json(mockMvc.perform(
-                        get(TX, plan.getId()).param("description", "Rent").with(testAuthHelper.asUser(owner)))
+                        get(TX, plan.getId()).param("description", "Rent").with(testSessions.asUser(owner)))
                 .andExpect(status().isOk()));
         assertThat(searched.get("content")).hasSize(1);
         assertThat(searched.get("content").get(0).get("description").asString()).isEqualTo("Rent active");
@@ -276,7 +276,7 @@ class TransactionTrashIT extends AbstractIntegrationTest {
         Map<String, Object> body = transactionBody("Dinner", "80.00", day, category.getId());
         body.put("items", List.of(Map.of("description", "Wine", "amount", new BigDecimal("30.00"), "quantity", 1)));
         long id = json(mockMvc.perform(post(TX, plan.getId())
-                                .with(testAuthHelper.asUser(owner))
+                                .with(testSessions.asUser(owner))
                                 .contentType(MediaType.APPLICATION_JSON)
                                 .content(objectMapper.writeValueAsString(body)))
                         .andExpect(status().isCreated()))
@@ -286,7 +286,7 @@ class TransactionTrashIT extends AbstractIntegrationTest {
         long deletionId = deleteTransaction(plan, owner, id);
 
         mockMvc.perform(post(TX + "/trash/{id}/restore", plan.getId(), deletionId)
-                        .with(testAuthHelper.asUser(owner)))
+                        .with(testSessions.asUser(owner)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.restored").value(1));
 
@@ -463,7 +463,7 @@ class TransactionTrashIT extends AbstractIntegrationTest {
                 .asString();
         long seriesDeletion = deleteSeries(plan, owner, seriesId, "ALL", null);
 
-        JsonNode page = json(mockMvc.perform(get(TX + "/trash", plan.getId()).with(testAuthHelper.asUser(owner)))
+        JsonNode page = json(mockMvc.perform(get(TX + "/trash", plan.getId()).with(testSessions.asUser(owner)))
                 .andExpect(status().isOk()));
 
         JsonNode entries = page.get("content");
@@ -494,10 +494,10 @@ class TransactionTrashIT extends AbstractIntegrationTest {
         long mine = deleteTransaction(plan, contributor, contributorsRow);
 
         JsonNode contributorsTrash =
-                json(mockMvc.perform(get(TX + "/trash", plan.getId()).with(testAuthHelper.asUser(contributor)))
+                json(mockMvc.perform(get(TX + "/trash", plan.getId()).with(testSessions.asUser(contributor)))
                         .andExpect(status().isOk()));
         JsonNode ownersTrash =
-                json(mockMvc.perform(get(TX + "/trash", plan.getId()).with(testAuthHelper.asUser(owner)))
+                json(mockMvc.perform(get(TX + "/trash", plan.getId()).with(testSessions.asUser(owner)))
                         .andExpect(status().isOk()));
 
         assertThat(contributorsTrash.get("content")).hasSize(1);
@@ -540,7 +540,7 @@ class TransactionTrashIT extends AbstractIntegrationTest {
         deleteTransaction(plan, owner, trashedId);
 
         mockMvc.perform(delete(CategoryRoutes.CATEGORY + "/{id}", plan.getId(), unused.getId())
-                        .with(testAuthHelper.asUser(owner)))
+                        .with(testSessions.asUser(owner)))
                 .andExpect(status().isNoContent());
         assertThat(jdbc.queryForObject(
                         "SELECT COUNT(*) FROM transactions WHERE id = ? AND category_id IS NULL",
@@ -560,7 +560,7 @@ class TransactionTrashIT extends AbstractIntegrationTest {
 
         mockMvc.perform(delete(CategoryRoutes.CATEGORY + "/{id}", plan.getId(), source.getId())
                         .param("reassignTo", target.getId().toString())
-                        .with(testAuthHelper.asUser(owner)))
+                        .with(testSessions.asUser(owner)))
                 .andExpect(status().isNoContent());
         assertThat(jdbc.queryForObject("SELECT category_id FROM transactions WHERE id = ?", Long.class, trashedToMove))
                 .isEqualTo(target.getId());
@@ -582,7 +582,7 @@ class TransactionTrashIT extends AbstractIntegrationTest {
         long toTargetDeletion = deleteTransaction(plan, owner, toTarget);
         mockMvc.perform(delete(CategoryRoutes.CATEGORY + "/{id}", plan.getId(), source.getId())
                         .param("reassignTo", target.getId().toString())
-                        .with(testAuthHelper.asUser(owner)))
+                        .with(testSessions.asUser(owner)))
                 .andExpect(status().isNoContent());
 
         restore(plan, owner, toTargetDeletion).andExpect(status().isOk());
@@ -593,7 +593,7 @@ class TransactionTrashIT extends AbstractIntegrationTest {
         long toNone = createTransaction(plan, owner, "Bus", "5.00", day, alone.getId());
         long toNoneDeletion = deleteTransaction(plan, owner, toNone);
         mockMvc.perform(delete(CategoryRoutes.CATEGORY + "/{id}", plan.getId(), alone.getId())
-                        .with(testAuthHelper.asUser(owner)))
+                        .with(testSessions.asUser(owner)))
                 .andExpect(status().isNoContent());
 
         restore(plan, owner, toNoneDeletion).andExpect(status().isOk());
@@ -624,7 +624,7 @@ class TransactionTrashIT extends AbstractIntegrationTest {
 
         mockMvc.perform(delete(CategoryRoutes.CATEGORY + "/{id}", plan.getId(), source.getId())
                         .param("reassignTo", target.getId().toString())
-                        .with(testAuthHelper.asUser(owner)))
+                        .with(testSessions.asUser(owner)))
                 .andExpect(status().isNoContent());
 
         // Moving the series to another category is not a change to the series.
@@ -655,7 +655,7 @@ class TransactionTrashIT extends AbstractIntegrationTest {
         editSeries(plan, owner, rentId, edit);
         mockMvc.perform(delete(CategoryRoutes.CATEGORY + "/{id}", plan.getId(), alone.getId())
                         .param("reassignTo", target.getId().toString())
-                        .with(testAuthHelper.asUser(owner)))
+                        .with(testSessions.asUser(owner)))
                 .andExpect(status().isNoContent());
 
         restore(plan, owner, stale).andExpect(problem(HttpStatus.CONFLICT, "trash-series-changed"));
@@ -682,7 +682,7 @@ class TransactionTrashIT extends AbstractIntegrationTest {
     private long createTransaction(
             Plan plan, User user, String description, String amount, LocalDate day, Long categoryId) throws Exception {
         return json(mockMvc.perform(post(TX, plan.getId())
-                                .with(testAuthHelper.asUser(user))
+                                .with(testSessions.asUser(user))
                                 .contentType(MediaType.APPLICATION_JSON)
                                 .content(objectMapper.writeValueAsString(
                                         transactionBody(description, amount, day, categoryId))))
@@ -705,7 +705,7 @@ class TransactionTrashIT extends AbstractIntegrationTest {
                         "categoryId",
                         categoryId)));
         return json(mockMvc.perform(post(TX, plan.getId())
-                                .with(testAuthHelper.asUser(user))
+                                .with(testSessions.asUser(user))
                                 .contentType(MediaType.APPLICATION_JSON)
                                 .content(objectMapper.writeValueAsString(body)))
                         .andExpect(status().isCreated()))
@@ -745,7 +745,7 @@ class TransactionTrashIT extends AbstractIntegrationTest {
 
     private JsonNode createSeries(Plan plan, User user, Map<String, Object> body) throws Exception {
         return json(mockMvc.perform(post(TX + "/series", plan.getId())
-                        .with(testAuthHelper.asUser(user))
+                        .with(testSessions.asUser(user))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(body)))
                 .andExpect(status().isCreated()));
@@ -762,14 +762,14 @@ class TransactionTrashIT extends AbstractIntegrationTest {
         }
         request.put("series", series);
         return json(mockMvc.perform(put(TX + "/series/{seriesId}", plan.getId(), seriesId)
-                        .with(testAuthHelper.asUser(user))
+                        .with(testSessions.asUser(user))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(request)))
                 .andExpect(status().isOk()));
     }
 
     private long deleteTransaction(Plan plan, User user, long id) throws Exception {
-        return json(mockMvc.perform(delete(TX + "/{id}", plan.getId(), id).with(testAuthHelper.asUser(user)))
+        return json(mockMvc.perform(delete(TX + "/{id}", plan.getId(), id).with(testSessions.asUser(user)))
                         .andExpect(status().isOk()))
                 .get("deletionId")
                 .asLong();
@@ -778,7 +778,7 @@ class TransactionTrashIT extends AbstractIntegrationTest {
     private long deleteSeries(Plan plan, User user, String seriesId, String scope, Long pivot) throws Exception {
         var request = delete(TX + "/series/{seriesId}", plan.getId(), seriesId)
                 .param("scope", scope)
-                .with(testAuthHelper.asUser(user));
+                .with(testSessions.asUser(user));
         if (pivot != null) {
             request.param("pivotOccurrenceId", pivot.toString());
         }
@@ -789,12 +789,12 @@ class TransactionTrashIT extends AbstractIntegrationTest {
 
     private ResultActions restore(Plan plan, User user, long deletionId) throws Exception {
         return mockMvc.perform(
-                post(TX + "/trash/{id}/restore", plan.getId(), deletionId).with(testAuthHelper.asUser(user)));
+                post(TX + "/trash/{id}/restore", plan.getId(), deletionId).with(testSessions.asUser(user)));
     }
 
     private List<Long> listedIds(Plan plan, User user) throws Exception {
         JsonNode page =
-                json(mockMvc.perform(get(TX, plan.getId()).param("size", "100").with(testAuthHelper.asUser(user)))
+                json(mockMvc.perform(get(TX, plan.getId()).param("size", "100").with(testSessions.asUser(user)))
                         .andExpect(status().isOk()));
         List<Long> ids = new ArrayList<>();
         page.get("content").forEach(row -> ids.add(row.get("id").asLong()));
@@ -802,13 +802,13 @@ class TransactionTrashIT extends AbstractIntegrationTest {
     }
 
     private JsonNode fetch(Plan plan, User user, long id) throws Exception {
-        return json(mockMvc.perform(get(TX + "/{id}", plan.getId(), id).with(testAuthHelper.asUser(user)))
+        return json(mockMvc.perform(get(TX + "/{id}", plan.getId(), id).with(testSessions.asUser(user)))
                 .andExpect(status().isOk()));
     }
 
     private JsonNode definition(Plan plan, User user, String seriesId) throws Exception {
         return json(mockMvc.perform(
-                        get(TX + "/series/{seriesId}", plan.getId(), seriesId).with(testAuthHelper.asUser(user)))
+                        get(TX + "/series/{seriesId}", plan.getId(), seriesId).with(testSessions.asUser(user)))
                 .andExpect(status().isOk()));
     }
 
@@ -818,7 +818,7 @@ class TransactionTrashIT extends AbstractIntegrationTest {
                         .param(
                                 "endDate",
                                 inMonth.withDayOfMonth(inMonth.lengthOfMonth()).toString())
-                        .with(testAuthHelper.asUser(user)))
+                        .with(testSessions.asUser(user)))
                 .andExpect(status().isOk()));
         return summary.get("totalExpenses").decimalValue();
     }
@@ -844,10 +844,10 @@ class TransactionTrashIT extends AbstractIntegrationTest {
     private JsonNode importCsv(Plan plan, User user, String csv) throws Exception {
         MockMultipartFile file =
                 new MockMultipartFile("file", "nubank.csv", "text/csv", csv.getBytes(StandardCharsets.UTF_8));
-        mockMvc.perform(multipart(ImportRoutes.DRAFT, plan.getId()).file(file).with(testAuthHelper.asUser(user)))
+        mockMvc.perform(multipart(ImportRoutes.DRAFT, plan.getId()).file(file).with(testSessions.asUser(user)))
                 .andExpect(status().isCreated());
         MvcResult result = mockMvc.perform(
-                        post(ImportRoutes.DRAFT + "/commit", plan.getId()).with(testAuthHelper.asUser(user)))
+                        post(ImportRoutes.DRAFT + "/commit", plan.getId()).with(testSessions.asUser(user)))
                 .andReturn();
         return objectMapper.readTree(result.getResponse().getContentAsString());
     }

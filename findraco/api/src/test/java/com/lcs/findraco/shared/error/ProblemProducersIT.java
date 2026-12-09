@@ -63,7 +63,7 @@ class ProblemProducersIT extends AbstractIntegrationTest {
         assertProblem(
                 mockMvc.perform(get(CategoryRoutes.CATEGORY + "/{id}", plan.getId(), 999_999)
                         .header(RequestIdFilter.HEADER, REQUEST_ID)
-                        .with(testAuthHelper.asUser(owner))),
+                        .with(testSessions.asUser(owner))),
                 404,
                 "category-not-found");
     }
@@ -150,7 +150,7 @@ class ProblemProducersIT extends AbstractIntegrationTest {
         assertProblem(
                         mockMvc.perform(post(CategoryRoutes.CATEGORY, plan.getId())
                                 .header(RequestIdFilter.HEADER, REQUEST_ID)
-                                .with(testAuthHelper.asUser(owner))
+                                .with(testSessions.asUser(owner))
                                 .contentType(MediaType.APPLICATION_JSON)
                                 .content("{\"type\":\"DEBIT\",\"description\":\" \"}")),
                         422,
@@ -168,7 +168,7 @@ class ProblemProducersIT extends AbstractIntegrationTest {
         assertProblem(
                 mockMvc.perform(post(CategoryRoutes.CATEGORY, plan.getId())
                         .header(RequestIdFilter.HEADER, REQUEST_ID)
-                        .with(testAuthHelper.asUser(owner))
+                        .with(testSessions.asUser(owner))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"type\":")),
                 400,
@@ -183,7 +183,7 @@ class ProblemProducersIT extends AbstractIntegrationTest {
         assertProblem(
                 mockMvc.perform(post(CategoryRoutes.CATEGORY, plan.getId())
                         .header(RequestIdFilter.HEADER, REQUEST_ID)
-                        .with(testAuthHelper.asUser(owner))
+                        .with(testSessions.asUser(owner))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"type\":\"SIDEWAYS\",\"description\":\"Food\"}")),
                 400,
@@ -198,7 +198,7 @@ class ProblemProducersIT extends AbstractIntegrationTest {
         assertProblem(
                 mockMvc.perform(get(CategoryRoutes.CATEGORY + "/not-a-number", plan.getId())
                         .header(RequestIdFilter.HEADER, REQUEST_ID)
-                        .with(testAuthHelper.asUser(owner))),
+                        .with(testSessions.asUser(owner))),
                 400,
                 "malformed-request");
     }

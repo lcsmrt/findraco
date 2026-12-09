@@ -47,7 +47,7 @@ class SplitInvariantIT extends AbstractIntegrationTest {
         String requestBody = splitTransactionRequestBody("100.00", owner, member);
 
         MvcResult createResult = mockMvc.perform(post(TransactionRoutes.TRANSACTION, plan.getId())
-                        .with(testAuthHelper.asUser(owner))
+                        .with(testSessions.asUser(owner))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(requestBody))
                 .andExpect(status().isCreated())
@@ -60,7 +60,7 @@ class SplitInvariantIT extends AbstractIntegrationTest {
 
         long transactionId = created.get("id").asLong();
         MvcResult getResult = mockMvc.perform(get(TransactionRoutes.TRANSACTION + "/{id}", plan.getId(), transactionId)
-                        .with(testAuthHelper.asUser(owner)))
+                        .with(testSessions.asUser(owner)))
                 .andExpect(status().isOk())
                 .andReturn();
 
@@ -88,7 +88,7 @@ class SplitInvariantIT extends AbstractIntegrationTest {
         String requestBody = splitTransactionRequestBody("150.00", owner, member);
 
         mockMvc.perform(post(TransactionRoutes.TRANSACTION, plan.getId())
-                        .with(testAuthHelper.asUser(owner))
+                        .with(testSessions.asUser(owner))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(requestBody))
                 .andExpect(status().isCreated());
@@ -111,7 +111,7 @@ class SplitInvariantIT extends AbstractIntegrationTest {
         String requestBody = splitTransactionRequestBody("100.00", owner, member);
 
         mockMvc.perform(post(TransactionRoutes.TRANSACTION, plan.getId())
-                        .with(testAuthHelper.asUser(owner))
+                        .with(testSessions.asUser(owner))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(requestBody))
                 .andExpect(status().isCreated());
@@ -155,7 +155,7 @@ class SplitInvariantIT extends AbstractIntegrationTest {
 
     private JsonNode fetchDashboard(Plan plan, User asUser, Long memberIdFilter) throws Exception {
         MockHttpServletRequestBuilder requestBuilder = get(DashboardRoutes.DASHBOARD, plan.getId())
-                .with(testAuthHelper.asUser(asUser))
+                .with(testSessions.asUser(asUser))
                 .param("startDate", today().minusDays(1).toString())
                 .param("endDate", today().plusDays(1).toString());
         if (memberIdFilter != null) {
