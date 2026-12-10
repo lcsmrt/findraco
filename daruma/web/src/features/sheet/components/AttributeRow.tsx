@@ -49,7 +49,9 @@ export function AttributeRow({ title, level, empty, note, children }: AttributeR
         onClick={() => setOpen((value) => !value)}
         className="flex min-h-11 items-center justify-between gap-2 text-left text-ink focus-visible:outline-2 focus-visible:outline-ring"
       >
-        <Text variant="body">{copy.sheet.line(title, level.name, level.next ?? null)}</Text>
+        <Text variant="body" className="text-balance">
+          {copy.sheet.line(title, level.name, level.next ?? null)}
+        </Text>
         <Icon name={open ? "chevron-down" : "chevron-right"} />
       </button>
       {note && <Text variant="secondary">{note}</Text>}
