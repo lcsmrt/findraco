@@ -78,6 +78,7 @@ export function ExerciseCard({
           control={control}
           base={`${base}.rows.${position}`}
           equipment={plan?.equipment ?? "MAQUINA"}
+          baseKg={current?.baseKg}
           repsPlaceholder={targetReps === null ? undefined : String(targetReps)}
           onRemove={() => rows.remove(position)}
         />

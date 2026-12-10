@@ -5,6 +5,7 @@ import { CheckToggle } from "@/components/form/CheckToggle";
 import { FormField } from "@/components/form/FormField";
 import { Text } from "@/components/typography/Text";
 import { copy } from "@/copy/pt-BR";
+import { formatNumber } from "@/lib/numbers";
 import type { WorkoutFormValues } from "../utils/workoutForm";
 
 type SetRowProps = {
@@ -12,16 +13,27 @@ type SetRowProps = {
   /** Where the row lives in the form, such as `exercises.0.rows.1`. */
   base: `exercises.${number}.rows.${number}`;
   equipment: ExercisePlanResponse["equipment"];
+  /** The machine's base weight; unknown until a machine is chosen. */
+  baseKg?: number;
   /** The routine's target reps, shown while the reps are empty. */
   repsPlaceholder?: string;
   onRemove: () => void;
 };
 
+/** The load is typed without the machine's base; the label says how much that base is, since other screens show the total. */
+function loadUnit(equipment: ExercisePlanResponse["equipment"], baseKg: number | undefined) {
+  const text = copy.training.form.set;
+  if (equipment === "HALTER") return text.loadPerDumbbell;
+  if (equipment === "PESO_CORPORAL") return text.loadAboveBody;
+  if (baseKg === undefined) return text.loadAboveBase;
+  return baseKg > 0 ? text.loadWithoutBase(formatNumber(baseKg)) : text.loadKg;
+}
+
 /** One set of the workout: done, load, reps, the side mark and the way to drop it. */
-export function SetRow({ control, base, equipment, repsPlaceholder, onRemove }: SetRowProps) {
+export function SetRow({ control, base, equipment, baseKg, repsPlaceholder, onRemove }: SetRowProps) {
   const text = copy.training.form.set;
   const unilateral = useWatch({ control, name: `${base}.unilateral` });
-  const unit = equipment === "HALTER" ? text.loadPerDumbbell : text.loadAboveBase;
+  const unit = loadUnit(equipment, baseKg);
   const loadLabel = `${text.load} (${unilateral ? `${unit}, ${text.perSide}` : unit})`;
   return (
     <div className="flex flex-col gap-3">

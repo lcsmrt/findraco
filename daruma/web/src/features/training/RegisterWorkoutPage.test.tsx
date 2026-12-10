@@ -38,6 +38,9 @@ const rosca: ExercisePlanResponse = {
 };
 
 /** The register bundle with routine B (triceps first, then bench), an empty routine C, and two more lifts in the catalog. */
+/** Every load field but a dumbbell's, whatever base its machine has. */
+const LOAD = /^Carga \(kg(\)|, sem| além)/;
+
 function buildBundle(overrides: Partial<RegisterResponse> = {}): RegisterResponse {
   const base = buildRegister();
   return buildRegister({
@@ -111,10 +114,10 @@ describe("RegisterWorkoutPage", () => {
     server.use(trainingHandlers.get(buildTraining()));
   });
 
-  it("labels a dumbbell load per dumbbell and a machine load as added to its base", async () => {
+  it("labels a dumbbell load per dumbbell and a machine load without its base", async () => {
     const { user } = await renderRegister();
 
-    expect(screen.getAllByLabelText("Carga (kg além da base)").length).toBeGreaterThan(0);
+    expect(screen.getAllByLabelText("Carga (kg, sem os 20 kg da base)").length).toBeGreaterThan(0);
     expect(screen.queryByLabelText("Carga (kg por halter)")).toBeNull();
 
     await user.selectOptions(screen.getByLabelText("Adicionar exercício"), "ROSCA_DIRETA");
@@ -125,7 +128,7 @@ describe("RegisterWorkoutPage", () => {
   it("prefills the suggested load with its reason line", async () => {
     await renderRegister(suggestedBundle());
 
-    expect((screen.getAllByLabelText("Carga (kg além da base)")[0] as HTMLInputElement).value).toBe("32,5");
+    expect((screen.getAllByLabelText(LOAD)[0] as HTMLInputElement).value).toBe("32,5");
     expect((screen.getAllByLabelText("Repetições")[0] as HTMLInputElement).value).toBe("10");
     expect(screen.getByText("Bateu 3×10 com 30 kg: sobe para 32,5 kg")).toBeTruthy();
     expect((screen.getAllByRole("button", { name: "Feita" })[0] as HTMLButtonElement).getAttribute("aria-pressed")).not.toBe("true");
@@ -136,7 +139,7 @@ describe("RegisterWorkoutPage", () => {
     server.use(trainingHandlers.recordWorkout(saved));
     const { user } = await renderRegister(suggestedBundle());
 
-    const load = screen.getAllByLabelText("Carga (kg além da base)")[0] as HTMLInputElement;
+    const load = screen.getAllByLabelText(LOAD)[0] as HTMLInputElement;
     await user.clear(load);
     await user.type(load, "31");
     expect(load.value).toBe("31");
@@ -228,7 +231,7 @@ describe("RegisterWorkoutPage", () => {
     await user.selectOptions(screen.getByLabelText("Trocar por"), "REMADA_BAIXA");
 
     expect(exerciseNames()).toEqual(["Remada baixa", "Tríceps corda"]);
-    expect((screen.getAllByLabelText("Carga (kg além da base)")[0] as HTMLInputElement).value).toBe("30");
+    expect((screen.getAllByLabelText(LOAD)[0] as HTMLInputElement).value).toBe("30");
     expect((screen.getAllByLabelText("Repetições")[0] as HTMLInputElement).value).toBe("10");
     expect((screen.getByLabelText("Rotina") as HTMLSelectElement).value).toBe("A");
   });
@@ -244,11 +247,11 @@ describe("RegisterWorkoutPage", () => {
       ],
     };
     const { user } = await renderRegister(buildBundle({ exercises: [twoMachines, ...base.exercises.slice(1)] }));
-    expect((screen.getAllByLabelText("Carga (kg além da base)")[0] as HTMLInputElement).value).toBe("40");
+    expect((screen.getAllByLabelText(LOAD)[0] as HTMLInputElement).value).toBe("40");
 
     await user.selectOptions(screen.getByLabelText("Máquina"), "2");
 
-    expect((screen.getAllByLabelText("Carga (kg além da base)")[0] as HTMLInputElement).value).toBe("30");
+    expect((screen.getAllByLabelText(LOAD)[0] as HTMLInputElement).value).toBe("30");
     expect((screen.getAllByLabelText("Repetições")[0] as HTMLInputElement).value).toBe("10");
   });
 
@@ -266,7 +269,7 @@ describe("RegisterWorkoutPage", () => {
     expect(await lastBody(requests)).toEqual({ gym: "Smart Fit", exercise: "SUPINO_RETO_BARRA", name: "Smith", baseKg: 15 });
     // A new machine starts from its own prefill (none): the routine's empty sets.
     await user.click(screen.getAllByRole("button", { name: "Feita" })[0]);
-    await user.type(screen.getAllByLabelText("Carga (kg além da base)")[0], "30");
+    await user.type(screen.getAllByLabelText(LOAD)[0], "30");
     await user.type(screen.getAllByLabelText("Repetições")[0], "8");
     await user.type(screen.getByLabelText("Minutos"), "60");
     await user.click(screen.getByRole("radio", { name: "7" }));
@@ -301,7 +304,7 @@ describe("RegisterWorkoutPage", () => {
     await user.click(done[0]);
     await user.click(done[1]);
     await user.click(done[2]);
-    await user.type(screen.getAllByLabelText("Carga (kg além da base)")[2], "20");
+    await user.type(screen.getAllByLabelText(LOAD)[2], "20");
     await user.type(screen.getAllByLabelText("Repetições")[2], "12");
 
     await user.click(screen.getAllByRole("button", { name: "Remover série" })[1]);
