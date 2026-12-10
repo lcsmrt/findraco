@@ -263,8 +263,8 @@ through `__APP_VERSION__`.
 
 **Done when**:
 
-- [ ] Version reads `0.2.0-beta.6`
-- [ ] Gate check passes: build (phase end: `pnpm lint && pnpm build && pnpm test` in `daruma/web`)
+- [x] Version reads `0.2.0-beta.6`
+- [x] Gate check passes: build (phase end: `pnpm lint && pnpm build && pnpm test` in `daruma/web`)
 
 **Tests**: none
 **Gate**: build
