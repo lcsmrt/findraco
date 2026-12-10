@@ -123,15 +123,29 @@ export type HomeResponse = {
   achievements: AchievementResponse[];
 };
 
-/** What every attribute of the Ficha carries; the fields are absent where the attribute has no value. */
-export type TierFields = {
-  tier?: string | null;
-  nextTier?: string | null;
-  progressPercent?: number | null;
-  change30d?: number | null;
+/** A position on the ladder: its tier and division, how far up it is (0-100) and the level that comes next. */
+export type LevelResponse = {
+  /** Tier and division together: "Praticante I". */
+  name: string;
+  tier: string;
+  division: string;
+  /** 1 to 32. */
+  step: number;
+  position: number;
+  /** Absent at the top of the ladder. */
+  next?: string | null;
 };
 
-export type LiftResponse = TierFields & {
+/** The eight tiers lowest first, and where each one starts (0-100). */
+export type LadderResponse = { tiers: string[]; starts: number[] };
+
+/** Why an attribute has no level. */
+export type LevelMissing = "PROFILE" | "RULER_SET" | "VO2MAX";
+
+/** One month of an attribute's series; the API sends null for a month without data. */
+export type SeriesPoint = { position: number; name: string };
+
+export type LiftResponse = {
   exercise: string;
   name: string;
   /** The set the ratio was estimated from. */
@@ -141,6 +155,9 @@ export type LiftResponse = TierFields & {
   bodyweight: boolean;
   ratio?: number | null;
   lastSetOn?: string | null;
+  level?: LevelResponse | null;
+  /** The load, for the same reps, that reaches the next division. */
+  nextKg?: number | null;
   /** The lift has sets, but none of up to 10 reps. */
   needsShortSet: boolean;
 };
@@ -148,26 +165,41 @@ export type LiftResponse = TierFields & {
 export type SheetResponse = {
   rulesVersion: number;
   profile: { age?: number | null; sex?: string | null; bodyweight?: number | null; animal: Animal };
-  profileMissing: boolean;
-  vigor: TierFields & { value?: number | null; nights: number };
-  forca: TierFields & { overall?: number | null; lifts: LiftResponse[] };
-  resistencia: TierFields & {
+  ladder: LadderResponse;
+  vigor: {
+    value?: number | null;
+    nights: number;
+    /** The nights needed before Vigor has a level. */
+    minNights: number;
+    level?: LevelResponse | null;
+    nextValue?: number | null;
+  };
+  forca: { level?: LevelResponse | null; missing?: LevelMissing | null; lifts: LiftResponse[] };
+  resistencia: {
     vo2max?: number | null;
     source?: string | null;
     measuredOn?: string | null;
     stale: boolean;
+    level?: LevelResponse | null;
+    missing?: LevelMissing | null;
+    nextVo2max?: number | null;
   };
   sabedoria: {
     totalPages: number;
+    /** The pages of the last 365 days: what the level is read from. */
+    pagesYear: number;
     booksFinished: number;
     byArea: { area: string; name: string; pages: number }[];
+    level: LevelResponse;
+    nextPages?: number | null;
   };
   records: RecordResponse[];
   series: {
     months: string[];
-    vigor: (number | null)[];
-    forca: (number | null)[];
-    resistencia: (number | null)[];
+    vigor: (SeriesPoint | null)[];
+    forca: (SeriesPoint | null)[];
+    resistencia: (SeriesPoint | null)[];
+    sabedoria: (SeriesPoint | null)[];
   };
 };
 

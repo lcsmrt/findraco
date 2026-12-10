@@ -19,7 +19,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
-/** Ficha: the attributes with tier and progress, and what it shows while the rulers lack a profile. */
+/** Ficha: the attributes with level and next step, and what it shows while the rulers lack a profile. */
 class SheetIT extends AbstractDarumaIT {
 
     private static final String PLAYER = "player-sheet";
@@ -81,20 +81,19 @@ class SheetIT extends AbstractDarumaIT {
 
         JsonNode sheet = sheet();
 
-        assertThat(sheet.path("rulesVersion").asInt()).isEqualTo(5);
-        assertThat(sheet.path("profileMissing").asBoolean()).isTrue();
+        assertThat(sheet.path("rulesVersion").asInt()).isEqualTo(6);
+        assertThat(sheet.path("forca").path("missing").asString()).isEqualTo("PROFILE");
         JsonNode lift = sheet.path("forca").path("lifts").path(0);
         assertThat(lift.path("name").asString()).isEqualTo("Supino reto com barra");
         assertThat(lift.path("setKg").asDouble()).isEqualTo(80.0);
         assertThat(lift.path("setReps").asInt()).isEqualTo(5);
-        assertThat(lift.path("tier").isNull()).isTrue();
+        assertThat(lift.path("level").isNull()).isTrue();
         assertThat(lift.path("ratio").isNull()).isTrue();
-        assertThat(sheet.path("forca").path("overall").isNull()).isTrue();
-        assertThat(sheet.path("forca").path("tier").isNull()).isTrue();
+        assertThat(sheet.path("forca").path("level").isNull()).isTrue();
     }
 
     @Test
-    void liftShowsRatioTierAndTheSetItCameFrom() throws Exception {
+    void liftShowsRatioLevelAndTheSetItCameFrom() throws Exception {
         LocalDate day = gameToday().minusDays(3);
         benchSession(day, 5, 10);
         call(
@@ -104,10 +103,10 @@ class SheetIT extends AbstractDarumaIT {
 
         JsonNode lift = sheet().path("forca").path("lifts").path(0);
 
-        // 25 x (1 + 10/30) / 62 = 0.54: Iniciante (0.50) for a man of 28.
+        // 25 x (1 + 10/30) / 62 = 0.54: position 7.3, Iniciante III for a man of 28.
         assertThat(lift.path("name").asString()).isEqualTo("Supino reto com barra");
         assertThat(lift.path("ratio").asDouble()).isCloseTo(0.5376, within(0.0001));
-        assertThat(lift.path("tier").asString()).isEqualTo("Iniciante");
+        assertThat(lift.path("level").path("name").asString()).isEqualTo("Iniciante III");
         assertThat(lift.path("setKg").asDouble()).isEqualTo(25.0);
         assertThat(lift.path("setReps").asInt()).isEqualTo(10);
         assertThat(lift.path("bodyweight").asBoolean()).isFalse();
@@ -209,9 +208,9 @@ class SheetIT extends AbstractDarumaIT {
     }
 
     @Test
-    void sheetCarriesTierProgressRecordsAndTheSeries() throws Exception {
+    void sheetCarriesEachAttributesLevelAndNextStep() throws Exception {
         LocalDate day = gameToday().minusDays(3);
-        benchSession(day);
+        benchSession(day, 45, 5);
         call(
                 "configurar_perfil",
                 Map.of("nascimento", gameToday().minusYears(30).toString(), "sexo", "M"));
@@ -237,26 +236,83 @@ class SheetIT extends AbstractDarumaIT {
 
         JsonNode sheet = sheet();
 
-        // The estimate 93.33 over 80 kg is 1.167 x bodyweight: Novato (0.75) on the way to Intermediário (1.25).
-        assertThat(sheet.path("profileMissing").asBoolean()).isFalse();
+        // Bench 65 x 5 at 80 kg: ratio 0.948, position 31.9, Praticante III; 70 kg x 5 reaches Praticante II.
+        assertThat(sheet.path("rulesVersion").asInt()).isEqualTo(6);
+        assertThat(sheet.path("forca").path("missing").isNull()).isTrue();
         assertThat(sheet.path("profile").path("age").asInt()).isEqualTo(30);
         assertThat(sheet.path("profile").path("bodyweight").asDouble()).isEqualTo(80.0);
         JsonNode lift = sheet.path("forca").path("lifts").path(0);
-        assertThat(lift.path("ratio").asDouble()).isCloseTo(1.1667, within(0.001));
-        assertThat(lift.path("tier").asString()).isEqualTo("Novato");
-        assertThat(lift.path("nextTier").asString()).isEqualTo("Intermediário");
-        assertThat(lift.path("progressPercent").asDouble()).isCloseTo(83.3, within(0.1));
-        assertThat(sheet.path("forca").path("tier").asString()).isEqualTo("Novato");
-        // 45 ml/kg/min at 30 for a man: Bom (44.0), Excelente from 48.3.
-        assertThat(sheet.path("resistencia").path("tier").asString()).isEqualTo("Bom");
+        assertThat(lift.path("ratio").asDouble()).isCloseTo(0.9479, within(0.001));
+        assertThat(lift.path("level").path("name").asString()).isEqualTo("Praticante III");
+        assertThat(lift.path("nextKg").asDouble()).isEqualTo(70.0);
+        JsonNode forca = sheet.path("forca").path("level");
+        assertThat(forca.path("name").asString()).isEqualTo("Praticante III");
+        assertThat(forca.path("tier").asString()).isEqualTo("Praticante");
+        assertThat(forca.path("division").asString()).isEqualTo("III");
+        assertThat(forca.path("next").asString()).isEqualTo("Praticante II");
+        assertThat(sheet.path("ladder").path("tiers")).hasSize(8);
+        assertThat(sheet.path("ladder").path("starts").path(1).asDouble()).isEqualTo(20.0);
+        // 45 ml/kg/min at 30 for a man: position 64.65, Intermediário I.
+        assertThat(sheet.path("resistencia").path("level").path("name").asString())
+                .isEqualTo("Intermediário I");
         assertThat(sheet.path("resistencia").path("source").asString()).isEqualTo("lab");
         assertThat(sheet.path("vigor").path("value").isNull()).isTrue();
         assertThat(sheet.path("sabedoria").path("totalPages").asInt()).isEqualTo(30);
+        assertThat(sheet.path("sabedoria").path("level").path("name").asString())
+                .isEqualTo("Iniciante IV");
+        assertThat(sheet.path("sabedoria").path("nextPages").asInt()).isEqualTo(63);
         assertThat(sheet.path("sabedoria").path("byArea").path(0).path("name").asString())
                 .isEqualTo("Filosofia");
         assertThat(sheet.path("records").path(0).path("label").asString()).isEqualTo("Supino reto com barra");
         assertThat(sheet.path("series").path("months")).hasSize(12);
         assertThat(sheet.path("series").path("forca")).hasSize(12);
-        assertThat(sheet.path("series").path("forca").path(11).asDouble()).isGreaterThan(0.0);
+        assertThat(sheet.path("series").path("forca").path(11).path("name").asString())
+                .isEqualTo("Praticante III");
+        assertThat(fieldNames(sheet)).doesNotContain("change30d", "profileMissing");
+    }
+
+    @Test
+    void missingReasonsFollowTheProfileTheRulerSetsAndTheVo2max() throws Exception {
+        JsonNode bare = sheet();
+
+        assertThat(bare.path("forca").path("missing").asString()).isEqualTo("PROFILE");
+        assertThat(bare.path("resistencia").path("missing").asString()).isEqualTo("PROFILE");
+        assertThat(bare.path("vigor").path("nights").asInt()).isZero();
+        assertThat(bare.path("vigor").path("minNights").asInt()).isEqualTo(7);
+        assertThat(bare.path("vigor").path("level").isNull()).isTrue();
+        assertThat(bare.path("sabedoria").path("level").path("name").asString()).isEqualTo("Iniciante IV");
+
+        call(
+                "configurar_perfil",
+                Map.of("nascimento", gameToday().minusYears(30).toString(), "sexo", "M"));
+        call("registrar_peso", Map.of("kg", 80));
+
+        JsonNode withProfile = sheet();
+
+        assertThat(withProfile.path("forca").path("missing").asString()).isEqualTo("RULER_SET");
+        assertThat(withProfile.path("resistencia").path("missing").asString()).isEqualTo("VO2MAX");
+    }
+
+    @Test
+    void resistenciaKeepsItsLevelWithoutBodyweightWhileForcaAsksForTheProfile() throws Exception {
+        call(
+                "configurar_perfil",
+                Map.of("nascimento", gameToday().minusYears(30).toString(), "sexo", "M"));
+        call("registrar_vo2max", Map.of("fonte", "laboratorio", "valor", 45.0));
+
+        JsonNode noWeight = sheet();
+
+        assertThat(noWeight.path("forca").path("missing").asString()).isEqualTo("PROFILE");
+        assertThat(noWeight.path("resistencia").path("missing").isNull()).isTrue();
+        call("registrar_peso", Map.of("kg", 80, "dia", gameToday().toString()));
+        JsonNode withWeight = sheet();
+        assertThat(withWeight.path("resistencia").path("level").path("name").asString())
+                .isNotEmpty();
+        assertThat(noWeight.path("resistencia").path("level").path("name").asString())
+                .isEqualTo(withWeight
+                        .path("resistencia")
+                        .path("level")
+                        .path("name")
+                        .asString());
     }
 }

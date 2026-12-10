@@ -1,40 +1,53 @@
-import type { SheetResponse } from "@/api/dtos";
+import type { LevelResponse, SheetResponse } from "@/api/dtos";
 
 const MONTHS = [
   "2026-01", "2026-02", "2026-03", "2026-04", "2026-05", "2026-06",
   "2026-07", "2026-08", "2026-09", "2026-10", "2026-11", "2026-12",
 ];
 
+export const LADDER = {
+  tiers: ["Iniciante", "Praticante", "Intermediário", "Experiente", "Avançado", "Mestre", "Grão-mestre", "Lenda"],
+  starts: [0, 20, 50, 65, 80, 95, 99, 99.5],
+};
+
+/** A level as the API answers it: the tier and division are the two words of `name`. */
+export function buildLevel(name: string, step: number, position: number, next: string | null): LevelResponse {
+  const [tier, division] = name.split(" ");
+  return { name, tier, division, step, position, next };
+}
+
+const NONE = MONTHS.map(() => null);
+
 /**
- * The Ficha as the API answers it for a player with a profile, a squat and a Cooper test. Força `overall` is the
- * mean tier position (0 to 5; 3.3 is a third of the way from Intermediário to Avançado), `ratio` the lift over bodyweight.
+ * The Ficha as the API answers it for a player with a profile, a bench set, a squat-free ruler, a Cooper test and
+ * a book: Vigor Experiente III, Força Praticante I, Resistência Intermediário IV and Sabedoria Praticante III.
  */
 export function buildSheet(overrides: Partial<SheetResponse> = {}): SheetResponse {
   return {
-    rulesVersion: 3,
+    rulesVersion: 6,
     profile: { animal: "cat", sex: "M", age: 36, bodyweight: 80 },
-    profileMissing: false,
-    vigor: { value: 72.4, nights: 40, tier: "Bom", nextTier: "Ótimo", progressPercent: 45, change30d: 3.2 },
+    ladder: LADDER,
+    vigor: {
+      value: 72.4,
+      nights: 40,
+      minNights: 7,
+      level: buildLevel("Experiente III", 15, 72.4, "Experiente II"),
+      nextValue: 72.5,
+    },
     forca: {
-      overall: 3.3,
-      tier: "Intermediário",
-      nextTier: "Avançado",
-      progressPercent: 30,
-      change30d: -1,
+      level: buildLevel("Praticante I", 8, 43.02, "Intermediário IV"),
       lifts: [
         {
           exercise: "SUPINO_RETO_BARRA",
           name: "Supino reto com barra",
-          setKg: 25,
-          setReps: 10,
+          setKg: 65,
+          setReps: 5,
           bodyweight: false,
           needsShortSet: false,
-          ratio: 0.54,
-          tier: "Intermediário",
-          nextTier: "Avançado",
-          progressPercent: 55,
+          ratio: 0.95,
+          level: buildLevel("Praticante III", 6, 31.875, "Praticante II"),
+          nextKg: 70,
           lastSetOn: "2026-12-05",
-          change30d: 2,
         },
       ],
     },
@@ -43,18 +56,30 @@ export function buildSheet(overrides: Partial<SheetResponse> = {}): SheetRespons
       source: "cooper",
       measuredOn: "2026-10-03",
       stale: true,
-      tier: "Médio",
-      nextTier: "Bom",
-      progressPercent: 20,
-      change30d: null,
+      level: buildLevel("Intermediário IV", 9, 51.43, "Intermediário III"),
+      nextVo2max: 43,
     },
-    sabedoria: { totalPages: 640, booksFinished: 2, byArea: [{ area: "FILOSOFIA", name: "Filosofia", pages: 400 }] },
+    sabedoria: {
+      totalPages: 640,
+      pagesYear: 600,
+      booksFinished: 2,
+      byArea: [{ area: "FILOSOFIA", name: "Filosofia", pages: 400 }],
+      level: buildLevel("Praticante III", 6, 28.4, "Praticante II"),
+      nextPages: 875,
+    },
     records: [{ kind: "HEAVIEST_SET", label: "Panturrilha em pé", value: 60, unit: "kg", reps: 12, date: "2026-12-05" }],
     series: {
       months: MONTHS,
-      vigor: [null, null, null, null, null, null, null, null, 50, 55, 60, 72.4],
-      forca: [null, null, null, null, null, null, null, null, null, null, 3.2, 3.3],
-      resistencia: [null, null, null, null, null, null, null, null, null, 42.5, 42.5, 42.5],
+      vigor: [
+        ...NONE.slice(0, 8),
+        { position: 50, name: "Intermediário IV" },
+        { position: 55, name: "Intermediário III" },
+        { position: 60, name: "Intermediário I" },
+        { position: 72.4, name: "Experiente III" },
+      ],
+      forca: [...NONE.slice(0, 10), { position: 40, name: "Praticante II" }, { position: 43.02, name: "Praticante I" }],
+      resistencia: [...NONE.slice(0, 9), ...Array(3).fill({ position: 51.43, name: "Intermediário IV" })],
+      sabedoria: [...NONE.slice(0, 11), { position: 28.4, name: "Praticante III" }],
     },
     ...overrides,
   };

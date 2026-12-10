@@ -23,10 +23,11 @@ public record Rules(
         Weeks weeks,
         Attributes attributes,
         Standards standards,
-        Progression progression) {
+        Progression progression,
+        Levels levels) {
 
     public static final Rules CURRENT = new Rules(
-            5,
+            6,
             new Sleep(420, 540, LocalTime.of(2, 0), LocalTime.of(4, 0), 7, 3, 86, 2, 30, 960),
             new Energia(450, 8, 8, 14, 5, 4),
             new Fadiga(15, 0.70, 0.78, 0.85, 0.75, 0.05, 360, 0.5),
@@ -35,23 +36,7 @@ public record Rules(
             new Conditions(7, 4, 2, 5, 360, 2, 70, 10, 14, 50, 3, 6, 7, 2),
             new Rendimento(70, 40, 50, 70, 0.85, 0.7, 0.9, 1.1, 1.1),
             new Weeks(5, 3, 5, 3, List.of(2, 4, 8, 12, 26, 52)),
-            new Attributes(
-                    90,
-                    7,
-                    List.of(35.0, 55.0, 75.0, 90.0),
-                    10,
-                    60,
-                    3,
-                    0.015,
-                    0.75,
-                    40,
-                    0.01,
-                    2,
-                    0.015,
-                    0.80,
-                    504.9,
-                    44.73,
-                    120),
+            new Attributes(90, 7, 10, 60, 3, 0.015, 0.75, 40, 0.01, 2, 0.015, 0.80, 504.9, 44.73, 120),
             new Standards(
                     Map.of(
                             Exercise.AGACHAMENTO_LIVRE,
@@ -95,7 +80,16 @@ public record Rules(
                                     50, List.of(30.1, 33.0, 36.7, 41.1),
                                     60, List.of(27.5, 30.0, 33.0, 37.8),
                                     70, List.of(25.9, 28.1, 30.9, 36.7)))),
-            new Progression(2.5, 1.0));
+            new Progression(2.5, 1.0),
+            new Levels(
+                    List.of(0.0, 20.0, 50.0, 65.0, 80.0, 95.0, 99.0, 99.5),
+                    List.of(5.0, 20.0, 50.0, 80.0, 95.0),
+                    1.5,
+                    List.of(40.0, 60.0, 80.0, 95.0),
+                    15.0,
+                    1.5,
+                    365,
+                    List.of(0.0, 250.0, 1500.0, 3000.0, 6000.0, 12000.0, 20000.0, 25000.0, 36500.0)));
 
     /** A night is good with {@code goodPoints}; a sleep is valid between the two bounds, in minutes. */
     public record Sleep(
@@ -171,7 +165,6 @@ public record Rules(
     public record Attributes(
             int vigorDays,
             int vigorMinNights,
-            List<Double> vigorTiers,
             int epleyMaxReps,
             int e1rmWindowDays,
             int forcaGraceWeeks,
@@ -185,6 +178,20 @@ public record Rules(
             double cooperOffset,
             double cooperDivisor,
             int staleVo2maxDays) {}
+
+    /**
+     * The one ladder: tier starts on the 0-100 position, and the rulers that turn each measure into a position.
+     * Provisional numbers; a change ships with a new rules version.
+     */
+    public record Levels(
+            List<Double> tierStarts,
+            List<Double> strengthPercentiles,
+            double strengthTopFactor,
+            List<Double> vo2Percentiles,
+            double vo2FloorMlKgMin,
+            double vo2TopFactor,
+            int sabedoriaDays,
+            List<Double> sabedoriaPages) {}
 
     /** The smallest raise of the next load: barbell, machine and cable; per dumbbell. */
     public record Progression(double stepKg, double dumbbellStepKg) {}

@@ -15,22 +15,20 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalDouble;
+import java.util.OptionalInt;
 import java.util.TreeMap;
+import java.util.function.DoubleUnaryOperator;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The attributes that move in months, each computed as of a day so the 30-day change and the 12-month series reuse the
- * same rules. Measured values (the strength estimate, VO2max) are never changed by the game's status: only detraining, a fact of the
+ * The attributes that move in months, each computed as of a day so the 12-month series reuses the same rules. Measured values (the strength estimate, VO2max) are never changed by the game's status: only detraining, a fact of the
  * body, lowers them.
  */
 public final class AttributeEngine {
 
-    private static final List<String> VIGOR_TIERS = List.of("Fraco", "Regular", "Bom", "Ótimo", "Excelente");
-    private static final List<String> FORCA_TIERS =
-            List.of("Sem nível", "Iniciante", "Novato", "Intermediário", "Avançado", "Elite");
-    private static final List<String> RESISTENCIA_TIERS = List.of("Fraco", "Regular", "Bom", "Excelente", "Superior");
     private static final int MONTHS = 12;
-    private static final int CHANGE_DAYS = 30;
+    private static final double ROUNDING_TOLERANCE = 1e-9;
+    private static final int MAX_ROUNDING_STEPS = 5;
     private static final int[] AGE_BANDS = {20, 30, 40, 50, 60, 70};
 
     private final Map<LocalDate, NightScore> nights;
@@ -83,11 +81,38 @@ public final class AttributeEngine {
             }
         }
         if (count < r.vigorMinNights()) {
-            return new Vigor(OptionalDouble.empty(), count, Optional.empty());
+            return new Vigor(OptionalDouble.empty(), count, Optional.empty(), OptionalDouble.empty());
         }
         double value = points * 100.0 / (3 * count);
+        Level level = Ladder.level(value, starts());
+        OptionalDouble next = Ladder.nextStart(level, starts());
         return new Vigor(
-                OptionalDouble.of(value), count, Optional.of(Tiering.rank(value, r.vigorTiers(), VIGOR_TIERS)));
+                OptionalDouble.of(value),
+                count,
+                Optional.of(level),
+                next.isPresent()
+                        ? OptionalDouble.of(ceilTenth(next.getAsDouble(), level, position -> position))
+                        : OptionalDouble.empty());
+    }
+
+    private List<Double> starts() {
+        return rules.levels().tierStarts();
+    }
+
+    /**
+     * Rounds up to 0.1 and then ranks the rounded value again, adding a tenth while it does not leave {@code current}:
+     * the inverse of a ruler can land a float hair under a division start.
+     */
+    private double ceilTenth(double value, Level current, DoubleUnaryOperator toPosition) {
+        double rounded = Math.ceil(value * 10 - ROUNDING_TOLERANCE) / 10;
+        for (int i = 0; i < MAX_ROUNDING_STEPS && !reaches(current, toPosition.applyAsDouble(rounded)); i++) {
+            rounded = Math.round((rounded + 0.1) * 10) / 10.0;
+        }
+        return rounded;
+    }
+
+    private boolean reaches(Level current, double position) {
+        return Ladder.level(position, starts()).step() > current.step();
     }
 
     /**
@@ -111,29 +136,92 @@ public final class AttributeEngine {
             if (measured.isEmpty()) {
                 lastBilateralSet(lift, asOf)
                         .ifPresent(day -> lifts.add(new LiftResult(
-                                lift, Optional.empty(), day, OptionalDouble.empty(), Optional.empty(), true)));
+                                lift,
+                                Optional.empty(),
+                                day,
+                                OptionalDouble.empty(),
+                                Optional.empty(),
+                                OptionalDouble.empty(),
+                                true)));
                 continue;
             }
-            OptionalDouble ratio = OptionalDouble.empty();
-            Optional<Tier> tier = Optional.empty();
-            if (!profileMissing) {
-                double ageFactor = 1 + r.ageFactorPerYear() * Math.max(0, age.getAsDouble() - r.ageFactorFromYears());
-                double value = measured.get().estimate() / bodyweight.getAsDouble() * ageFactor;
-                ratio = OptionalDouble.of(value);
-                tier = Optional.of(Tiering.rank(
-                        value, rules.standards().strength().get(lift).get(profile.sex()), FORCA_TIERS));
-                positions.add(tier.get().position());
+            SourceSet source = measured.get().source();
+            if (profileMissing) {
+                lifts.add(new LiftResult(
+                        lift,
+                        Optional.of(source),
+                        measured.get().lastDay(),
+                        OptionalDouble.empty(),
+                        Optional.empty(),
+                        OptionalDouble.empty(),
+                        false));
+                continue;
             }
+            double ageFactor = 1 + r.ageFactorPerYear() * Math.max(0, age.getAsDouble() - r.ageFactorFromYears());
+            double weight = bodyweight.getAsDouble();
+            double ratio = measured.get().estimate() / weight * ageFactor;
+            Ruler ruler = liftRuler(lift);
+            Level level = Ladder.level(ruler.position(ratio), starts());
+            positions.add(level.position());
             lifts.add(new LiftResult(
-                    lift, Optional.of(measured.get().source()), measured.get().lastDay(), ratio, tier, false));
+                    lift,
+                    Optional.of(source),
+                    measured.get().lastDay(),
+                    OptionalDouble.of(ratio),
+                    Optional.of(level),
+                    nextKg(ruler, level, source, weight, ageFactor),
+                    false));
         }
         if (positions.isEmpty()) {
-            return new Forca(lifts, OptionalDouble.empty(), Optional.empty(), profileMissing);
+            return new Forca(lifts, Optional.empty(), profileMissing);
         }
-        double overall =
+        double mean =
                 positions.stream().mapToDouble(Double::doubleValue).average().orElseThrow();
-        return new Forca(
-                lifts, OptionalDouble.of(overall), Optional.of(Tiering.fromPosition(overall, FORCA_TIERS)), false);
+        return new Forca(lifts, Optional.of(Ladder.level(mean, starts())), profileMissing);
+    }
+
+    /** The ratio ruler of a lift: 0 to the Elite multiple, then up to {@code strengthTopFactor} times Elite at 100. */
+    private Ruler liftRuler(Exercise lift) {
+        Rules.Levels l = rules.levels();
+        List<Double> multiples = rules.standards().strength().get(lift).get(profile.sex());
+        List<Double> values = new ArrayList<>();
+        values.add(0.0);
+        values.addAll(multiples);
+        values.add(multiples.get(multiples.size() - 1) * l.strengthTopFactor());
+        List<Double> positions = new ArrayList<>();
+        positions.add(0.0);
+        positions.addAll(l.strengthPercentiles());
+        positions.add(100.0);
+        return new Ruler(values, positions);
+    }
+
+    /**
+     * The load, at the source set's reps, that reaches the next division: the ruler inverted at its start, as a fresh set
+     * (no detraining), rounded up to the progression step; for a bodyweight lift the load added to the body.
+     */
+    private OptionalDouble nextKg(Ruler ruler, Level level, SourceSet source, double bodyweight, double ageFactor) {
+        OptionalDouble start = Ladder.nextStart(level, starts());
+        if (start.isEmpty()) {
+            return OptionalDouble.empty();
+        }
+        double estimate = ruler.value(start.getAsDouble()) * bodyweight / ageFactor;
+        double load = source.reps() == 1 ? estimate : estimate / (1 + source.reps() / 30.0);
+        if (source.bodyweight()) {
+            load = Math.max(0, load - bodyweight);
+        }
+        double step = rules.progression().stepKg();
+        double rounded = Math.ceil(load / step - ROUNDING_TOLERANCE) * step;
+        // The inverse can land a float hair under the start: rank the rounded load again and add a step until it
+        // reaches.
+        for (int i = 0; i < MAX_ROUNDING_STEPS; i++) {
+            double lifted = source.bodyweight() ? rounded + bodyweight : rounded;
+            double forward = source.reps() == 1 ? lifted : lifted * (1 + source.reps() / 30.0);
+            if (reaches(level, ruler.position(forward / bodyweight * ageFactor))) {
+                break;
+            }
+            rounded += step;
+        }
+        return OptionalDouble.of(rounded);
     }
 
     /** A ruler lift's estimated 1RM with the set it came from. */
@@ -228,6 +316,7 @@ public final class AttributeEngine {
 
     public Resistencia resistencia(LocalDate asOf) {
         Rules.Attributes r = rules.attributes();
+        boolean missing = profile == null || profile.sex() == null || profile.birthDate() == null;
         Vo2Input latest = null;
         for (Vo2Input measure : vo2max) {
             if (!measure.day().isAfter(asOf) && (latest == null || measure.day().isAfter(latest.day()))) {
@@ -235,7 +324,8 @@ public final class AttributeEngine {
             }
         }
         if (latest == null) {
-            return new Resistencia(OptionalDouble.empty(), null, null, false, Optional.empty());
+            return new Resistencia(
+                    OptionalDouble.empty(), null, null, false, Optional.empty(), OptionalDouble.empty(), missing);
         }
         LocalDate lastSession = latest.day();
         for (WorkoutInput session : sessions) {
@@ -247,41 +337,81 @@ public final class AttributeEngine {
         long beyond = Math.max(0, weeks - r.resistenciaGraceWeeks());
         double value = latest.value() * Math.max(r.resistenciaFloor(), 1 - r.resistenciaDecayPerWeek() * beyond);
         boolean stale = ChronoUnit.DAYS.between(latest.day(), asOf) > r.staleVo2maxDays();
-        return new Resistencia(OptionalDouble.of(value), latest.source(), latest.day(), stale, ratingOf(value, asOf));
+        Optional<Ruler> ruler = missing ? Optional.empty() : Optional.of(vo2Ruler(asOf));
+        Optional<Level> level = ruler.map(rl -> Ladder.level(rl.position(value), starts()));
+        OptionalDouble next = level.isPresent() ? Ladder.nextStart(level.get(), starts()) : OptionalDouble.empty();
+        return new Resistencia(
+                OptionalDouble.of(value),
+                latest.source(),
+                latest.day(),
+                stale,
+                level,
+                next.isPresent()
+                        ? OptionalDouble.of(
+                                ceilTenth(ruler.get().value(next.getAsDouble()), level.get(), ruler.get()::position))
+                        : OptionalDouble.empty(),
+                missing);
     }
 
-    private Optional<Tier> ratingOf(double value, LocalDate asOf) {
-        OptionalDouble age = ageOn(asOf);
-        if (age.isEmpty() || profile == null || profile.sex() == null) {
-            return Optional.empty();
-        }
+    /** The VO2max ruler of the sex and age band: the floor, the Cooper points, then {@code vo2TopFactor} times the last. */
+    private Ruler vo2Ruler(LocalDate asOf) {
+        Rules.Levels l = rules.levels();
+        double age = ageOn(asOf).orElseThrow();
         int band = AGE_BANDS[0];
         for (int start : AGE_BANDS) {
-            if (age.getAsDouble() >= start) {
+            if (age >= start) {
                 band = start;
             }
         }
-        return Optional.of(Tiering.rank(
-                value, rules.standards().vo2max().get(profile.sex()).get(band), RESISTENCIA_TIERS));
+        List<Double> cooper = rules.standards().vo2max().get(profile.sex()).get(band);
+        List<Double> values = new ArrayList<>();
+        values.add(l.vo2FloorMlKgMin());
+        values.addAll(cooper);
+        values.add(cooper.get(cooper.size() - 1) * l.vo2TopFactor());
+        List<Double> positions = new ArrayList<>();
+        positions.add(0.0);
+        positions.addAll(l.vo2Percentiles());
+        positions.add(100.0);
+        return new Ruler(values, positions);
     }
 
+    /** Pages in total and per area, and the level of the pages read in the last {@code sabedoriaDays} days. */
     public Sabedoria sabedoria(LocalDate asOf) {
+        Rules.Levels l = rules.levels();
+        LocalDate yearFrom = asOf.minusDays(l.sabedoriaDays() - 1L);
         Map<KnowledgeArea, Integer> byArea = new EnumMap<>(KnowledgeArea.class);
         Map<Long, Integer> byBook = new HashMap<>();
         int total = 0;
+        int year = 0;
         for (ReadingInput reading : readings) {
             BookInput book = books.get(reading.bookId());
             if (reading.day().isAfter(asOf) || book == null) {
                 continue;
             }
             total += reading.pages();
+            if (!reading.day().isBefore(yearFrom)) {
+                year += reading.pages();
+            }
             byArea.merge(book.area(), reading.pages(), Integer::sum);
             byBook.merge(book.id(), reading.pages(), Integer::sum);
         }
         int finished = (int) byBook.entrySet().stream()
                 .filter(e -> e.getValue() >= books.get(e.getKey()).totalPages())
                 .count();
-        return new Sabedoria(total, byArea, finished);
+        List<Double> positions = new ArrayList<>(starts());
+        positions.add(100.0);
+        Ruler ruler = new Ruler(l.sabedoriaPages(), positions);
+        Level level = Ladder.level(ruler.position(year), starts());
+        OptionalDouble next = Ladder.nextStart(level, starts());
+        return new Sabedoria(
+                total,
+                year,
+                byArea,
+                finished,
+                level,
+                next.isPresent()
+                        ? OptionalInt.of((int) Math.ceil(ruler.value(next.getAsDouble()) - ROUNDING_TOLERANCE))
+                        : OptionalInt.empty());
     }
 
     /**
@@ -402,34 +532,21 @@ public final class AttributeEngine {
         return Optional.ofNullable(best);
     }
 
-    /** The change of each attribute against {@code asOf - 30 days}. */
-    public AttributeChanges changes(LocalDate asOf) {
-        LocalDate before = asOf.minusDays(CHANGE_DAYS);
-        return new AttributeChanges(
-                difference(vigor(asOf).value(), vigor(before).value()),
-                difference(forca(asOf).overall(), forca(before).overall()),
-                difference(resistencia(asOf).vo2max(), resistencia(before).vo2max()));
-    }
-
-    private static OptionalDouble difference(OptionalDouble now, OptionalDouble before) {
-        return now.isPresent() && before.isPresent()
-                ? OptionalDouble.of(now.getAsDouble() - before.getAsDouble())
-                : OptionalDouble.empty();
-    }
-
-    /** The value of each attribute at the end of each of the last 12 months, the current one ending {@code today}. */
+    /** The level of each attribute at the end of each of the last 12 months, the current one ending {@code today}. */
     public MonthlySeries monthlySeries(LocalDate today) {
-        List<OptionalDouble> vigor = new ArrayList<>();
-        List<OptionalDouble> forca = new ArrayList<>();
-        List<OptionalDouble> resistencia = new ArrayList<>();
+        List<Optional<Level>> vigor = new ArrayList<>();
+        List<Optional<Level>> forca = new ArrayList<>();
+        List<Optional<Level>> resistencia = new ArrayList<>();
+        List<Optional<Level>> sabedoria = new ArrayList<>();
         for (int back = MONTHS - 1; back >= 0; back--) {
             LocalDate end = YearMonth.from(today).minusMonths(back).atEndOfMonth();
             LocalDate day = end.isAfter(today) ? today : end;
-            vigor.add(vigor(day).value());
-            forca.add(forca(day).overall());
-            resistencia.add(resistencia(day).vo2max());
+            vigor.add(vigor(day).level());
+            forca.add(forca(day).level());
+            resistencia.add(resistencia(day).level());
+            sabedoria.add(Optional.of(sabedoria(day).level()));
         }
-        return new MonthlySeries(vigor, forca, resistencia);
+        return new MonthlySeries(vigor, forca, resistencia, sabedoria);
     }
 
     /**

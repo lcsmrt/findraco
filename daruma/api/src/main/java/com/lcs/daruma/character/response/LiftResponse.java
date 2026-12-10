@@ -6,8 +6,9 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * One ruler lift: the set its estimate came from ({@code setKg} x {@code setReps}; for a bodyweight lift {@code setKg}
- * is the added load and {@code bodyweight} is set) and, with a profile, the estimated ratio to bodyweight and tier.
- * {@code needsShortSet} says the lift has sets only above 10 reps, so it has no set, ratio nor tier. No 1RM in kg.
+ * is the added load and {@code bodyweight} is set) and, with a profile, the estimated ratio to bodyweight and level.
+ * {@code nextKg} is the load at the same reps that reaches the next division (the added load for a bodyweight lift).
+ * {@code needsShortSet} says the lift has sets only above 10 reps, so it has no set, ratio nor level. No 1RM in kg.
  */
 public record LiftResponse(
         Exercise exercise,
@@ -17,7 +18,6 @@ public record LiftResponse(
         boolean bodyweight,
         LocalDate lastSetOn,
         @Nullable Double ratio,
-        @Nullable String tier,
-        @Nullable String nextTier,
-        @Nullable Double progressPercent,
+        @Nullable LevelResponse level,
+        @Nullable Double nextKg,
         boolean needsShortSet) {}

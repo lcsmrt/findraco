@@ -398,9 +398,8 @@
       },
       "ForcaResponse" : {
         "properties" : {
-          "change30d" : {
-            "format" : "double",
-            "type" : "number"
+          "level" : {
+            "$ref" : "#/components/schemas/LevelResponse"
           },
           "lifts" : {
             "items" : {
@@ -408,19 +407,8 @@
             },
             "type" : "array"
           },
-          "nextTier" : {
-            "type" : "string"
-          },
-          "overall" : {
-            "format" : "double",
-            "type" : "number"
-          },
-          "progressPercent" : {
-            "format" : "double",
-            "type" : "number"
-          },
-          "tier" : {
-            "type" : "string"
+          "missing" : {
+            "$ref" : "#/components/schemas/LevelMissing"
           }
         },
         "type" : "object"
@@ -542,9 +530,56 @@
         "enum" : [ "FILOSOFIA", "HISTORIA", "CIENCIA", "TECNOLOGIA", "PSICOLOGIA", "ECONOMIA_NEGOCIOS", "SAUDE", "ARTE", "LITERATURA", "ESPIRITUALIDADE", "POLITICA_SOCIEDADE", "OUTRA" ],
         "type" : "string"
       },
+      "LadderResponse" : {
+        "properties" : {
+          "starts" : {
+            "items" : {
+              "format" : "double",
+              "type" : "number"
+            },
+            "type" : "array"
+          },
+          "tiers" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          }
+        },
+        "type" : "object"
+      },
       "LegacyNightResponse" : {
         "properties" : {
           "result" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "LevelMissing" : {
+        "enum" : [ "PROFILE", "RULER_SET", "VO2MAX" ],
+        "type" : "string"
+      },
+      "LevelResponse" : {
+        "properties" : {
+          "division" : {
+            "type" : "string"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "next" : {
+            "type" : "string"
+          },
+          "position" : {
+            "format" : "double",
+            "type" : "number"
+          },
+          "step" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "tier" : {
             "type" : "string"
           }
         },
@@ -562,16 +597,16 @@
             "format" : "date",
             "type" : "string"
           },
+          "level" : {
+            "$ref" : "#/components/schemas/LevelResponse"
+          },
           "name" : {
             "type" : "string"
           },
           "needsShortSet" : {
             "type" : "boolean"
           },
-          "nextTier" : {
-            "type" : "string"
-          },
-          "progressPercent" : {
+          "nextKg" : {
             "format" : "double",
             "type" : "number"
           },
@@ -586,9 +621,6 @@
           "setReps" : {
             "format" : "int32",
             "type" : "integer"
-          },
-          "tier" : {
-            "type" : "string"
           }
         },
         "type" : "object"
@@ -1051,18 +1083,17 @@
       },
       "ResistenciaResponse" : {
         "properties" : {
-          "change30d" : {
-            "format" : "double",
-            "type" : "number"
+          "level" : {
+            "$ref" : "#/components/schemas/LevelResponse"
           },
           "measuredOn" : {
             "format" : "date",
             "type" : "string"
           },
-          "nextTier" : {
-            "type" : "string"
+          "missing" : {
+            "$ref" : "#/components/schemas/LevelMissing"
           },
-          "progressPercent" : {
+          "nextVo2max" : {
             "format" : "double",
             "type" : "number"
           },
@@ -1071,9 +1102,6 @@
           },
           "stale" : {
             "type" : "boolean"
-          },
-          "tier" : {
-            "type" : "string"
           },
           "vo2max" : {
             "format" : "double",
@@ -1127,6 +1155,17 @@
             },
             "type" : "array"
           },
+          "level" : {
+            "$ref" : "#/components/schemas/LevelResponse"
+          },
+          "nextPages" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "pagesYear" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
           "totalPages" : {
             "format" : "int32",
             "type" : "integer"
@@ -1171,12 +1210,23 @@
         },
         "type" : "object"
       },
+      "SeriesPointResponse" : {
+        "properties" : {
+          "name" : {
+            "type" : "string"
+          },
+          "position" : {
+            "format" : "double",
+            "type" : "number"
+          }
+        },
+        "type" : "object"
+      },
       "SeriesResponse" : {
         "properties" : {
           "forca" : {
             "items" : {
-              "format" : "double",
-              "type" : "number"
+              "$ref" : "#/components/schemas/SeriesPointResponse"
             },
             "type" : "array"
           },
@@ -1188,15 +1238,19 @@
           },
           "resistencia" : {
             "items" : {
-              "format" : "double",
-              "type" : "number"
+              "$ref" : "#/components/schemas/SeriesPointResponse"
+            },
+            "type" : "array"
+          },
+          "sabedoria" : {
+            "items" : {
+              "$ref" : "#/components/schemas/SeriesPointResponse"
             },
             "type" : "array"
           },
           "vigor" : {
             "items" : {
-              "format" : "double",
-              "type" : "number"
+              "$ref" : "#/components/schemas/SeriesPointResponse"
             },
             "type" : "array"
           }
@@ -1231,11 +1285,11 @@
           "forca" : {
             "$ref" : "#/components/schemas/ForcaResponse"
           },
+          "ladder" : {
+            "$ref" : "#/components/schemas/LadderResponse"
+          },
           "profile" : {
             "$ref" : "#/components/schemas/SheetProfileResponse"
-          },
-          "profileMissing" : {
-            "type" : "boolean"
           },
           "records" : {
             "items" : {
@@ -1639,23 +1693,20 @@
       },
       "VigorResponse" : {
         "properties" : {
-          "change30d" : {
+          "level" : {
+            "$ref" : "#/components/schemas/LevelResponse"
+          },
+          "minNights" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "nextValue" : {
             "format" : "double",
             "type" : "number"
-          },
-          "nextTier" : {
-            "type" : "string"
           },
           "nights" : {
             "format" : "int32",
             "type" : "integer"
-          },
-          "progressPercent" : {
-            "format" : "double",
-            "type" : "number"
-          },
-          "tier" : {
-            "type" : "string"
           },
           "value" : {
             "format" : "double",

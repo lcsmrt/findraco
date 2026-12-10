@@ -1,16 +1,18 @@
 package com.lcs.daruma.character.response;
 
-import com.lcs.daruma.character.model.AttributeChanges;
 import com.lcs.daruma.character.model.CharacterInput;
 import com.lcs.daruma.character.model.CharacterState;
 import com.lcs.daruma.character.model.CharacterView;
 import com.lcs.daruma.character.model.Forca;
+import com.lcs.daruma.character.model.Ladder;
+import com.lcs.daruma.character.model.Level;
+import com.lcs.daruma.character.model.LevelMissing;
 import com.lcs.daruma.character.model.LiftResult;
 import com.lcs.daruma.character.model.MonthlySeries;
 import com.lcs.daruma.character.model.Resistencia;
+import com.lcs.daruma.character.model.Rules;
 import com.lcs.daruma.character.model.Sabedoria;
 import com.lcs.daruma.character.model.SourceSet;
-import com.lcs.daruma.character.model.Tier;
 import com.lcs.daruma.character.model.Vigor;
 import com.lcs.daruma.character.model.WeightInput;
 import com.lcs.daruma.profile.model.Animal;
@@ -25,13 +27,13 @@ import java.util.OptionalDouble;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Ficha: the four attributes with tier, progress and the 30-day change, the personal records and the 12-month series.
- * {@code profileMissing} says the rulers lack a bodyweight, a birth date or a sex, so the lifts show their sets without a tier.
+ * Ficha: the ladder, the four attributes with their level and the measure that reaches the next division, the personal
+ * records and the 12-month series of levels. An attribute with no level says why ({@link LevelMissing}).
  */
 public record SheetResponse(
         int rulesVersion,
         SheetProfileResponse profile,
-        boolean profileMissing,
+        LadderResponse ladder,
         VigorResponse vigor,
         ForcaResponse forca,
         ResistenciaResponse resistencia,
@@ -42,21 +44,14 @@ public record SheetResponse(
     public static SheetResponse of(CharacterView view) {
         CharacterInput input = view.input();
         CharacterState state = view.state();
-        AttributeChanges changes = state.changes();
-        Forca forca = state.forca();
+        Rules rules = Rules.CURRENT;
         return new SheetResponse(
                 state.rulesVersion(),
                 profile(input, view.animal()),
-                forca.profileMissing(),
-                vigor(state.vigor(), changes),
-                new ForcaResponse(
-                        number(forca.overall()),
-                        name(forca.tier()),
-                        next(forca.tier()),
-                        progress(forca.tier()),
-                        number(changes.forca()),
-                        forca.lifts().stream().map(SheetResponse::lift).toList()),
-                resistencia(state.resistencia(), changes),
+                new LadderResponse(Ladder.TIERS, rules.levels().tierStarts()),
+                vigor(state.vigor(), rules.attributes().vigorMinNights()),
+                forca(state.forca()),
+                resistencia(state.resistencia()),
                 sabedoria(state.sabedoria()),
                 state.records().stream().map(RecordResponse::of).toList(),
                 series(input.today(), state.series()));
@@ -80,14 +75,22 @@ public record SheetResponse(
                 bodyweight);
     }
 
-    private static VigorResponse vigor(Vigor vigor, AttributeChanges changes) {
+    private static VigorResponse vigor(Vigor vigor, int minNights) {
         return new VigorResponse(
-                number(vigor.value()),
-                vigor.nights(),
-                name(vigor.tier()),
-                next(vigor.tier()),
-                progress(vigor.tier()),
-                number(changes.vigor()));
+                number(vigor.value()), vigor.nights(), minNights, level(vigor.level()), number(vigor.nextValue()));
+    }
+
+    private static ForcaResponse forca(Forca forca) {
+        LevelMissing missing = null;
+        if (forca.profileMissing()) {
+            missing = LevelMissing.PROFILE;
+        } else if (forca.level().isEmpty()) {
+            missing = LevelMissing.RULER_SET;
+        }
+        return new ForcaResponse(
+                level(forca.level()),
+                missing,
+                forca.lifts().stream().map(SheetResponse::lift).toList());
     }
 
     private static LiftResponse lift(LiftResult lift) {
@@ -99,22 +102,26 @@ public record SheetResponse(
                 lift.source().map(SourceSet::bodyweight).orElse(false),
                 lift.lastSetOn(),
                 number(lift.ratio()),
-                name(lift.tier()),
-                next(lift.tier()),
-                progress(lift.tier()),
+                level(lift.level()),
+                number(lift.nextKg()),
                 lift.needsShortSet());
     }
 
-    private static ResistenciaResponse resistencia(Resistencia resistencia, AttributeChanges changes) {
+    private static ResistenciaResponse resistencia(Resistencia resistencia) {
+        LevelMissing missing = null;
+        if (resistencia.profileMissing()) {
+            missing = LevelMissing.PROFILE;
+        } else if (resistencia.vo2max().isEmpty()) {
+            missing = LevelMissing.VO2MAX;
+        }
         return new ResistenciaResponse(
                 number(resistencia.vo2max()),
                 resistencia.source(),
                 resistencia.measuredOn(),
                 resistencia.stale(),
-                name(resistencia.tier()),
-                next(resistencia.tier()),
-                progress(resistencia.tier()),
-                number(changes.resistencia()));
+                level(resistencia.level()),
+                missing,
+                number(resistencia.nextVo2max()));
     }
 
     private static SabediriaResponse sabedoria(Sabedoria sabedoria) {
@@ -124,7 +131,13 @@ public record SheetResponse(
                         new AreaPagesResponse(entry.getKey(), entry.getKey().label(), entry.getValue()))
                 .sorted(Comparator.comparingInt(AreaPagesResponse::pages).reversed())
                 .toList();
-        return new SabediriaResponse(sabedoria.totalPages(), byArea, sabedoria.booksFinished());
+        return new SabediriaResponse(
+                sabedoria.totalPages(),
+                sabedoria.pagesYear(),
+                byArea,
+                sabedoria.booksFinished(),
+                LevelResponse.of(sabedoria.level()),
+                sabedoria.nextPages().isPresent() ? sabedoria.nextPages().getAsInt() : null);
     }
 
     private static SeriesResponse series(LocalDate today, MonthlySeries series) {
@@ -133,28 +146,25 @@ public record SheetResponse(
             months.add(YearMonth.from(today).minusMonths(back).toString());
         }
         return new SeriesResponse(
-                months, numbers(series.vigor()), numbers(series.forca()), numbers(series.resistencia()));
+                months,
+                points(series.vigor()),
+                points(series.forca()),
+                points(series.resistencia()),
+                points(series.sabedoria()));
     }
 
-    private static List<Double> numbers(List<OptionalDouble> values) {
-        List<Double> result = new ArrayList<>();
-        values.forEach(value -> result.add(number(value)));
+    private static List<@Nullable SeriesPointResponse> points(List<Optional<Level>> levels) {
+        List<@Nullable SeriesPointResponse> result = new ArrayList<>();
+        levels.forEach(level -> result.add(
+                level.map(l -> new SeriesPointResponse(l.position(), l.name())).orElse(null)));
         return result;
+    }
+
+    private static @Nullable LevelResponse level(Optional<Level> level) {
+        return level.map(LevelResponse::of).orElse(null);
     }
 
     static @Nullable Double number(OptionalDouble value) {
         return value.isPresent() ? value.getAsDouble() : null;
-    }
-
-    private static @Nullable String name(Optional<Tier> tier) {
-        return tier.map(Tier::name).orElse(null);
-    }
-
-    private static @Nullable String next(Optional<Tier> tier) {
-        return tier.map(Tier::nextName).orElse(null);
-    }
-
-    private static @Nullable Double progress(Optional<Tier> tier) {
-        return tier.map(Tier::progressPercent).orElse(null);
     }
 }

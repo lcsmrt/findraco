@@ -150,7 +150,7 @@ class DarumaAccountIT extends AbstractDarumaIT {
                 .sql(
                         "INSERT INTO folga_uses (player_id, entry_key, recorded_at, time_zone, schema_version, "
                                 + "rules_version, source, habit, day) SELECT id, 'sleep:' || cast(:day AS text), now(), "
-                                + "'America/Sao_Paulo', 1, 5, 'mcp', 'sleep', cast(:day AS date) FROM players WHERE subject = :player")
+                                + "'America/Sao_Paulo', 1, 6, 'mcp', 'sleep', cast(:day AS date) FROM players WHERE subject = :player")
                 .param("day", today.toString())
                 .param("player", player)
                 .update();
@@ -208,7 +208,7 @@ class DarumaAccountIT extends AbstractDarumaIT {
             JsonNode row = records.path(table).get(0);
             assertThat(row.path("rules_version").asInt())
                     .as("rules version of %s", table)
-                    .isEqualTo(5);
+                    .isEqualTo(6);
             assertThat(row.path("time_zone").asString()).as("zone of %s", table).isEqualTo("America/Sao_Paulo");
         }
         assertThat(records.path("record_removals").get(0).path("kind").asString())
