@@ -1,7 +1,5 @@
+import type { SeriesPoint } from "@/api/dtos";
 import { monthName } from "@/lib/dates";
-
-/** A month's position on the ladder and the level name it falls in; the API sends null for a month without data. */
-export type SeriesPoint = { position: number; name: string };
 
 type MonthName = { month: string; name: string };
 

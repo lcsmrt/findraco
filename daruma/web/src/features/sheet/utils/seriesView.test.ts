@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { copy } from "@/copy/pt-BR";
-import { seriesView, type SeriesPoint } from "./seriesView";
+import type { SeriesPoint } from "@/api/dtos";
+import { seriesView } from "./seriesView";
 
 const MONTHS = [
   "2026-01", "2026-02", "2026-03", "2026-04", "2026-05", "2026-06",

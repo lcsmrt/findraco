@@ -5,7 +5,7 @@ import { sheetHandlers } from "@/api/services/sheet.handlers";
 import { recordRequests } from "@/test/recordRequests";
 import { renderWithProviders } from "@/test/renderWithProviders";
 import { server } from "@/test/server";
-import { buildSheet } from "@/test/sheetFixture";
+import { buildLevel, buildSheet } from "@/test/sheetFixture";
 import { SheetPage } from "./SheetPage";
 
 async function renderSheet(sheet = buildSheet()) {
@@ -14,60 +14,151 @@ async function renderSheet(sheet = buildSheet()) {
   await screen.findByText("Companheiro");
 }
 
+const LINE = {
+  vigor: "Vigor · Experiente III · próximo: Experiente II",
+  forca: "Força · Praticante I · próximo: Intermediário IV",
+  resistencia: "Resistência · Intermediário IV · próximo: Intermediário III",
+  sabedoria: "Sabedoria · Praticante III · próximo: Praticante II",
+};
+
+async function openAll() {
+  const user = userEvent.setup();
+  for (const name of Object.values(LINE)) await user.click(screen.getByRole("button", { name }));
+}
+
 describe("SheetPage", () => {
-  it("shows the four attributes with tier, bar, change, records and chart", async () => {
+  it("shows one line per attribute with its tier, division and next step", async () => {
     await renderSheet();
 
-    const vigor = screen.getByRole("region", { name: "Vigor" });
-    expect(within(vigor).getByRole("progressbar", { name: "Bom · próximo: Ótimo" }).getAttribute("value")).toBe("45");
-    expect(within(vigor).getByText("+3,2 em 30 dias")).toBeTruthy();
-    const chart = within(vigor).getByRole("img", { name: "Vigor nos últimos 12 meses" });
-    expect(chart.querySelectorAll("rect")).toHaveLength(4);
-    expect(chart.textContent).toContain("dez: 72,4");
-
-    const forca = screen.getByRole("region", { name: "Força" });
-    // The mean tier position (3,3) is never the card's value: the tier and each lift's ratio to bodyweight are.
-    expect(within(forca).getByText("Nível geral Intermediário")).toBeTruthy();
-    expect(within(forca).queryByText(/Razão/)).toBeNull();
-    expect(within(forca).queryByText("3,3")).toBeNull();
-    expect(within(forca).getByText("-1 em 30 dias")).toBeTruthy();
-
-    const resistencia = screen.getByRole("region", { name: "Resistência" });
-    expect(within(resistencia).getByText("teste de Cooper, 03/10/2026 · medida antiga")).toBeTruthy();
-    expect(within(resistencia).queryByText(/em 30 dias/)).toBeNull();
-
-    const sabedoria = screen.getByRole("region", { name: "Sabedoria" });
-    expect(within(sabedoria).getByText("640 páginas · 2 livros terminados")).toBeTruthy();
-    expect(within(sabedoria).getByText("Filosofia: 400")).toBeTruthy();
-    expect(within(sabedoria).queryByRole("progressbar")).toBeNull();
-
-    expect(screen.getByRole("link", { name: "Abrir o treino" }).getAttribute("href")).toBe("/treino");
+    const panel = screen.getByRole("region", { name: "Atributos" });
+    const lines = within(panel).getAllByRole("button");
+    expect(lines.map((line) => line.textContent)).toEqual(Object.values(LINE));
+    expect(within(panel).queryByRole("progressbar")).toBeNull();
+    expect(panel.textContent).not.toContain("%");
   });
 
-  it("shows each lift's ratio and the set it was estimated from", async () => {
+  it("says topo da escada at Lenda I", async () => {
+    const sheet = buildSheet();
+    await renderSheet({ ...sheet, forca: { ...sheet.forca, level: buildLevel("Lenda I", 32, 100, null) } });
+
+    expect(screen.getByRole("button", { name: "Força · Lenda I · topo da escada" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: LINE.vigor })).toBeTruthy();
+  });
+
+  it("opening a line lists the eight tiers with the player's tier and division marked", async () => {
+    await renderSheet();
+    const user = userEvent.setup();
+    const line = screen.getByRole("button", { name: LINE.forca });
+    expect(line.getAttribute("aria-expanded")).toBe("false");
+    expect(screen.queryByRole("list", { name: "Escada" })).toBeNull();
+
+    await user.click(line);
+
+    expect(line.getAttribute("aria-expanded")).toBe("true");
+    const tiers = within(screen.getByRole("list", { name: "Escada" })).getAllByRole("listitem");
+    expect(tiers.map((tier) => tier.textContent)).toEqual([
+      "Iniciante", "Praticante I", "Intermediário", "Experiente", "Avançado", "Mestre", "Grão-mestre", "Lenda",
+    ]);
+    expect(tiers.filter((tier) => tier.getAttribute("aria-current") === "step").map((tier) => tier.textContent)).toEqual(["Praticante I"]);
+
+    await user.click(line);
+
+    expect(line.getAttribute("aria-expanded")).toBe("false");
+    expect(screen.queryByRole("list", { name: "Escada" })).toBeNull();
+  });
+
+  it("each detail says what the position means for that attribute", async () => {
     await renderSheet();
 
-    const forca = screen.getByRole("region", { name: "Força" });
-    expect(within(forca).getByText("Supino reto com barra · ×0,54 do peso, estimado de 25 kg × 10 · Intermediário")).toBeTruthy();
-    expect(within(forca).queryByText(/e1RM/)).toBeNull();
+    await openAll();
+
+    expect(screen.getByText("Acima de ~43% de quem treina")).toBeTruthy();
+    expect(screen.getByText("Acima de ~51% das pessoas do seu sexo e idade")).toBeTruthy();
+    expect(screen.getByText("Vigor 72,4/100 em 40 noites")).toBeTruthy();
+    expect(screen.getByText("600 páginas nos últimos 365 dias · 2 livros terminados")).toBeTruthy();
   });
 
-  it("writes the pull-up from the body weight plus the added load", async () => {
+  it("lists each lift with its level, ratio, source set and the load for its next division", async () => {
     const sheet = buildSheet();
-    const lift = { ...sheet.forca.lifts[0], exercise: "BARRA_FIXA", name: "Barra fixa", bodyweight: true, setKg: 5, setReps: 8, ratio: 1.2 };
-    await renderSheet({ ...sheet, forca: { ...sheet.forca, lifts: [lift] } });
+    const [bench] = sheet.forca.lifts;
+    const pullUp = {
+      ...bench,
+      exercise: "BARRA_FIXA",
+      name: "Barra fixa",
+      bodyweight: true,
+      setKg: 0,
+      setReps: 8,
+      ratio: 1.27,
+      nextKg: 5,
+    };
+    const deadlift = { ...bench, exercise: "LEVANTAMENTO_TERRA", name: "Levantamento terra", setKg: null, setReps: null, ratio: null, level: null, nextKg: null, needsShortSet: true };
+    await renderSheet({ ...sheet, forca: { ...sheet.forca, lifts: [bench, pullUp, deadlift] } });
 
-    const forca = screen.getByRole("region", { name: "Força" });
-    expect(within(forca).getByText("Barra fixa · ×1,2 do peso, estimado de peso do corpo + 5 kg × 8 · Intermediário")).toBeTruthy();
+    await userEvent.setup().click(screen.getByRole("button", { name: LINE.forca }));
+
+    expect(screen.getByText("Supino reto com barra · Praticante III · ×0,95 do peso, estimado de 65 kg × 5")).toBeTruthy();
+    expect(screen.getByText("70 kg × 5 → Praticante II")).toBeTruthy();
+    expect(screen.getByText("Barra fixa · Praticante III · ×1,27 do peso, estimado de peso do corpo × 8")).toBeTruthy();
+    expect(screen.getByText("peso do corpo + 5 kg × 8 → Praticante II")).toBeTruthy();
+    expect(screen.getByText("Levantamento terra · Faça uma série de até 10 repetições para medir")).toBeTruthy();
   });
 
-  it("asks for a set of up to 10 reps when a lift has none", async () => {
-    const sheet = buildSheet();
-    const lift = { ...sheet.forca.lifts[0], setKg: null, setReps: null, ratio: null, tier: null, nextTier: null, progressPercent: null, needsShortSet: true };
-    await renderSheet({ ...sheet, forca: { ...sheet.forca, lifts: [lift] } });
+  it("each detail shows its measure and the measure that reaches the next division", async () => {
+    await renderSheet();
 
-    const forca = screen.getByRole("region", { name: "Força" });
-    expect(within(forca).getByText("Supino reto com barra · Faça uma série de até 10 repetições para medir")).toBeTruthy();
+    await openAll();
+
+    expect(screen.getByText("VO2max 42,5 ml/kg/min · teste de Cooper, 03/10/2026 · medida antiga")).toBeTruthy();
+    expect(screen.getByText("VO2max 43 → Intermediário III")).toBeTruthy();
+    expect(screen.getByText("Vigor 72,5 → Experiente II")).toBeTruthy();
+    expect(screen.getByText("875 páginas em 365 dias → Praticante II")).toBeTruthy();
+    expect(screen.getByText("Filosofia: 400")).toBeTruthy();
+  });
+
+  it("a new player's Ficha says what earns each first level", async () => {
+    const sheet = buildSheet();
+    await renderSheet({
+      ...sheet,
+      profile: { animal: "cat" },
+      vigor: { value: null, nights: 3, minNights: 7, level: null, nextValue: null },
+      forca: { level: null, missing: "PROFILE", lifts: [] },
+      resistencia: { stale: false, level: null, missing: "PROFILE" },
+      sabedoria: { ...sheet.sabedoria, totalPages: 0, pagesYear: 0, booksFinished: 0, byArea: [], level: buildLevel("Iniciante IV", 1, 0, "Iniciante III"), nextPages: 63 },
+    });
+
+    expect(screen.getByText("Vigor · Registre 7 noites para ganhar o primeiro nível (3/7)")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: /^Vigor/ })).toBeNull();
+    const links = screen.getAllByRole("link", { name: "Complete o perfil (peso, nascimento, sexo)" });
+    expect(links.map((link) => link.getAttribute("href"))).toEqual(["/perfil", "/perfil"]);
+    expect(screen.getByRole("button", { name: "Sabedoria · Iniciante IV · próximo: Iniciante III" })).toBeTruthy();
+    expect(screen.getByText("Cada página lida conta")).toBeTruthy();
+    expect(screen.queryByText(/Sem nível ainda/)).toBeNull();
+  });
+
+  it("with a profile it asks for a ruler set and a VO2max", async () => {
+    const sheet = buildSheet();
+    await renderSheet({
+      ...sheet,
+      forca: { level: null, missing: "RULER_SET", lifts: [] },
+      resistencia: { stale: false, level: null, missing: "VO2MAX" },
+    });
+
+    expect(screen.getByText(/Faça uma série de até 10 repetições de agachamento livre, supino reto, levantamento terra, desenvolvimento, remada curvada ou barra fixa/)).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Registre um VO2max no Perfil" }).getAttribute("href")).toBe("/perfil");
+  });
+
+  it("draws each month's position on a fixed 0-100 scale with the tier starts", async () => {
+    await renderSheet();
+
+    await userEvent.setup().click(screen.getByRole("button", { name: LINE.vigor }));
+
+    const chart = screen.getByRole("img", { name: "Vigor nos últimos 12 meses" });
+    expect(chart.getAttribute("viewBox")).toBe("0 0 12 100");
+    expect(Array.from(chart.querySelectorAll("line"), (line) => line.getAttribute("y1"))).toEqual(["80", "50", "35", "20", "5", "1", "0.5"]);
+    const columns = Array.from(chart.querySelectorAll("rect"));
+    expect(columns.map((column) => column.getAttribute("height"))).toEqual(["50", "55", "60", "72.4"]);
+    expect(columns.map((column) => column.getAttribute("x"))).toEqual(["8.15", "9.15", "10.15", "11.15"]);
+    expect(chart.textContent).toContain("dez: Experiente III");
   });
 
   it("writes each record as load × reps", async () => {
@@ -75,26 +166,6 @@ describe("SheetPage", () => {
 
     const records = screen.getByRole("region", { name: "Recordes" });
     expect(within(records).getByText("Panturrilha em pé: 60 kg × 12 · 05/12")).toBeTruthy();
-  });
-
-  it("writes Vigor out of 100 and VO2max with its unit", async () => {
-    await renderSheet();
-
-    const vigor = screen.getByRole("region", { name: "Vigor" });
-    expect(vigor.querySelector("p")?.textContent).toBe("Vigor 72,4/100 · 40 noites");
-    const resistencia = screen.getByRole("region", { name: "Resistência" });
-    expect(resistencia.querySelector("p")?.textContent).toBe("VO2max 42,5\u00a0ml/kg/min");
-  });
-
-  it("draws each attribute's sparkline with its first and last values", async () => {
-    await renderSheet();
-
-    expect(within(screen.getByRole("region", { name: "Vigor" })).getByText("Vigor 50 → 72,4")).toBeTruthy();
-    expect(within(screen.getByRole("region", { name: "Força" })).getByText("Força 3,2 → 3,3")).toBeTruthy();
-    expect(within(screen.getByRole("region", { name: "Resistência" })).getByText("VO2max 42,5 → 42,5")).toBeTruthy();
-    // The months with data only: Vigor has four, Força two, Resistência three.
-    const charts = screen.getAllByRole("img", { name: /nos últimos 12 meses/ });
-    expect(charts.map((chart) => chart.querySelectorAll("rect").length)).toEqual([4, 2, 3]);
   });
 
   it("marks the chosen companion pressed in accent", async () => {
@@ -108,20 +179,6 @@ describe("SheetPage", () => {
     expect(chosen.className).toContain("aria-pressed:pixel-pressed");
     expect(chosen.className).not.toContain("bg-action");
     expect(other.className).not.toContain("bg-action");
-  });
-
-  it("asks to complete the profile when it is missing and shows no tier for what it cannot rule", async () => {
-    await renderSheet(
-      buildSheet({
-        profileMissing: true,
-        profile: { animal: "cat" },
-        forca: { overall: null, tier: null, nextTier: null, progressPercent: null, change30d: null, lifts: [] },
-      }),
-    );
-
-    expect(screen.getByText("Complete o perfil (peso, nascimento, sexo)")).toBeTruthy();
-    const forca = screen.getByRole("region", { name: "Força" });
-    expect(within(forca).getAllByText("Sem nível ainda").length).toBeGreaterThan(0);
   });
 
   it("saves the chosen animal", async () => {
@@ -138,11 +195,5 @@ describe("SheetPage", () => {
     expect(new URL(put?.url ?? "").pathname).toBe("/api/daruma/profile/companion");
     expect(await put?.json()).toEqual({ companion: "dog" });
     expect(screen.getByRole("button", { name: "Cachorro" }).getAttribute("aria-pressed")).toBe("true");
-  });
-
-  it("links the missing-profile notice to Perfil", async () => {
-    await renderSheet(buildSheet({ profileMissing: true }));
-
-    expect(screen.getByRole("link", { name: "Completar o perfil" }).getAttribute("href")).toBe("/perfil");
   });
 });

@@ -241,8 +241,8 @@ test is added for C13.
 
 **Done when**:
 
-- [ ] C10-C12, C14-C17, C19, C21-C29, C32 tests green
-- [ ] Gate check passes: quick (plus `pnpm build` in `daruma/web`: the dto change must type-check)
+- [x] C10-C12, C14-C17, C19, C21-C29, C32 tests green
+- [x] Gate check passes: quick (plus `pnpm build` in `daruma/web`: the dto change must type-check)
 
 **Tests**: unit
 **Gate**: quick
