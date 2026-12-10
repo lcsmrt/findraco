@@ -183,8 +183,8 @@ test is added for C13.
 
 **Done when**:
 
-- [ ] C13 test green
-- [ ] Gate check passes: build (phase end, full `./mvnw -B verify` in `daruma/api`)
+- [x] C13 test green
+- [x] Gate check passes: build (phase end, full `./mvnw -B verify` in `daruma/api`)
 
 **Tests**: integration
 **Gate**: build

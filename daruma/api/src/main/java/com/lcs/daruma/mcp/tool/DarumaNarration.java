@@ -6,9 +6,11 @@ import com.lcs.daruma.character.response.FolgaUsedResponse;
 import com.lcs.daruma.character.response.ForcaResponse;
 import com.lcs.daruma.character.response.HabitResponse;
 import com.lcs.daruma.character.response.HomeResponse;
+import com.lcs.daruma.character.response.LevelResponse;
 import com.lcs.daruma.character.response.LiftResponse;
 import com.lcs.daruma.character.response.RemovedResponse;
 import com.lcs.daruma.character.response.ResistenciaResponse;
+import com.lcs.daruma.character.response.SabediriaResponse;
 import com.lcs.daruma.character.response.SheetResponse;
 import com.lcs.daruma.character.response.StillQuestionResponse;
 import com.lcs.daruma.character.response.VigorResponse;
@@ -244,33 +246,17 @@ public final class DarumaNarration {
                 + ".";
     }
 
-    /** Ficha in words: each attribute with its level, then the lifts and the records. */
+    /**
+     * Ficha in words: each attribute with its tier and division, why it sits there and the next step with its measure
+     * (or what earns the first level), then the lifts, the records and the ladder.
+     */
     public static String sheet(SheetResponse sheet) {
         List<String> parts = new ArrayList<>();
-        VigorResponse vigor = sheet.vigor();
-        parts.add("Vigor "
-                + attribute(
-                        vigor.value(),
-                        vigor.level() == null ? null : vigor.level().name(),
-                        "dados insuficientes"));
-        ForcaResponse forca = sheet.forca();
-        parts.add("Força "
-                + (forca.level() == null
-                        ? "sem levantamento de régua"
-                        : forca.level().name()));
-        ResistenciaResponse resistencia = sheet.resistencia();
-        parts.add("Resistência "
-                + attribute(
-                        resistencia.vo2max(),
-                        resistencia.level() == null ? null : resistencia.level().name(),
-                        "sem VO2max"));
-        parts.add("Sabedoria " + sheet.sabedoria().totalPages() + " páginas, "
-                + sheet.sabedoria().booksFinished()
-                + (sheet.sabedoria().booksFinished() == 1 ? " livro terminado" : " livros terminados"));
+        parts.add(vigor(sheet.vigor()));
+        parts.add(forca(sheet.forca()));
+        parts.add(resistencia(sheet.resistencia()));
+        parts.add(sabedoria(sheet.sabedoria()));
         String text = String.join("; ", parts) + ".";
-        if (sheet.forca().missing() == LevelMissing.PROFILE) {
-            text += " Faltam peso, nascimento ou sexo para ranquear a Força.";
-        }
         if (!sheet.forca().lifts().isEmpty()) {
             text += " Levantamentos: "
                     + sheet.forca().lifts().stream().map(DarumaNarration::lift).collect(Collectors.joining(", "))
@@ -287,7 +273,63 @@ public final class DarumaNarration {
                             .collect(Collectors.joining(", "))
                     + ".";
         }
-        return text;
+        return text + " Escada: " + String.join(", ", sheet.ladder().tiers()) + ", cada um de IV a I.";
+    }
+
+    private static String vigor(VigorResponse vigor) {
+        if (vigor.level() == null) {
+            return "Vigor sem nível: registre " + vigor.minNights() + " noites (" + vigor.nights() + "/"
+                    + vigor.minNights() + ")";
+        }
+        return "Vigor " + vigor.level().name() + " (" + decimal(vigor.value()) + "/100 em " + vigor.nights()
+                + " noites; " + next(vigor.level(), vigor.nextValue() == null ? null : Kg.format(vigor.nextValue()))
+                + ")";
+    }
+
+    private static String forca(ForcaResponse forca) {
+        if (forca.level() == null) {
+            return "Força sem nível: "
+                    + (forca.missing() == LevelMissing.RULER_SET
+                            ? "faça uma série de até 10 repetições de um levantamento de régua"
+                            : "complete o perfil (peso, nascimento, sexo)");
+        }
+        return "Força " + forca.level().name() + " (acima de ~" + percent(forca.level()) + "% de quem treina; "
+                + next(forca.level(), null) + ")";
+    }
+
+    private static String resistencia(ResistenciaResponse resistencia) {
+        if (resistencia.level() == null) {
+            return "Resistência sem nível: "
+                    + (resistencia.missing() == LevelMissing.VO2MAX
+                            ? "registre um VO2max"
+                            : "complete o perfil (peso, nascimento, sexo)");
+        }
+        return "Resistência " + resistencia.level().name() + " (VO2max " + decimal(resistencia.vo2max())
+                + ", acima de ~" + percent(resistencia.level()) + "% das pessoas do seu sexo e idade; "
+                + next(
+                        resistencia.level(),
+                        resistencia.nextVo2max() == null ? null : Kg.format(resistencia.nextVo2max()))
+                + ")";
+    }
+
+    private static String sabedoria(SabediriaResponse sabedoria) {
+        return "Sabedoria " + sabedoria.level().name() + " (" + sabedoria.pagesYear() + " páginas em 365 dias, "
+                + sabedoria.booksFinished()
+                + (sabedoria.booksFinished() == 1 ? " livro terminado" : " livros terminados") + "; "
+                + next(sabedoria.level(), sabedoria.nextPages() == null ? null : sabedoria.nextPages() + " páginas")
+                + ")";
+    }
+
+    private static int percent(LevelResponse level) {
+        return Math.min(99, (int) Math.floor(level.position()));
+    }
+
+    /** "próximo: X" (with its measure when there is one), or "topo da escada" at the last step. */
+    private static String next(LevelResponse level, String measure) {
+        if (level.next() == null) {
+            return "topo da escada";
+        }
+        return "próximo: " + level.next() + (measure == null ? "" : " com " + measure);
     }
 
     /** A ruler lift: its ratio and tier with the set it was estimated from, never an estimated kg. */
@@ -302,15 +344,20 @@ public final class DarumaNarration {
         if (lift.ratio() == null) {
             return lift.name() + " " + set;
         }
-        return lift.name() + " ×" + "%.2f".formatted(lift.ratio()).replace('.', ',') + " do peso"
-                + (lift.level() == null ? "" : " (" + lift.level().name() + ")") + ", estimado de " + set;
-    }
-
-    private static String attribute(Double value, String level, String missing) {
-        if (value == null) {
-            return missing;
+        if (lift.level() == null) {
+            return lift.name() + " ×" + "%.2f".formatted(lift.ratio()).replace('.', ',') + " do peso, estimado de "
+                    + set;
         }
-        return decimal(value) + (level == null ? "" : " (" + level + ")");
+        String text = lift.name() + " " + lift.level().name() + ", ×"
+                + "%.2f".formatted(lift.ratio()).replace('.', ',') + " do peso, estimado de " + set;
+        if (lift.nextKg() == null || lift.level().next() == null) {
+            return text;
+        }
+        String load = lift.bodyweight()
+                ? "peso do corpo" + (lift.nextKg() > 0 ? " + " + Kg.format(lift.nextKg()) + " kg" : "")
+                : Kg.format(lift.nextKg()) + " kg";
+        return text + "; " + load + " × " + lift.setReps() + " → "
+                + lift.level().next();
     }
 
     /** Semana in words: the habits against their targets, the suggestions and the summary of the week in review. */

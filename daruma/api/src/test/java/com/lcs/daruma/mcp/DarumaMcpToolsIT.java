@@ -512,10 +512,46 @@ class DarumaMcpToolsIT extends AbstractDarumaIT {
 
         // The estimates 33,3 kg (25 x 10) and 84 kg (60 x 12) are never said.
         assertThat(narration)
-                .contains("Supino reto com barra ×0,54 do peso (Iniciante), estimado de 25 kg × 10")
+                .contains(
+                        "Supino reto com barra Iniciante III, ×0,54 do peso, estimado de 25 kg × 10; 27,5 kg × 10 → Iniciante II")
                 .contains("Panturrilha em pé (Bernal) 60 kg × 12 em ")
                 .doesNotContain("33,3")
                 .doesNotContain("84");
+    }
+
+    @Test
+    void verFichaNamesEachAttributesTierDivisionAndNextStep() throws Exception {
+        LocalDate day = gameToday().minusDays(3);
+        gym();
+        call(
+                "registrar_treino",
+                Map.of(
+                        "academia",
+                        "Bulk",
+                        "minutos",
+                        60,
+                        "esforco",
+                        7,
+                        "dia",
+                        day.toString(),
+                        "series",
+                        List.of(Map.of(
+                                "exercicio", "Supino reto com barra", "carga_kg", 45, "series", 3, "repeticoes", 5))));
+        call(
+                "configurar_perfil",
+                Map.of("nascimento", gameToday().minusYears(30).toString(), "sexo", "M"));
+        call("registrar_peso", Map.of("kg", 80, "dia", day.toString()));
+
+        String narration = call("ver_ficha", Map.of()).path("narracao").asString();
+
+        assertThat(narration)
+                .contains("Força Praticante III (acima de ~31% de quem treina; próximo: Praticante II)")
+                .contains(
+                        "Supino reto com barra Praticante III, ×0,95 do peso, estimado de 65 kg × 5; 70 kg × 5 → Praticante II")
+                .contains("Vigor sem nível: registre 7 noites (0/7)")
+                .contains(
+                        "Escada: Iniciante, Praticante, Intermediário, Experiente, Avançado, Mestre, Grão-mestre, Lenda, cada um de IV a I.")
+                .doesNotContain("Faltam peso");
     }
 
     @Test
