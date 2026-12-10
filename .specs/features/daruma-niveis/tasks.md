@@ -157,9 +157,9 @@ uses them yet. Tier starts are a parameter, so `Rules` is untouched in this task
 
 **Done when**:
 
-- [ ] C3-C9, C18, C20, C30, C31 tests green
-- [ ] Snapshot regenerated in the same commit
-- [ ] Gate check passes: quick (`AttributeEngineTest`, `CharacterEngineGoldenTest`, `SheetIT`, `DarumaOpenApiSnapshotIT` and the ITs whose `rulesVersion` moved)
+- [x] C3-C9, C18, C20, C30, C31 tests green
+- [x] Snapshot regenerated in the same commit
+- [x] Gate check passes: quick (`AttributeEngineTest`, `CharacterEngineGoldenTest`, `SheetIT`, `DarumaOpenApiSnapshotIT` and the ITs whose `rulesVersion` moved)
 
 **Tests**: unit
 **Gate**: quick

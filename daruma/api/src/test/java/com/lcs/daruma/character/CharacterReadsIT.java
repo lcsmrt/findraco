@@ -19,7 +19,7 @@ class CharacterReadsIT extends AbstractDarumaIT {
                 List.of(CharacterRoutes.HOME, CharacterRoutes.SHEET, CharacterRoutes.WEEK, TrainingRoutes.TRAINING)) {
             mockMvc.perform(get(route).with(asPlayer("player-reads")))
                     .andExpect(status().isOk())
-                    .andExpect(jsonPath("$.rulesVersion").value(5));
+                    .andExpect(jsonPath("$.rulesVersion").value(6));
         }
     }
 }

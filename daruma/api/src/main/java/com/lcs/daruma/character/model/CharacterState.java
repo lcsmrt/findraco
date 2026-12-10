@@ -23,7 +23,6 @@ public record CharacterState(
         Forca forca,
         Resistencia resistencia,
         Sabedoria sabedoria,
-        AttributeChanges changes,
         List<PersonalRecord> records,
         MonthlySeries series,
         List<ExerciseProgression> progression,

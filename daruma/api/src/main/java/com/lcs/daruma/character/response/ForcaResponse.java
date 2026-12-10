@@ -1,13 +1,9 @@
 package com.lcs.daruma.character.response;
 
+import com.lcs.daruma.character.model.LevelMissing;
 import java.util.List;
 import org.jspecify.annotations.Nullable;
 
-/** Força: the mean position over the ruler lifts that have a tier, and each lift. */
+/** Força: the level on the mean position of the ruler lifts that have one, why it has none, and each lift. */
 public record ForcaResponse(
-        @Nullable Double overall,
-        @Nullable String tier,
-        @Nullable String nextTier,
-        @Nullable Double progressPercent,
-        @Nullable Double change30d,
-        List<LiftResponse> lifts) {}
+        @Nullable LevelResponse level, @Nullable LevelMissing missing, List<LiftResponse> lifts) {}

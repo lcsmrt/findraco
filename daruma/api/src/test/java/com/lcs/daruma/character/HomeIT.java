@@ -97,7 +97,7 @@ class HomeIT extends AbstractDarumaIT {
         JsonNode quiet = home(PLAYER);
 
         // Seven nights of 6 h: 100 - 8 x 10.5 h of debt = 16, whatever the day.
-        assertThat(quiet.path("rulesVersion").asInt()).isEqualTo(5);
+        assertThat(quiet.path("rulesVersion").asInt()).isEqualTo(6);
         assertThat(quiet.path("energia").path("value").asInt()).isEqualTo(16);
         assertThat(quiet.path("energia").path("band").asString()).isEqualTo("baixa");
         assertThat(quiet.path("energia").path("reason").asString()).isNotBlank();

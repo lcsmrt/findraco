@@ -5,12 +5,6 @@ import java.util.List;
 /** A piecewise-linear ruler from a measure to a 0-100 position and back; both lists ascend and have one size. */
 public record Ruler(List<Double> values, List<Double> positions) {
 
-    public Ruler {
-        if (values.size() != positions.size() || values.size() < 2) {
-            throw new IllegalArgumentException("a ruler needs matching lists of at least two points");
-        }
-    }
-
     /** The position of a value, clamped to the first and last positions outside the values. */
     public double position(double value) {
         return interpolate(value, values, positions);

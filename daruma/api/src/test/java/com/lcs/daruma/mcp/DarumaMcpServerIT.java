@@ -105,7 +105,7 @@ class DarumaMcpServerIT extends AbstractDarumaIT {
     void verPersonagemReturnsTheHomeAndATemplateNarration() throws Exception {
         JsonNode reply = mcpClient("player-empty", READ_WRITE).callJson("ver_personagem", Map.of());
 
-        assertThat(reply.path("result").path("rulesVersion").asInt()).isEqualTo(5);
+        assertThat(reply.path("result").path("rulesVersion").asInt()).isEqualTo(6);
         assertThat(reply.path("result").path("saude").path("value").asInt()).isEqualTo(100);
         assertThat(reply.path("narracao").asString())
                 .startsWith("Energia sem dados (Nenhuma noite registrada nos últimos 7 dias.), Saúde 100.")

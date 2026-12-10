@@ -71,7 +71,6 @@ public final class CharacterEngine {
                 attributes.forca(today),
                 attributes.resistencia(today),
                 attributes.sabedoria(today),
-                attributes.changes(today),
                 records,
                 attributes.monthlySeries(today),
                 attributes.progression(),

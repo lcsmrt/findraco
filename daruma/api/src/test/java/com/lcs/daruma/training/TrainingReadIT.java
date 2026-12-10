@@ -89,7 +89,7 @@ class TrainingReadIT extends AbstractDarumaIT {
                         .getResponse()
                         .getContentAsString());
 
-        assertThat(training.path("rulesVersion").asInt()).isEqualTo(5);
+        assertThat(training.path("rulesVersion").asInt()).isEqualTo(6);
         assertThat(training.path("gyms").valueStream().map(g -> g.path("name").asString()))
                 .containsExactly("Bulk", "Smart");
         assertThat(training.path("gyms")
