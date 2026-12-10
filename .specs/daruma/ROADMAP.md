@@ -42,6 +42,13 @@ specced before building; the decided themes ship together.
   attribute; where you are, why, how far you can go and how to get there; later, comparisons and
   curiosities ("mais forte que uma iguana", "a distância entre Tóquio e Quioto") and titled achievements
   (mestre dos sonhos, zumbi, fênix). "vai aos poucos, de forma sustentável."
+  Decided 2026-12-09 (format only; formulas refined later, levels recomputed from raw facts): every attribute
+  yields a 0-100 position; one ladder for all, about 30 steps (tiers with divisions); the level can fall
+  ("a pessoa pode sim enfraquecer"); the Ficha shows one compact line, a tap opens the full ladder. Names:
+  plain for now, renamed later ("o mais importante é a clareza"): one family for every attribute, Roman
+  divisions (IV -> I). Ladder (decided): Iniciante, Praticante, Intermediário, Experiente, Avançado, Mestre,
+  Grão-mestre, Lenda; 8 tiers x IV-I = 32 steps. Achievements and new attributes are separate, later topics
+  (achievements like Peak's scout badges: platinum-style, some secret).
 - **U4 - A "why" for every number** (DATA-4, 7, 8, 16; UX-12). "falta clareza."
 - **U5 - The week, redesigned** (UX-9, 10, 21; DATA-13, 14, 15, 19; VIS-9). Confusing, and expanded details
   feel loose. Explore other shapes: calendar, GitHub-style squares, a horizontal or vertical week.
