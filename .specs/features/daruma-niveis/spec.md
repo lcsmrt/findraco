@@ -44,7 +44,7 @@ The small charts exaggerate change and draw solid blocks (DATA-3, VIS-8). Roadma
 | One family for every attribute | Força, Resistência, Vigor and Sabedoria share the ladder | "Vamos começar com uma família só" | y |
 | The level can fall | Recomputed on every read from the facts; nothing stored | "O nível tem que poder cair" | y |
 | Compact line plus detail on tap | One line per attribute; tapping it opens the ladder and the why | "tem que ser compacto e com possibilidade da pessoa clicar para ver detalhes" | y |
-| Names anchored in reality | Each attribute yields a position 0-100 (an estimated percentile); tier starts at 0, 10, 30, 50, 65, 80, 95, 99.5 - so Intermediário starts at the median, Avançado at the top 20 %, Mestre at the top 5 %, Lenda at the top 0.5 % | User chose "Ancorados na realidade" | y |
+| Names anchored in reality | Each attribute yields a position 0-100 (an estimated percentile); tier starts at 0, 20, 50, 65, 80, 95, 99, 99.5 - so Intermediário starts at the median, Avançado at the top 20 %, Mestre at the top 5 %, Lenda at the top 0.5 % | User chose "Ancorados na realidade" | y |
 | Divisions inside a tier | Equal quarters of the tier's position range | Simplest split; formula refinement is out of scope | y - delegated ("futuramente aprimorar esses cálculos") |
 | Força position | Each ruler lift's ratio interpolated piecewise-linearly between the Strength Level percentile points already in `Rules` (Beginner 5, Novice 20, Intermediate 50, Advanced 80, Elite 95; ratio 0 = 0); above Elite, extrapolated with a curve the design fixes in `Rules`; the attribute's position is the mean of the lifts' positions | Strength Level states the five tiers are the 5th/20th/50th/80th/95th percentiles; only the cut points live in the app | y - delegated |
 | Resistência position | VO2max interpolated between the Cooper percentile points already in `Rules` (40, 60, 80, 95) per sex and age band, with the floor and the top extrapolation fixed in the design | Same principle, other source | y - delegated |
@@ -52,7 +52,7 @@ The small charts exaggerate change and draw solid blocks (DATA-3, VIS-8). Roadma
 | Sabedoria by volume | Pages read in the last 365 days, against page cut points the design fixes in `Rules` (starting near 250 pages a year for Praticante) | User chose "Entra por volume"; a rolling year lets it fall like the others | y - user: "Entra por volume" (window and cut points delegated) |
 | Empty attributes say how to earn the first level | Included | User chose "Como ganhar o 1º nível" | y |
 | Honest charts | Included: the chart draws the monthly position on a fixed 0-100 scale | User chose "Gráficos honestos" | y |
-| Run without stops | Design, Tasks, Execute and the Verifier run unattended; the result is reviewed in the morning; push to a branch and a PR, never a merge to main | "segue com as specs da U3, que aí você vai executando enquanto eu durmo"; memory: unattended full run | y |
+| Run without stops | Design, Tasks, Execute and the Verifier run unattended; the result is reviewed in the morning; PR, then merge and deploy once CI passes | "segue com as specs da U3, que aí você vai executando enquanto eu durmo"; "pode fazer o merge e o deploy sem problema" | y |
 
 **Open questions:** none - all resolved or logged above.
 
@@ -69,7 +69,7 @@ The small charts exaggerate change and draw solid blocks (DATA-3, VIS-8). Roadma
 **Acceptance Criteria**:
 
 1. The system SHALL rank Força, Resistência, Vigor and Sabedoria on the ladder Iniciante, Praticante, Intermediário, Experiente, Avançado, Mestre, Grão-mestre, Lenda, each split into divisions IV, III, II and I, IV the lowest.
-2. The system SHALL map a position of 0-100 to a tier by the tier starts 0, 10, 30, 50, 65, 80, 95 and 99.5, and to a division by equal quarters of the tier's range.
+2. The system SHALL map a position of 0-100 to a tier by the tier starts 0, 20, 50, 65, 80, 95, 99 and 99.5 (Iniciante to Lenda), and to a division by equal quarters of the tier's range.
 3. WHEN an attribute has a level THEN the Ficha SHALL show one line with the attribute, its tier and division (for example "Força · Intermediário II") and the next step's name ("próximo: Intermediário I").
 4. WHILE an attribute is at Lenda I the Ficha SHALL show "topo da escada" instead of a next step.
 5. The Ficha SHALL never show a percentage next to the level as if it were the level.
@@ -133,7 +133,7 @@ The small charts exaggerate change and draw solid blocks (DATA-3, VIS-8). Roadma
 3. WHEN every month in the series has the same division THEN the Ficha SHALL say "estável" instead of drawing a chart.
 4. The chart SHALL keep one column width per month, whatever the number of months.
 
-**Independent Test**: A series 68,4 → 71,8 draws two short columns of near height, not an empty and a full bar.
+**Independent Test**: A series 68,4 → 70 → 71,8 draws three columns of near height, not an empty and a full bar.
 
 ---
 
