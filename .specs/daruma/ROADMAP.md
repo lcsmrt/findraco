@@ -24,6 +24,51 @@ get decided one item at a time.
   `user_sessions` and OAuth tables, and schema `daruma` from findraco's database (with role `daruma`'s grants
   there). Rollback is the step-0 dump only, so it ships alone (design.md, cutover step 5).
 
+### Interface (review of 2026-12-09)
+
+Findings in `ui-review/` (ux.md UX-n, visual.md VIS-n, data.md DATA-n), from a seeded run of every screen at
+390x844. Lucas chose per theme on 2026-12-09; his notes are quoted. Each theme is decided one at a time and
+specced before building; the decided themes ship together.
+
+**Doing**
+
+- **U1 - Answer every record with its effect** (UX-3, 11, 19; DATA-5, 6; VIS-5). The night answers
+  "Energia 73 -> 76"; a saved workout says nothing. "senti falta de ver esses feedbacks ao usar o app."
+- **U2 - Morning and night flow** (UX-4; DATA-17; VIS-4). Night and check-in overlap. Lucas's proposal, to
+  debate: the night only records bedtime; the check-in on waking records the rest.
+- **U3 - Levels and attributes that say where you are** (DATA-2, 3, 9, 10, 22; VIS-8; UX-16). "eu como
+  usuário sequer sei quais níveis existem"; the bar reads as the level but is progress to the next one.
+  Vision: training feeds more than Força (balance, coordination, endurance); finer, fun levels per
+  attribute; where you are, why, how far you can go and how to get there; later, comparisons and
+  curiosities ("mais forte que uma iguana", "a distância entre Tóquio e Quioto") and titled achievements
+  (mestre dos sonhos, zumbi, fênix). "vai aos poucos, de forma sustentável."
+- **U4 - A "why" for every number** (DATA-4, 7, 8, 16; UX-12). "falta clareza."
+- **U5 - The week, redesigned** (UX-9, 10, 21; DATA-13, 14, 15, 19; VIS-9). Confusing, and expanded details
+  feel loose. Explore other shapes: calendar, GitHub-style squares, a horizontal or vertical week.
+- **U6 - Compact workout register** (UX-2, 13, 14; VIS-3, 17). Compact without losing what works today:
+  everything visible, few taps.
+- **U7 - Reading in the app** (UX-5). Later: book catalogue, a knowledge tree.
+- **U8 - Game look** (VIS-6, 13, 14, 15, 16). Pixel icons, medals, character sheet. Lucas wants to work on
+  the art.
+- **U9 - What only Claude does** (UX-7, 15, 17). Mostly organisation.
+- **U10 - Polish** (VIS-1, 20, 21; UX-18, 20; DATA-11, 23). Many small fixes.
+- **U11 - Reminders.** A nudge at the right time. Lucas first trims other apps' notifications.
+
+**Later**
+
+- **Load hint wording** (DATA-1, 12, 18). The hint shows load without the bar (77,5 kg); the rest of the
+  app shows the total (95 kg). Lucas: the load without the bar is how people talk; clarity only, not
+  critical.
+- **Living companion** (VIS-2, 7, 11, 12, 22). After Lucas reworks the sprites and animation.
+- **Leaner Treino page** (UX-1, 8; DATA-20, 21). Grows worse with history.
+- **Daruma-themed account login** (VIS-10).
+- **Plan the week in the app.** "vai ser um marco do app, mas não precisa agora."
+- **Soreness and other status feed advice.** Every status should feed insights like this.
+
+**Not doing**
+
+- **Gym mode with a rest timer.** Logging between sets is work; with a friend, nobody picks up the phone.
+
 ### Treino
 
 - **T1 - Weekly volume per muscle.** Sets per muscle group per week (Baz-Valle 2022; Pelland 2024).
