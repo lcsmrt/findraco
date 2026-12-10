@@ -304,7 +304,15 @@ class SheetIT extends AbstractDarumaIT {
 
         assertThat(noWeight.path("forca").path("missing").asString()).isEqualTo("PROFILE");
         assertThat(noWeight.path("resistencia").path("missing").isNull()).isTrue();
-        assertThat(noWeight.path("resistencia").path("level").path("name").asString())
+        call("registrar_peso", Map.of("kg", 80, "dia", gameToday().toString()));
+        JsonNode withWeight = sheet();
+        assertThat(withWeight.path("resistencia").path("level").path("name").asString())
                 .isNotEmpty();
+        assertThat(noWeight.path("resistencia").path("level").path("name").asString())
+                .isEqualTo(withWeight
+                        .path("resistencia")
+                        .path("level")
+                        .path("name")
+                        .asString());
     }
 }
