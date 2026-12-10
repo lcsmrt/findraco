@@ -56,9 +56,10 @@ specced before building; the decided themes ship together.
 
 **Later**
 
-- **Load hint wording** (DATA-1, 12, 18). The hint shows load without the bar (77,5 kg); the rest of the
-  app shows the total (95 kg). Lucas: the load without the bar is how people talk; clarity only, not
-  critical.
+- **One way to show load** (DATA-1, 12, 18). The quick part shipped on 2026-12-09: the hint adds the total
+  ("sobe para 77,5 kg (97,5 kg no total)") and the field says how much base it leaves out ("Carga (kg, sem os
+  20 kg da base)"). Left: bodyweight lifts listed as "5 kg" instead of "+5 kg" (Sessões, Evolução, Recordes),
+  and the de-para proposal's wording. Lucas: the load without the bar is how people talk.
 - **Living companion** (VIS-2, 7, 11, 12, 22). After Lucas reworks the sprites and animation.
 - **Leaner Treino page** (UX-1, 8; DATA-20, 21). Grows worse with history.
 - **Daruma-themed account login** (VIS-10).

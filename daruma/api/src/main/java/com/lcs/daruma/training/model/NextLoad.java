@@ -13,7 +13,8 @@ import java.util.OptionalDouble;
 /**
  * The next load of an exercise by double progression (FPR-03): when every set at the last session's heaviest load
  * reached the routine's target reps, that load goes up one step; otherwise it stays. The day's state only holds the
- * raise back, never lowers the load.
+ * raise back, never lowers the load. The line names the load above the base, as typed, plus the total when there is a
+ * base.
  */
 public final class NextLoad {
 
@@ -61,6 +62,7 @@ public final class NextLoad {
         boolean reached = judged.stream().allMatch(set -> set.reps() >= targetReps);
         boolean raise = reached && holdBack.isEmpty();
         double added = judged.getFirst().addedKg();
+        double base = judged.getFirst().baseKg();
         List<PrefillPlanner.PrefillSet> rows = new ArrayList<>();
         for (SetInput set : lastSets) {
             double load = raise && set.totalKg() == top ? set.addedKg() + step : set.addedKg();
@@ -71,12 +73,21 @@ public final class NextLoad {
         String line;
         if (raise) {
             line = "Bateu " + count + "×" + targetReps + " com " + Kg.format(added) + " kg: sobe para "
-                    + Kg.format(added + step) + " kg";
+                    + Kg.format(added + step) + " kg" + withTotal(added + step, base);
         } else if (reached) {
-            line = "Mantém " + Kg.format(added) + " kg hoje: " + holdBack.orElseThrow();
+            line = "Mantém " + Kg.format(added) + " kg" + withTotal(added, base) + " hoje: " + holdBack.orElseThrow();
         } else {
-            line = "Mantém " + Kg.format(added) + " kg e busca " + targetReps + " repetições";
+            line = "Mantém " + Kg.format(added) + " kg" + withTotal(added, base) + " e busca " + targetReps
+                    + " repetições";
         }
         return Optional.of(new Suggestion(List.copyOf(rows), line));
+    }
+
+    /**
+     * The hint's load is what goes on top of the machine's base, as it is typed; every other screen shows the total, so
+     * a base adds " (97,5 kg no total)".
+     */
+    private static String withTotal(double added, double base) {
+        return base > 0 ? " (" + Kg.format(added + base) + " kg no total)" : "";
     }
 }

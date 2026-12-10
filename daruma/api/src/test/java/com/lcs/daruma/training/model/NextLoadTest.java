@@ -122,6 +122,22 @@ class NextLoadTest {
     }
 
     @Test
+    void aMachineWithABaseAlsoNamesTheTotal() {
+        SetInput terra = new SetInput(Exercise.LEVANTAMENTO_TERRA, 20, 75, 3, 10, 4, "Barra", false);
+
+        assertThat(suggest(List.of(terra), Equipment.BARRA_LIVRE, Optional.empty())
+                        .line())
+                .isEqualTo("Bateu 3×10 com 75 kg: sobe para 77,5 kg (97,5 kg no total)");
+        assertThat(suggest(List.of(terra), Equipment.BARRA_LIVRE, Optional.of("Fadiga alta"))
+                        .line())
+                .isEqualTo("Mantém 75 kg (95 kg no total) hoje: Fadiga alta");
+        SetInput missed = new SetInput(Exercise.LEVANTAMENTO_TERRA, 20, 75, 3, 8, 4, "Barra", false);
+        assertThat(suggest(List.of(missed), Equipment.BARRA_LIVRE, Optional.empty())
+                        .line())
+                .isEqualTo("Mantém 75 kg (95 kg no total) e busca 10 repetições");
+    }
+
+    @Test
     void aBodyweightExerciseGetsNoSuggestion() {
         assertThat(NextLoad.suggest(
                         List.of(new SetInput(Exercise.BARRA_FIXA, 0, 0, 3, 10)),
