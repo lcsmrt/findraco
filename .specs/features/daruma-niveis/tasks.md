@@ -390,8 +390,8 @@ Proof: cd daruma/api && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -
 The feature's live state, written as it happens - a compaction gives no warning.
 
 **Settled mid-build:** none
-**Dispatched:** B1 (T1-T3, sonnet) from 20594eb4 - returned; B2 (T4-T6, sonnet) from 99da4d31
-**Walked:** none
+**Dispatched:** B1 (T1-T3, sonnet) from 20594eb4 - returned; B2 (T4-T6, sonnet) from 99da4d31 - returned; Verifier (opus) at 19e0dc1b - returned (3 findings, closed in e9fb195a, a35291c0)
+**Walked:** e2e stack (e2e/stack, `pnpm stack:up`), review seed via /tmp scratch run.sh: P1 one ladder - Ficha showed "Vigor · Experiente III · próximo: Experiente II", Força Praticante III, Resistência Intermediário I, Sabedoria Praticante IV; P1 detail - tapping Força listed the 8 tiers with Praticante III marked, six lifts with ratio, source set and next load ("80 kg × 9 → Praticante IV"); P2 first level - new player showed "Registre 7 noites… (0/7)", "Complete o perfil" links on Força and Resistência, Sabedoria Iniciante IV "Cada página lida conta"; P2 charts - Força with 2 months showed "nov Praticante IV → dez Praticante III" as text. Fixed after the walk: lines wrapped a lone division (d25b0368).
 
 ---
 
