@@ -292,4 +292,19 @@ class SheetIT extends AbstractDarumaIT {
         assertThat(withProfile.path("forca").path("missing").asString()).isEqualTo("RULER_SET");
         assertThat(withProfile.path("resistencia").path("missing").asString()).isEqualTo("VO2MAX");
     }
+
+    @Test
+    void resistenciaKeepsItsLevelWithoutBodyweightWhileForcaAsksForTheProfile() throws Exception {
+        call(
+                "configurar_perfil",
+                Map.of("nascimento", gameToday().minusYears(30).toString(), "sexo", "M"));
+        call("registrar_vo2max", Map.of("fonte", "laboratorio", "valor", 45.0));
+
+        JsonNode noWeight = sheet();
+
+        assertThat(noWeight.path("forca").path("missing").asString()).isEqualTo("PROFILE");
+        assertThat(noWeight.path("resistencia").path("missing").isNull()).isTrue();
+        assertThat(noWeight.path("resistencia").path("level").path("name").asString())
+                .isNotEmpty();
+    }
 }

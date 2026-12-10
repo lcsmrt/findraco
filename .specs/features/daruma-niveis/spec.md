@@ -115,6 +115,7 @@ The small charts exaggerate change and draw solid blocks (DATA-3, VIS-8). Roadma
 4. IF Resistência has no VO2max THEN the Ficha SHALL show one line "Registre um VO2max no Perfil" linking to the profile.
 5. IF Sabedoria has no page in the last 365 days THEN the Ficha SHALL show Iniciante IV with "Cada página lida conta".
 6. The Ficha SHALL show "Sem nível ainda" at most once per attribute.
+7. IF the profile lacks only the bodyweight THEN Resistência SHALL keep its level from sex, birth date and VO2max (VO2max is already per kilogram); AC 2 applies to Resistência for a missing sex or birth date.
 
 **Independent Test**: A new player's Ficha shows one actionable line per attribute.
 
@@ -158,8 +159,9 @@ The small charts exaggerate change and draw solid blocks (DATA-3, VIS-8). Roadma
 | NIV-06 | P1: The ladder and the why (AC 5-7) | Design | Pending |
 | NIV-07 | P2: First level | Design | Pending |
 | NIV-08 | P2: Honest charts | Design | Pending |
+| NIV-09 | P2: First level (AC 7) | Design | Pending |
 
-**Coverage:** 8 total, 0 mapped to tasks.
+**Coverage:** 9 total, 0 mapped to tasks.
 
 ---
 

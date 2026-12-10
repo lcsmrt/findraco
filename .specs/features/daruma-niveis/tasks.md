@@ -380,6 +380,9 @@ Proof: run daruma | ✓ seriesView > the same division in every month reads stab
 **C35** - Columns sit on their month's slot among all 12 months, whatever the count: 68,4 → 70 → 71,8 in Oct-Dec give slots 9, 10 and 11 with heights 68.4, 70 and 71.8 (NIV-08, AC 4)
 Proof: run daruma | ✓ seriesView > each column keeps its month's slot and its position as height
 
+**C36** - With sex, birth date and VO2max but no bodyweight, GET sheet answers `forca.missing` PROFILE and Resistência keeps its level (NIV-09, AC 7)
+Proof: cd daruma/api && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -Dit.test='SheetIT#resistenciaKeepsItsLevelWithoutBodyweightWhileForcaAsksForTheProfile' -Dsurefire.skip=true
+
 ---
 
 ## Handoff
