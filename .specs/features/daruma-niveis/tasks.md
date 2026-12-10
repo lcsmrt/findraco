@@ -117,8 +117,8 @@ uses them yet. Tier starts are a parameter, so `Rules` is untouched in this task
 
 **Done when**:
 
-- [ ] C1, C2 tests green
-- [ ] Gate check passes: quick
+- [x] C1, C2 tests green
+- [x] Gate check passes: quick
 
 **Tests**: unit
 **Gate**: quick
@@ -387,7 +387,7 @@ Proof: run daruma | ✓ seriesView > each column keeps its month's slot and its 
 The feature's live state, written as it happens - a compaction gives no warning.
 
 **Settled mid-build:** none
-**Dispatched:** none
+**Dispatched:** B1 (T1-T3, sonnet) from 20594eb4
 **Walked:** none
 
 ---
