@@ -210,8 +210,8 @@ test is added for C13.
 
 **Done when**:
 
-- [ ] C33-C35 tests green
-- [ ] Gate check passes: quick
+- [x] C33-C35 tests green
+- [x] Gate check passes: quick
 
 **Tests**: unit
 **Gate**: quick
@@ -387,7 +387,7 @@ Proof: run daruma | ✓ seriesView > each column keeps its month's slot and its 
 The feature's live state, written as it happens - a compaction gives no warning.
 
 **Settled mid-build:** none
-**Dispatched:** B1 (T1-T3, sonnet) from 20594eb4
+**Dispatched:** B1 (T1-T3, sonnet) from 20594eb4 - returned; B2 (T4-T6, sonnet) from 99da4d31
 **Walked:** none
 
 ---

@@ -144,7 +144,12 @@ export const copy = {
     records: { title: "Recordes", row: (label: string, value: string, unit: string, date: string) => `${label}: ${withUnit(value, unit)} · ${date}`,
       heaviestSet: (label: string, kg: string, reps: number, date: string) => `${label}: ${withUnit(kg, "kg")} × ${reps} · ${date}`,
     },
-    chart: { label: (name: string) => `${name} nos últimos 12 meses` },
+    chart: {
+      label: (name: string) => `${name} nos últimos 12 meses`,
+      stable: (name: string, since: string) => `estável em ${name} desde ${since}`,
+      text: (points: { month: string; name: string }[]) => points.map((point) => `${point.month} ${point.name}`).join(" → "),
+      column: (month: string, name: string) => `${month}: ${name}`,
+    },
     trainingCard: { title: "Treino", open: "Abrir o treino" },
   },
   training: {
