@@ -366,6 +366,26 @@ class AttributeEngineTest {
         assertThat(at50.level().orElseThrow().name()).isEqualTo("Praticante II");
         assertThat(at50.nextKg().getAsDouble()).isEqualTo(72.5);
         assertThat(pullUp.nextKg().getAsDouble()).isEqualTo(5.0);
+
+        // The inverse can land exactly on a 2.5 kg step whose forward ranking stays a float hair under the start: 35 kg
+        // x 10
+        // is still Iniciante III, so the next load must be one that truly reaches Iniciante II.
+        List<WorkoutInput> tenReps =
+                List.of(session("2026-12-05", "Bulk", set(Exercise.SUPINO_RETO_BARRA, 20, 10, 3, 10)));
+        LiftResult at30x10 = engine(MAN_OF_30, tenReps, weight, List.of())
+                .forca(TODAY)
+                .lifts()
+                .getFirst();
+        double next = at30x10.nextKg().getAsDouble();
+        List<WorkoutInput> atNext =
+                List.of(session("2026-12-05", "Bulk", set(Exercise.SUPINO_RETO_BARRA, 20, next - 20, 3, 10)));
+        LiftResult reached = engine(MAN_OF_30, atNext, weight, List.of())
+                .forca(TODAY)
+                .lifts()
+                .getFirst();
+        assertThat(next).isGreaterThan(30.0).isNotEqualTo(35.0);
+        assertThat(reached.level().orElseThrow().step())
+                .isGreaterThan(at30x10.level().orElseThrow().step());
     }
 
     @Test
@@ -410,6 +430,20 @@ class AttributeEngineTest {
         assertThat(withScoredNights(7, 2).vigor(TODAY).nextValue().getAsDouble())
                 .isCloseTo(68.8, within(1e-9));
         assertThat(reader.sabedoria(TODAY).nextPages().getAsInt()).isEqualTo(875);
+        // A woman of 76 at 32.4: Avançado II starts at exactly 33.8 in decimal, a float hair above in position terms,
+        // so
+        // the next VO2max must be one that ranks Avançado II or above.
+        ProfileInput woman76 = new ProfileInput(d("1950-06-01"), Sex.F);
+        Resistencia older = engine(woman76, List.of(), List.of(), List.of(new Vo2Input(TODAY, 32.4, "lab")))
+                .resistencia(TODAY);
+        Resistencia atNext = engine(
+                        woman76,
+                        List.of(),
+                        List.of(),
+                        List.of(new Vo2Input(TODAY, older.nextVo2max().getAsDouble(), "lab")))
+                .resistencia(TODAY);
+        assertThat(atNext.level().orElseThrow().step())
+                .isGreaterThan(older.level().orElseThrow().step());
         assertThat(engine(MAN_OF_30, List.of(), List.of(), List.of())
                         .sabedoria(TODAY)
                         .nextPages()

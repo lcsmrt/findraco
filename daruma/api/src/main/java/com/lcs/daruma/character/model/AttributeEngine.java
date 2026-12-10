@@ -17,6 +17,7 @@ import java.util.Optional;
 import java.util.OptionalDouble;
 import java.util.OptionalInt;
 import java.util.TreeMap;
+import java.util.function.DoubleUnaryOperator;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -27,6 +28,7 @@ public final class AttributeEngine {
 
     private static final int MONTHS = 12;
     private static final double ROUNDING_TOLERANCE = 1e-9;
+    private static final int MAX_ROUNDING_STEPS = 5;
     private static final int[] AGE_BANDS = {20, 30, 40, 50, 60, 70};
 
     private final Map<LocalDate, NightScore> nights;
@@ -88,16 +90,29 @@ public final class AttributeEngine {
                 OptionalDouble.of(value),
                 count,
                 Optional.of(level),
-                next.isPresent() ? OptionalDouble.of(ceilTenth(next.getAsDouble())) : OptionalDouble.empty());
+                next.isPresent()
+                        ? OptionalDouble.of(ceilTenth(next.getAsDouble(), level, position -> position))
+                        : OptionalDouble.empty());
     }
 
     private List<Double> starts() {
         return rules.levels().tierStarts();
     }
 
-    /** Rounds up to 0.1: "reaches" means at least the start, and float noise on an exact value adds nothing. */
-    private static double ceilTenth(double value) {
-        return Math.ceil(value * 10 - ROUNDING_TOLERANCE) / 10;
+    /**
+     * Rounds up to 0.1 and then ranks the rounded value again, adding a tenth while it does not leave {@code current}:
+     * the inverse of a ruler can land a float hair under a division start.
+     */
+    private double ceilTenth(double value, Level current, DoubleUnaryOperator toPosition) {
+        double rounded = Math.ceil(value * 10 - ROUNDING_TOLERANCE) / 10;
+        for (int i = 0; i < MAX_ROUNDING_STEPS && !reaches(current, toPosition.applyAsDouble(rounded)); i++) {
+            rounded = Math.round((rounded + 0.1) * 10) / 10.0;
+        }
+        return rounded;
+    }
+
+    private boolean reaches(Level current, double position) {
+        return Ladder.level(position, starts()).step() > current.step();
     }
 
     /**
@@ -195,7 +210,18 @@ public final class AttributeEngine {
             load = Math.max(0, load - bodyweight);
         }
         double step = rules.progression().stepKg();
-        return OptionalDouble.of(Math.ceil(load / step - ROUNDING_TOLERANCE) * step);
+        double rounded = Math.ceil(load / step - ROUNDING_TOLERANCE) * step;
+        // The inverse can land a float hair under the start: rank the rounded load again and add a step until it
+        // reaches.
+        for (int i = 0; i < MAX_ROUNDING_STEPS; i++) {
+            double lifted = source.bodyweight() ? rounded + bodyweight : rounded;
+            double forward = source.reps() == 1 ? lifted : lifted * (1 + source.reps() / 30.0);
+            if (reaches(level, ruler.position(forward / bodyweight * ageFactor))) {
+                break;
+            }
+            rounded += step;
+        }
+        return OptionalDouble.of(rounded);
     }
 
     /** A ruler lift's estimated 1RM with the set it came from. */
@@ -321,7 +347,8 @@ public final class AttributeEngine {
                 stale,
                 level,
                 next.isPresent()
-                        ? OptionalDouble.of(ceilTenth(ruler.get().value(next.getAsDouble())))
+                        ? OptionalDouble.of(
+                                ceilTenth(ruler.get().value(next.getAsDouble()), level.get(), ruler.get()::position))
                         : OptionalDouble.empty(),
                 missing);
     }
