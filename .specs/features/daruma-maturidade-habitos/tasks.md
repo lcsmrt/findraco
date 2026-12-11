@@ -254,7 +254,7 @@ message; `HomePage.test` (C8, C15, C16). Full web build.
 
 **Done when**:
 
-- [ ] C8, C15, C16 green; `pnpm lint && pnpm build && pnpm test` green
+- [x] C8, C15, C16 green; `pnpm lint && pnpm build && pnpm test` green
 
 **Tests**: integration
 **Gate**: build

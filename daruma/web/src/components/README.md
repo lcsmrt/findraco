@@ -95,6 +95,7 @@ assistive technology unless it has a `label`.
 | `Companion` | `animal`, `mood`, `scale?` | the animal in its mood; a missing sprite falls back to the normal one |
 | `Meter` | `label`, `caption`, `value?`, `max?`, `tone` energy / health / habit / bad | a bar; a habit at its target turns good |
 | `HabitList` | `habits` | each habit's week against its target |
+| `MaturityList` | `maturity`, `canAddFocus`, `focus` | each habit's stage and what is left to the next, the foci first with Focar and Tirar foco |
 | `FormField`, `SelectField`, `TimeField` | `control`, `name`, `label`, `disabled?` | text, choice and time inputs on parchment |
 | `RatingField` | `max`, `anchors`, `goodEnd` min / max | a numbered scale; the good end is written green with its words |
 | `YesNoField` | `label` | a two-choice question |

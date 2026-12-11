@@ -52,6 +52,16 @@ export const copy = {
       pages: (count: number) => (count === 1 ? "1 página lida hoje" : `${formatNumber(count)} páginas lidas hoje`),
     },
     habitsTitle: "Hábitos da semana",
+    maturity: {
+      invite: "Escolha um hábito para focar.",
+      focus: "Foco",
+      consolidated: "Consolidado",
+      remaining: (points: number, next: string) => `faltam ${points} para ${next}`,
+      add: "Focar",
+      remove: "Tirar foco",
+      addNamed: (name: string) => `Focar ${name}`,
+      removeNamed: (name: string) => `Tirar foco de ${name}`,
+    },
     achievements: { title: "Conquistas" },
   },
   sleep: {
