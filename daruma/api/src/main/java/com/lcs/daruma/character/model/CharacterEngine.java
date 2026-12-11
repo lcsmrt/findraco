@@ -104,11 +104,14 @@ public final class CharacterEngine {
             ConditionEngine conditions,
             Rules rules) {
         Map<String, Double> byKey = new HashMap<>();
+        // Found once: looking it up for every session made Início quadratic in the years of records.
+        LocalDate firstRecordedNight =
+                nights.keySet().stream().min(LocalDate::compareTo).orElse(null);
         for (WorkoutInput session : input.sessions()) {
             LocalDate day = session.day();
             LocalDate lastNight =
                     day.equals(input.today()) ? StatusEngine.lastNightKnownOn(day, nights) : day.minusDays(1);
-            EnergiaState energia = StatusEngine.energia(lastNight, nights, rules);
+            EnergiaState energia = StatusEngine.energia(lastNight, nights, firstRecordedNight, rules);
             byKey.put(
                     session.key(),
                     StatusEngine.rendimento(
