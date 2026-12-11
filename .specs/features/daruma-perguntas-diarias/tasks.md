@@ -298,7 +298,7 @@ question services and to the register link. `HomePage.test.tsx` C24-C32.
 
 **Done when**:
 
-- [ ] Phase build green: `pnpm lint && pnpm build && pnpm test`
+- [x] Phase build green: `pnpm lint && pnpm build && pnpm test`
 
 **Tests**: none
 **Gate**: build
