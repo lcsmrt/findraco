@@ -408,5 +408,5 @@ Proof: run daruma | ✓ HomePage > closes a question with a negative answer
 ## Handoff
 
 **Settled mid-build:** none
-**Dispatched:** B1 (T1-T6, Sonnet) at a31bb432, returned; B2 (T7-T11, Sonnet) at ecb8f720
-**Walked:** none
+**Dispatched:** B1 (T1-T6, Sonnet) at a31bb432, returned; B2 (T7-T11, Sonnet) at ecb8f720, returned; Verifier (Opus) at a917aabf
+**Walked:** 2026-12-11 on the e2e stack (`e2e/stack/compose.yml`, chromium, new account via sign-up, then `/`). P1 Open questions: a new player sees "Perguntas" first with only "Sono · ontem" (times empty: no bedtime or target yet). P1 Answering: filling Dormiu 23:30 / Acordou 07:00 and "Confirmar" records the night (Hoje shows "Noite de 10/12 · boa") and the panel disappears; with a book seeded by SQL (read 3 days ago, 10 of 300 pages) the panel asks "Leitura · hoje" (after 18:00 in the browser zone) and "Leitura · ontem" with the book selected; "Confirmar" empty shows "Informe as páginas lidas."; 4 pages closes yesterday's, "Não li" closes today's and the panel disappears. Night form at `/noite` has no "Como acordou". P1 Through Claude: covered by C20/C21 (MCP ITs), not walked. Screenshots: `/tmp/claude-1000/s/971961808534/scratchpad/walk-q/`.
