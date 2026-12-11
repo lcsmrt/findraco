@@ -12,7 +12,7 @@ Implement these tasks with the `tlc-lcs-sdd` skill: **activate it by name and fo
 
 **Spec**: `.specs/features/daruma-maturidade-habitos/spec.md` (approved 2026-12-11)
 **Design**: `.specs/features/daruma-maturidade-habitos/design.md`
-**Status**: Approved
+**Status**: Done
 **Build**: cd daruma/api && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -DskipITs -Dsurefire.skip=true; cd daruma/web && pnpm lint && pnpm build
 **Run daruma**: cd daruma/web && pnpm exec vitest run --project=unit --reporter=verbose
 
@@ -360,5 +360,5 @@ Proof: cd daruma/api && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q test -Dt
 ## Handoff
 
 **Settled mid-build:** none
-**Dispatched:** B1 (T1-T6, Sonnet) at 0d4d6014 - returned (c5065d17); B2 (T7-T10, Sonnet) at c5065d17 - returned (f9fbc761); Verifier (Opus) at acfe0a99
+**Dispatched:** B1 (T1-T6, Sonnet) at 0d4d6014 - returned (c5065d17); B2 (T7-T10, Sonnet) at c5065d17 - returned (f9fbc761); Verifier (Opus) at 933f95ac - returned (3 findings, closed d33fab34, b78a7823, 628735a8)
 **Walked:** e2e stack rebuilt at f9fbc761 (playwright walk via `e2e/`, fresh user signed up at the account, Daruma opened at `/`): P1 maturity - Hábitos da semana listed "Sono · Novo / Treino · Novo / Leitura · Novo", each "faltam 10 para Em formação"; P1 focus - with no focus the panel opened with "Escolha um hábito para focar." and a Focar per habit; Focar Treino moved Treino first as "Treino · Novo · Foco" with "Tirar foco", and the other Focar buttons disappeared; Tirar foco brought the invite back; P1 Saúde - no "Saúde" on Início nor Semana. The 409 refusal was not reached through the UI (Focar is hidden while the focus is below Estável); FocusIT covers it.

@@ -1,6 +1,6 @@
 # daruma-maturidade-habitos proofs
 
-**HEAD**: acfe0a99
+**HEAD**: 839d5f77
 **Tree**: clean
 **Shell**: /bin/sh
 **Result**: 27 pass, 0 fail
@@ -40,19 +40,19 @@
 `Run daruma` - exit 0
 
 ```
- ✓ |unit| src/lib/dates.test.ts > dates, long forms > writes a day with its year 0ms
- ✓ |unit| src/lib/dates.test.ts > dates, long forms > names a month from its year-month text 0ms
- ✓ |unit| src/lib/dates.test.ts > dates, steps > steps a day by a week across a month and a year end 0ms
- ✓ |unit| src/pwaConfig.test.ts > pwaConfig > auth paths bypass the service worker 2ms
- ✓ |unit| src/pwaConfig.test.ts > pwaConfig > the app's own screens still open from the shell 0ms
+ ✓ |unit| src/components/companion/spritePath.test.ts > spritePath > points at a sprite file that ships with the app 0ms
+ ✓ |unit| src/lib/numbers.test.ts > numbers > writes decimals with a comma and at most one place 1ms
+ ✓ |unit| src/lib/numbers.test.ts > numbers > signs a change 0ms
+ ✓ |unit| src/lib/numbers.test.ts > numbers > reads a number typed with a comma or a dot and refuses what is not one 0ms
+ ✓ |unit| src/lib/nights.test.ts > nightPoints > writes 2/3 · boa and 1/3 · abaixo da meta 2ms
  ✓ |unit| src/lib/duration.test.ts > formatDuration > writes 45 min, 1 h 35, 2 h 24 and 3 h 1ms
  ✓ |unit| src/lib/duration.test.ts > withUnit > joins number and unit with a no-break space 0ms
  ✓ |unit| src/lib/duration.test.ts > nightDuration > counts a night across midnight and one inside the same day 0ms
- ✓ |unit| src/components/chart/trimSeries.test.ts > trimSeries > drops the periods without a value 2ms
+ ✓ |unit| src/components/navigation/activeTab.test.ts > activeTab > maps child routes to their parent tab 1ms
  ✓ |unit| src/copy/pt-BR.test.ts > copy > writes 1 página and 1.234 páginas 1ms
 
  Test Files  64 passed (64)
       Tests  268 passed (268)
-   Start at  01:18:26
-   Duration  13.88s (transform 1.01s, setup 7.58s, collect 5.87s, tests 15.34s, environment 28.81s, prepare 3.06s)
+   Start at  01:25:34
+   Duration  13.96s (transform 1.01s, setup 7.74s, collect 5.73s, tests 15.55s, environment 28.59s, prepare 3.05s)
 ```
