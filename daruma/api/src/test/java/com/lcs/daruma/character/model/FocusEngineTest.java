@@ -37,6 +37,26 @@ class FocusEngineTest {
         return new MaturityEngine(now, Map.of(), sessions, List.of(), weeks, RULES);
     }
 
+    /** Nine full weeks of 7 points (63), then {@code inWeekTen} sessions from Monday of week 10, up to {@code today}. */
+    private static MaturityEngine trainingAtSixtyThree(String today, int inWeekTen) {
+        LocalDate now = LocalDate.parse(today);
+        List<WorkoutInput> sessions = new ArrayList<>();
+        for (int i = 0; i < 63 + inWeekTen; i++) {
+            LocalDate day = FIRST_MONDAY.plusDays(i);
+            sessions.add(new WorkoutInput("w-" + day, day, "Bulk", 60, 6, List.of(), day.atTime(20, 0)));
+        }
+        WeekEngine weeks = new WeekEngine(
+                now,
+                FIRST_MONDAY,
+                Map.of(),
+                sessions,
+                List.of(),
+                List.of(),
+                new SettingsHistory(List.of(), RULES),
+                RULES);
+        return new MaturityEngine(now, Map.of(), sessions, List.of(), weeks, RULES);
+    }
+
     private static FocusInput add(Habit habit, LocalDate day) {
         return new FocusInput(
                 habit, true, LocalDateTime.of(day, java.time.LocalTime.NOON).toInstant(ZoneOffset.UTC), day);
@@ -54,5 +74,16 @@ class FocusEngineTest {
         MaturityEngine fallen = trainingEveryDay("2026-12-01");
         assertThat(fallen.maturity(Habit.TRAINING).score()).isEqualTo(62);
         assertThat(FocusEngine.foci(chosen, fallen)).isEmpty();
+
+        // A peak inside a week that closes lower: Treino at 63 reaches 66 midweek.
+        List<FocusInput> peaked = List.of(add(Habit.TRAINING, FIRST_MONDAY.plusWeeks(9)));
+        // Treino at 63 with three on-time sessions in week 10: 66 midweek, the focus leaves.
+        MaturityEngine midweek = trainingAtSixtyThree("2026-11-11", 3);
+        assertThat(midweek.maturity(Habit.TRAINING).score()).isEqualTo(66);
+        assertThat(FocusEngine.foci(peaked, midweek)).isEmpty();
+        // The week closes at 65, and the focus does not come back.
+        MaturityEngine closed = trainingAtSixtyThree("2026-11-16", 3);
+        assertThat(closed.maturity(Habit.TRAINING).score()).isEqualTo(65);
+        assertThat(FocusEngine.foci(peaked, closed)).isEmpty();
     }
 }

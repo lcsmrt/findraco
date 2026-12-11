@@ -20,7 +20,7 @@ public final class MaturityEngine {
 
     private final Rules.Maturity rules;
     private final Map<Habit, HabitMaturity> maturity = new EnumMap<>(Habit.class);
-    private final Map<Habit, Map<LocalDate, Integer>> scoreAfterWeek = new EnumMap<>(Habit.class);
+    private final Map<Habit, Map<LocalDate, Integer>> peakInWeek = new EnumMap<>(Habit.class);
 
     public MaturityEngine(
             LocalDate today,
@@ -74,7 +74,7 @@ public final class MaturityEngine {
         LocalDate currentWeek = WeekEngine.mondayOf(today);
         for (Habit habit : Habit.values()) {
             Map<LocalDate, Integer> after = new TreeMap<>();
-            scoreAfterWeek.put(habit, after);
+            peakInWeek.put(habit, after);
             int score = 0;
             LocalDate first = firstDay.get(habit);
             if (first != null) {
@@ -83,6 +83,7 @@ public final class MaturityEngine {
                         monday = monday.plusWeeks(1)) {
                     int reps = repetitions.get(habit).getOrDefault(monday, 0);
                     boolean closed = today.isAfter(monday.plusDays(6));
+                    after.put(monday, score + reps);
                     if (closed) {
                         int funded = weeks.week(habit, monday).fundedFolgaDays().size();
                         int missed = Math.max(0, this.rules.referencePerWeek().get(habit) - reps - funded);
@@ -90,7 +91,6 @@ public final class MaturityEngine {
                     } else {
                         score += reps;
                     }
-                    after.put(monday, score);
                 }
             }
             maturity.put(habit, HabitMaturity.of(habit, score, this.rules.stageStarts()));
@@ -118,13 +118,13 @@ public final class MaturityEngine {
     }
 
     /**
-     * Whether the habit stood at Consolidado at the end of a week (the running score for the open one) whose Monday
-     * is on or after the Monday of {@code day}.
+     * Whether the habit reached Consolidado at any moment of a week whose Monday is on or after the Monday of
+     * {@code day}: the peak of a closed week is its score before the missed reps are subtracted.
      */
     public boolean reachedConsolidadoSince(Habit habit, LocalDate day) {
         int consolidado = MaturityStage.CONSOLIDADO.start(rules.stageStarts());
         LocalDate from = WeekEngine.mondayOf(day);
-        return scoreAfterWeek.get(habit).entrySet().stream()
+        return peakInWeek.get(habit).entrySet().stream()
                 .anyMatch(e -> !e.getKey().isBefore(from) && e.getValue() >= consolidado);
     }
 }
