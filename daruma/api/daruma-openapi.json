@@ -2536,6 +2536,14 @@
     "/api/daruma/questions/answers" : {
       "post" : {
         "operationId" : "answer",
+        "parameters" : [ {
+          "in" : "header",
+          "name" : "Time-Zone",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
         "requestBody" : {
           "content" : {
             "application/json" : {

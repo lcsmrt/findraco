@@ -14,6 +14,7 @@ import com.lcs.daruma.shared.security.PlayerRef;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.Locale;
 import org.jspecify.annotations.Nullable;
 import org.springframework.stereotype.Service;
@@ -41,7 +42,19 @@ public class DailyAnswerService {
     @DarumaTransactional
     public DailyAnswerResponse answer(
             PlayerRef ref, Habit habit, LocalDate day, @Nullable String idempotencyKey, NightSource source) {
-        return answer(ref, habit, day, idempotencyKey, source, clock.instant());
+        return answer(ref, habit, day, idempotencyKey, source, null);
+    }
+
+    /** {@code zone} is the request's zone: the one that decides what is open, as on Início. */
+    @DarumaTransactional
+    public DailyAnswerResponse answer(
+            PlayerRef ref,
+            Habit habit,
+            LocalDate day,
+            @Nullable String idempotencyKey,
+            NightSource source,
+            @Nullable ZoneId zone) {
+        return answer(ref, habit, day, idempotencyKey, source, zone, clock.instant());
     }
 
     @DarumaTransactional
@@ -51,8 +64,9 @@ public class DailyAnswerService {
             LocalDate day,
             @Nullable String idempotencyKey,
             NightSource source,
+            @Nullable ZoneId zone,
             Instant now) {
-        Player player = players.lockForWrite(ref, null, now);
+        Player player = players.lockForWrite(ref, zone, now);
         CharacterView view = characters.view(ref, player.zone().getId(), now);
         boolean open = view.state().questions().stream()
                 .anyMatch(

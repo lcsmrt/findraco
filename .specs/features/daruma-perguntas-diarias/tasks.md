@@ -403,6 +403,9 @@ Proof: run daruma | ✓ HomePage > opens the register filled from the workout qu
 **C32** - "Não li" posts the negative answer and the question leaves (PER-07, AC 8)
 Proof: run daruma | ✓ HomePage > closes a question with a negative answer
 
+**C33** - Answering a question judges it in the request's `Time-Zone`, like Início (PER-07; F1)
+Proof: cd daruma/api && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -Dit.test='DailyQuestionsIT#answeringUsesTheRequestZone' -Dsurefire.skip=true -Dfailsafe.failIfNoSpecifiedTests=true
+
 ---
 
 ## Handoff

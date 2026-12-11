@@ -244,6 +244,28 @@ class DailyQuestionsIT extends AbstractDarumaIT {
     }
 
     @Test
+    void answeringUsesTheRequestZone() throws Exception {
+        String player = "player-questions-zone";
+        readerAskedAboutReading(player);
+        LocalDate today = LocalDate.parse("2026-12-07");
+        String body = "{\"habit\":\"reading\",\"day\":\"" + today + "\"}";
+
+        // 15:00Z is noon in São Paulo (today's reading is not open) and 00:00 of the 8th in Tokyo (it is)
+        mockMvc.perform(post(CharacterRoutes.QUESTION_ANSWERS)
+                        .with(asPlayer(player))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(body))
+                .andExpect(problem(HttpStatus.CONFLICT, "question-not-open"));
+        mockMvc.perform(post(CharacterRoutes.QUESTION_ANSWERS)
+                        .with(asPlayer(player))
+                        .header("Time-Zone", "Asia/Tokyo")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(body))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.day").value("2026-12-07"));
+    }
+
+    @Test
     void aRecordAfterANegativeAnswerCounts() throws Exception {
         String player = "player-questions-after";
         BookResponse book = readerAskedAboutReading(player);

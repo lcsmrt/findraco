@@ -5,6 +5,7 @@ import com.lcs.daruma.character.request.AnswerQuestionRequest;
 import com.lcs.daruma.character.response.DailyAnswerResponse;
 import com.lcs.daruma.character.service.DailyAnswerService;
 import com.lcs.daruma.night.model.NightSource;
+import com.lcs.daruma.night.model.PlayerZones;
 import com.lcs.daruma.shared.error.InvalidValueException;
 import com.lcs.daruma.shared.security.CurrentPlayer;
 import com.lcs.daruma.shared.security.PlayerRef;
@@ -14,6 +15,7 @@ import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
@@ -31,11 +33,18 @@ public class QuestionController {
                     + "Refused with 409 when no such question is open")
     @PostMapping(CharacterRoutes.QUESTION_ANSWERS)
     public ResponseEntity<DailyAnswerResponse> answer(
-            @RequestBody @Valid AnswerQuestionRequest request, @CurrentPlayer PlayerRef player) {
+            @RequestBody @Valid AnswerQuestionRequest request,
+            @RequestHeader(name = PlayerZones.HEADER, required = false) String timeZone,
+            @CurrentPlayer PlayerRef player) {
         Habit habit = Habit.parse(request.habit())
                 .orElseThrow(
                         () -> new InvalidValueException("habit", "Hábito desconhecido: use sono, treino ou leitura."));
-        return ResponseEntity.ok(
-                answerService.answer(player, habit, request.day(), request.idempotencyKey(), NightSource.PWA));
+        return ResponseEntity.ok(answerService.answer(
+                player,
+                habit,
+                request.day(),
+                request.idempotencyKey(),
+                NightSource.PWA,
+                PlayerZones.parse(timeZone).orElse(null)));
     }
 }
