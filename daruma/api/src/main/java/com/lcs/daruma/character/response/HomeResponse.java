@@ -44,7 +44,8 @@ public record HomeResponse(
         List<HabitResponse> habits,
         List<AchievementResponse> achievements,
         List<HabitMaturityResponse> maturity,
-        boolean canAddFocus) {
+        boolean canAddFocus,
+        List<DailyQuestionResponse> questions) {
 
     private static final DateTimeFormatter HOUR_MINUTE = DateTimeFormatter.ofPattern("HH:mm");
 
@@ -55,6 +56,7 @@ public record HomeResponse(
         Status status = state.status();
         WeekEngine weeks = state.weeks();
         LocalDate monday = WeekEngine.mondayOf(today);
+        TodayResponse todayResponse = today(view, routineNames);
         return new HomeResponse(
                 state.rulesVersion(),
                 today,
@@ -71,13 +73,34 @@ public record HomeResponse(
                 status.notice().orElse(null),
                 state.conditions().stream().map(ConditionResponse::of).toList(),
                 state.stillQuestions().stream().map(HomeResponse::still).toList(),
-                today(view, routineNames),
+                todayResponse,
                 Arrays.stream(Habit.values())
                         .map(habit -> HabitResponse.of(weeks, habit, weeks.week(habit, monday), true))
                         .toList(),
                 state.achievements().stream().map(AchievementResponse::of).toList(),
                 HabitMaturityResponse.of(state.maturity(), state.foci()),
-                state.canAddFocus());
+                state.canAddFocus(),
+                questions(view, todayResponse, routineNames));
+    }
+
+    /** The sleep question is prefilled with the last bedtime and the wake target (the last wake time without one). */
+    private static List<DailyQuestionResponse> questions(
+            CharacterView view, TodayResponse today, Map<String, String> routineNames) {
+        CharacterState state = view.state();
+        String woke = today.wakeTarget() != null
+                ? today.wakeTarget()
+                : state.nights().entrySet().stream()
+                        .max(Map.Entry.comparingByKey())
+                        .map(latest -> clock(
+                                latest.getValue().night().wokeAt(),
+                                latest.getValue().night().zone()))
+                        .orElse(null);
+        return state.questions().stream()
+                .map(question -> question.habit() == Habit.SLEEP
+                        ? DailyQuestionResponse.of(
+                                question, view.input().today(), routineNames, today.lastSleptAt(), woke)
+                        : DailyQuestionResponse.of(question, view.input().today(), routineNames, null, null))
+                .toList();
     }
 
     private static TodayResponse today(CharacterView view, Map<String, String> routineNames) {

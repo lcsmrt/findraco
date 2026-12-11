@@ -12,6 +12,7 @@ export function buildHome(overrides: Partial<HomeResponse> = {}): HomeResponse {
     notice: null,
     conditions: [],
     stillQuestions: [],
+    questions: [],
     today: {
       expectedNight: "2026-12-06",
       anyNight: true,

@@ -43,8 +43,7 @@ class DarumaToolScopeIT extends AbstractDarumaIT {
     void writeToolWithoutWriteScopeIs403AndStoresNothing() throws Exception {
         McpClient readOnly = mcpClient("player-scope", List.of("daruma.read"));
         String record = "{\"jsonrpc\":\"2.0\",\"id\":8,\"method\":\"tools/call\",\"params\":{\"name\":"
-                + "\"registrar_noite\",\"arguments\":{\"dormiu\":\"23:00\",\"acordou\":\"07:00\","
-                + "\"como_acordou\":4}}}";
+                + "\"registrar_noite\",\"arguments\":{\"dormiu\":\"23:00\",\"acordou\":\"07:00\"}}}";
 
         MvcResult refused = mockMvc.perform(readOnly.request(record)).andReturn();
         MvcResult weight =
@@ -66,7 +65,7 @@ class DarumaToolScopeIT extends AbstractDarumaIT {
         JsonNode read = claude.callJson("ver_personagem", Map.of());
         JsonNode write = claude.callTool("registrar_peso", Map.of("kg", 80));
 
-        assertThat(read.path("result").path("rulesVersion").asInt()).isEqualTo(7);
+        assertThat(read.path("result").path("rulesVersion").asInt()).isEqualTo(8);
         assertThat(write.path("isError").asBoolean(false)).isFalse();
         assertThat(count("bodyweight_facts")).isEqualTo(1);
     }
@@ -75,7 +74,7 @@ class DarumaToolScopeIT extends AbstractDarumaIT {
     void aTokenWithTheScopeReachesTheToolThroughTheReadableBody() throws Exception {
         JsonNode reply = mcpClient("player-scope", List.of("daruma.read")).callJson("ver_personagem", Map.of());
 
-        assertThat(reply.path("result").path("rulesVersion").asInt()).isEqualTo(7);
+        assertThat(reply.path("result").path("rulesVersion").asInt()).isEqualTo(8);
     }
 
     @Test

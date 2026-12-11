@@ -1,12 +1,14 @@
 package com.lcs.daruma.character.model;
 
 import java.time.LocalDate;
+import java.time.LocalTime;
 import java.util.List;
 import java.util.Map;
 
 /**
  * Everything the engine reads, as effective facts only (a removal or a correction is already applied by the
- * repositories): {@code today} is the game day, {@code plans} the routine planned per day.
+ * repositories): {@code today} is the game day, {@code plans} the routine planned per day,
+ * {@code localTime} the request instant on the player's clock and {@code dailyAnswers} the negative answers.
  */
 public record CharacterInput(
         LocalDate today,
@@ -23,4 +25,6 @@ public record CharacterInput(
         List<Vo2Input> vo2max,
         List<FolgaInput> folgas,
         Map<LocalDate, String> plans,
-        List<FocusInput> focus) {}
+        List<FocusInput> focus,
+        LocalTime localTime,
+        List<DailyAnswerInput> dailyAnswers) {}

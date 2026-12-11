@@ -85,7 +85,8 @@ public final class CharacterEngine {
                 suggestions(input, weeks, status, conditions, drift),
                 maturity.all(),
                 foci,
-                FocusEngine.canAddFocus(foci, maturity));
+                FocusEngine.canAddFocus(foci, maturity),
+                DailyQuestions.open(input, nights, rules));
     }
 
     private static LocalDate firstRecordDay(CharacterInput input, Map<LocalDate, NightScore> nights) {

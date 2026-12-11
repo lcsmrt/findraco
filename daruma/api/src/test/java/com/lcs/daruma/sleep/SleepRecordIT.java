@@ -94,9 +94,23 @@ class SleepRecordIT extends AbstractDarumaIT {
                 .containsEntry("feeling", 4)
                 .containsEntry("time_zone", "America/Sao_Paulo")
                 .containsEntry("source", "pwa")
-                .containsEntry("rules_version", 7)
+                .containsEntry("rules_version", 8)
                 .containsEntry("schema_version", 1)
                 .containsEntry("stamped", true);
+    }
+
+    @Test
+    void recordsANightWithoutWakeFeeling() throws Exception {
+        mockMvc.perform(post(SleepRoutes.SLEEP)
+                        .with(asPlayer(PLAYER))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"night\":\"2026-01-10\",\"slept\":\"23:40\",\"woke\":\"07:10\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.night").value("2026-01-10"))
+                .andExpect(jsonPath("$.durationMinutes").value(450))
+                .andExpect(jsonPath("$.good").value(true));
+
+        assertThat(count("sleep_facts WHERE wake_feeling IS NULL")).isOne();
     }
 
     @Test
@@ -289,7 +303,6 @@ class SleepRecordIT extends AbstractDarumaIT {
                 "noite", "2026-01-10",
                 "dormiu", "23:40",
                 "acordou", "07:10",
-                "como_acordou", 4,
                 "chave", "0b6f0c1e-4f0e-4c5e-9d34-6f3c2d0f6a11");
 
         JsonNode reply = mcpClient(PLAYER, READ_WRITE).callJson("registrar_noite", arguments);

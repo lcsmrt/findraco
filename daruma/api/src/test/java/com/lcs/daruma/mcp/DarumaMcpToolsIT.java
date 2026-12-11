@@ -31,6 +31,7 @@ class DarumaMcpToolsIT extends AbstractDarumaIT {
             "registrar_vo2max",
             "usar_folga",
             "focar_habito",
+            "responder_pergunta",
             "remover_registro",
             "configurar_perfil",
             "configurar_metas",
@@ -98,6 +99,26 @@ class DarumaMcpToolsIT extends AbstractDarumaIT {
     }
 
     @Test
+    void registrarNoiteTakesOnlyTheTimes() throws Exception {
+        JsonNode schema = mcpClient(PLAYER, READ_WRITE)
+                .listTools()
+                .valueStream()
+                .filter(candidate -> candidate.path("name").asString().equals("registrar_noite"))
+                .findFirst()
+                .orElseThrow()
+                .path("inputSchema");
+
+        JsonNode reply = call("registrar_noite", Map.of("noite", "2026-01-10", "dormiu", "23:40", "acordou", "07:10"));
+
+        assertThat(schema.path("properties").propertyNames())
+                .containsExactlyInAnyOrder("dormiu", "acordou", "noite", "chave");
+        assertThat(schema.path("required").valueStream().map(JsonNode::asString))
+                .containsExactlyInAnyOrder("dormiu", "acordou");
+        assertThat(reply.path("result").path("durationMinutes").asInt()).isEqualTo(450);
+        assertThat(count("sleep_facts WHERE wake_feeling IS NULL")).isOne();
+    }
+
+    @Test
     void toolListHoldsTheV1Tools() throws Exception {
         JsonNode tools = mcpClient(PLAYER, READ_WRITE).listTools();
 
@@ -127,9 +148,7 @@ class DarumaMcpToolsIT extends AbstractDarumaIT {
                             "dormiu",
                             "23:00",
                             "acordou",
-                            "06:30",
-                            "como_acordou",
-                            4));
+                            "06:30"));
         }
         gym();
         long book = call(
@@ -156,8 +175,6 @@ class DarumaMcpToolsIT extends AbstractDarumaIT {
                         "23:00",
                         "acordou",
                         "06:30",
-                        "como_acordou",
-                        4,
                         "noite",
                         today.minusDays(1).toString()));
         calls.put("registrar_checkin", Map.of("qualidade_sono", 3, "estresse", 2, "fadiga", 3, "dor", 1));
@@ -264,6 +281,58 @@ class DarumaMcpToolsIT extends AbstractDarumaIT {
                 .doesNotContain("Nenhum hábito em foco.");
     }
 
+    private static String dayAndMonth(LocalDate day) {
+        return "%02d/%02d".formatted(day.getDayOfMonth(), day.getMonthValue());
+    }
+
+    private void recordNightTwoDaysAgo() throws Exception {
+        call(
+                "registrar_noite",
+                Map.of(
+                        "dormiu",
+                        "23:00",
+                        "acordou",
+                        "06:30",
+                        "noite",
+                        gameToday().minusDays(2).toString()));
+    }
+
+    @Test
+    void verPersonagemListsTheOpenQuestions() throws Exception {
+        recordNightTwoDaysAgo();
+        String night = dayAndMonth(gameToday().minusDays(1));
+
+        JsonNode reply = call("ver_personagem", Map.of());
+
+        assertThat(reply.path("result")
+                        .path("questions")
+                        .valueStream()
+                        .map(q -> q.path("habit").asString()))
+                .containsExactly("sleep");
+        assertThat(reply.path("result").path("questions").get(0).path("day").asString())
+                .isEqualTo(gameToday().minusDays(1).toString());
+        assertThat(reply.path("narracao").asString())
+                .contains("Perguntas abertas: Sono da noite de " + night + ".")
+                .doesNotContain("Nenhuma pergunta aberta.");
+    }
+
+    @Test
+    void responderPerguntaClosesTheQuestion() throws Exception {
+        recordNightTwoDaysAgo();
+        String yesterday = gameToday().minusDays(1).toString();
+        String night = dayAndMonth(gameToday().minusDays(1));
+
+        JsonNode answered = call("responder_pergunta", Map.of("habito", "sono", "dia", yesterday));
+        JsonNode next = call("ver_personagem", Map.of());
+        JsonNode again = mcpClient(PLAYER, READ_WRITE)
+                .callTool("responder_pergunta", Map.of("habito", "sono", "dia", yesterday));
+
+        assertThat(answered.path("narracao").asString()).isEqualTo("Pergunta de sono de " + night + " fechada.");
+        assertThat(next.path("result").path("questions")).isEmpty();
+        assertThat(next.path("narracao").asString()).contains("Nenhuma pergunta aberta.");
+        assertThat(errorText(again)).isEqualTo("Não há pergunta aberta para esse dia.");
+    }
+
     @Test
     void focarHabitoAddsRefusesAndRemoves() throws Exception {
         JsonNode added = call("focar_habito", Map.of("habito", "treino", "acao", "adicionar"));
@@ -286,15 +355,7 @@ class DarumaMcpToolsIT extends AbstractDarumaIT {
         for (int offset = 0; offset < 4; offset++) {
             call(
                     "registrar_noite",
-                    Map.of(
-                            "noite",
-                            lastMonday.plusDays(offset).toString(),
-                            "dormiu",
-                            "01:00",
-                            "acordou",
-                            "05:00",
-                            "como_acordou",
-                            2));
+                    Map.of("noite", lastMonday.plusDays(offset).toString(), "dormiu", "01:00", "acordou", "05:00"));
         }
 
         String home = call("ver_personagem", Map.of()).path("narracao").asString();

@@ -70,15 +70,7 @@ class TrainingReadIT extends AbstractDarumaIT {
         for (int back = 4; back <= 10; back++) {
             call(
                     "registrar_noite",
-                    Map.of(
-                            "noite",
-                            gameToday().minusDays(back).toString(),
-                            "dormiu",
-                            "23:00",
-                            "acordou",
-                            "05:30",
-                            "como_acordou",
-                            3));
+                    Map.of("noite", gameToday().minusDays(back).toString(), "dormiu", "23:00", "acordou", "05:30"));
         }
         row("Smart", gameToday().minusDays(3));
 
@@ -89,7 +81,7 @@ class TrainingReadIT extends AbstractDarumaIT {
                         .getResponse()
                         .getContentAsString());
 
-        assertThat(training.path("rulesVersion").asInt()).isEqualTo(7);
+        assertThat(training.path("rulesVersion").asInt()).isEqualTo(8);
         assertThat(training.path("gyms").valueStream().map(g -> g.path("name").asString()))
                 .containsExactly("Bulk", "Smart");
         assertThat(training.path("gyms")

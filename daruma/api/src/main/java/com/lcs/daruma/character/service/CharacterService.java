@@ -5,6 +5,7 @@ import com.lcs.daruma.character.model.CharacterInput;
 import com.lcs.daruma.character.model.CharacterView;
 import com.lcs.daruma.character.model.ProfileInput;
 import com.lcs.daruma.character.model.Rules;
+import com.lcs.daruma.character.repository.DailyAnswerRepository;
 import com.lcs.daruma.character.repository.FocusRepository;
 import com.lcs.daruma.character.repository.FolgaUseRepository;
 import com.lcs.daruma.character.response.HomeResponse;
@@ -30,6 +31,7 @@ import com.lcs.daruma.training.service.WorkoutService;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.time.LocalTime;
 import java.time.ZoneId;
 import java.util.List;
 import java.util.Map;
@@ -56,6 +58,7 @@ public class CharacterService {
     private final NightFactService legacyNights;
     private final FolgaUseRepository folgas;
     private final FocusRepository focus;
+    private final DailyAnswerRepository dailyAnswers;
     private final Clock clock;
 
     public CharacterService(
@@ -70,6 +73,7 @@ public class CharacterService {
             NightFactService legacyNights,
             FolgaUseRepository folgas,
             FocusRepository focus,
+            DailyAnswerRepository dailyAnswers,
             Clock clock) {
         this.players = players;
         this.sleep = sleep;
@@ -82,6 +86,7 @@ public class CharacterService {
         this.legacyNights = legacyNights;
         this.folgas = folgas;
         this.focus = focus;
+        this.dailyAnswers = dailyAnswers;
         this.clock = clock;
     }
 
@@ -123,14 +128,16 @@ public class CharacterService {
         Optional<Player> player = players.find(ref);
         ZoneId zone = PlayerZones.resolve(zoneHeader, player.orElse(null));
         LocalDate today = new NightClock(now, zone).gameToday();
-        CharacterInput input = player.map(found -> load(found.id(), today)).orElseGet(() -> empty(today));
+        LocalTime localTime = now.atZone(zone).toLocalTime();
+        CharacterInput input =
+                player.map(found -> load(found.id(), today, localTime)).orElseGet(() -> empty(today, localTime));
         Animal animal = player.flatMap(found -> profiles.profileOf(found.id()))
                 .map(Profile::animal)
                 .orElse(Animal.CAT);
         return new CharacterView(input, CharacterEngine.compute(input, Rules.CURRENT), animal, zone);
     }
 
-    private CharacterInput load(long playerId, LocalDate today) {
+    private CharacterInput load(long playerId, LocalDate today, LocalTime localTime) {
         Optional<Profile> profile = profiles.profileOf(playerId);
         List<StoredWorkout> stored = workouts.sessionsOf(playerId);
         return new CharacterInput(
@@ -148,12 +155,14 @@ public class CharacterService {
                 measurements.vo2maxOf(playerId),
                 folgas.uses(playerId),
                 training.plansOf(playerId),
-                focus.events(playerId));
+                focus.events(playerId),
+                localTime,
+                dailyAnswers.effective(playerId, today.minusDays(1)));
     }
 
-    private static CharacterInput empty(LocalDate today) {
+    private static CharacterInput empty(LocalDate today, LocalTime localTime) {
         return new CharacterInput(
                 today, null, List.of(), List.of(), List.of(), List.of(), List.of(), List.of(), List.of(), List.of(),
-                List.of(), List.of(), List.of(), Map.of(), List.of());
+                List.of(), List.of(), List.of(), Map.of(), List.of(), localTime, List.of());
     }
 }

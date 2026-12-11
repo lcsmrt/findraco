@@ -21,9 +21,9 @@ export function NightFormPage() {
       today={home.today}
       isSubmitting={isRecording}
       errorMessage={recordErrorMessage(error)}
-      onSubmit={({ night, slept, woke, wakeFeeling }) =>
+      onSubmit={({ night, slept, woke }) =>
         record(
-          { night: night || undefined, slept, woke, wakeFeeling },
+          { night: night || undefined, slept, woke },
           { onSuccess: (response) => navigate(PATHS.home, { state: recordedNoticeState(nightNotice(response)) }) },
         )
       }

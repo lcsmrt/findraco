@@ -20,6 +20,27 @@
         },
         "type" : "object"
       },
+      "AnswerQuestionRequest" : {
+        "properties" : {
+          "day" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "habit" : {
+            "description" : "O hábito: sleep, training ou reading (ou sono, treino, leitura).",
+            "maxLength" : 16,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "idempotencyKey" : {
+            "maxLength" : 64,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "day", "habit" ],
+        "type" : "object"
+      },
       "AreaPagesResponse" : {
         "properties" : {
           "area" : {
@@ -184,6 +205,62 @@
           }
         },
         "required" : [ "exercise", "gym", "name" ],
+        "type" : "object"
+      },
+      "DailyAnswerResponse" : {
+        "properties" : {
+          "day" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "habit" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "DailyQuestionBookResponse" : {
+        "properties" : {
+          "id" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "title" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "DailyQuestionResponse" : {
+        "properties" : {
+          "books" : {
+            "items" : {
+              "$ref" : "#/components/schemas/DailyQuestionBookResponse"
+            },
+            "type" : "array"
+          },
+          "day" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "habit" : {
+            "enum" : [ "sleep", "training", "reading" ],
+            "type" : "string"
+          },
+          "routine" : {
+            "$ref" : "#/components/schemas/PlannedRoutineResponse"
+          },
+          "slept" : {
+            "type" : "string"
+          },
+          "when" : {
+            "enum" : [ "hoje", "ontem" ],
+            "type" : "string"
+          },
+          "woke" : {
+            "type" : "string"
+          }
+        },
         "type" : "object"
       },
       "DayNightResponse" : {
@@ -563,6 +640,12 @@
           "notice" : {
             "type" : "string"
           },
+          "questions" : {
+            "items" : {
+              "$ref" : "#/components/schemas/DailyQuestionResponse"
+            },
+            "type" : "array"
+          },
           "rulesVersion" : {
             "format" : "int32",
             "type" : "integer"
@@ -881,6 +964,29 @@
         },
         "type" : "object"
       },
+      "ReadingRecordedResponse" : {
+        "properties" : {
+          "bookId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "day" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "key" : {
+            "type" : "string"
+          },
+          "pages" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "title" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
       "RecordCheckinRequest" : {
         "properties" : {
           "answers" : {
@@ -931,6 +1037,30 @@
       "RecordKind" : {
         "enum" : [ "HEAVIEST_SET", "GOOD_NIGHT_RUN", "PAGES_IN_A_DAY" ],
         "type" : "string"
+      },
+      "RecordReadingRequest" : {
+        "properties" : {
+          "bookId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "day" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "key" : {
+            "maxLength" : 64,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "pages" : {
+            "format" : "int32",
+            "maximum" : 2000,
+            "minimum" : 1,
+            "type" : "integer"
+          }
+        },
+        "type" : "object"
       },
       "RecordResponse" : {
         "properties" : {
@@ -2401,6 +2531,80 @@
         },
         "summary" : "Records the body weight of a day (default: today); a later record of the day replaces it",
         "tags" : [ "Profile" ]
+      }
+    },
+    "/api/daruma/questions/answers" : {
+      "post" : {
+        "operationId" : "answer",
+        "parameters" : [ {
+          "in" : "header",
+          "name" : "Time-Zone",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/AnswerQuestionRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/DailyAnswerResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Closes an open daily question with a negative answer; changes no count. Refused with 409 when no such question is open",
+        "tags" : [ "Character" ]
+      }
+    },
+    "/api/daruma/readings" : {
+      "post" : {
+        "operationId" : "record",
+        "parameters" : [ {
+          "in" : "header",
+          "name" : "Time-Zone",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/RecordReadingRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ReadingRecordedResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Records the pages read of a book on a day (or corrects the reading of a key)",
+        "tags" : [ "Reading" ]
       }
     },
     "/api/daruma/sheet" : {

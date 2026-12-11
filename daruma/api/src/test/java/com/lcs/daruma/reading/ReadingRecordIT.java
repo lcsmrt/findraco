@@ -1,12 +1,17 @@
 package com.lcs.daruma.reading;
 
+import static com.lcs.daruma.support.DarumaProblemMatchers.problem;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.api.Assertions.tuple;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.lcs.daruma.character.model.ReadingInput;
 import com.lcs.daruma.night.model.NightSource;
 import com.lcs.daruma.night.model.PlayerZones;
+import com.lcs.daruma.reading.controller.ReadingRoutes;
 import com.lcs.daruma.reading.model.RecordReadingCommand;
 import com.lcs.daruma.reading.model.SaveBookCommand;
 import com.lcs.daruma.reading.response.BookResponse;
@@ -19,6 +24,8 @@ import java.time.ZonedDateTime;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import tools.jackson.databind.JsonNode;
 
 /** Books and the pages read of them. */
@@ -146,5 +153,34 @@ class ReadingRecordIT extends AbstractDarumaIT {
         assertThat(errorText(missing)).isEqualTo("Livro não cadastrado.");
         assertThat(errorText(notMine)).isEqualTo("Livro não cadastrado.");
         assertThat(count("reading_facts")).isZero();
+    }
+
+    @Test
+    void recordsAReadingOnTheGivenDay() throws Exception {
+        BookResponse book = reading.saveBook(
+                ref(), new SaveBookCommand(null, "Meditações", "Marco Aurélio", 320, "Filosofia", null, 3));
+
+        mockMvc.perform(post(ReadingRoutes.READINGS)
+                        .with(asPlayer(PLAYER))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(
+                                "{\"bookId\":" + book.id() + ",\"pages\":4,\"day\":\"2026-11-20\",\"key\":\"r-rest\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.key").value("r-rest"))
+                .andExpect(jsonPath("$.day").value("2026-11-20"))
+                .andExpect(jsonPath("$.bookId").value(book.id()))
+                .andExpect(jsonPath("$.title").value("Meditações"))
+                .andExpect(jsonPath("$.pages").value(4));
+        mockMvc.perform(post(ReadingRoutes.READINGS)
+                        .with(asPlayer(PLAYER))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"bookId\":" + book.id() + ",\"pages\":2001}"))
+                .andExpect(problem(HttpStatus.UNPROCESSABLE_CONTENT, "validation-failed"))
+                .andExpect(jsonPath("$.errors[0].field").value("pages"));
+
+        assertThat(reading.readingsOf(player(PLAYER)))
+                .extracting(ReadingInput::key, ReadingInput::day, ReadingInput::pages)
+                .containsExactly(tuple("r-rest", LocalDate.of(2026, 11, 20), 4));
+        assertThat(count("reading_facts WHERE source = 'pwa'")).isOne();
     }
 }

@@ -33,4 +33,5 @@ public record CharacterState(
         List<String> suggestions,
         List<HabitMaturity> maturity,
         List<Habit> foci,
-        boolean canAddFocus) {}
+        boolean canAddFocus,
+        List<DailyQuestion> questions) {}
