@@ -564,6 +564,9 @@ class CharacterEngineGoldenTest {
                 Map.of("male", GOLDEN_MALE, "female", GOLDEN_FEMALE, "tired", GOLDEN_TIRED);
         Map<String, CharacterInput> scenarios = Map.of("male", facts(), "female", female(), "tired", tired());
 
+        assertThat(Rules.CURRENT.questions())
+                .as("the daily questions open at 18:00 and a book is in progress for 14 days")
+                .isEqualTo(new Rules.Questions(LocalTime.of(18, 0), 14));
         scenarios.forEach((name, input) -> {
             String expected = goldens.get(name).get(Rules.CURRENT.version());
 
