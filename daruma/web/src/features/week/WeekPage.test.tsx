@@ -44,9 +44,14 @@ describe("WeekPage", () => {
 
     const summary = screen.getByRole("region", { name: "Semana passada (23/11)" });
     expect(within(summary).queryByText(/Semana de/)).toBeNull();
-    expect(within(summary).getByText("Saúde +5 → 93/100")).toBeTruthy();
     expect(within(summary).getByText("Sono: 4 semanas boas seguidas")).toBeTruthy();
     expect(screen.queryByText("Segunda começa uma semana nova.")).toBeNull();
+  });
+
+  it("shows no Saúde change in the summary", async () => {
+    await renderWeek();
+
+    expect(within(screen.getByRole("region", { name: "Semana passada (23/11)" })).queryByText(/Saúde/)).toBeNull();
   });
 
   it("titles the current week's summary Semana passada", async () => {

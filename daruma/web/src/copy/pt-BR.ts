@@ -31,7 +31,6 @@ export const copy = {
   },
   home: {
     energia: "Energia",
-    saude: "Saúde",
     fadiga: "Fadiga",
     estresse: "Estresse",
     bands: { sem_dados: "sem dados", alta: "alta", media: "média", baixa: "baixa" },
@@ -293,9 +292,6 @@ export const copy = {
       titleClosed: "Resumo da semana fechada",
       titleEnding: "Resumo da semana que termina",
       titleLast: (date: string) => `Semana passada (${date})`,
-      saude: (change: string, after?: number | null) => (after == null ? `Saúde ${change}` : `Saúde ${change} → ${after}/100`),
-      saudeSame: (after?: number | null) => (after == null ? "Saúde: sem mudança" : `Saúde: sem mudança (${after}/100)`),
-      saudeMax: "Saúde: sem mudança (já no máximo)",
       milestone: (label: string, weeks: number) => `${label}: ${weeks} semanas boas seguidas`,
     },
   },

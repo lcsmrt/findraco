@@ -112,7 +112,6 @@ export type HomeResponse = {
   gameDay: string;
   companion: CompanionResponse;
   energia: EnergiaResponse;
-  saude: ValueResponse;
   fadiga?: ValueResponse | null;
   estresse?: ValueResponse | null;
   notice?: string | null;
@@ -242,9 +241,6 @@ export type WeekSummaryResponse = {
   habits: HabitResponse[];
   milestones: MilestoneResponse[];
   records: RecordResponse[];
-  saudeChange?: number | null;
-  /** Saúde at the end of that week. */
-  saudeAfter?: number | null;
 };
 
 export type WeekResponse = {

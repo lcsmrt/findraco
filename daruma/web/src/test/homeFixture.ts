@@ -7,7 +7,6 @@ export function buildHome(overrides: Partial<HomeResponse> = {}): HomeResponse {
     gameDay: "2026-12-07",
     companion: { animal: "cat", mood: "normal", reason: null },
     energia: { value: 74, band: "alta", reason: "Dormiu bem nas últimas noites." },
-    saude: { value: 88 },
     fadiga: null,
     estresse: null,
     notice: null,

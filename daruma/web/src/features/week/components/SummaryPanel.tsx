@@ -4,7 +4,6 @@ import { Panel } from "@/components/panel/Panel";
 import { Text } from "@/components/typography/Text";
 import { copy } from "@/copy/pt-BR";
 import { dayMonth } from "@/lib/dates";
-import { saudeLine } from "../utils/saudeLine";
 
 type SummaryPanelProps = {
   summary: WeekSummaryResponse;
@@ -20,11 +19,9 @@ function titleOf(summary: WeekSummaryResponse, isLastWeek: boolean): string {
 
 export function SummaryPanel({ summary, isLastWeek }: SummaryPanelProps) {
   const text = copy.week.summary;
-  const saude = saudeLine(summary.saudeChange, summary.saudeAfter);
   return (
     <Panel title={titleOf(summary, isLastWeek)}>
       <HabitList habits={summary.habits} />
-      {saude && <Text variant="body">{saude}</Text>}
       <ul className="flex flex-col gap-1">
         {summary.milestones.map((milestone) => (
           <li key={milestone.habit}>

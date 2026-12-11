@@ -54,7 +54,6 @@ describe("HomePage", () => {
 
     expect(screen.getByRole("img").getAttribute("src")).toBe("/sprites/dog-cansado.svg");
     expect(bar("Energia").getAttribute("value")).toBe("74");
-    expect(bar("Saúde").getAttribute("value")).toBe("88");
     expect(bar("Fadiga").getAttribute("value")).toBe("61");
     expect(bar("Estresse").getAttribute("value")).toBe("42");
     expect(screen.getByText("Você se sente pior do que as noites dizem.")).toBeTruthy();
@@ -74,6 +73,13 @@ describe("HomePage", () => {
     expect(within(habits).getByText("1 folga guardada")).toBeTruthy();
     expect(within(habits).getByText("semana boa · folga ganha")).toBeTruthy();
     expect(screen.queryByText(/^Daruma v\d/)).toBeNull();
+  });
+
+  it("shows no Saúde meter", async () => {
+    await renderHome();
+
+    expect(screen.queryByRole("progressbar", { name: "Saúde" })).toBeNull();
+    expect(screen.queryByText(/Saúde/)).toBeNull();
   });
 
   it("hides Fadiga and Estresse when the API does not send them", async () => {
@@ -226,7 +232,6 @@ describe("HomePage", () => {
     });
 
     expect(bar("Energia").className).toContain("bg-energy");
-    expect(bar("Saúde").className).toContain("bg-health");
     expect(bar("Fadiga").className).toContain("bg-bad");
     expect(bar("Estresse").className).toContain("bg-bad");
     expect(bar("Treino").className).toContain("bg-habit");

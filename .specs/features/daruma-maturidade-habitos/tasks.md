@@ -218,7 +218,7 @@ copy; `HomePage.test` and `WeekPage.test` updated (C19, C20).
 
 **Done when**:
 
-- [ ] C19, C20 green
+- [x] C19, C20 green
 
 **Tests**: integration
 **Gate**: quick
@@ -360,5 +360,5 @@ Proof: cd daruma/api && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q test -Dt
 ## Handoff
 
 **Settled mid-build:** none
-**Dispatched:** B1 (T1-T6, Sonnet) at HEAD after the docs commit
+**Dispatched:** B1 (T1-T6, Sonnet) at 0d4d6014 - returned (c5065d17); B2 (T7-T10, Sonnet) at c5065d17
 **Walked:**
