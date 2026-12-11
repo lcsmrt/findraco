@@ -226,7 +226,7 @@ home query; `home.handlers.ts` scenarios with questions. Service tests C22.
 
 **Done when**:
 
-- [ ] C22 green
+- [x] C22 green
 
 **Tests**: unit
 **Gate**: quick
@@ -408,5 +408,5 @@ Proof: run daruma | ✓ HomePage > closes a question with a negative answer
 ## Handoff
 
 **Settled mid-build:** none
-**Dispatched:** B1 (T1-T6, Sonnet) at a31bb432
+**Dispatched:** B1 (T1-T6, Sonnet) at a31bb432, returned; B2 (T7-T11, Sonnet) at ecb8f720
 **Walked:** none

@@ -62,7 +62,8 @@ export type TodayNightResponse = {
   good: boolean;
   sleptAt: string;
   wokeAt: string;
-  wakeFeeling: number;
+  /** Absent on a night recorded without how the player woke. */
+  wakeFeeling?: number | null;
 };
 
 export type PlannedRoutineResponse = { code: string; name: string };
@@ -120,6 +121,22 @@ export type HabitMaturityResponse = {
 /** The habits in focus after a choice or a release. */
 export type FociResponse = { foci: HabitCode[] };
 
+export type DailyQuestionBookResponse = { id: number; title: string };
+
+/** A repetition still worth a point that nothing records yet. `slept` and `woke` fill the sleep question. */
+export type DailyQuestionResponse = {
+  habit: HabitCode;
+  /** ISO date the question is about. */
+  day: string;
+  when: "hoje" | "ontem";
+  /** The planned routine, on a training question. */
+  routine?: PlannedRoutineResponse | null;
+  /** The books in progress, the most recently read first, on a reading question. */
+  books: DailyQuestionBookResponse[];
+  slept?: string | null;
+  woke?: string | null;
+};
+
 export type HomeResponse = {
   rulesVersion: number;
   /** ISO date of the game day. */
@@ -131,6 +148,8 @@ export type HomeResponse = {
   notice?: string | null;
   conditions: ConditionResponse[];
   stillQuestions: StillQuestionResponse[];
+  /** The open daily questions, today's first. */
+  questions: DailyQuestionResponse[];
   today: TodayResponse;
   habits: HabitResponse[];
   achievements: AchievementResponse[];
@@ -442,10 +461,25 @@ export type RecordSleepRequest = {
     slept: string;
     /** "HH:mm" */
     woke: string;
-    wakeFeeling?: number;
     idempotencyKey?: string;
   };
 };
+
+export type RecordReadingRequest = {
+  body: {
+    bookId: number;
+    pages: number;
+    /** ISO date; left out, the server picks today's game day. */
+    day?: string;
+    key?: string;
+  };
+};
+
+export type ReadingRecordedResponse = { bookId: number; title: string; pages: number; day: string; key?: string | null };
+
+export type AnswerQuestionRequest = { body: { habit: HabitCode; day: string; idempotencyKey?: string } };
+
+export type DailyAnswerResponse = { habit: HabitCode; day: string };
 
 export type SleepRecordedResponse = {
   night: string;
