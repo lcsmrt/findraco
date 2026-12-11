@@ -9,7 +9,7 @@ import java.util.Map;
 
 /**
  * Replays the focus choices into the habits in focus. A habit that reached Consolidado in a week on or after the week
- * it was chosen in leaves the foci, and does not come back if its score falls.
+ * of its latest choice leaves the foci, and stays out until it is chosen again.
  */
 public final class FocusEngine {
 
@@ -20,7 +20,7 @@ public final class FocusEngine {
         Map<Habit, LocalDate> chosenOn = new LinkedHashMap<>();
         events.stream().sorted(Comparator.comparing(FocusInput::recordedAt)).forEach(event -> {
             if (event.add()) {
-                chosenOn.putIfAbsent(event.habit(), event.day());
+                chosenOn.put(event.habit(), event.day());
             } else {
                 chosenOn.remove(event.habit());
             }

@@ -86,4 +86,13 @@ class FocusEngineTest {
         assertThat(closed.maturity(Habit.TRAINING).score()).isEqualTo(65);
         assertThat(FocusEngine.foci(peaked, closed)).isEmpty();
     }
+
+    @Test
+    void aHabitThatLeftAtConsolidadoCanBeChosenAgain() {
+        MaturityEngine fallen = trainingEveryDay("2026-12-01");
+        List<FocusInput> chosen =
+                List.of(add(Habit.TRAINING, FIRST_MONDAY), add(Habit.TRAINING, LocalDate.parse("2026-12-01")));
+        assertThat(FocusEngine.foci(List.of(chosen.get(0)), fallen)).isEmpty();
+        assertThat(FocusEngine.foci(chosen, fallen)).containsExactly(Habit.TRAINING);
+    }
 }
