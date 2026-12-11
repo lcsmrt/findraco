@@ -164,7 +164,7 @@ the read routes have, OpenAPI snapshot; `FocusIT` (C10-C13).
 
 **Done when**:
 
-- [ ] C10-C13 green; snapshot regenerated
+- [x] C10-C13 green; snapshot regenerated
 
 **Tests**: integration
 **Gate**: quick

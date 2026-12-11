@@ -30,6 +30,7 @@ public enum DarumaProblemType {
     NO_FOLGA_AVAILABLE("no-folga-available"),
     FOLGA_OUTSIDE_WINDOW("folga-outside-window"),
     DAY_ALREADY_COUNTS("day-already-counts"),
+    FOCUS_NOT_STABLE("focus-not-stable"),
 
     // Account
     DELETE_NOT_CONFIRMED("delete-not-confirmed");
