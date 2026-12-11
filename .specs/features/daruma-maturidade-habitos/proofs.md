@@ -1,7 +1,7 @@
 # daruma-maturidade-habitos proofs
 
-**HEAD**: f9fbc761
-**Tree**: dirty - e2e/tests/walk-maturidade.spec.ts
+**HEAD**: acfe0a99
+**Tree**: clean
 **Shell**: /bin/sh
 **Result**: 27 pass, 0 fail
 
@@ -40,19 +40,19 @@
 `Run daruma` - exit 0
 
 ```
- ✓ |unit| src/features/training/utils/proposalsState.test.ts > proposalsOf > reads nothing from a screen opened any other way 1ms
- ✓ |unit| src/lib/recordError.test.ts > recordErrorMessage > shows nothing when the record did not fail 2ms
- ✓ |unit| src/lib/recordError.test.ts > recordErrorMessage > says nothing was recorded when the API was not reached (DARUMA-02 AC 6) 0ms
- ✓ |unit| src/lib/recordError.test.ts > recordErrorMessage > shows the rule's own text from a Daruma refusal (DARUMA-01 AC 3) 0ms
- ✓ |unit| src/lib/recordError.test.ts > recordErrorMessage > shows the detail of a Daruma clash, such as a taken machine name (TRR-02 AC 8) 0ms
- ✓ |unit| src/lib/recordError.test.ts > recordErrorMessage > keeps the generic line for a 409 without a Daruma detail 0ms
- ✓ |unit| src/lib/recordError.test.ts > recordErrorMessage > falls back to a generic line for any other answer 0ms
- ✓ |unit| src/lib/recordError.test.ts > recordErrorMessage > shows nothing when the session expired, because the sign-in screen took over 0ms
- ✓ |unit| src/components/chart/trimSeries.test.ts > trimSeries > drops the periods without a value 1ms
+ ✓ |unit| src/lib/dates.test.ts > dates, long forms > writes a day with its year 0ms
+ ✓ |unit| src/lib/dates.test.ts > dates, long forms > names a month from its year-month text 0ms
+ ✓ |unit| src/lib/dates.test.ts > dates, steps > steps a day by a week across a month and a year end 0ms
+ ✓ |unit| src/pwaConfig.test.ts > pwaConfig > auth paths bypass the service worker 2ms
+ ✓ |unit| src/pwaConfig.test.ts > pwaConfig > the app's own screens still open from the shell 0ms
+ ✓ |unit| src/lib/duration.test.ts > formatDuration > writes 45 min, 1 h 35, 2 h 24 and 3 h 1ms
+ ✓ |unit| src/lib/duration.test.ts > withUnit > joins number and unit with a no-break space 0ms
+ ✓ |unit| src/lib/duration.test.ts > nightDuration > counts a night across midnight and one inside the same day 0ms
+ ✓ |unit| src/components/chart/trimSeries.test.ts > trimSeries > drops the periods without a value 2ms
  ✓ |unit| src/copy/pt-BR.test.ts > copy > writes 1 página and 1.234 páginas 1ms
 
  Test Files  64 passed (64)
       Tests  268 passed (268)
-   Start at  01:13:23
-   Duration  14.37s (transform 1.07s, setup 8.14s, collect 5.97s, tests 15.82s, environment 29.65s, prepare 3.22s)
+   Start at  01:18:26
+   Duration  13.88s (transform 1.01s, setup 7.58s, collect 5.87s, tests 15.34s, environment 28.81s, prepare 3.06s)
 ```
