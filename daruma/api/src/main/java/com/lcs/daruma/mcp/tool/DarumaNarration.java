@@ -200,7 +200,7 @@ public final class DarumaNarration {
     }
 
     /**
-     * Início in words: Energia, Saúde, the shown Fadiga and Estresse, each condition with how to leave it, the "still?"
+     * Início in words: Energia, the shown Fadiga and Estresse, each condition with how to leave it, the "still?"
      * questions due and the habits of the week.
      */
     public static String home(HomeResponse home) {
@@ -208,7 +208,6 @@ public final class DarumaNarration {
         EnergiaResponse energia = home.energia();
         parts.add(
                 "Energia " + (energia.value() == null ? "sem dados" : energia.value()) + " (" + energia.reason() + ")");
-        parts.add("Saúde " + home.saude().value());
         if (home.fadiga() != null) {
             parts.add("Fadiga " + home.fadiga().value());
         }
@@ -370,9 +369,6 @@ public final class DarumaNarration {
         if (summary != null) {
             text += (week.isSunday() ? " Resumo da semana que termina" : " Resumo da semana passada") + " ("
                     + dayAndMonth(summary.weekStart()) + "): " + habitsLine(summary.habits());
-            if (summary.saudeChange() != null) {
-                text += "; Saúde " + (summary.saudeChange() >= 0 ? "+" : "") + decimal(summary.saudeChange());
-            }
             if (!summary.milestones().isEmpty()) {
                 text += "; "
                         + summary.milestones().stream()

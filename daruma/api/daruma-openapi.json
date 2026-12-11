@@ -450,6 +450,34 @@
         },
         "type" : "object"
       },
+      "HabitMaturityResponse" : {
+        "properties" : {
+          "focus" : {
+            "type" : "boolean"
+          },
+          "habit" : {
+            "type" : "string"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "nextStage" : {
+            "type" : "string"
+          },
+          "pointsToNext" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "score" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "stage" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
       "HabitResponse" : {
         "properties" : {
           "done" : {
@@ -495,6 +523,9 @@
             },
             "type" : "array"
           },
+          "canAddFocus" : {
+            "type" : "boolean"
+          },
           "companion" : {
             "$ref" : "#/components/schemas/CompanionResponse"
           },
@@ -523,15 +554,18 @@
             },
             "type" : "array"
           },
+          "maturity" : {
+            "items" : {
+              "$ref" : "#/components/schemas/HabitMaturityResponse"
+            },
+            "type" : "array"
+          },
           "notice" : {
             "type" : "string"
           },
           "rulesVersion" : {
             "format" : "int32",
             "type" : "integer"
-          },
-          "saude" : {
-            "$ref" : "#/components/schemas/ValueResponse"
           },
           "stillQuestions" : {
             "items" : {
@@ -1865,14 +1899,6 @@
               "$ref" : "#/components/schemas/RecordResponse"
             },
             "type" : "array"
-          },
-          "saudeAfter" : {
-            "format" : "int32",
-            "type" : "integer"
-          },
-          "saudeChange" : {
-            "format" : "double",
-            "type" : "number"
           },
           "weekStart" : {
             "format" : "date",

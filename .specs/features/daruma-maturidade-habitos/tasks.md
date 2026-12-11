@@ -182,7 +182,7 @@ the read routes have, OpenAPI snapshot; `FocusIT` (C10-C13).
 
 **Done when**:
 
-- [ ] `HomeIT`, `WeekIT` green with the new shape; snapshot regenerated
+- [x] `HomeIT`, `WeekIT` green with the new shape; snapshot regenerated
 
 **Tests**: integration
 **Gate**: quick

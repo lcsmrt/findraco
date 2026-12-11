@@ -27,15 +27,14 @@ import java.util.Map;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Início: the companion in today's mood, Energia and Saúde always, Fadiga and Estresse only when they are shown, the
- * active conditions, the "still?" questions due, what today holds and each habit's week.
+ * Início: the companion in today's mood, Energia always, Fadiga and Estresse only when they are shown, the
+ * active conditions, the "still?" questions due, what today holds, each habit's week and its maturity (the foci first).
  */
 public record HomeResponse(
         int rulesVersion,
         LocalDate gameDay,
         CompanionResponse companion,
         EnergiaResponse energia,
-        ValueResponse saude,
         @Nullable ValueResponse fadiga,
         @Nullable ValueResponse estresse,
         @Nullable String notice,
@@ -43,7 +42,9 @@ public record HomeResponse(
         List<StillQuestionResponse> stillQuestions,
         TodayResponse today,
         List<HabitResponse> habits,
-        List<AchievementResponse> achievements) {
+        List<AchievementResponse> achievements,
+        List<HabitMaturityResponse> maturity,
+        boolean canAddFocus) {
 
     private static final DateTimeFormatter HOUR_MINUTE = DateTimeFormatter.ofPattern("HH:mm");
 
@@ -63,7 +64,6 @@ public record HomeResponse(
                         Companion.reason(state.mood(), status, state.achievements())
                                 .orElse(null)),
                 energia(status.energia()),
-                new ValueResponse((int) Math.round(weeks.saude())),
                 status.fadigaShown() ? new ValueResponse((int) Math.round(status.fadiga())) : null,
                 status.estresseShown() && status.estresse().isPresent()
                         ? new ValueResponse((int) Math.round(status.estresse().getAsDouble()))
@@ -75,7 +75,9 @@ public record HomeResponse(
                 Arrays.stream(Habit.values())
                         .map(habit -> HabitResponse.of(weeks, habit, weeks.week(habit, monday), true))
                         .toList(),
-                state.achievements().stream().map(AchievementResponse::of).toList());
+                state.achievements().stream().map(AchievementResponse::of).toList(),
+                HabitMaturityResponse.of(state.maturity(), state.foci()),
+                state.canAddFocus());
     }
 
     private static TodayResponse today(CharacterView view, Map<String, String> routineNames) {

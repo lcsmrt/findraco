@@ -83,17 +83,15 @@ class WeekIT extends AbstractDarumaIT {
         assertThat(sunday.start()).isEqualTo(MONDAY);
         assertThat(sunday.summary().weekStart()).isEqualTo(MONDAY);
         assertThat(sunday.summary().closed()).isFalse();
-        assertThat(sunday.summary().saudeChange()).isNull();
         assertThat(sunday.summary().habits().get(0).done()).isZero();
         assertThat(sunday.summary().habits().get(0).good()).isFalse();
         assertThat(sunday.days()).hasSize(7);
-        // The week closed with 4 recorded nights and none good: Saúde falls 8, and the new week is not a Sunday.
+        // The week closed with 4 recorded nights and none good, and the new week is not a Sunday.
         assertThat(monday.isSunday()).isFalse();
         assertThat(monday.sundayNote()).isNull();
         assertThat(monday.start()).isEqualTo(LocalDate.of(2026, 12, 7));
         assertThat(monday.summary().weekStart()).isEqualTo(MONDAY);
         assertThat(monday.summary().closed()).isTrue();
-        assertThat(monday.summary().saudeChange()).isEqualTo(-8.0);
     }
 
     @Test
@@ -175,8 +173,6 @@ class WeekIT extends AbstractDarumaIT {
 
         assertThat(closed.summary().weekStart()).isEqualTo(MONDAY);
         assertThat(closed.summary().closed()).isTrue();
-        assertThat(closed.summary().saudeChange()).isEqualTo(-8.0);
-        assertThat(closed.summary().saudeAfter()).isEqualTo(92);
     }
 
     @Test

@@ -80,12 +80,12 @@ class FolgaIT extends AbstractDarumaIT {
                 .containsExactly("sleep 1 1", "training 0 0", "reading 0 0");
         assertThat(week.habits().stream().map(h -> h.folgas())).containsExactly(0, 0, 0);
         assertThat(week.days().get(1).folgas()).containsExactly("sleep");
-        // A folga never moves Energia, Fadiga, Saúde or what the day shows as slept.
+        // A folga never moves Energia, Fadiga, maturity or what the day shows as slept.
         HomeResponse beforeHome = HomeResponse.of(before, Map.of());
         HomeResponse afterHome = HomeResponse.of(characters.view(player, null, NOW), Map.of());
         assertThat(afterHome.energia()).isEqualTo(beforeHome.energia());
         assertThat(afterHome.fadiga()).isEqualTo(beforeHome.fadiga());
-        assertThat(afterHome.saude()).isEqualTo(beforeHome.saude());
+        assertThat(afterHome.maturity()).isEqualTo(beforeHome.maturity());
         assertThat(week.days().get(1).night()).isNull();
     }
 
