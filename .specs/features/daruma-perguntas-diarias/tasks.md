@@ -188,7 +188,7 @@ C18, C19. Snapshot regenerated.
 
 **Done when**:
 
-- [ ] C16-C19 green
+- [x] C16-C19 green
 
 **Tests**: integration
 **Gate**: quick

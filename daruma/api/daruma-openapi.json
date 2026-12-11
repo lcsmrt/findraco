@@ -20,6 +20,27 @@
         },
         "type" : "object"
       },
+      "AnswerQuestionRequest" : {
+        "properties" : {
+          "day" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "habit" : {
+            "description" : "O hábito: sleep, training ou reading (ou sono, treino, leitura).",
+            "maxLength" : 16,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "idempotencyKey" : {
+            "maxLength" : 64,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "day", "habit" ],
+        "type" : "object"
+      },
       "AreaPagesResponse" : {
         "properties" : {
           "area" : {
@@ -184,6 +205,18 @@
           }
         },
         "required" : [ "exercise", "gym", "name" ],
+        "type" : "object"
+      },
+      "DailyAnswerResponse" : {
+        "properties" : {
+          "day" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "habit" : {
+            "type" : "string"
+          }
+        },
         "type" : "object"
       },
       "DailyQuestionBookResponse" : {
@@ -2498,6 +2531,35 @@
         },
         "summary" : "Records the body weight of a day (default: today); a later record of the day replaces it",
         "tags" : [ "Profile" ]
+      }
+    },
+    "/api/daruma/questions/answers" : {
+      "post" : {
+        "operationId" : "answer",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/AnswerQuestionRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/DailyAnswerResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Closes an open daily question with a negative answer; changes no count. Refused with 409 when no such question is open",
+        "tags" : [ "Character" ]
       }
     },
     "/api/daruma/readings" : {

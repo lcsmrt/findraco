@@ -4,7 +4,7 @@ import com.lcs.daruma.shared.error.DarumaException;
 import com.lcs.daruma.shared.error.DarumaProblemType;
 import org.springframework.http.HttpStatus;
 
-/** The refusals of spending a folga, of choosing a focus and of removing a record; the detail is the spec's text. */
+/** The refusals of spending a folga, of choosing a focus, of answering a daily question and of removing a record; the detail is the spec's text. */
 public class CharacterExceptions {
 
     /** A folga the rules do not allow: no balance, outside the week's window, or a day that already counts. */
@@ -18,6 +18,13 @@ public class CharacterExceptions {
     public static class FocusNotStableException extends DarumaException {
         public FocusNotStableException() {
             super(DarumaProblemType.FOCUS_NOT_STABLE, HttpStatus.CONFLICT, "Seu foco atual ainda não está Estável.");
+        }
+    }
+
+    /** An answer to a daily question that is not open: already closed, never asked, or its point expired. */
+    public static class QuestionNotOpenException extends DarumaException {
+        public QuestionNotOpenException() {
+            super(DarumaProblemType.QUESTION_NOT_OPEN, HttpStatus.CONFLICT, "Não há pergunta aberta para esse dia.");
         }
     }
 

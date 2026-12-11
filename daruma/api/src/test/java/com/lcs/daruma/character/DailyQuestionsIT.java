@@ -1,7 +1,10 @@
 package com.lcs.daruma.character;
 
+import static com.lcs.daruma.support.DarumaProblemMatchers.problem;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.lcs.daruma.character.controller.CharacterRoutes;
@@ -35,6 +38,9 @@ import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
 import org.springframework.context.annotation.Primary;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.test.web.servlet.ResultActions;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
@@ -162,5 +168,103 @@ class DailyQuestionsIT extends AbstractDarumaIT {
         removals.remove(ref(player), RemovalKind.READING, "r-yesterday", NOW.plusSeconds(60));
 
         assertThat(habits(home(player).path("questions"))).containsExactly("reading");
+    }
+
+    private ResultActions answer(String player, String habit, LocalDate day) throws Exception {
+        return mockMvc.perform(post(CharacterRoutes.QUESTION_ANSWERS)
+                .with(asPlayer(player))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"habit\":\"" + habit + "\",\"day\":\"" + day + "\"}"));
+    }
+
+    private JsonNode read(String route, String player) throws Exception {
+        return objectMapper.readTree(mockMvc.perform(get(route).with(asPlayer(player)))
+                .andExpect(status().isOk())
+                .andReturn()
+                .getResponse()
+                .getContentAsString());
+    }
+
+    /** A night and a book read before yesterday, so yesterday asks only about the reading. */
+    private BookResponse readerAskedAboutReading(String player) {
+        night(player, YESTERDAY, LocalTime.of(23, 0), LocalTime.of(6, 30));
+        BookResponse book = book(player);
+        read(player, book, LocalDate.parse("2026-12-03"), "r-old");
+        return book;
+    }
+
+    @Test
+    void aNegativeAnswerClosesTheQuestion() throws Exception {
+        String player = "player-questions-answer";
+        readerAskedAboutReading(player);
+        assertThat(habits(home(player).path("questions"))).containsExactly("reading");
+
+        answer(player, "reading", YESTERDAY)
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.habit").value("reading"))
+                .andExpect(jsonPath("$.day").value("2026-12-06"));
+
+        assertThat(home(player).path("questions")).isEmpty();
+        assertThat(count("daily_answers WHERE habit = 'reading' AND day = DATE '2026-12-06' AND source = 'pwa'"))
+                .isOne();
+    }
+
+    @Test
+    void aNegativeAnswerChangesNoCount() throws Exception {
+        String player = "player-questions-no-count";
+        readerAskedAboutReading(player);
+        JsonNode homeBefore = home(player);
+        JsonNode sheetBefore = read(CharacterRoutes.SHEET, player);
+        JsonNode weekBefore = read(CharacterRoutes.WEEK + "?start=2026-11-30", player);
+
+        answer(player, "reading", YESTERDAY).andExpect(status().isOk());
+
+        JsonNode homeAfter = home(player);
+        assertThat(homeAfter.path("habits")).isEqualTo(homeBefore.path("habits"));
+        assertThat(homeAfter.path("maturity")).isEqualTo(homeBefore.path("maturity"));
+        assertThat(homeAfter.path("energia")).isEqualTo(homeBefore.path("energia"));
+        assertThat(read(CharacterRoutes.SHEET, player)).isEqualTo(sheetBefore);
+        assertThat(read(CharacterRoutes.WEEK + "?start=2026-11-30", player)).isEqualTo(weekBefore);
+    }
+
+    @Test
+    void answeringAClosedQuestionIsRefused() throws Exception {
+        String player = "player-questions-closed";
+        readerAskedAboutReading(player);
+        answer(player, "reading", YESTERDAY).andExpect(status().isOk());
+
+        answer(player, "reading", YESTERDAY)
+                .andExpect(problem(HttpStatus.CONFLICT, "question-not-open"))
+                .andExpect(jsonPath("$.detail").value("Não há pergunta aberta para esse dia."));
+        answer(player, "training", YESTERDAY)
+                .andExpect(problem(HttpStatus.CONFLICT, "question-not-open"))
+                .andExpect(jsonPath("$.detail").value("Não há pergunta aberta para esse dia."));
+
+        assertThat(count("daily_answers")).isOne();
+    }
+
+    @Test
+    void aRecordAfterANegativeAnswerCounts() throws Exception {
+        String player = "player-questions-after";
+        BookResponse book = readerAskedAboutReading(player);
+        answer(player, "reading", YESTERDAY).andExpect(status().isOk());
+        int before = readingDays(player);
+
+        read(player, book, YESTERDAY, "r-yesterday");
+
+        assertThat(before).isOne();
+        assertThat(readingDays(player)).isEqualTo(2);
+    }
+
+    /** The days of reading that count in the week that ended yesterday. */
+    private int readingDays(String player) throws Exception {
+        return read(CharacterRoutes.WEEK + "?start=2026-11-30", player)
+                .path("habits")
+                .valueStream()
+                .filter(h -> h.path("habit").asString().equals("reading"))
+                .findFirst()
+                .orElseThrow()
+                .path("done")
+                .asInt();
     }
 }
