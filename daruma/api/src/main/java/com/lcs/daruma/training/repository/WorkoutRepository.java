@@ -8,6 +8,9 @@ import com.lcs.daruma.training.model.StoredWorkout;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.OffsetDateTime;
+import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -29,7 +32,8 @@ public class WorkoutRepository {
 
     private static final String SELECT = "SELECT e.id, e.entry_key, e.day, g.name AS gym, e.routine_code, e.minutes, "
             + "e.effort, e.schema_version, w.exercise, w.base_kg, w.added_kg, w.sets, w.reps, w.machine_id, "
-            + "m.name AS machine, w.unilateral FROM ";
+            + "m.name AS machine, w.unilateral, e.time_zone, (SELECT min(x.recorded_at) FROM workout_sessions x "
+            + "WHERE x.player_id = e.player_id AND x.entry_key = e.entry_key) AS first_recorded FROM ";
     private static final String JOINS = " JOIN gyms g ON g.id = e.gym_id LEFT JOIN workout_sets w "
             + "ON w.session_id = e.id LEFT JOIN machines m ON m.id = w.machine_id ORDER BY e.day, e.id, w.position";
 
@@ -132,6 +136,7 @@ public class WorkoutRepository {
             @Nullable String routine,
             int minutes,
             int effort,
+            LocalDateTime firstRecorded,
             @Nullable SetInput set) {}
 
     private static Row row(ResultSet rs, int row) throws SQLException {
@@ -157,6 +162,9 @@ public class WorkoutRepository {
                 rs.getString("routine_code"),
                 rs.getInt("minutes"),
                 rs.getInt("effort"),
+                rs.getObject("first_recorded", OffsetDateTime.class)
+                        .atZoneSameInstant(ZoneId.of(rs.getString("time_zone")))
+                        .toLocalDateTime(),
                 set);
     }
 
@@ -174,7 +182,13 @@ public class WorkoutRepository {
                             .toList();
                     return new StoredWorkout(
                             new WorkoutInput(
-                                    first.key(), first.day(), first.gym(), first.minutes(), first.effort(), sets),
+                                    first.key(),
+                                    first.day(),
+                                    first.gym(),
+                                    first.minutes(),
+                                    first.effort(),
+                                    sets,
+                                    first.firstRecorded()),
                             first.routine());
                 })
                 .toList();

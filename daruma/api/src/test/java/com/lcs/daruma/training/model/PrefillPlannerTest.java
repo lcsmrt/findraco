@@ -37,7 +37,14 @@ class PrefillPlannerTest {
     }
 
     private static WorkoutInput session(String day, Machine at, SetInput... sets) {
-        return new WorkoutInput("w-" + day + at.id(), LocalDate.parse(day), at.gym(), 60, 7, List.of(sets));
+        return new WorkoutInput(
+                "w-" + day + at.id(),
+                LocalDate.parse(day),
+                at.gym(),
+                60,
+                7,
+                List.of(sets),
+                LocalDate.parse(day).atTime(12, 0));
     }
 
     private static List<ExercisePlan> plan(

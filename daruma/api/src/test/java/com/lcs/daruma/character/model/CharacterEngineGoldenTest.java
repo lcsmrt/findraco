@@ -231,7 +231,8 @@ class CharacterEngineGoldenTest {
                         8,
                         List.of(
                                 new SetInput(Exercise.SUPINO_RETO_BARRA, 20, 40, 4, 5),
-                                new SetInput(Exercise.LEG_PRESS, 0, 180, 3, 10))),
+                                new SetInput(Exercise.LEG_PRESS, 0, 180, 3, 10)),
+                        d("2026-11-23").atTime(12, 0)),
                 new WorkoutInput(
                         "b",
                         d("2026-11-30"),
@@ -240,7 +241,8 @@ class CharacterEngineGoldenTest {
                         7,
                         List.of(
                                 new SetInput(Exercise.SUPINO_RETO_BARRA, 20, 50, 4, 5),
-                                new SetInput(Exercise.AGACHAMENTO_LIVRE, 20, 80, 3, 5))),
+                                new SetInput(Exercise.AGACHAMENTO_LIVRE, 20, 80, 3, 5)),
+                        d("2026-11-30").atTime(12, 0)),
                 new WorkoutInput(
                         "c",
                         d("2026-12-08"),
@@ -249,7 +251,8 @@ class CharacterEngineGoldenTest {
                         9,
                         List.of(
                                 new SetInput(Exercise.SUPINO_RETO_BARRA, 10, 60, 5, 3),
-                                new SetInput(Exercise.PUXADA_FRONTAL, 0, 55, 4, 10))));
+                                new SetInput(Exercise.PUXADA_FRONTAL, 0, 55, 4, 10)),
+                        d("2026-12-08").atTime(12, 0)));
         Map<DayOfWeek, LocalTime> wake = Map.of(
                 DayOfWeek.MONDAY, LocalTime.of(6, 0),
                 DayOfWeek.TUESDAY, LocalTime.of(6, 0),
@@ -272,9 +275,12 @@ class CharacterEngineGoldenTest {
                         true)),
                 sessions,
                 List.of(
-                        new ReadingInput("r1", d("2026-12-07"), 1, 30),
-                        new ReadingInput("r2", d("2026-12-08"), 1, 45),
-                        new ReadingInput("r3", d("2026-12-09"), 2, 20)),
+                        new ReadingInput(
+                                "r1", d("2026-12-07"), 1, 30, d("2026-12-07").atTime(12, 0)),
+                        new ReadingInput(
+                                "r2", d("2026-12-08"), 1, 45, d("2026-12-08").atTime(12, 0)),
+                        new ReadingInput(
+                                "r3", d("2026-12-09"), 2, 20, d("2026-12-09").atTime(12, 0))),
                 List.of(
                         new BookInput(1, "Meditações", KnowledgeArea.FILOSOFIA, 300),
                         new BookInput(2, "Sapiens", KnowledgeArea.HISTORIA, 500)),
@@ -337,7 +343,8 @@ class CharacterEngineGoldenTest {
                             new SetInput(Exercise.AGACHAMENTO_LIVRE, 20, 30 + back, 4, 5),
                             new SetInput(Exercise.SUPINO_RETO_BARRA, 20, 10 + back, 4, 5),
                             new SetInput(Exercise.LEVANTAMENTO_TERRA, 20, 40 + back, 3, 5),
-                            new SetInput(Exercise.DESENVOLVIMENTO_BARRA, 20, back, 3, 8))));
+                            new SetInput(Exercise.DESENVOLVIMENTO_BARRA, 20, back, 3, 8)),
+                    day.atTime(12, 0)));
         }
         return scenario(
                 new ProfileInput(d("1999-03-02"), Sex.F),
@@ -365,7 +372,8 @@ class CharacterEngineGoldenTest {
                 5,
                 List.of(
                         new SetInput(Exercise.LEVANTAMENTO_TERRA, 20, 100, 3, 5),
-                        new SetInput(Exercise.DESENVOLVIMENTO_BARRA, 20, 30, 3, 8))));
+                        new SetInput(Exercise.DESENVOLVIMENTO_BARRA, 20, 30, 3, 8)),
+                d("2026-12-03").atTime(12, 0)));
         return scenario(
                 new ProfileInput(d("1974-02-02"), Sex.M),
                 nights,

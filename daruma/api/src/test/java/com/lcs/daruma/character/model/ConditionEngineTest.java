@@ -33,7 +33,7 @@ class ConditionEngineTest {
     }
 
     private static WorkoutInput workout(String day, int effort, SetInput... sets) {
-        return new WorkoutInput("w-" + day, d(day), "Bulk", 60, effort, List.of(sets));
+        return new WorkoutInput("w-" + day, d(day), "Bulk", 60, effort, List.of(sets), d(day).atTime(12, 0));
     }
 
     private static WorkoutInput chest(String day, int effort, int sets) {

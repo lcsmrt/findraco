@@ -25,7 +25,7 @@ class AttributeEngineTest {
     }
 
     private static WorkoutInput session(String day, String gym, SetInput... sets) {
-        return new WorkoutInput("w-" + day + gym, d(day), gym, 60, 7, List.of(sets));
+        return new WorkoutInput("w-" + day + gym, d(day), gym, 60, 7, List.of(sets), d(day).atTime(12, 0));
     }
 
     private static SetInput set(Exercise exercise, double base, double added, int sets, int reps) {
@@ -401,8 +401,10 @@ class AttributeEngineTest {
         assertThat(vigor.level().orElseThrow().name()).isEqualTo("Experiente IV");
         // 600 pages inside the last 365 days and 300 pages 400 days before: 600 is 28.4, Praticante III.
         Sabedoria year = wisdom.apply(List.of(
-                new ReadingInput("a", TODAY.minusDays(10), 1, 600),
-                new ReadingInput("b", TODAY.minusDays(400), 1, 300)));
+                new ReadingInput(
+                        "a", TODAY.minusDays(10), 1, 600, TODAY.minusDays(10).atTime(12, 0)),
+                new ReadingInput(
+                        "b", TODAY.minusDays(400), 1, 300, TODAY.minusDays(400).atTime(12, 0))));
         assertThat(year.pagesYear()).isEqualTo(600);
         assertThat(year.totalPages()).isEqualTo(900);
         assertThat(year.level().name()).isEqualTo("Praticante III");
@@ -417,7 +419,8 @@ class AttributeEngineTest {
         AttributeEngine reader = new AttributeEngine(
                 Map.of(),
                 List.of(),
-                List.of(new ReadingInput("a", TODAY.minusDays(10), 1, 600)),
+                List.of(new ReadingInput(
+                        "a", TODAY.minusDays(10), 1, 600, TODAY.minusDays(10).atTime(12, 0))),
                 List.of(book),
                 List.of(),
                 List.of(),
@@ -574,9 +577,9 @@ class AttributeEngineTest {
         BookInput short1 = new BookInput(1, "Meditações", KnowledgeArea.FILOSOFIA, 100);
         BookInput long1 = new BookInput(2, "Sapiens", KnowledgeArea.HISTORIA, 500);
         List<ReadingInput> readings = List.of(
-                new ReadingInput("a", d("2026-12-01"), 1, 60),
-                new ReadingInput("b", d("2026-12-02"), 1, 40),
-                new ReadingInput("c", d("2026-12-02"), 2, 30));
+                new ReadingInput("a", d("2026-12-01"), 1, 60, d("2026-12-01").atTime(12, 0)),
+                new ReadingInput("b", d("2026-12-02"), 1, 40, d("2026-12-02").atTime(12, 0)),
+                new ReadingInput("c", d("2026-12-02"), 2, 30, d("2026-12-02").atTime(12, 0)));
         AttributeEngine engine = new AttributeEngine(
                 Map.of(), List.of(), readings, List.of(short1, long1), List.of(), List.of(), MAN_OF_30, RULES);
 
@@ -598,9 +601,9 @@ class AttributeEngineTest {
                 session("2026-11-12", "Bernal", set(Exercise.LEG_PRESS, 0, 80, 3, 10)),
                 session("2026-11-30", "Bulk", set(Exercise.LEG_PRESS, 0, 120, 3, 10)));
         List<ReadingInput> readings = List.of(
-                new ReadingInput("a", d("2026-12-01"), 1, 20),
-                new ReadingInput("b", d("2026-12-01"), 1, 15),
-                new ReadingInput("c", d("2026-12-03"), 1, 30));
+                new ReadingInput("a", d("2026-12-01"), 1, 20, d("2026-12-01").atTime(12, 0)),
+                new ReadingInput("b", d("2026-12-01"), 1, 15, d("2026-12-01").atTime(12, 0)),
+                new ReadingInput("c", d("2026-12-03"), 1, 30, d("2026-12-03").atTime(12, 0)));
         AttributeEngine engine = new AttributeEngine(
                 NightScoring.scoreAll(identicalNights(5), RULES),
                 sessions,

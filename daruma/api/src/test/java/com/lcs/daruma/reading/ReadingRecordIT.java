@@ -2,6 +2,7 @@ package com.lcs.daruma.reading;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.assertj.core.api.Assertions.tuple;
 
 import com.lcs.daruma.character.model.ReadingInput;
 import com.lcs.daruma.night.model.NightSource;
@@ -106,9 +107,10 @@ class ReadingRecordIT extends AbstractDarumaIT {
 
         assertThat(recorded.day()).isEqualTo(LocalDate.of(2026, 12, 7));
         assertThat(reading.readingsOf(player(PLAYER)))
+                .extracting(ReadingInput::key, ReadingInput::day, ReadingInput::bookId, ReadingInput::pages)
                 .containsExactly(
-                        new ReadingInput("r-1", LocalDate.of(2026, 11, 20), book.id(), 1),
-                        new ReadingInput(recorded.key(), LocalDate.of(2026, 12, 7), book.id(), 12));
+                        tuple("r-1", LocalDate.of(2026, 11, 20), book.id(), 1),
+                        tuple(recorded.key(), LocalDate.of(2026, 12, 7), book.id(), 12));
         assertThat(viaClaude.path("narracao").asString())
                 .isEqualTo("Leitura de 20/11 registrada: 1 página de \"Meditações\". "
                         + "Para corrigir essa leitura, mande de novo com a chave r-1.");
@@ -124,7 +126,8 @@ class ReadingRecordIT extends AbstractDarumaIT {
         call("registrar_leitura", Map.of("livro", book.id(), "paginas", 15, "dia", "2026-11-20", "chave", "r-1"));
 
         assertThat(reading.readingsOf(player(PLAYER)))
-                .containsExactly(new ReadingInput("r-1", LocalDate.of(2026, 11, 20), book.id(), 15));
+                .extracting(ReadingInput::key, ReadingInput::day, ReadingInput::bookId, ReadingInput::pages)
+                .containsExactly(tuple("r-1", LocalDate.of(2026, 11, 20), book.id(), 15));
         assertThat(count("reading_facts")).isEqualTo(2);
     }
 

@@ -21,7 +21,9 @@ import org.springframework.stereotype.Repository;
 @DependsOn("darumaMigrations")
 public class SleepFactRepository {
 
-    private static final String COLUMNS = "f.night, f.slept_at, f.woke_at, f.wake_feeling, f.time_zone";
+    private static final String COLUMNS = "f.night, f.slept_at, f.woke_at, f.wake_feeling, f.time_zone, "
+            + "(SELECT min(x.recorded_at) FROM sleep_facts x WHERE x.player_id = f.player_id "
+            + "AND x.entry_key = f.entry_key) AS first_recorded";
 
     private final JdbcClient jdbc;
 
@@ -69,11 +71,15 @@ public class SleepFactRepository {
     }
 
     private static SleepNight night(ResultSet rs, int row) throws SQLException {
+        ZoneId zone = ZoneId.of(rs.getString("time_zone"));
         return new SleepNight(
                 rs.getObject("night", LocalDate.class),
                 rs.getObject("slept_at", OffsetDateTime.class).toInstant(),
                 rs.getObject("woke_at", OffsetDateTime.class).toInstant(),
                 rs.getInt("wake_feeling"),
-                ZoneId.of(rs.getString("time_zone")));
+                zone,
+                rs.getObject("first_recorded", OffsetDateTime.class)
+                        .atZoneSameInstant(zone)
+                        .toLocalDateTime());
     }
 }

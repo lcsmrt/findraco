@@ -40,7 +40,8 @@ class CharacterEngineTest {
     }
 
     private static WorkoutInput session(String day, int effort, int minutes, SetInput... sets) {
-        return new WorkoutInput("w-" + day + effort, d(day), "Bulk", minutes, effort, List.of(sets));
+        return new WorkoutInput(
+                "w-" + day + effort, d(day), "Bulk", minutes, effort, List.of(sets), d(day).atTime(12, 0));
     }
 
     private static SetInput set(Exercise exercise, double added, int sets, int reps) {
@@ -97,10 +98,10 @@ class CharacterEngineTest {
     void howYouWokeChangesNothingInTheDerivedState() {
         List<SleepNight> fresh = lastSevenNights(FRIDAY, 7);
         List<SleepNight> tired = fresh.stream()
-                .map(n -> new SleepNight(n.night(), n.sleptAt(), n.wokeAt(), 1, n.zone()))
+                .map(n -> new SleepNight(n.night(), n.sleptAt(), n.wokeAt(), 1, n.zone(), n.firstRecorded()))
                 .toList();
         List<SleepNight> great = fresh.stream()
-                .map(n -> new SleepNight(n.night(), n.sleptAt(), n.wokeAt(), 5, n.zone()))
+                .map(n -> new SleepNight(n.night(), n.sleptAt(), n.wokeAt(), 5, n.zone(), n.firstRecorded()))
                 .toList();
 
         assertThat(compute(input(FRIDAY, tired)))
@@ -191,7 +192,8 @@ class CharacterEngineTest {
         List<SleepNight> withHole = full.stream()
                 .filter(n -> !n.night().equals(FRIDAY.minusDays(4)))
                 .toList();
-        List<ReadingInput> readings = List.of(new ReadingInput("r", FRIDAY.minusDays(1), 1, 10));
+        List<ReadingInput> readings = List.of(new ReadingInput(
+                "r", FRIDAY.minusDays(1), 1, 10, FRIDAY.minusDays(1).atTime(12, 0)));
 
         CharacterState complete = compute(with(input(FRIDAY, full), full, List.of(), List.of(), List.of(), readings));
         CharacterState hole = compute(with(input(FRIDAY, full), withHole, List.of(), List.of(), List.of(), readings));
@@ -363,7 +365,12 @@ class CharacterEngineTest {
                 List.of(session("2026-11-30", 5, 40), session("2026-12-01", 5, 40), session("2026-12-02", 5, 40));
         List<ReadingInput> readings = new ArrayList<>();
         for (int i = 0; i < 5; i++) {
-            readings.add(new ReadingInput("r" + i, d("2026-11-30").plusDays(i), 1, 10));
+            readings.add(new ReadingInput(
+                    "r" + i,
+                    d("2026-11-30").plusDays(i),
+                    1,
+                    10,
+                    d("2026-11-30").plusDays(i).atTime(12, 0)));
         }
 
         assertThat(compute(with(met, List.of(), List.of(), List.of(), sessions, readings))

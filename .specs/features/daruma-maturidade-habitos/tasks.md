@@ -108,7 +108,7 @@ zone; every constructor site passes it (tests: a time on the fact's own day). Ad
 
 **Done when**:
 
-- [ ] C7 green; existing tests that build these records compile and pass
+- [x] C7 green; existing tests that build these records compile and pass
 
 **Tests**: integration
 **Gate**: quick

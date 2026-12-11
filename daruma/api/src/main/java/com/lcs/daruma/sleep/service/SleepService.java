@@ -19,6 +19,7 @@ import com.lcs.daruma.sleep.response.SleepRecordedResponse;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -80,7 +81,8 @@ public class SleepService {
                         resolved.sleptAt().toInstant(),
                         resolved.wokeAt().toInstant(),
                         command.wakeFeeling(),
-                        player.zone()));
+                        player.zone(),
+                        LocalDateTime.ofInstant(now, player.zone())));
     }
 
     /** The effective night of each date, oldest first: what the engine reads. */
