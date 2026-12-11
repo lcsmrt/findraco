@@ -98,6 +98,26 @@ class DarumaMcpToolsIT extends AbstractDarumaIT {
     }
 
     @Test
+    void registrarNoiteTakesOnlyTheTimes() throws Exception {
+        JsonNode schema = mcpClient(PLAYER, READ_WRITE)
+                .listTools()
+                .valueStream()
+                .filter(candidate -> candidate.path("name").asString().equals("registrar_noite"))
+                .findFirst()
+                .orElseThrow()
+                .path("inputSchema");
+
+        JsonNode reply = call("registrar_noite", Map.of("noite", "2026-01-10", "dormiu", "23:40", "acordou", "07:10"));
+
+        assertThat(schema.path("properties").propertyNames())
+                .containsExactlyInAnyOrder("dormiu", "acordou", "noite", "chave");
+        assertThat(schema.path("required").valueStream().map(JsonNode::asString))
+                .containsExactlyInAnyOrder("dormiu", "acordou");
+        assertThat(reply.path("result").path("durationMinutes").asInt()).isEqualTo(450);
+        assertThat(count("sleep_facts WHERE wake_feeling IS NULL")).isOne();
+    }
+
+    @Test
     void toolListHoldsTheV1Tools() throws Exception {
         JsonNode tools = mcpClient(PLAYER, READ_WRITE).listTools();
 
@@ -127,9 +147,7 @@ class DarumaMcpToolsIT extends AbstractDarumaIT {
                             "dormiu",
                             "23:00",
                             "acordou",
-                            "06:30",
-                            "como_acordou",
-                            4));
+                            "06:30"));
         }
         gym();
         long book = call(
@@ -156,8 +174,6 @@ class DarumaMcpToolsIT extends AbstractDarumaIT {
                         "23:00",
                         "acordou",
                         "06:30",
-                        "como_acordou",
-                        4,
                         "noite",
                         today.minusDays(1).toString()));
         calls.put("registrar_checkin", Map.of("qualidade_sono", 3, "estresse", 2, "fadiga", 3, "dor", 1));
@@ -286,15 +302,7 @@ class DarumaMcpToolsIT extends AbstractDarumaIT {
         for (int offset = 0; offset < 4; offset++) {
             call(
                     "registrar_noite",
-                    Map.of(
-                            "noite",
-                            lastMonday.plusDays(offset).toString(),
-                            "dormiu",
-                            "01:00",
-                            "acordou",
-                            "05:00",
-                            "como_acordou",
-                            2));
+                    Map.of("noite", lastMonday.plusDays(offset).toString(), "dormiu", "01:00", "acordou", "05:00"));
         }
 
         String home = call("ver_personagem", Map.of()).path("narracao").asString();

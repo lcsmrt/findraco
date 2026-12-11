@@ -150,7 +150,7 @@ Snapshot regenerated.
 
 **Done when**:
 
-- [ ] C13, C14 green; existing sleep tests updated and green
+- [x] C13, C14 green; existing sleep tests updated and green
 
 **Tests**: integration
 **Gate**: quick

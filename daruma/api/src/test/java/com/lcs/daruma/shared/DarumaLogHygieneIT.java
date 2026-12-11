@@ -49,7 +49,6 @@ class DarumaLogHygieneIT extends AbstractDarumaIT {
                             "noite", "2026-01-02",
                             "dormiu", "22:31",
                             "acordou", "06:14",
-                            "como_acordou", 5,
                             "chave", key + "-mcp"));
             lines = logs.lines();
         }

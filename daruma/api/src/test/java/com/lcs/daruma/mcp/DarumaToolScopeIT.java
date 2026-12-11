@@ -43,8 +43,7 @@ class DarumaToolScopeIT extends AbstractDarumaIT {
     void writeToolWithoutWriteScopeIs403AndStoresNothing() throws Exception {
         McpClient readOnly = mcpClient("player-scope", List.of("daruma.read"));
         String record = "{\"jsonrpc\":\"2.0\",\"id\":8,\"method\":\"tools/call\",\"params\":{\"name\":"
-                + "\"registrar_noite\",\"arguments\":{\"dormiu\":\"23:00\",\"acordou\":\"07:00\","
-                + "\"como_acordou\":4}}}";
+                + "\"registrar_noite\",\"arguments\":{\"dormiu\":\"23:00\",\"acordou\":\"07:00\"}}}";
 
         MvcResult refused = mockMvc.perform(readOnly.request(record)).andReturn();
         MvcResult weight =

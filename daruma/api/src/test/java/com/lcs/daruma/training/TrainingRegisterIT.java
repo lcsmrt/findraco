@@ -216,15 +216,7 @@ class TrainingRegisterIT extends AbstractDarumaIT {
             call(
                     player,
                     "registrar_noite",
-                    Map.of(
-                            "noite",
-                            gameToday().minusDays(back).toString(),
-                            "dormiu",
-                            "23:00",
-                            "acordou",
-                            "04:00",
-                            "como_acordou",
-                            1));
+                    Map.of("noite", gameToday().minusDays(back).toString(), "dormiu", "23:00", "acordou", "04:00"));
         }
 
         JsonNode suggestion = exercise(register(player, ""), "PUXADA_FRONTAL")

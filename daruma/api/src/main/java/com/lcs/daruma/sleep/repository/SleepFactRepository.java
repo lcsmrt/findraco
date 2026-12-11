@@ -11,6 +11,7 @@ import java.time.ZoneId;
 import java.time.ZoneOffset;
 import java.util.List;
 import java.util.Optional;
+import org.jspecify.annotations.Nullable;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.context.annotation.DependsOn;
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -37,7 +38,8 @@ public class SleepFactRepository {
         this.jdbc = jdbc;
     }
 
-    public void insert(FactStamp stamp, LocalDate night, Instant sleptAt, Instant wokeAt, int wakeFeeling) {
+    public void insert(
+            FactStamp stamp, LocalDate night, Instant sleptAt, Instant wokeAt, @Nullable Integer wakeFeeling) {
         jdbc.sql("INSERT INTO sleep_facts (player_id, entry_key, recorded_at, time_zone, schema_version, "
                         + "rules_version, source, idempotency_key, night, slept_at, woke_at, wake_feeling) VALUES "
                         + "(:playerId, :entryKey, :recordedAt, :zone, :schemaVersion, :rulesVersion, :source, "
@@ -82,7 +84,7 @@ public class SleepFactRepository {
                 rs.getObject("night", LocalDate.class),
                 rs.getObject("slept_at", OffsetDateTime.class).toInstant(),
                 rs.getObject("woke_at", OffsetDateTime.class).toInstant(),
-                rs.getInt("wake_feeling"),
+                rs.getObject("wake_feeling", Integer.class),
                 zone,
                 rs.getObject("first_recorded", OffsetDateTime.class)
                         .atZoneSameInstant(zone)

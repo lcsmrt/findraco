@@ -59,7 +59,7 @@ class DarumaAccountIT extends AbstractDarumaIT {
         String day = today.minusDays(2).toString();
         call(player, "configurar_perfil", Map.of("nascimento", "1990-05-03", "sexo", "M"));
         call(player, "configurar_metas", Map.of("treinos_semana", 4, "despertar", Map.of("seg", "07:00")));
-        call(player, "registrar_noite", Map.of("noite", day, "dormiu", "23:00", "acordou", "06:30", "como_acordou", 4));
+        call(player, "registrar_noite", Map.of("noite", day, "dormiu", "23:00", "acordou", "06:30"));
         call(
                 player,
                 "registrar_checkin",
@@ -150,14 +150,14 @@ class DarumaAccountIT extends AbstractDarumaIT {
                 .sql(
                         "INSERT INTO folga_uses (player_id, entry_key, recorded_at, time_zone, schema_version, "
                                 + "rules_version, source, habit, day) SELECT id, 'sleep:' || cast(:day AS text), now(), "
-                                + "'America/Sao_Paulo', 1, 7, 'mcp', 'sleep', cast(:day AS date) FROM players WHERE subject = :player")
+                                + "'America/Sao_Paulo', 1, 8, 'mcp', 'sleep', cast(:day AS date) FROM players WHERE subject = :player")
                 .param("day", today.toString())
                 .param("player", player)
                 .update();
         darumaJdbc
                 .sql("INSERT INTO focus_facts (player_id, entry_key, recorded_at, time_zone, schema_version, "
                         + "rules_version, source, habit, action) SELECT id, 'focus:sleep:1', now(), "
-                        + "'America/Sao_Paulo', 1, 7, 'mcp', 'sleep', 'add' FROM players WHERE subject = :player")
+                        + "'America/Sao_Paulo', 1, 8, 'mcp', 'sleep', 'add' FROM players WHERE subject = :player")
                 .param("player", player)
                 .update();
     }
@@ -216,7 +216,7 @@ class DarumaAccountIT extends AbstractDarumaIT {
             JsonNode row = records.path(table).get(0);
             assertThat(row.path("rules_version").asInt())
                     .as("rules version of %s", table)
-                    .isEqualTo(7);
+                    .isEqualTo(8);
             assertThat(row.path("time_zone").asString()).as("zone of %s", table).isEqualTo("America/Sao_Paulo");
         }
         assertThat(records.path("record_removals").get(0).path("kind").asString())
