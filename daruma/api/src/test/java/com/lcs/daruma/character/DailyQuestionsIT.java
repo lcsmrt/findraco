@@ -137,6 +137,7 @@ class DailyQuestionsIT extends AbstractDarumaIT {
     void theSleepQuestionIsPrefilled() throws Exception {
         String targeted = "player-questions-target";
         night(targeted, LocalDate.parse("2026-12-05"), LocalTime.of(22, 40), LocalTime.of(6, 30));
+        night(targeted, LocalDate.parse("2026-12-03"), LocalTime.of(21, 15), LocalTime.of(5, 45));
         profiles.setTargets(
                 ref(targeted),
                 new TargetsCommand(null, null, null, Map.of(DayOfWeek.MONDAY, LocalTime.of(7, 0))),
@@ -144,6 +145,7 @@ class DailyQuestionsIT extends AbstractDarumaIT {
                 NOW);
         String untargeted = "player-questions-no-target";
         night(untargeted, LocalDate.parse("2026-12-05"), LocalTime.of(22, 40), LocalTime.of(6, 30));
+        night(untargeted, LocalDate.parse("2026-12-03"), LocalTime.of(21, 15), LocalTime.of(5, 45));
 
         JsonNode withTarget = home(targeted).path("questions").get(0);
         JsonNode withoutTarget = home(untargeted).path("questions").get(0);
