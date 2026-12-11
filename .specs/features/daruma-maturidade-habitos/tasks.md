@@ -271,7 +271,7 @@ message; `HomePage.test` (C8, C15, C16). Full web build.
 
 **Done when**:
 
-- [ ] Version reads `0.2.0-beta.7`
+- [x] Version reads `0.2.0-beta.7`
 
 **Tests**: none
 **Gate**: quick
