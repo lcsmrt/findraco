@@ -169,7 +169,7 @@ role/auth like the other Daruma endpoints.
 
 **Done when**:
 
-- [ ] C15 green
+- [x] C15 green
 
 **Tests**: integration
 **Gate**: quick
@@ -349,7 +349,7 @@ Proof: cd daruma/api && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -
 **C14** - `registrar_noite` takes only the night, the bedtime and the wake time (PER-08, AC 4)
 Proof: cd daruma/api && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -Dit.test='DarumaMcpToolsIT#registrarNoiteTakesOnlyTheTimes' -Dsurefire.skip=true -Dfailsafe.failIfNoSpecifiedTests=true
 
-**C15** - `POST /api/daruma/readings` records the pages on the given day; 2001 pages is 400 (PER-05, AC 4-5)
+**C15** - `POST /api/daruma/readings` records the pages on the given day; 2001 pages is 422 validation-failed (PER-05, AC 4-5)
 Proof: cd daruma/api && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -Dit.test='ReadingRecordIT#recordsAReadingOnTheGivenDay' -Dsurefire.skip=true -Dfailsafe.failIfNoSpecifiedTests=true
 
 **C16** - A negative answer is stored and the question leaves `home.questions` (PER-07, AC 8)

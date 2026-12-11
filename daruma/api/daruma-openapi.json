@@ -931,6 +931,29 @@
         },
         "type" : "object"
       },
+      "ReadingRecordedResponse" : {
+        "properties" : {
+          "bookId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "day" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "key" : {
+            "type" : "string"
+          },
+          "pages" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "title" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
       "RecordCheckinRequest" : {
         "properties" : {
           "answers" : {
@@ -981,6 +1004,30 @@
       "RecordKind" : {
         "enum" : [ "HEAVIEST_SET", "GOOD_NIGHT_RUN", "PAGES_IN_A_DAY" ],
         "type" : "string"
+      },
+      "RecordReadingRequest" : {
+        "properties" : {
+          "bookId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "day" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "key" : {
+            "maxLength" : 64,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "pages" : {
+            "format" : "int32",
+            "maximum" : 2000,
+            "minimum" : 1,
+            "type" : "integer"
+          }
+        },
+        "type" : "object"
       },
       "RecordResponse" : {
         "properties" : {
@@ -2451,6 +2498,43 @@
         },
         "summary" : "Records the body weight of a day (default: today); a later record of the day replaces it",
         "tags" : [ "Profile" ]
+      }
+    },
+    "/api/daruma/readings" : {
+      "post" : {
+        "operationId" : "record",
+        "parameters" : [ {
+          "in" : "header",
+          "name" : "Time-Zone",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/RecordReadingRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ReadingRecordedResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Records the pages read of a book on a day (or corrects the reading of a key)",
+        "tags" : [ "Reading" ]
       }
     },
     "/api/daruma/sheet" : {
