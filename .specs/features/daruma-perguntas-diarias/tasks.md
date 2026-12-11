@@ -131,7 +131,7 @@ C12. OpenAPI snapshot regenerated.
 
 **Done when**:
 
-- [ ] C10, C11, C12 green; `DarumaMigrationsIT` and `DarumaOpenApiSnapshotIT` green
+- [x] C10, C11, C12 green; `DarumaMigrationsIT` and `DarumaOpenApiSnapshotIT` green
 
 **Tests**: integration
 **Gate**: quick

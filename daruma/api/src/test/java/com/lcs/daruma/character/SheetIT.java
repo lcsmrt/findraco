@@ -81,7 +81,7 @@ class SheetIT extends AbstractDarumaIT {
 
         JsonNode sheet = sheet();
 
-        assertThat(sheet.path("rulesVersion").asInt()).isEqualTo(7);
+        assertThat(sheet.path("rulesVersion").asInt()).isEqualTo(8);
         assertThat(sheet.path("forca").path("missing").asString()).isEqualTo("PROFILE");
         JsonNode lift = sheet.path("forca").path("lifts").path(0);
         assertThat(lift.path("name").asString()).isEqualTo("Supino reto com barra");
@@ -237,7 +237,7 @@ class SheetIT extends AbstractDarumaIT {
         JsonNode sheet = sheet();
 
         // Bench 65 x 5 at 80 kg: ratio 0.948, position 31.9, Praticante III; 70 kg x 5 reaches Praticante II.
-        assertThat(sheet.path("rulesVersion").asInt()).isEqualTo(7);
+        assertThat(sheet.path("rulesVersion").asInt()).isEqualTo(8);
         assertThat(sheet.path("forca").path("missing").isNull()).isTrue();
         assertThat(sheet.path("profile").path("age").asInt()).isEqualTo(30);
         assertThat(sheet.path("profile").path("bodyweight").asDouble()).isEqualTo(80.0);

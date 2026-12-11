@@ -186,6 +186,50 @@
         "required" : [ "exercise", "gym", "name" ],
         "type" : "object"
       },
+      "DailyQuestionBookResponse" : {
+        "properties" : {
+          "id" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "title" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "DailyQuestionResponse" : {
+        "properties" : {
+          "books" : {
+            "items" : {
+              "$ref" : "#/components/schemas/DailyQuestionBookResponse"
+            },
+            "type" : "array"
+          },
+          "day" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "habit" : {
+            "enum" : [ "sleep", "training", "reading" ],
+            "type" : "string"
+          },
+          "routine" : {
+            "$ref" : "#/components/schemas/PlannedRoutineResponse"
+          },
+          "slept" : {
+            "type" : "string"
+          },
+          "when" : {
+            "enum" : [ "hoje", "ontem" ],
+            "type" : "string"
+          },
+          "woke" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
       "DayNightResponse" : {
         "properties" : {
           "good" : {
@@ -562,6 +606,12 @@
           },
           "notice" : {
             "type" : "string"
+          },
+          "questions" : {
+            "items" : {
+              "$ref" : "#/components/schemas/DailyQuestionResponse"
+            },
+            "type" : "array"
           },
           "rulesVersion" : {
             "format" : "int32",

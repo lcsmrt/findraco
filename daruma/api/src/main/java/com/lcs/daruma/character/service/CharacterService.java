@@ -5,6 +5,7 @@ import com.lcs.daruma.character.model.CharacterInput;
 import com.lcs.daruma.character.model.CharacterView;
 import com.lcs.daruma.character.model.ProfileInput;
 import com.lcs.daruma.character.model.Rules;
+import com.lcs.daruma.character.repository.DailyAnswerRepository;
 import com.lcs.daruma.character.repository.FocusRepository;
 import com.lcs.daruma.character.repository.FolgaUseRepository;
 import com.lcs.daruma.character.response.HomeResponse;
@@ -57,6 +58,7 @@ public class CharacterService {
     private final NightFactService legacyNights;
     private final FolgaUseRepository folgas;
     private final FocusRepository focus;
+    private final DailyAnswerRepository dailyAnswers;
     private final Clock clock;
 
     public CharacterService(
@@ -71,6 +73,7 @@ public class CharacterService {
             NightFactService legacyNights,
             FolgaUseRepository folgas,
             FocusRepository focus,
+            DailyAnswerRepository dailyAnswers,
             Clock clock) {
         this.players = players;
         this.sleep = sleep;
@@ -83,6 +86,7 @@ public class CharacterService {
         this.legacyNights = legacyNights;
         this.folgas = folgas;
         this.focus = focus;
+        this.dailyAnswers = dailyAnswers;
         this.clock = clock;
     }
 
@@ -153,7 +157,7 @@ public class CharacterService {
                 training.plansOf(playerId),
                 focus.events(playerId),
                 localTime,
-                List.of());
+                dailyAnswers.effective(playerId, today.minusDays(1)));
     }
 
     private static CharacterInput empty(LocalDate today, LocalTime localTime) {
