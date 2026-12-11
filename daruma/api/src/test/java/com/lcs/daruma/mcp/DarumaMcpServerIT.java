@@ -39,6 +39,7 @@ class DarumaMcpServerIT extends AbstractDarumaIT {
             "registrar_peso",
             "registrar_vo2max",
             "usar_folga",
+            "focar_habito",
             "remover_registro");
 
     /** A tool of findraco's MCP server, which is another application. */

@@ -200,7 +200,7 @@ new tool `focar_habito(habito, acao)`; scope lists; `DarumaMcpToolsIT` (C9, C18,
 
 **Done when**:
 
-- [ ] C9, C18, C21 green; `./mvnw -B verify` green
+- [x] C9, C18, C21 green; `./mvnw -B verify` green
 
 **Tests**: integration
 **Gate**: build
