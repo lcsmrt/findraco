@@ -32,8 +32,13 @@ public class WorkoutRepository {
 
     private static final String SELECT = "SELECT e.id, e.entry_key, e.day, g.name AS gym, e.routine_code, e.minutes, "
             + "e.effort, e.schema_version, w.exercise, w.base_kg, w.added_kg, w.sets, w.reps, w.machine_id, "
-            + "m.name AS machine, w.unilateral, e.time_zone, (SELECT min(x.recorded_at) FROM workout_sessions x "
-            + "WHERE x.player_id = e.player_id AND x.entry_key = e.entry_key) AS first_recorded FROM ";
+            + "m.name AS machine, w.unilateral, e.time_zone, e.first_recorded FROM ";
+
+    /** Each session once, with the first recording of its key (computed per session, not per joined set). */
+    private static final String WITH_FIRST_RECORDED = ", e AS (SELECT v.*, (SELECT min(x.recorded_at) FROM "
+            + "workout_sessions x WHERE x.player_id = v.player_id AND x.entry_key = v.entry_key) AS first_recorded "
+            + "FROM v) ";
+
     private static final String JOINS = " JOIN gyms g ON g.id = e.gym_id LEFT JOIN workout_sets w "
             + "ON w.session_id = e.id LEFT JOIN machines m ON m.id = w.machine_id ORDER BY e.day, e.id, w.position";
 
@@ -105,11 +110,12 @@ public class WorkoutRepository {
 
     /** The effective session of each key (the newest version not removed since), oldest day first. */
     public List<StoredWorkout> effective(long playerId) {
-        return sessions(jdbc.sql("WITH e AS (SELECT DISTINCT ON (s.entry_key) s.* FROM workout_sessions s "
+        return sessions(jdbc.sql("WITH v AS (SELECT DISTINCT ON (s.entry_key) s.* FROM workout_sessions s "
                         + "WHERE s.player_id = :player AND NOT EXISTS (SELECT 1 FROM record_removals r "
                         + "WHERE r.player_id = s.player_id AND r.kind = 'workout' AND r.entry_key = s.entry_key "
                         + "AND r.recorded_at > s.recorded_at) "
-                        + "ORDER BY s.entry_key, s.recorded_at DESC, s.id DESC) " + SELECT + "e" + JOINS)
+                        + "ORDER BY s.entry_key, s.recorded_at DESC, s.id DESC)" + WITH_FIRST_RECORDED + SELECT + "e"
+                        + JOINS)
                 .param("player", playerId)
                 .query(WorkoutRepository::row)
                 .list());
@@ -117,8 +123,9 @@ public class WorkoutRepository {
 
     /** The session stored under an idempotency key, as that version recorded it. */
     public Optional<StoredWorkout> findByKey(long playerId, String key) {
-        return sessions(jdbc.sql("WITH e AS (SELECT * FROM workout_sessions "
-                                + "WHERE player_id = :player AND idempotency_key = :key) " + SELECT + "e" + JOINS)
+        return sessions(jdbc.sql("WITH v AS (SELECT * FROM workout_sessions "
+                                + "WHERE player_id = :player AND idempotency_key = :key)" + WITH_FIRST_RECORDED
+                                + SELECT + "e" + JOINS)
                         .param("player", playerId)
                         .param("key", key)
                         .query(WorkoutRepository::row)
