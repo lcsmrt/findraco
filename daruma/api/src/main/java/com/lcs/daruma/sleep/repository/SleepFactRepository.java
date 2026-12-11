@@ -21,9 +21,15 @@ import org.springframework.stereotype.Repository;
 @DependsOn("darumaMigrations")
 public class SleepFactRepository {
 
-    private static final String COLUMNS = "f.night, f.slept_at, f.woke_at, f.wake_feeling, f.time_zone, "
-            + "(SELECT min(x.recorded_at) FROM sleep_facts x WHERE x.player_id = f.player_id "
-            + "AND x.entry_key = f.entry_key) AS first_recorded";
+    private static final String FIELDS = "f.night, f.slept_at, f.woke_at, f.wake_feeling, f.time_zone, ";
+
+    /** The first recording of the key, read in the same pass that picks the effective version. */
+    private static final String COLUMNS =
+            FIELDS + "min(f.recorded_at) OVER (PARTITION BY f.entry_key) AS first_recorded";
+
+    /** A single stored version, with the first recording of its key. */
+    private static final String KEY_COLUMNS = FIELDS + "(SELECT min(x.recorded_at) FROM sleep_facts x "
+            + "WHERE x.player_id = f.player_id AND x.entry_key = f.entry_key) AS first_recorded";
 
     private final JdbcClient jdbc;
 
@@ -62,7 +68,7 @@ public class SleepFactRepository {
 
     /** The night stored under an idempotency key, as that fact recorded it. */
     public Optional<SleepNight> findByKey(long playerId, String key) {
-        return jdbc.sql("SELECT " + COLUMNS + " FROM sleep_facts f WHERE f.player_id = :player "
+        return jdbc.sql("SELECT " + KEY_COLUMNS + " FROM sleep_facts f WHERE f.player_id = :player "
                         + "AND f.idempotency_key = :key")
                 .param("player", playerId)
                 .param("key", key)

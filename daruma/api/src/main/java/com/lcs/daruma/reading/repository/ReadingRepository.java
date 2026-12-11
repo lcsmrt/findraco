@@ -122,8 +122,7 @@ public class ReadingRepository {
     public List<ReadingInput> effective(long playerId) {
         return jdbc
                 .sql("SELECT DISTINCT ON (f.entry_key) f.entry_key, f.day, f.book_id, f.pages, f.time_zone, "
-                        + "(SELECT min(x.recorded_at) FROM reading_facts x WHERE x.player_id = f.player_id "
-                        + "AND x.entry_key = f.entry_key) AS first_recorded "
+                        + "min(f.recorded_at) OVER (PARTITION BY f.entry_key) AS first_recorded "
                         + "FROM reading_facts f WHERE f.player_id = :player AND NOT EXISTS (SELECT 1 FROM "
                         + "record_removals r WHERE r.player_id = f.player_id AND r.kind = 'reading' "
                         + "AND r.entry_key = f.entry_key AND r.recorded_at > f.recorded_at) "
