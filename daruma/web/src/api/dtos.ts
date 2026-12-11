@@ -106,6 +106,20 @@ export type AchievementResponse = {
   text: string;
 };
 
+/** A habit's maturity: stage and next stage are the names a screen shows; both next fields are absent at Consolidado. */
+export type HabitMaturityResponse = {
+  habit: HabitCode;
+  name: string;
+  stage: string;
+  score: number;
+  pointsToNext?: number | null;
+  nextStage?: string | null;
+  focus: boolean;
+};
+
+/** The habits in focus after a choice or a release. */
+export type FociResponse = { foci: HabitCode[] };
+
 export type HomeResponse = {
   rulesVersion: number;
   /** ISO date of the game day. */
@@ -120,6 +134,9 @@ export type HomeResponse = {
   today: TodayResponse;
   habits: HabitResponse[];
   achievements: AchievementResponse[];
+  /** The foci first, then the other habits. */
+  maturity: HabitMaturityResponse[];
+  canAddFocus: boolean;
 };
 
 /** A position on the ladder: its tier and division, how far up it is (0-100) and the level that comes next. */

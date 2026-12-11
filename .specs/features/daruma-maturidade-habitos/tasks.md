@@ -236,7 +236,7 @@ copy; `HomePage.test` and `WeekPage.test` updated (C19, C20).
 
 **Done when**:
 
-- [ ] Hook test green
+- [x] Hook test green
 
 **Tests**: unit
 **Gate**: quick
