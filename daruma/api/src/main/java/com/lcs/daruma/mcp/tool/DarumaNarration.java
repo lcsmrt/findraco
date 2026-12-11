@@ -2,6 +2,8 @@ package com.lcs.daruma.mcp.tool;
 
 import com.lcs.daruma.character.model.Habit;
 import com.lcs.daruma.character.model.LevelMissing;
+import com.lcs.daruma.character.response.DailyAnswerResponse;
+import com.lcs.daruma.character.response.DailyQuestionResponse;
 import com.lcs.daruma.character.response.EnergiaResponse;
 import com.lcs.daruma.character.response.FociResponse;
 import com.lcs.daruma.character.response.FolgaUsedResponse;
@@ -238,6 +240,7 @@ public final class DarumaNarration {
                             .map(StillQuestionResponse::text)
                             .collect(Collectors.joining(" "));
         }
+        text += " " + questions(home.questions());
         return text + " " + maturity(home.maturity()) + " Semana: "
                 + home.habits().stream()
                         .map(h -> h.label() + " " + h.done() + "/" + h.target()
@@ -246,6 +249,28 @@ public final class DarumaNarration {
                                         : ""))
                         .collect(Collectors.joining(", "))
                 + ".";
+    }
+
+    /** The open questions, each with its habit and day, or that none is open. */
+    private static String questions(List<DailyQuestionResponse> questions) {
+        if (questions.isEmpty()) {
+            return "Nenhuma pergunta aberta.";
+        }
+        return "Perguntas abertas: "
+                + questions.stream()
+                        .map(q -> {
+                            Habit habit = Habit.parse(q.habit()).orElseThrow();
+                            return habit == Habit.SLEEP
+                                    ? "Sono da noite de " + dayAndMonth(q.day())
+                                    : habit.displayName() + " de " + q.when();
+                        })
+                        .collect(Collectors.joining("; "))
+                + ".";
+    }
+
+    /** A daily question closed with a negative answer. */
+    public static String answered(Habit habit, DailyAnswerResponse answered) {
+        return "Pergunta de " + habit.label() + " de " + dayAndMonth(answered.day()) + " fechada.";
     }
 
     /** Each habit's stage and score, the foci first and marked, or that none is in focus. */

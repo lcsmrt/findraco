@@ -40,7 +40,7 @@ public class DarumaCharacterTools implements DarumaToolSet {
                         "Ver personagem",
                         "Mostra o personagem do Daruma hoje: o companheiro e seu humor, Energia, Fadiga e "
                                 + "Estresse quando aparecem, as condições ativas com o jeito de sair delas, as "
-                                + "perguntas do dia e o progresso de cada hábito na semana.",
+                                + "perguntas do dia, as perguntas abertas do que falta registrar e o progresso de cada hábito na semana.",
                         true,
                         DarumaTool.NO_ARGUMENTS,
                         arguments -> runner.run("ver_personagem", player -> {

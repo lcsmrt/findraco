@@ -207,7 +207,7 @@ aberta."); new tool `responder_pergunta(habito, dia)` over `DailyAnswerService`,
 
 **Done when**:
 
-- [ ] C20, C21 green; full `./mvnw -B verify` green (phase build), `CharacterPerformanceIT` included
+- [x] C20, C21 green; full `./mvnw -B verify` green (phase build), `CharacterPerformanceIT` included
 
 **Tests**: integration
 **Gate**: build

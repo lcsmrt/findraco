@@ -31,6 +31,7 @@ class DarumaMcpToolsIT extends AbstractDarumaIT {
             "registrar_vo2max",
             "usar_folga",
             "focar_habito",
+            "responder_pergunta",
             "remover_registro",
             "configurar_perfil",
             "configurar_metas",
@@ -278,6 +279,58 @@ class DarumaMcpToolsIT extends AbstractDarumaIT {
                         + "Sono Novo, 0 pontos, faltam 10 para Em formação; "
                         + "Leitura Novo, 0 pontos, faltam 10 para Em formação.")
                 .doesNotContain("Nenhum hábito em foco.");
+    }
+
+    private static String dayAndMonth(LocalDate day) {
+        return "%02d/%02d".formatted(day.getDayOfMonth(), day.getMonthValue());
+    }
+
+    private void recordNightTwoDaysAgo() throws Exception {
+        call(
+                "registrar_noite",
+                Map.of(
+                        "dormiu",
+                        "23:00",
+                        "acordou",
+                        "06:30",
+                        "noite",
+                        gameToday().minusDays(2).toString()));
+    }
+
+    @Test
+    void verPersonagemListsTheOpenQuestions() throws Exception {
+        recordNightTwoDaysAgo();
+        String night = dayAndMonth(gameToday().minusDays(1));
+
+        JsonNode reply = call("ver_personagem", Map.of());
+
+        assertThat(reply.path("result")
+                        .path("questions")
+                        .valueStream()
+                        .map(q -> q.path("habit").asString()))
+                .containsExactly("sleep");
+        assertThat(reply.path("result").path("questions").get(0).path("day").asString())
+                .isEqualTo(gameToday().minusDays(1).toString());
+        assertThat(reply.path("narracao").asString())
+                .contains("Perguntas abertas: Sono da noite de " + night + ".")
+                .doesNotContain("Nenhuma pergunta aberta.");
+    }
+
+    @Test
+    void responderPerguntaClosesTheQuestion() throws Exception {
+        recordNightTwoDaysAgo();
+        String yesterday = gameToday().minusDays(1).toString();
+        String night = dayAndMonth(gameToday().minusDays(1));
+
+        JsonNode answered = call("responder_pergunta", Map.of("habito", "sono", "dia", yesterday));
+        JsonNode next = call("ver_personagem", Map.of());
+        JsonNode again = mcpClient(PLAYER, READ_WRITE)
+                .callTool("responder_pergunta", Map.of("habito", "sono", "dia", yesterday));
+
+        assertThat(answered.path("narracao").asString()).isEqualTo("Pergunta de sono de " + night + " fechada.");
+        assertThat(next.path("result").path("questions")).isEmpty();
+        assertThat(next.path("narracao").asString()).contains("Nenhuma pergunta aberta.");
+        assertThat(errorText(again)).isEqualTo("Não há pergunta aberta para esse dia.");
     }
 
     @Test
