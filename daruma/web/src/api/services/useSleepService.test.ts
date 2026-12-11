@@ -8,7 +8,7 @@ import { DARUMA_KEY } from "../queryKeys";
 import { sleepHandlers } from "./sleep.handlers";
 import { useRecordSleep } from "./useSleepService";
 
-const NIGHT = { night: "2026-12-06", slept: "23:10", woke: "06:50", wakeFeeling: 4 };
+const NIGHT = { night: "2026-12-06", slept: "23:10", woke: "06:50" };
 
 function recorded(): SleepRecordedResponse {
   return {

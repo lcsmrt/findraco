@@ -244,7 +244,7 @@ slept and woke. `NightFormPage.test.tsx` C23; stories updated.
 
 **Done when**:
 
-- [ ] C23 green
+- [x] C23 green
 
 **Tests**: unit
 **Gate**: quick

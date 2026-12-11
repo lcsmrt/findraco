@@ -4,7 +4,6 @@ import { useForm, useWatch } from "react-hook-form";
 import type { TodayResponse } from "@/api/dtos";
 import { Button } from "@/components/button/Button";
 import { FormField } from "@/components/form/FormField";
-import { RatingField } from "@/components/form/RatingField";
 import { TimeField } from "@/components/form/TimeField";
 import { Panel } from "@/components/panel/Panel";
 import { Text } from "@/components/typography/Text";
@@ -65,14 +64,6 @@ export function NightFormView({ today, onSubmit, isSubmitting, errorMessage }: N
             {duration}
           </Text>
         )}
-        <RatingField
-          control={control}
-          name="wakeFeeling"
-          label={copy.sleep.wakeFeeling}
-          max={5}
-          anchors={copy.sleep.wakeAnchors}
-          goodEnd="max"
-        />
         {errorMessage && (
           <div role="alert">
             <Text as="p" variant="label" className="text-danger">
