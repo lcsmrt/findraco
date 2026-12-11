@@ -64,6 +64,8 @@ class CharacterEngineTest {
                 List.of(),
                 List.of(),
                 Map.of(),
+                List.of(),
+                LocalTime.NOON,
                 List.of());
     }
 
@@ -89,7 +91,9 @@ class CharacterEngineTest {
                 base.vo2max(),
                 base.folgas(),
                 base.plans(),
-                base.focus());
+                base.focus(),
+                base.localTime(),
+                base.dailyAnswers());
     }
 
     private static CharacterState compute(CharacterInput input) {
@@ -129,6 +133,8 @@ class CharacterEngineTest {
                 List.of(new Vo2Input(d("2026-11-25"), 46, "lab")),
                 List.of(),
                 Map.of(),
+                List.of(),
+                LocalTime.NOON,
                 List.of());
         List<WorkoutInput> measured = base.sessions();
         List<WorkoutInput> overload = new ArrayList<>(measured);
@@ -348,6 +354,8 @@ class CharacterEngineTest {
                 List.of(),
                 List.of(),
                 Map.of(),
+                List.of(),
+                LocalTime.NOON,
                 List.of());
 
         List<String> suggestions = compute(full).suggestions();

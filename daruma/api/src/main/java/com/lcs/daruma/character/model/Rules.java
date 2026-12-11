@@ -25,10 +25,11 @@ public record Rules(
         Standards standards,
         Progression progression,
         Levels levels,
-        Maturity maturity) {
+        Maturity maturity,
+        Questions questions) {
 
     public static final Rules CURRENT = new Rules(
-            7,
+            8,
             new Sleep(420, 540, LocalTime.of(2, 0), LocalTime.of(4, 0), 7, 3, 86, 2, 30, 960),
             new Energia(450, 8, 8, 14, 5, 4),
             new Fadiga(15, 0.70, 0.78, 0.85, 0.75, 0.05, 360, 0.5),
@@ -95,7 +96,8 @@ public record Rules(
                     Map.of(Habit.SLEEP, 7, Habit.TRAINING, 4, Habit.READING, 7),
                     List.of(0, 10, 30, 66),
                     1,
-                    LocalTime.of(4, 0)));
+                    LocalTime.of(4, 0)),
+            new Questions(LocalTime.of(18, 0), 14));
 
     /** A night is good with {@code goodPoints}; a sleep is valid between the two bounds, in minutes. */
     public record Sleep(
@@ -209,6 +211,12 @@ public record Rules(
             List<Integer> stageStarts,
             int onTimeDaysAfter,
             LocalTime dayRollover) {}
+
+    /**
+     * Daily questions: today's workout and reading are asked from {@code eveningFrom} (until the game day rolls over),
+     * and a book is in progress with a reading in the last {@code inProgressDays} days and pages left.
+     */
+    public record Questions(LocalTime eveningFrom, int inProgressDays) {}
 
     /** The smallest raise of the next load: barbell, machine and cable; per dumbbell. */
     public record Progression(double stepKg, double dumbbellStepKg) {}

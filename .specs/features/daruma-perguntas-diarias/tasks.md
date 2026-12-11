@@ -111,7 +111,7 @@ and `List<DailyAnswerInput> dailyAnswers` (every constructor site: noon and an e
 
 **Done when**:
 
-- [ ] C1-C9 green; `CharacterEngineGoldenTest` has a v8 entry and passes
+- [x] C1-C9 green; `CharacterEngineGoldenTest` has a v8 entry and passes
 
 **Tests**: unit
 **Gate**: quick
