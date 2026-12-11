@@ -145,7 +145,7 @@ Consolidado drop and `canAddFocus` in the engine, `CharacterState.foci`/`canAddF
 
 **Done when**:
 
-- [ ] C14 green; `DarumaMigrationsIT` green
+- [x] C14 green; `DarumaMigrationsIT` green
 
 **Tests**: unit
 **Gate**: quick

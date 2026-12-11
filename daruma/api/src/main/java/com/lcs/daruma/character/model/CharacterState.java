@@ -31,4 +31,6 @@ public record CharacterState(
         List<Achievement> achievements,
         Mood mood,
         List<String> suggestions,
-        List<HabitMaturity> maturity) {}
+        List<HabitMaturity> maturity,
+        List<Habit> foci,
+        boolean canAddFocus) {}

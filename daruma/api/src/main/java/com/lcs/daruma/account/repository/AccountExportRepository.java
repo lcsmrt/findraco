@@ -51,6 +51,7 @@ public class AccountExportRepository {
         TABLES.put("bodyweight_facts", own("bodyweight_facts", "t.id"));
         TABLES.put("vo2max_facts", own("vo2max_facts", "t.id"));
         TABLES.put("folga_uses", own("folga_uses", "t.id"));
+        TABLES.put("focus_facts", own("focus_facts", "t.id"));
         TABLES.put("record_removals", own("record_removals", "t.id"));
     }
 

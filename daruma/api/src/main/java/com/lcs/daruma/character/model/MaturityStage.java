@@ -32,6 +32,11 @@ public enum MaturityStage {
         return index < values().length ? values()[index] : null;
     }
 
+    /** Whether this stage is {@code other} or a later one. */
+    public boolean atLeast(MaturityStage other) {
+        return compareTo(other) >= 0;
+    }
+
     /** The stage whose start is the last one at or below {@code score}; {@code starts} lists one start per stage. */
     public static MaturityStage of(int score, List<Integer> starts) {
         MaturityStage found = NOVO;

@@ -335,7 +335,8 @@ class CharacterEngineGoldenTest {
                 List.of(new WeightInput(d("2026-11-01"), 82.5)),
                 List.of(new Vo2Input(d("2026-11-10"), 44.2, "watch")),
                 List.of(),
-                Map.of());
+                Map.of(),
+                List.of());
     }
 
     private static Map<DayOfWeek, LocalTime> wake(int hour) {
@@ -366,7 +367,8 @@ class CharacterEngineGoldenTest {
                 List.of(new WeightInput(d("2026-11-01"), 64)),
                 vo2,
                 List.of(),
-                Map.of());
+                Map.of(),
+                List.of());
     }
 
     /**

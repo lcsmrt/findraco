@@ -150,8 +150,14 @@ class DarumaAccountIT extends AbstractDarumaIT {
                 .sql(
                         "INSERT INTO folga_uses (player_id, entry_key, recorded_at, time_zone, schema_version, "
                                 + "rules_version, source, habit, day) SELECT id, 'sleep:' || cast(:day AS text), now(), "
-                                + "'America/Sao_Paulo', 1, 6, 'mcp', 'sleep', cast(:day AS date) FROM players WHERE subject = :player")
+                                + "'America/Sao_Paulo', 1, 7, 'mcp', 'sleep', cast(:day AS date) FROM players WHERE subject = :player")
                 .param("day", today.toString())
+                .param("player", player)
+                .update();
+        darumaJdbc
+                .sql("INSERT INTO focus_facts (player_id, entry_key, recorded_at, time_zone, schema_version, "
+                        + "rules_version, source, habit, action) SELECT id, 'focus:sleep:1', now(), "
+                        + "'America/Sao_Paulo', 1, 7, 'mcp', 'sleep', 'add' FROM players WHERE subject = :player")
                 .param("player", player)
                 .update();
     }
@@ -175,6 +181,7 @@ class DarumaAccountIT extends AbstractDarumaIT {
             "bodyweight_facts",
             "vo2max_facts",
             "folga_uses",
+            "focus_facts",
             "record_removals");
 
     private static final List<String> FACT_TABLES = List.of(
@@ -184,7 +191,8 @@ class DarumaAccountIT extends AbstractDarumaIT {
             "reading_facts",
             "bodyweight_facts",
             "vo2max_facts",
-            "folga_uses");
+            "folga_uses",
+            "focus_facts");
 
     @Test
     void exportCarriesEveryFactAndConfiguration() throws Exception {
@@ -208,7 +216,7 @@ class DarumaAccountIT extends AbstractDarumaIT {
             JsonNode row = records.path(table).get(0);
             assertThat(row.path("rules_version").asInt())
                     .as("rules version of %s", table)
-                    .isEqualTo(6);
+                    .isEqualTo(7);
             assertThat(row.path("time_zone").asString()).as("zone of %s", table).isEqualTo("America/Sao_Paulo");
         }
         assertThat(records.path("record_removals").get(0).path("kind").asString())

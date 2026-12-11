@@ -66,6 +66,7 @@ class DarumaMigrationsIT extends AbstractIntegrationTest {
                         "bodyweight_facts.recorded_at",
                         "vo2max_facts.recorded_at",
                         "folga_uses.recorded_at",
+                        "focus_facts.recorded_at",
                         "record_removals.recorded_at");
     }
 
