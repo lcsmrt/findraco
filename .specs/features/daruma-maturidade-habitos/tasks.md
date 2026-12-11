@@ -127,7 +127,7 @@ values (C1-C6, C17, C22-C24).
 
 **Done when**:
 
-- [ ] C1-C6, C17, C22-C24 and the v7 golden green
+- [x] C1-C6, C17, C22-C24 and the v7 golden green
 
 **Tests**: unit
 **Gate**: quick

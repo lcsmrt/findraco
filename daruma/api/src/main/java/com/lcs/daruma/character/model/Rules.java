@@ -24,10 +24,11 @@ public record Rules(
         Attributes attributes,
         Standards standards,
         Progression progression,
-        Levels levels) {
+        Levels levels,
+        Maturity maturity) {
 
     public static final Rules CURRENT = new Rules(
-            6,
+            7,
             new Sleep(420, 540, LocalTime.of(2, 0), LocalTime.of(4, 0), 7, 3, 86, 2, 30, 960),
             new Energia(450, 8, 8, 14, 5, 4),
             new Fadiga(15, 0.70, 0.78, 0.85, 0.75, 0.05, 360, 0.5),
@@ -89,7 +90,12 @@ public record Rules(
                     15.0,
                     1.5,
                     365,
-                    List.of(0.0, 250.0, 1500.0, 3000.0, 6000.0, 12000.0, 20000.0, 25000.0, 36500.0)));
+                    List.of(0.0, 250.0, 1500.0, 3000.0, 6000.0, 12000.0, 20000.0, 25000.0, 36500.0)),
+            new Maturity(
+                    Map.of(Habit.SLEEP, 7, Habit.TRAINING, 4, Habit.READING, 7),
+                    List.of(0, 10, 30, 66),
+                    1,
+                    LocalTime.of(4, 0)));
 
     /** A night is good with {@code goodPoints}; a sleep is valid between the two bounds, in minutes. */
     public record Sleep(
@@ -192,6 +198,17 @@ public record Rules(
             double vo2TopFactor,
             int sabedoriaDays,
             List<Double> sabedoriaPages) {}
+
+    /**
+     * Habit maturity: the weekly opportunities each habit is judged against, where each stage starts (Novo, Em
+     * formação, Estável, Consolidado), and how late a fact may be first recorded and still earn its point: by the end of
+     * the game day {@code onTimeDaysAfter} days after its own, the game day rolling over at {@code dayRollover}.
+     */
+    public record Maturity(
+            Map<Habit, Integer> referencePerWeek,
+            List<Integer> stageStarts,
+            int onTimeDaysAfter,
+            LocalTime dayRollover) {}
 
     /** The smallest raise of the next load: barbell, machine and cable; per dumbbell. */
     public record Progression(double stepKg, double dumbbellStepKg) {}
