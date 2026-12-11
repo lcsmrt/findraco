@@ -281,7 +281,7 @@ question services and to the register link. `HomePage.test.tsx` C24-C32.
 
 **Done when**:
 
-- [ ] C24-C32 green
+- [x] C24-C32 green
 
 **Tests**: unit
 **Gate**: quick

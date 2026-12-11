@@ -69,7 +69,12 @@ export function QuestionsPanel({ questions, actions }: QuestionsPanelProps) {
   return (
     <Panel title={text.title}>
       {questions.map((question) => (
-        <div key={`${question.habit}-${question.day}`} className="flex flex-col gap-2">
+        <div
+          key={`${question.habit}-${question.day}`}
+          role="group"
+          aria-label={text.label(text.habits[question.habit], question.when)}
+          className="flex flex-col gap-2"
+        >
           <Text variant="label" as="p">
             {text.label(text.habits[question.habit], question.when)}
           </Text>

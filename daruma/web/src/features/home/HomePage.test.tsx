@@ -1,8 +1,12 @@
 import { cleanup, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
+import type { DailyQuestionResponse } from "@/api/dtos";
 import { focusHandlers } from "@/api/services/focus.handlers";
 import { homeHandlers } from "@/api/services/home.handlers";
+import { questionHandlers } from "@/api/services/question.handlers";
+import { readingHandlers } from "@/api/services/reading.handlers";
+import { sleepHandlers } from "@/api/services/sleep.handlers";
 import { recordRequests } from "@/test/recordRequests";
 import { buildHome } from "@/test/homeFixture";
 import { renderWithProviders } from "@/test/renderWithProviders";
@@ -21,6 +25,42 @@ function iconRects(row: HTMLElement): string {
   return Array.from(row.querySelectorAll("svg rect"))
     .map((rect) => rect.getAttribute("x") + "," + rect.getAttribute("y"))
     .join(" ");
+}
+
+const SLEEP_QUESTION: DailyQuestionResponse = {
+  habit: "sleep",
+  day: "2026-12-06",
+  when: "ontem",
+  books: [],
+  slept: "23:10",
+  woke: "07:00",
+};
+
+const READING_QUESTION: DailyQuestionResponse = {
+  habit: "reading",
+  day: "2026-12-06",
+  when: "ontem",
+  books: [
+    { id: 1, title: "O Engenheiro Eficaz" },
+    { id: 2, title: "Hábitos Atômicos" },
+  ],
+};
+
+const TRAINING_QUESTION: DailyQuestionResponse = {
+  habit: "training",
+  day: "2026-12-07",
+  when: "hoje",
+  routine: { code: "A", name: "Peito e tríceps" },
+  books: [],
+};
+
+function question(name: string) {
+  return within(screen.getByRole("group", { name }));
+}
+
+/** The requests that wrote something: Início's own refetches are reads. */
+function writes(requests: Request[]) {
+  return requests.filter((request) => request.method === "POST");
 }
 
 function bar(name: string) {
@@ -339,5 +379,121 @@ describe("HomePage", () => {
     await userEvent.setup().click(screen.getByRole("button", { name: "Tentar de novo" }));
 
     expect(await screen.findByRole("heading", { name: "Hoje" })).toBeTruthy();
+  });
+
+  it("lists the open questions first", async () => {
+    await renderHome({ questions: [TRAINING_QUESTION, SLEEP_QUESTION, READING_QUESTION] });
+
+    const panel = screen.getByRole("region", { name: "Perguntas" });
+    expect(within(panel).getByText("Treino · hoje")).toBeTruthy();
+    expect(within(panel).getByText("Sono · ontem")).toBeTruthy();
+    expect(within(panel).getByText("Leitura · ontem")).toBeTruthy();
+    const first = screen.getByRole("heading", { name: "Perguntas" });
+    [screen.getByRole("img"), screen.getByRole("heading", { name: "Hoje" })].forEach((node) => {
+      expect(first.compareDocumentPosition(node) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    });
+  });
+
+  it("hides the questions panel when there is none", async () => {
+    await renderHome({ questions: [] });
+
+    expect(screen.queryByRole("region", { name: "Perguntas" })).toBeNull();
+    expect(screen.queryByRole("heading", { name: "Perguntas" })).toBeNull();
+  });
+
+  it("prefills the sleep question", async () => {
+    await renderHome({ questions: [SLEEP_QUESTION] });
+
+    expect((question("Sono · ontem").getByLabelText("Dormiu") as HTMLInputElement).value).toBe("23:10");
+    expect((question("Sono · ontem").getByLabelText("Acordou") as HTMLInputElement).value).toBe("07:00");
+  });
+
+  it("confirms the night from its question", async () => {
+    await renderHome({ questions: [SLEEP_QUESTION] });
+    server.use(
+      sleepHandlers.record({
+        night: "2026-12-06",
+        durationMinutes: 470,
+        points: { duration: true, timing: true, regularity: true, total: 3 },
+        good: true,
+        shortfallMinutes: 0,
+      }),
+      homeHandlers.get(buildHome({ questions: [] })),
+    );
+    const requests = recordRequests();
+
+    await userEvent.click(question("Sono · ontem").getByRole("button", { name: "Confirmar" }));
+
+    await vi.waitFor(() => expect(screen.queryByRole("region", { name: "Perguntas" })).toBeNull());
+    const [post] = writes(requests);
+    expect(new URL(post.url).pathname).toBe("/api/daruma/sleep");
+    expect(await post.json()).toMatchObject({ night: "2026-12-06", slept: "23:10", woke: "07:00" });
+  });
+
+  it("shows the reading question with the book chosen", async () => {
+    await renderHome({ questions: [READING_QUESTION] });
+
+    const reading = question("Leitura · ontem");
+    expect(reading.getByLabelText("Páginas lidas")).toBeTruthy();
+    expect((reading.getByLabelText("Livro") as HTMLSelectElement).value).toBe("1");
+    expect(reading.getAllByRole("option").map((option) => option.textContent)).toEqual(["O Engenheiro Eficaz", "Hábitos Atômicos"]);
+  });
+
+  it("records the pages from the reading question", async () => {
+    await renderHome({ questions: [READING_QUESTION] });
+    server.use(
+      readingHandlers.record({ bookId: 2, title: "Hábitos Atômicos", pages: 4, day: "2026-12-06" }),
+      homeHandlers.get(buildHome({ questions: [] })),
+    );
+    const requests = recordRequests();
+    const reading = question("Leitura · ontem");
+
+    await userEvent.selectOptions(reading.getByLabelText("Livro"), "2");
+    await userEvent.type(reading.getByLabelText("Páginas lidas"), "4");
+    await userEvent.click(reading.getByRole("button", { name: "Confirmar" }));
+
+    await vi.waitFor(() => expect(screen.queryByRole("region", { name: "Perguntas" })).toBeNull());
+    const [post] = writes(requests);
+    expect(new URL(post.url).pathname).toBe("/api/daruma/readings");
+    expect(await post.json()).toMatchObject({ bookId: 2, pages: 4, day: "2026-12-06" });
+  });
+
+  it("refuses a reading answer without valid pages", async () => {
+    await renderHome({ questions: [READING_QUESTION] });
+    const requests = recordRequests();
+    const reading = question("Leitura · ontem");
+
+    await userEvent.click(reading.getByRole("button", { name: "Confirmar" }));
+    expect(await reading.findByText("Informe as páginas lidas.")).toBeTruthy();
+
+    await userEvent.type(reading.getByLabelText(/^Páginas lidas/), "2001");
+    await userEvent.click(reading.getByRole("button", { name: "Confirmar" }));
+    expect(await reading.findByText("Informe as páginas lidas.")).toBeTruthy();
+
+    expect(writes(requests)).toHaveLength(0);
+    expect(screen.getByRole("region", { name: "Perguntas" })).toBeTruthy();
+  });
+
+  it("opens the register filled from the workout question", async () => {
+    await renderHome({ questions: [TRAINING_QUESTION] });
+
+    const link = question("Treino · hoje").getByRole("link", { name: "Treinei" });
+    expect(link.getAttribute("href")).toBe("/treino/registrar?rotina=A&dia=2026-12-07");
+  });
+
+  it("closes a question with a negative answer", async () => {
+    await renderHome({ questions: [READING_QUESTION] });
+    server.use(
+      questionHandlers.answer({ habit: "reading", day: "2026-12-06" }),
+      homeHandlers.get(buildHome({ questions: [] })),
+    );
+    const requests = recordRequests();
+
+    await userEvent.click(question("Leitura · ontem").getByRole("button", { name: "Não li" }));
+
+    await vi.waitFor(() => expect(screen.queryByRole("region", { name: "Perguntas" })).toBeNull());
+    const [post] = writes(requests);
+    expect(new URL(post.url).pathname).toBe("/api/daruma/questions/answers");
+    expect(await post.json()).toMatchObject({ habit: "reading", day: "2026-12-06" });
   });
 });
