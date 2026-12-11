@@ -1,7 +1,7 @@
 # Daruma: daily questions verification
 
 **Verdict**: FAIL
-**Proofs**: `proofs.md` at a917aabf (HEAD 6ab1965d adds only the proofs and walk)
+**Proofs**: `proofs.md` at a917aabf for C1-C32; C7, C11, C33 and C34 re-judged at 290e7996 (36 pass)
 **Verifier**: independent sub-agent (author != verifier)
 
 ## Checks
@@ -14,11 +14,11 @@
 | C4 | `DailyQuestionsTest#asksNothingThatWasNotExpected` | yes - unplanned day at 20:00 and a book never read both empty |
 | C5 | `DailyQuestionsTest#aBookIsInProgressWithinFourteenDaysAndBelowItsTotal` | yes - 14th day (11-26) in, 15th (11-25) out, pages equal to total out; window shifted by one fails it |
 | C6 | `DailyQuestionsTest#asksAboutTodayFromEighteenUntilTheRollover` | yes - 18:00 and 02:00 exact ordered list, 17:59 only yesterday |
-| C7 | `CharacterEngineGoldenTest#goldenValuesUnderRulesV8` | no - holds rules version 8, not 18:00 / 14 days: every golden scenario prints `questions=[]` and `Rules.Questions` is never printed (values held only by C5/C6) |
+| C7 | `CharacterEngineGoldenTest#goldenValuesUnderRulesV8` | yes (re-judged after 0d26d944) - asserts `Rules.CURRENT.questions()` equals `(18:00, 14)` beside the v8 goldens |
 | C8 | `DailyQuestionsTest#aRecordAnAnswerOrAFolgaClosesTheQuestion` | yes - each of record / answer / folga closes all three habits; unrecorded 12-08 plan not asked |
 | C9 | `DailyQuestionsTest#aNewPlayerIsAskedOnlyAboutTheNight` | yes - plans and a book at 20:00, only the night |
 | C10 | `DailyQuestionsIT#homeListsTheOpenQuestions` | yes - habits order, `when`, `day`, routine `{code,name}`, book id/title |
-| C11 | `DailyQuestionsIT#theSleepQuestionIsPrefilled` | partly - target vs no-target holds, but each player has one night, so "last" bedtime / wake time is not distinguished from any other |
+| C11 | `DailyQuestionsIT#theSleepQuestionIsPrefilled` | yes (re-judged after 05a87fe3) - an older night (12-03, 21:15-05:45) recorded after the 12-05 one; 22:40 / 06:30 picks the latest night, not the first or last recorded |
 | C12 | `DailyQuestionsIT#removingTheRecordOpensTheQuestionAgain` | yes - empty, remove reading, `containsExactly("reading")` |
 | C13 | `SleepRecordIT#recordsANightWithoutWakeFeeling` | yes - 200, duration 450, `wake_feeling IS NULL` row |
 | C14 | `DarumaMcpToolsIT#registrarNoiteTakesOnlyTheTimes` | yes - schema properties and required exact, NULL row |
@@ -40,6 +40,8 @@
 | C30 | `HomePage.test.tsx` `refuses a reading answer without valid pages` | yes - empty and 2001 both refused, no POST |
 | C31 | `HomePage.test.tsx` `opens the register filled from the workout question` | yes - href `rotina=A&dia=2026-12-07`; the register's prefill from those params is existing code |
 | C32 | `HomePage.test.tsx` `closes a question with a negative answer` | yes - path and body, panel gone |
+| C33 | `DailyQuestionsIT#answeringUsesTheRequestZone` | yes - same body is 409 without the header (São Paulo noon) and 200 with `Time-Zone: Asia/Tokyo` (00:00, before rollover); ignoring the header fails the second call |
+| C34 | `DailyQuestionsIT#retryingAnAnswerWithItsKeyAnswersTheStoredOne` | yes - same key twice, both 200 with habit/day, one row; checking "open" before the key fails the second call |
 
 Own examples (throwaway, removed): a book last read 20 days ago and read again today is not in progress yesterday; a book finished today was in progress yesterday; 03:59 asks today, 04:00 does not - all held. A home read with `Time-Zone: Asia/Tokyo` for a player stored in São Paulo (fixed clock 15:00Z) listed "reading hoje 2026-12-07", and `POST /questions/answers` for it with the same header answered 409 `question-not-open` - see F1. `CharacterPerformanceIT` passes at HEAD (one extra indexed query and a linear pass over readings; low risk).
 
