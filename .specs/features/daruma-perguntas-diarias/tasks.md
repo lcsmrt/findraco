@@ -263,7 +263,7 @@ story per question kind and the empty case absent.
 
 **Done when**:
 
-- [ ] Stories render; lint green
+- [x] Stories render; lint green
 
 **Tests**: unit
 **Gate**: quick
