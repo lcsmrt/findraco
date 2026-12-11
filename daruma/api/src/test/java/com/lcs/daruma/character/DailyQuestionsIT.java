@@ -268,6 +268,25 @@ class DailyQuestionsIT extends AbstractDarumaIT {
     }
 
     @Test
+    void retryingAnAnswerWithItsKeyAnswersTheStoredOne() throws Exception {
+        String player = "player-questions-retry";
+        readerAskedAboutReading(player);
+        String body = "{\"habit\":\"reading\",\"day\":\"" + YESTERDAY + "\",\"idempotencyKey\":\"k-retry\"}";
+
+        for (int attempt = 0; attempt < 2; attempt++) {
+            mockMvc.perform(post(CharacterRoutes.QUESTION_ANSWERS)
+                            .with(asPlayer(player))
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(body))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.habit").value("reading"))
+                    .andExpect(jsonPath("$.day").value("2026-12-06"));
+        }
+
+        assertThat(count("daily_answers")).isOne();
+    }
+
+    @Test
     void aRecordAfterANegativeAnswerCounts() throws Exception {
         String player = "player-questions-after";
         BookResponse book = readerAskedAboutReading(player);

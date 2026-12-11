@@ -16,6 +16,7 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.Locale;
+import java.util.Optional;
 import org.jspecify.annotations.Nullable;
 import org.springframework.stereotype.Service;
 
@@ -67,6 +68,12 @@ public class DailyAnswerService {
             @Nullable ZoneId zone,
             Instant now) {
         Player player = players.lockForWrite(ref, zone, now);
+        if (idempotencyKey != null) {
+            Optional<DailyAnswerResponse> stored = answers.findByKey(player.id(), idempotencyKey);
+            if (stored.isPresent()) {
+                return stored.get();
+            }
+        }
         CharacterView view = characters.view(ref, player.zone().getId(), now);
         boolean open = view.state().questions().stream()
                 .anyMatch(
