@@ -79,7 +79,7 @@ class HomeIT extends AbstractDarumaIT {
     }
 
     @Test
-    void homeAlwaysCarriesEnergiaAndSaude() throws Exception {
+    void homeAlwaysCarriesEnergiaAndMaturity() throws Exception {
         PlayerRef ref = new PlayerRef(ISSUER, PLAYER);
         for (int back = 1; back <= 7; back++) {
             sleep.record(
@@ -97,12 +97,15 @@ class HomeIT extends AbstractDarumaIT {
         JsonNode quiet = home(PLAYER);
 
         // Seven nights of 6 h: 100 - 8 x 10.5 h of debt = 16, whatever the day.
-        assertThat(quiet.path("rulesVersion").asInt()).isEqualTo(6);
+        assertThat(quiet.path("rulesVersion").asInt()).isEqualTo(7);
         assertThat(quiet.path("energia").path("value").asInt()).isEqualTo(16);
         assertThat(quiet.path("energia").path("band").asString()).isEqualTo("baixa");
         assertThat(quiet.path("energia").path("reason").asString()).isNotBlank();
-        // No 6 h night is good (duration is the floor): the closed week of 11-30 holds 7 recorded, 0 good -> -8.
-        assertThat(quiet.path("saude").path("value").asInt()).isEqualTo(92);
+        // No 6 h night is good (duration is the floor): no repetition of Sono, so no point of maturity.
+        assertThat(quiet.path("saude").isMissingNode()).isTrue();
+        assertThat(quiet.path("maturity").get(0).path("habit").asString()).isEqualTo("sleep");
+        assertThat(quiet.path("maturity").get(0).path("score").asInt()).isZero();
+        assertThat(quiet.path("canAddFocus").asBoolean()).isTrue();
         assertThat(quiet.path("companion").path("animal").asString()).isEqualTo("cat");
         assertThat(quiet.path("companion").path("mood").asString()).isEqualTo("cansado");
         assertThat(quiet.path("fadiga").isNull()).isTrue();
@@ -114,7 +117,6 @@ class HomeIT extends AbstractDarumaIT {
         JsonNode reported = home(PLAYER);
 
         assertThat(reported.path("energia").path("value").asInt()).isEqualTo(16);
-        assertThat(reported.path("saude").path("value").asInt()).isEqualTo(92);
         assertThat(reported.path("fadiga").path("value").isInt()).isTrue();
         assertThat(reported.path("estresse").path("value").asInt()).isEqualTo(100);
         assertThat(reported.path("today").path("checkin").path("day").asString())
@@ -221,7 +223,11 @@ class HomeIT extends AbstractDarumaIT {
         assertThat(home.path("companion").path("mood").asString()).isEqualTo("normal");
         assertThat(home.path("energia").path("value").isNull()).isTrue();
         assertThat(home.path("energia").path("band").asString()).isEqualTo("sem_dados");
-        assertThat(home.path("saude").path("value").asInt()).isEqualTo(100);
+        assertThat(home.path("saude").isMissingNode()).isTrue();
+        assertThat(home.path("maturity").valueStream().map(m -> m.path("habit").asString()))
+                .containsExactly("sleep", "training", "reading");
+        assertThat(home.path("maturity").get(0).path("stage").asString()).isEqualTo("Novo");
+        assertThat(home.path("maturity").get(0).path("pointsToNext").asInt()).isEqualTo(10);
         assertThat(home.path("fadiga").isNull()).isTrue();
         assertThat(home.path("estresse").isNull()).isTrue();
         assertThat(home.path("conditions")).isEmpty();

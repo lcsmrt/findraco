@@ -7,6 +7,8 @@ import com.lcs.daruma.reading.model.KnowledgeArea;
 import com.lcs.daruma.reading.response.BookResponse;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.time.OffsetDateTime;
+import java.time.ZoneId;
 import java.time.ZoneOffset;
 import java.util.Comparator;
 import java.util.List;
@@ -119,7 +121,8 @@ public class ReadingRepository {
     /** The effective reading of each key (the newest not removed since), oldest day first. */
     public List<ReadingInput> effective(long playerId) {
         return jdbc
-                .sql("SELECT DISTINCT ON (f.entry_key) f.entry_key, f.day, f.book_id, f.pages "
+                .sql("SELECT DISTINCT ON (f.entry_key) f.entry_key, f.day, f.book_id, f.pages, f.time_zone, "
+                        + "min(f.recorded_at) OVER (PARTITION BY f.entry_key) AS first_recorded "
                         + "FROM reading_facts f WHERE f.player_id = :player AND NOT EXISTS (SELECT 1 FROM "
                         + "record_removals r WHERE r.player_id = f.player_id AND r.kind = 'reading' "
                         + "AND r.entry_key = f.entry_key AND r.recorded_at > f.recorded_at) "
@@ -129,7 +132,10 @@ public class ReadingRepository {
                         rs.getString("entry_key"),
                         rs.getObject("day", LocalDate.class),
                         rs.getLong("book_id"),
-                        rs.getInt("pages")))
+                        rs.getInt("pages"),
+                        rs.getObject("first_recorded", OffsetDateTime.class)
+                                .atZoneSameInstant(ZoneId.of(rs.getString("time_zone")))
+                                .toLocalDateTime()))
                 .list()
                 .stream()
                 .sorted(Comparator.comparing(ReadingInput::day).thenComparing(ReadingInput::key))

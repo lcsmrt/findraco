@@ -84,6 +84,18 @@
         },
         "type" : "object"
       },
+      "ChooseFocusRequest" : {
+        "properties" : {
+          "habit" : {
+            "description" : "O hábito: sleep, training ou reading (ou sono, treino, leitura).",
+            "maxLength" : 16,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "habit" ],
+        "type" : "object"
+      },
       "CompanionResponse" : {
         "properties" : {
           "animal" : {
@@ -396,6 +408,17 @@
         },
         "type" : "object"
       },
+      "FociResponse" : {
+        "properties" : {
+          "foci" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          }
+        },
+        "type" : "object"
+      },
       "ForcaResponse" : {
         "properties" : {
           "level" : {
@@ -422,6 +445,34 @@
             "type" : "array"
           },
           "name" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "HabitMaturityResponse" : {
+        "properties" : {
+          "focus" : {
+            "type" : "boolean"
+          },
+          "habit" : {
+            "type" : "string"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "nextStage" : {
+            "type" : "string"
+          },
+          "pointsToNext" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "score" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "stage" : {
             "type" : "string"
           }
         },
@@ -472,6 +523,9 @@
             },
             "type" : "array"
           },
+          "canAddFocus" : {
+            "type" : "boolean"
+          },
           "companion" : {
             "$ref" : "#/components/schemas/CompanionResponse"
           },
@@ -500,15 +554,18 @@
             },
             "type" : "array"
           },
+          "maturity" : {
+            "items" : {
+              "$ref" : "#/components/schemas/HabitMaturityResponse"
+            },
+            "type" : "array"
+          },
           "notice" : {
             "type" : "string"
           },
           "rulesVersion" : {
             "format" : "int32",
             "type" : "integer"
-          },
-          "saude" : {
-            "$ref" : "#/components/schemas/ValueResponse"
           },
           "stillQuestions" : {
             "items" : {
@@ -1843,14 +1900,6 @@
             },
             "type" : "array"
           },
-          "saudeAfter" : {
-            "format" : "int32",
-            "type" : "integer"
-          },
-          "saudeChange" : {
-            "format" : "double",
-            "type" : "number"
-          },
           "weekStart" : {
             "format" : "date",
             "type" : "string"
@@ -2059,6 +2108,62 @@
         },
         "summary" : "Exports every fact of the player",
         "tags" : [ "Account" ]
+      }
+    },
+    "/api/daruma/focus" : {
+      "post" : {
+        "operationId" : "choose",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ChooseFocusRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/FociResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Chooses a habit to focus on; refused while a current focus is below Estável. Choosing a habit already in focus changes nothing",
+        "tags" : [ "Character" ]
+      }
+    },
+    "/api/daruma/focus/{habit}" : {
+      "delete" : {
+        "operationId" : "release",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "habit",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/FociResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Releases a habit from the focus; a habit not in focus changes nothing",
+        "tags" : [ "Character" ]
       }
     },
     "/api/daruma/home" : {

@@ -26,6 +26,7 @@ import com.lcs.daruma.training.response.WorkoutSavedResponse;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -121,7 +122,14 @@ public class WorkoutService {
             workouts.insertSet(sessionId, position, sets.get(position));
         }
         return WorkoutRecordedResponse.of(new StoredWorkout(
-                new WorkoutInput(sessionKey, day, gym.name(), command.minutes(), command.effort(), sets),
+                new WorkoutInput(
+                        sessionKey,
+                        day,
+                        gym.name(),
+                        command.minutes(),
+                        command.effort(),
+                        sets,
+                        LocalDateTime.ofInstant(now, player.zone())),
                 command.routineCode() == null ? null : command.routineCode().strip()));
     }
 

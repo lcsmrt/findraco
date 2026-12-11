@@ -20,7 +20,14 @@ class ProposalPlannerTest {
     }
 
     private static WorkoutInput session(String key, String day, String gym, SetInput... sets) {
-        return new WorkoutInput(key, LocalDate.parse(day), gym, 60, 7, List.of(sets));
+        return new WorkoutInput(
+                key,
+                LocalDate.parse(day),
+                gym,
+                60,
+                7,
+                List.of(sets),
+                LocalDate.parse(day).atTime(12, 0));
     }
 
     @Test

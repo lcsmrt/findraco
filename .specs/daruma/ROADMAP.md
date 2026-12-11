@@ -54,12 +54,24 @@ specced before building; the decided themes ship together.
   feel loose. Explore other shapes: calendar, GitHub-style squares, a horizontal or vertical week.
 - **U6 - Compact workout register** (UX-2, 13, 14; VIS-3, 17). Compact without losing what works today:
   everything visible, few taps.
-- **U7 - Reading in the app** (UX-5). Later: book catalogue, a knowledge tree.
+- **U7 - Reading in the app** (UX-5). Later: book catalogue, a knowledge tree. The 12 areas in
+  `KnowledgeArea` were set in design and never reviewed by Lucas; on 2026-12-10 Carnegie went to "Outra" for
+  lack of a fit (candidates: Comunicação, Desenvolvimento pessoal). Also: a way to log a book read in the past
+  without a date (today it is one reading on an estimated day, which shows as a "Páginas em um dia" record).
 - **U8 - Game look** (VIS-6, 13, 14, 15, 16). Pixel icons, medals, character sheet. Lucas wants to work on
   the art.
 - **U9 - What only Claude does** (UX-7, 15, 17). Mostly organisation.
 - **U10 - Polish** (VIS-1, 20, 21; UX-18, 20; DATA-11, 23). Many small fixes.
 - **U11 - Reminders.** A nudge at the right time. Lucas first trims other apps' notifications.
+
+**Habit formation (opened 2026-12-10)** - Bug: logging 2025 books dropped Saúde 100 -> 3 (absence judged as
+failure since the oldest record). Lucas reframed it: the app should ease consistency, encourage habits and curb
+boom-bust cycles, and "quando olho pra essa parte de formação de hábitos, vejo uma grande lacuna". Saúde is not
+the mechanism for habits. Draft on hold: `features/daruma-janela-registro/spec.md` (late-record window, weeks
+without data, daily questions). Model in `features/daruma-formacao-habitos/context.md` (F1-F19). First delivery
+built 2026-12-11, waiting for Lucas's review: `features/daruma-maturidade-habitos` (maturity per habit, focus habit,
+Saúde hidden). Next candidates: daily questions / low-friction logging, the agenda with durations, SRBAI at
+Consolidado, the old context on return, the Saúde redesign.
 
 **Later**
 

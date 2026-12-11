@@ -38,7 +38,7 @@ class StatusEngineTest {
     }
 
     private static WorkoutInput session(LocalDate day, int minutes, int effort) {
-        return new WorkoutInput("s-" + day, day, "Bulk", minutes, effort, List.of());
+        return new WorkoutInput("s-" + day, day, "Bulk", minutes, effort, List.of(), day.atTime(12, 0));
     }
 
     private static Status status(

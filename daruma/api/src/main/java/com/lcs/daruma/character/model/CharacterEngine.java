@@ -51,6 +51,10 @@ public final class CharacterEngine {
                 settings,
                 rules);
 
+        MaturityEngine maturity = new MaturityEngine(today, nights, input.sessions(), input.readings(), weeks, rules);
+
+        List<Habit> foci = FocusEngine.foci(input.focus(), maturity);
+
         List<PersonalRecord> records = attributes.records(today);
         List<Achievement> achievements = achievements(today, weeks, records, attributes.records(today.minusDays(2)));
         Map<LocalDate, OptionalInt> drift = new TreeMap<>();
@@ -78,7 +82,10 @@ public final class CharacterEngine {
                 rendimentos(input, nights, status, conditionEngine, rules),
                 achievements,
                 Companion.mood(status, conditions, achievements),
-                suggestions(input, weeks, status, conditions, drift));
+                suggestions(input, weeks, status, conditions, drift),
+                maturity.all(),
+                foci,
+                FocusEngine.canAddFocus(foci, maturity));
     }
 
     private static LocalDate firstRecordDay(CharacterInput input, Map<LocalDate, NightScore> nights) {

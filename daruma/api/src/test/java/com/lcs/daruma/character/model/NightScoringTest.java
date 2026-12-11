@@ -116,8 +116,10 @@ class NightScoringTest {
     @Test
     void howYouWokeNeverChangesAPoint() {
         SleepNight fresh = night("2026-12-01", "23:00", "07:00");
-        SleepNight tired = new SleepNight(fresh.night(), fresh.sleptAt(), fresh.wokeAt(), 1, fresh.zone());
-        SleepNight great = new SleepNight(fresh.night(), fresh.sleptAt(), fresh.wokeAt(), 5, fresh.zone());
+        SleepNight tired =
+                new SleepNight(fresh.night(), fresh.sleptAt(), fresh.wokeAt(), 1, fresh.zone(), fresh.firstRecorded());
+        SleepNight great =
+                new SleepNight(fresh.night(), fresh.sleptAt(), fresh.wokeAt(), 5, fresh.zone(), fresh.firstRecorded());
 
         assertThat(alone(tired))
                 .usingRecursiveComparison()

@@ -19,7 +19,6 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
-import java.util.OptionalDouble;
 import java.util.OptionalInt;
 import org.jspecify.annotations.Nullable;
 
@@ -151,8 +150,6 @@ public record WeekResponse(
         WeekEngine weeks = state.weeks();
         List<HabitWeek> judged =
                 Arrays.stream(Habit.values()).map(h -> weeks.week(h, monday)).toList();
-        OptionalDouble change = weeks.saudeChange(monday);
-        OptionalDouble after = weeks.saudeAfter(monday);
         return new WeekSummaryResponse(
                 monday,
                 judged.get(0).closed(),
@@ -160,8 +157,6 @@ public record WeekResponse(
                         weeks,
                         monday,
                         monday.equals(WeekEngine.mondayOf(view.input().today()))),
-                change.isPresent() ? change.getAsDouble() : null,
-                after.isPresent() ? (int) Math.round(after.getAsDouble()) : null,
                 weeks.milestones().stream()
                         .filter(m -> m.weekStart().equals(monday))
                         .map(m -> new MilestoneResponse(

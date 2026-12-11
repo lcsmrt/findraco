@@ -83,6 +83,22 @@ class CharacterEngineGoldenTest {
                     rendimento=a:100.00,b:100.00,c:100.00
                     mood=ESTRESSADO
                     suggestions=[Evite treinar peito até hoje., Evite treinar costas até hoje., Faltam 2 treinos para a meta; dias livres qui, sex, sáb, dom., Faltam 2 dias de leitura para a meta., Seu despertar variou 66 min em média; regularidade é o que mais pesa no sono.]
+                    """, 7, """
+                    rules=7
+                    energia=84.00 ALTA
+                    fadiga=46.12 shown=true
+                    estresse=75.00
+                    saude=92.00
+                    conditions=DOR_MUSCULAR/PEITO,DOR_MUSCULAR/COSTAS
+                    vigor=55.95 Intermediário III@55.95
+                    forca=Praticante I@43.92 AGACHAMENTO_LIVRE:1.50:100.00x5:Praticante I@49.88:102.50,SUPINO_RETO_BARRA:1.05:70.00x5:Praticante II@37.96:77.50
+                    resistencia=44.20 Experiente III@69.00:44.90
+                    sabedoria=95/95/0 Iniciante III@7.60
+                    weeks=SLEEP:3/5 bal=2 streak=0,TRAINING:1/3 bal=0 streak=0,READING:3/5 bal=0 streak=0
+                    rendimento=a:100.00,b:100.00,c:100.00
+                    maturity=SLEEP:10 EM_FORMACAO +20,TRAINING:1 NOVO +9,READING:3 NOVO +7
+                    mood=ESTRESSADO
+                    suggestions=[Evite treinar peito até hoje., Evite treinar costas até hoje., Faltam 2 treinos para a meta; dias livres qui, sex, sáb, dom., Faltam 2 dias de leitura para a meta., Seu despertar variou 66 min em média; regularidade é o que mais pesa no sono.]
                     """);
 
     private static final Map<Integer, String> GOLDEN_FEMALE = Map.of(3, """
@@ -143,6 +159,22 @@ class CharacterEngineGoldenTest {
                     sabedoria=0/0/0 Iniciante IV@0.00
                     weeks=SLEEP:3/5 bal=3 streak=3,TRAINING:3/4 bal=2 streak=2,READING:0/5 bal=0 streak=0
                     rendimento=f1:77.00,f10:110.00,f11:110.00,f12:110.00,f13:110.00,f14:110.00,f2:93.50,f3:93.50,f4:93.50,f5:93.50,f6:93.50,f7:93.50,f8:110.00,f9:110.00
+                    mood=ESTRESSADO
+                    suggestions=[Fadiga alta: troque o próximo treino pesado por descanso e priorize o sono., Falta 1 treino para a meta; dias livres qui, sex, sáb, dom., Faltam 5 dias de leitura para a meta.]
+                    """, 7, """
+                    rules=7
+                    energia=100.00 ALTA
+                    fadiga=76.67 shown=true
+                    estresse=91.67
+                    saude=100.00
+                    conditions=SOBRECARREGADO/null,DESCANSADO/null
+                    vigor=96.43 Mestre III@96.43
+                    forca=Intermediário III@56.98 AGACHAMENTO_LIVRE:1.17:64.00x5:Praticante I@45.00:70.00,SUPINO_RETO_BARRA:0.80:44.00x5:Intermediário III@56.25:45.00,LEVANTAMENTO_TERRA:1.35:74.00x5:Intermediário III@55.94:77.50,DESENVOLVIMENTO_BARRA:0.67:34.00x8:Experiente III@70.75:35.00
+                    resistencia=38.00 Intermediário IV@51.18:38.50
+                    sabedoria=0/0/0 Iniciante IV@0.00
+                    weeks=SLEEP:3/5 bal=3 streak=3,TRAINING:3/4 bal=2 streak=2,READING:0/5 bal=0 streak=0
+                    rendimento=f1:77.00,f10:110.00,f11:110.00,f12:110.00,f13:110.00,f14:110.00,f2:93.50,f3:93.50,f4:93.50,f5:93.50,f6:93.50,f7:93.50,f8:110.00,f9:110.00
+                    maturity=SLEEP:25 EM_FORMACAO +5,TRAINING:14 EM_FORMACAO +16,READING:0 NOVO +10
                     mood=ESTRESSADO
                     suggestions=[Fadiga alta: troque o próximo treino pesado por descanso e priorize o sono., Falta 1 treino para a meta; dias livres qui, sex, sáb, dom., Faltam 5 dias de leitura para a meta.]
                     """);
@@ -207,6 +239,22 @@ class CharacterEngineGoldenTest {
                     rendimento=t1:110.00
                     mood=CANSADO
                     suggestions=[Energia baixa: mire 8 h de sono nas próximas noites., Faltam 4 treinos para a meta; dias livres qui, sex, sáb, dom., Faltam 5 dias de leitura para a meta., Seu despertar variou 90 min em média; regularidade é o que mais pesa no sono.]
+                    """, 7, """
+                    rules=7
+                    energia=0.00 BAIXA
+                    fadiga=18.20 shown=false
+                    estresse=33.33
+                    saude=94.00
+                    conditions=PRIVADO_DE_SONO/null
+                    vigor=89.29 Avançado II@89.29
+                    forca=Experiente I@79.96 LEVANTAMENTO_TERRA:2.45:120.00x5:Experiente I@77.00:122.50,DESENVOLVIMENTO_BARRA:1.11:50.00x8:Avançado IV@82.92:52.50
+                    resistencia=36.00 Praticante II@42.22:36.10
+                    sabedoria=0/0/0 Iniciante IV@0.00
+                    weeks=SLEEP:0/5 bal=2 streak=0,TRAINING:0/4 bal=0 streak=0,READING:0/5 bal=0 streak=0
+                    rendimento=t1:110.00
+                    maturity=SLEEP:16 EM_FORMACAO +14,TRAINING:0 NOVO +10,READING:0 NOVO +10
+                    mood=CANSADO
+                    suggestions=[Energia baixa: mire 8 h de sono nas próximas noites., Faltam 4 treinos para a meta; dias livres qui, sex, sáb, dom., Faltam 5 dias de leitura para a meta., Seu despertar variou 90 min em média; regularidade é o que mais pesa no sono.]
                     """);
 
     private static LocalDate d(String date) {
@@ -231,7 +279,8 @@ class CharacterEngineGoldenTest {
                         8,
                         List.of(
                                 new SetInput(Exercise.SUPINO_RETO_BARRA, 20, 40, 4, 5),
-                                new SetInput(Exercise.LEG_PRESS, 0, 180, 3, 10))),
+                                new SetInput(Exercise.LEG_PRESS, 0, 180, 3, 10)),
+                        d("2026-11-23").atTime(12, 0)),
                 new WorkoutInput(
                         "b",
                         d("2026-11-30"),
@@ -240,7 +289,8 @@ class CharacterEngineGoldenTest {
                         7,
                         List.of(
                                 new SetInput(Exercise.SUPINO_RETO_BARRA, 20, 50, 4, 5),
-                                new SetInput(Exercise.AGACHAMENTO_LIVRE, 20, 80, 3, 5))),
+                                new SetInput(Exercise.AGACHAMENTO_LIVRE, 20, 80, 3, 5)),
+                        d("2026-11-30").atTime(12, 0)),
                 new WorkoutInput(
                         "c",
                         d("2026-12-08"),
@@ -249,7 +299,8 @@ class CharacterEngineGoldenTest {
                         9,
                         List.of(
                                 new SetInput(Exercise.SUPINO_RETO_BARRA, 10, 60, 5, 3),
-                                new SetInput(Exercise.PUXADA_FRONTAL, 0, 55, 4, 10))));
+                                new SetInput(Exercise.PUXADA_FRONTAL, 0, 55, 4, 10)),
+                        d("2026-12-08").atTime(12, 0)));
         Map<DayOfWeek, LocalTime> wake = Map.of(
                 DayOfWeek.MONDAY, LocalTime.of(6, 0),
                 DayOfWeek.TUESDAY, LocalTime.of(6, 0),
@@ -272,16 +323,20 @@ class CharacterEngineGoldenTest {
                         true)),
                 sessions,
                 List.of(
-                        new ReadingInput("r1", d("2026-12-07"), 1, 30),
-                        new ReadingInput("r2", d("2026-12-08"), 1, 45),
-                        new ReadingInput("r3", d("2026-12-09"), 2, 20)),
+                        new ReadingInput(
+                                "r1", d("2026-12-07"), 1, 30, d("2026-12-07").atTime(12, 0)),
+                        new ReadingInput(
+                                "r2", d("2026-12-08"), 1, 45, d("2026-12-08").atTime(12, 0)),
+                        new ReadingInput(
+                                "r3", d("2026-12-09"), 2, 20, d("2026-12-09").atTime(12, 0))),
                 List.of(
                         new BookInput(1, "Meditações", KnowledgeArea.FILOSOFIA, 300),
                         new BookInput(2, "Sapiens", KnowledgeArea.HISTORIA, 500)),
                 List.of(new WeightInput(d("2026-11-01"), 82.5)),
                 List.of(new Vo2Input(d("2026-11-10"), 44.2, "watch")),
                 List.of(),
-                Map.of());
+                Map.of(),
+                List.of());
     }
 
     private static Map<DayOfWeek, LocalTime> wake(int hour) {
@@ -312,7 +367,8 @@ class CharacterEngineGoldenTest {
                 List.of(new WeightInput(d("2026-11-01"), 64)),
                 vo2,
                 List.of(),
-                Map.of());
+                Map.of(),
+                List.of());
     }
 
     /**
@@ -337,7 +393,8 @@ class CharacterEngineGoldenTest {
                             new SetInput(Exercise.AGACHAMENTO_LIVRE, 20, 30 + back, 4, 5),
                             new SetInput(Exercise.SUPINO_RETO_BARRA, 20, 10 + back, 4, 5),
                             new SetInput(Exercise.LEVANTAMENTO_TERRA, 20, 40 + back, 3, 5),
-                            new SetInput(Exercise.DESENVOLVIMENTO_BARRA, 20, back, 3, 8))));
+                            new SetInput(Exercise.DESENVOLVIMENTO_BARRA, 20, back, 3, 8)),
+                    day.atTime(12, 0)));
         }
         return scenario(
                 new ProfileInput(d("1999-03-02"), Sex.F),
@@ -365,7 +422,8 @@ class CharacterEngineGoldenTest {
                 5,
                 List.of(
                         new SetInput(Exercise.LEVANTAMENTO_TERRA, 20, 100, 3, 5),
-                        new SetInput(Exercise.DESENVOLVIMENTO_BARRA, 20, 30, 3, 8))));
+                        new SetInput(Exercise.DESENVOLVIMENTO_BARRA, 20, 30, 3, 8)),
+                d("2026-12-03").atTime(12, 0)));
         return scenario(
                 new ProfileInput(d("1974-02-02"), Sex.M),
                 nights,
@@ -428,6 +486,10 @@ class CharacterEngineGoldenTest {
                                 .sorted(Map.Entry.comparingByKey())
                                 .map(e -> e.getKey() + ":" + number(e.getValue() * 100))
                                 .collect(Collectors.joining(",")),
+                "maturity="
+                        + state.maturity().stream()
+                                .map(m -> m.habit() + ":" + m.score() + " " + m.stage() + " +" + m.pointsToNext())
+                                .collect(Collectors.joining(",")),
                 "mood=" + state.mood(),
                 "suggestions=" + state.suggestions());
     }
@@ -441,7 +503,7 @@ class CharacterEngineGoldenTest {
     }
 
     @Test
-    void goldenValuesUnderRulesV6() {
+    void goldenValuesUnderRulesV7() {
         Map<String, Map<Integer, String>> goldens =
                 Map.of("male", GOLDEN_MALE, "female", GOLDEN_FEMALE, "tired", GOLDEN_TIRED);
         Map<String, CharacterInput> scenarios = Map.of("male", facts(), "female", female(), "tired", tired());

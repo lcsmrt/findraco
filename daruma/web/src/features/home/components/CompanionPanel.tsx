@@ -11,7 +11,7 @@ type CompanionPanelProps = {
 
 /** The companion in its mood with the bars that are always visible, and the ones that show only when they matter. */
 export function CompanionPanel({ home }: CompanionPanelProps) {
-  const { companion, energia, saude, fadiga, estresse, notice } = home;
+  const { companion, energia, fadiga, estresse, notice } = home;
   return (
     <Panel>
       <div className="flex justify-center">
@@ -29,7 +29,6 @@ export function CompanionPanel({ home }: CompanionPanelProps) {
       <Text variant="secondary" as="p">
         {energia.reason}
       </Text>
-      <Meter label={copy.home.saude} caption={copy.home.barValue(saude.value)} value={saude.value} tone="health" />
       {fadiga && <Meter label={copy.home.fadiga} caption={copy.home.barValue(fadiga.value)} value={fadiga.value} tone="bad" />}
       {estresse && (
         <Meter label={copy.home.estresse} caption={copy.home.barValue(estresse.value)} value={estresse.value} tone="bad" />

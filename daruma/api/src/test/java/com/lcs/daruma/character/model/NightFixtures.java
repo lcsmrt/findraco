@@ -27,7 +27,13 @@ final class NightFixtures {
         if (!wokeAt.isAfter(sleptAt)) {
             wokeAt = wokeAt.plusDays(1);
         }
-        return new SleepNight(date, instant(sleptAt, zone), instant(wokeAt, zone), 3, zone);
+        return new SleepNight(
+                date,
+                instant(sleptAt, zone),
+                instant(wokeAt, zone),
+                3,
+                zone,
+                date.plusDays(1).atTime(12, 0));
     }
 
     /** A night of {@code minutes} that is centred on {@code midpoint} of {@code night + 1}. */
@@ -35,7 +41,13 @@ final class NightFixtures {
         LocalDateTime mid = LocalDate.parse(night).plusDays(1).atTime(LocalTime.parse(midpoint));
         LocalDateTime start = mid.minusMinutes(minutes / 2L).minusSeconds(minutes % 2 * 30L);
         LocalDateTime end = start.plusMinutes(minutes);
-        return new SleepNight(LocalDate.parse(night), instant(start, ZONE), instant(end, ZONE), 3, ZONE);
+        return new SleepNight(
+                LocalDate.parse(night),
+                instant(start, ZONE),
+                instant(end, ZONE),
+                3,
+                ZONE,
+                LocalDate.parse(night).plusDays(1).atTime(12, 0));
     }
 
     static Instant instant(LocalDateTime local, ZoneId zone) {

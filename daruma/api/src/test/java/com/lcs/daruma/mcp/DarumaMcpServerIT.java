@@ -39,6 +39,7 @@ class DarumaMcpServerIT extends AbstractDarumaIT {
             "registrar_peso",
             "registrar_vo2max",
             "usar_folga",
+            "focar_habito",
             "remover_registro");
 
     /** A tool of findraco's MCP server, which is another application. */
@@ -105,10 +106,10 @@ class DarumaMcpServerIT extends AbstractDarumaIT {
     void verPersonagemReturnsTheHomeAndATemplateNarration() throws Exception {
         JsonNode reply = mcpClient("player-empty", READ_WRITE).callJson("ver_personagem", Map.of());
 
-        assertThat(reply.path("result").path("rulesVersion").asInt()).isEqualTo(6);
-        assertThat(reply.path("result").path("saude").path("value").asInt()).isEqualTo(100);
+        assertThat(reply.path("result").path("rulesVersion").asInt()).isEqualTo(7);
+        assertThat(reply.path("result").path("maturity")).hasSize(3);
         assertThat(reply.path("narracao").asString())
-                .startsWith("Energia sem dados (Nenhuma noite registrada nos últimos 7 dias.), Saúde 100.")
+                .startsWith("Energia sem dados (Nenhuma noite registrada nos últimos 7 dias.).")
                 .contains("Sem condições ativas.")
                 .endsWith("Semana: sono 0/5, treino 0/3, leitura 0/5.");
         assertThat(count("players")).isZero();

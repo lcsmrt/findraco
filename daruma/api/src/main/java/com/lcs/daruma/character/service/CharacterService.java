@@ -5,6 +5,7 @@ import com.lcs.daruma.character.model.CharacterInput;
 import com.lcs.daruma.character.model.CharacterView;
 import com.lcs.daruma.character.model.ProfileInput;
 import com.lcs.daruma.character.model.Rules;
+import com.lcs.daruma.character.repository.FocusRepository;
 import com.lcs.daruma.character.repository.FolgaUseRepository;
 import com.lcs.daruma.character.response.HomeResponse;
 import com.lcs.daruma.character.response.SheetResponse;
@@ -54,6 +55,7 @@ public class CharacterService {
     private final TrainingConfigService training;
     private final NightFactService legacyNights;
     private final FolgaUseRepository folgas;
+    private final FocusRepository focus;
     private final Clock clock;
 
     public CharacterService(
@@ -67,6 +69,7 @@ public class CharacterService {
             TrainingConfigService training,
             NightFactService legacyNights,
             FolgaUseRepository folgas,
+            FocusRepository focus,
             Clock clock) {
         this.players = players;
         this.sleep = sleep;
@@ -78,6 +81,7 @@ public class CharacterService {
         this.training = training;
         this.legacyNights = legacyNights;
         this.folgas = folgas;
+        this.focus = focus;
         this.clock = clock;
     }
 
@@ -143,12 +147,13 @@ public class CharacterService {
                 measurements.weightsOf(playerId),
                 measurements.vo2maxOf(playerId),
                 folgas.uses(playerId),
-                training.plansOf(playerId));
+                training.plansOf(playerId),
+                focus.events(playerId));
     }
 
     private static CharacterInput empty(LocalDate today) {
         return new CharacterInput(
                 today, null, List.of(), List.of(), List.of(), List.of(), List.of(), List.of(), List.of(), List.of(),
-                List.of(), List.of(), List.of(), Map.of());
+                List.of(), List.of(), List.of(), Map.of(), List.of());
     }
 }

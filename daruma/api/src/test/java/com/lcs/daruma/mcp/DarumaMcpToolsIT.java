@@ -30,6 +30,7 @@ class DarumaMcpToolsIT extends AbstractDarumaIT {
             "registrar_peso",
             "registrar_vo2max",
             "usar_folga",
+            "focar_habito",
             "remover_registro",
             "configurar_perfil",
             "configurar_metas",
@@ -225,6 +226,82 @@ class DarumaMcpToolsIT extends AbstractDarumaIT {
         assertThat(replies.get("remover_registro").path("narracao").asString())
                 .isEqualTo("Registro removido: peso " + today
                         + ". Nada foi apagado; registrar de novo com a mesma chave devolve o registro.");
+    }
+
+    private void trainToday() throws Exception {
+        gym();
+        call(
+                "registrar_treino",
+                Map.of(
+                        "academia",
+                        "Bulk",
+                        "minutos",
+                        45,
+                        "esforco",
+                        7,
+                        "series",
+                        List.of(Map.of(
+                                "exercicio", "Supino reto com barra", "carga_kg", 10, "series", 3, "repeticoes", 8))));
+    }
+
+    @Test
+    void verPersonagemNarratesEachHabitsStageAndScore() throws Exception {
+        trainToday();
+
+        String unfocused = call("ver_personagem", Map.of()).path("narracao").asString();
+        call("focar_habito", Map.of("habito", "treino"));
+        String focused = call("ver_personagem", Map.of()).path("narracao").asString();
+
+        assertThat(unfocused)
+                .contains("Hábitos: Sono Novo, 0 pontos, faltam 10 para Em formação; "
+                        + "Treino Novo, 1 ponto, faltam 9 para Em formação; "
+                        + "Leitura Novo, 0 pontos, faltam 10 para Em formação.")
+                .contains("Nenhum hábito em foco.");
+        assertThat(focused)
+                .contains("Hábitos: Treino (foco) Novo, 1 ponto, faltam 9 para Em formação; "
+                        + "Sono Novo, 0 pontos, faltam 10 para Em formação; "
+                        + "Leitura Novo, 0 pontos, faltam 10 para Em formação.")
+                .doesNotContain("Nenhum hábito em foco.");
+    }
+
+    @Test
+    void focarHabitoAddsRefusesAndRemoves() throws Exception {
+        JsonNode added = call("focar_habito", Map.of("habito", "treino", "acao", "adicionar"));
+        JsonNode refused = mcpClient(PLAYER, READ_WRITE).callTool("focar_habito", Map.of("habito", "leitura"));
+        JsonNode removed = call("focar_habito", Map.of("habito", "treino", "acao", "remover"));
+
+        assertThat(added.path("narracao").asString()).isEqualTo("Foco: Treino.");
+        assertThat(added.path("result").path("foci").get(0).asString()).isEqualTo("training");
+        assertThat(errorText(refused)).isEqualTo("Seu foco atual ainda não está Estável.");
+        assertThat(removed.path("narracao").asString()).isEqualTo("Nenhum hábito em foco.");
+        assertThat(removed.path("result").path("foci")).isEmpty();
+        assertThat(count("focus_facts")).isEqualTo(2);
+    }
+
+    @Test
+    void narrationNeverMentionsSaude() throws Exception {
+        LocalDate lastMonday = gameToday()
+                .with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY))
+                .minusWeeks(1);
+        for (int offset = 0; offset < 4; offset++) {
+            call(
+                    "registrar_noite",
+                    Map.of(
+                            "noite",
+                            lastMonday.plusDays(offset).toString(),
+                            "dormiu",
+                            "01:00",
+                            "acordou",
+                            "05:00",
+                            "como_acordou",
+                            2));
+        }
+
+        String home = call("ver_personagem", Map.of()).path("narracao").asString();
+        String week = call("ver_semana", Map.of()).path("narracao").asString();
+
+        assertThat(home).isNotBlank().doesNotContain("Saúde");
+        assertThat(week).contains("Resumo").doesNotContain("Saúde");
     }
 
     @Test

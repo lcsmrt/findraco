@@ -31,8 +31,6 @@ export function buildWeek(overrides: Partial<WeekResponse> = {}): WeekResponse {
       habits: [{ habit: "sleep", label: "Sono", name: "Sono", done: 5, target: 5, good: true, folgas: 1, folgaUsed: 0, folgaEarned: 1 }],
       milestones: [{ habit: "sleep", label: "Sono", goodWeeks: 4 }],
       records: [],
-      saudeChange: 5,
-      saudeAfter: 93,
     },
     ...overrides,
   };

@@ -1,9 +1,12 @@
 package com.lcs.daruma.mcp.tool;
 
+import com.lcs.daruma.character.model.Habit;
 import com.lcs.daruma.character.model.LevelMissing;
 import com.lcs.daruma.character.response.EnergiaResponse;
+import com.lcs.daruma.character.response.FociResponse;
 import com.lcs.daruma.character.response.FolgaUsedResponse;
 import com.lcs.daruma.character.response.ForcaResponse;
+import com.lcs.daruma.character.response.HabitMaturityResponse;
 import com.lcs.daruma.character.response.HabitResponse;
 import com.lcs.daruma.character.response.HomeResponse;
 import com.lcs.daruma.character.response.LevelResponse;
@@ -200,7 +203,7 @@ public final class DarumaNarration {
     }
 
     /**
-     * Início in words: Energia, Saúde, the shown Fadiga and Estresse, each condition with how to leave it, the "still?"
+     * Início in words: Energia, the shown Fadiga and Estresse, each condition with how to leave it, the "still?"
      * questions due and the habits of the week.
      */
     public static String home(HomeResponse home) {
@@ -208,7 +211,6 @@ public final class DarumaNarration {
         EnergiaResponse energia = home.energia();
         parts.add(
                 "Energia " + (energia.value() == null ? "sem dados" : energia.value()) + " (" + energia.reason() + ")");
-        parts.add("Saúde " + home.saude().value());
         if (home.fadiga() != null) {
             parts.add("Fadiga " + home.fadiga().value());
         }
@@ -236,12 +238,39 @@ public final class DarumaNarration {
                             .map(StillQuestionResponse::text)
                             .collect(Collectors.joining(" "));
         }
-        return text + " Semana: "
+        return text + " " + maturity(home.maturity()) + " Semana: "
                 + home.habits().stream()
                         .map(h -> h.label() + " " + h.done() + "/" + h.target()
                                 + (h.folgas() != null && h.folgas() > 0
                                         ? " (" + h.folgas() + " folga" + (h.folgas() > 1 ? "s" : "") + ")"
                                         : ""))
+                        .collect(Collectors.joining(", "))
+                + ".";
+    }
+
+    /** Each habit's stage and score, the foci first and marked, or that none is in focus. */
+    private static String maturity(List<HabitMaturityResponse> maturity) {
+        String habits = "Hábitos: "
+                + maturity.stream()
+                        .map(m -> m.name() + (m.focus() ? " (foco)" : "") + " " + m.stage() + ", " + m.score()
+                                + (m.score() == 1 ? " ponto" : " pontos")
+                                + (m.pointsToNext() == null
+                                        ? ""
+                                        : ", " + (m.pointsToNext() == 1 ? "falta 1" : "faltam " + m.pointsToNext())
+                                                + " para " + m.nextStage()))
+                        .collect(Collectors.joining("; "))
+                + ".";
+        return maturity.stream().anyMatch(HabitMaturityResponse::focus) ? habits : habits + " Nenhum hábito em foco.";
+    }
+
+    /** The habits in focus after a choice or a release. */
+    public static String foci(FociResponse foci) {
+        if (foci.foci().isEmpty()) {
+            return "Nenhum hábito em foco.";
+        }
+        return "Foco: "
+                + foci.foci().stream()
+                        .map(code -> Habit.parse(code).orElseThrow().displayName())
                         .collect(Collectors.joining(", "))
                 + ".";
     }
@@ -370,9 +399,6 @@ public final class DarumaNarration {
         if (summary != null) {
             text += (week.isSunday() ? " Resumo da semana que termina" : " Resumo da semana passada") + " ("
                     + dayAndMonth(summary.weekStart()) + "): " + habitsLine(summary.habits());
-            if (summary.saudeChange() != null) {
-                text += "; Saúde " + (summary.saudeChange() >= 0 ? "+" : "") + decimal(summary.saudeChange());
-            }
             if (!summary.milestones().isEmpty()) {
                 text += "; "
                         + summary.milestones().stream()

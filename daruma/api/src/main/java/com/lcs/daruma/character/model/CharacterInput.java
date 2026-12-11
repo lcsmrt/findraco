@@ -22,4 +22,5 @@ public record CharacterInput(
         List<WeightInput> weights,
         List<Vo2Input> vo2max,
         List<FolgaInput> folgas,
-        Map<LocalDate, String> plans) {}
+        Map<LocalDate, String> plans,
+        List<FocusInput> focus) {}

@@ -38,11 +38,11 @@ class WeekEngineTest {
     }
 
     private static WorkoutInput session(LocalDate day) {
-        return new WorkoutInput("w-" + day, day, "Bulk", 60, 6, List.of());
+        return new WorkoutInput("w-" + day, day, "Bulk", 60, 6, List.of(), day.atTime(12, 0));
     }
 
     private static ReadingInput page(LocalDate day, int pages) {
-        return new ReadingInput("r-" + day, day, 1, pages);
+        return new ReadingInput("r-" + day, day, 1, pages, day.atTime(12, 0));
     }
 
     private static SettingsHistory defaults() {

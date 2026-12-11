@@ -30,4 +30,7 @@ public record CharacterState(
         Map<String, Double> rendimentoBySession,
         List<Achievement> achievements,
         Mood mood,
-        List<String> suggestions) {}
+        List<String> suggestions,
+        List<HabitMaturity> maturity,
+        List<Habit> foci,
+        boolean canAddFocus) {}

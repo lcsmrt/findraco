@@ -37,7 +37,8 @@ class SleepRegularityTest {
                 base.sleptAt().plusSeconds(shiftMinutes * 60L),
                 base.wokeAt().plusSeconds(shiftMinutes * 60L),
                 3,
-                base.zone());
+                base.zone(),
+                base.firstRecorded());
         return byDate(nights);
     }
 
@@ -162,7 +163,8 @@ class SleepRegularityTest {
                 instant(LocalDateTime.parse("2026-12-02T21:30"), NightFixtures.ZONE),
                 instant(LocalDateTime.parse("2026-12-03T05:30"), NightFixtures.ZONE),
                 3,
-                NightFixtures.ZONE);
+                NightFixtures.ZONE,
+                LocalDateTime.parse("2026-12-03T12:00"));
         Optional<Regularity> overlap = SleepRegularity.of(
                 byDate(a, b, night("2026-12-03", "23:00", "07:00"), night("2026-12-04", "23:00", "07:00")),
                 LocalDate.parse("2026-12-04"),

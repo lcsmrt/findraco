@@ -7,7 +7,6 @@ export function buildHome(overrides: Partial<HomeResponse> = {}): HomeResponse {
     gameDay: "2026-12-07",
     companion: { animal: "cat", mood: "normal", reason: null },
     energia: { value: 74, band: "alta", reason: "Dormiu bem nas últimas noites." },
-    saude: { value: 88 },
     fadiga: null,
     estresse: null,
     notice: null,
@@ -30,6 +29,12 @@ export function buildHome(overrides: Partial<HomeResponse> = {}): HomeResponse {
       { habit: "reading", label: "Leitura", name: "Leitura", done: 0, target: 4, good: false, folgas: 0, folgaUsed: 0, folgaEarned: 0 },
     ],
     achievements: [],
+    maturity: [
+      { habit: "sleep", name: "Sono", stage: "Em formação", score: 14, pointsToNext: 16, nextStage: "Estável", focus: false },
+      { habit: "training", name: "Treino", stage: "Novo", score: 3, pointsToNext: 7, nextStage: "Em formação", focus: false },
+      { habit: "reading", name: "Leitura", stage: "Consolidado", score: 70, pointsToNext: null, nextStage: null, focus: false },
+    ],
+    canAddFocus: true,
     ...overrides,
   };
 }

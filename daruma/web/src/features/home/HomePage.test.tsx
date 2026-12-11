@@ -1,7 +1,9 @@
 import { cleanup, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import { focusHandlers } from "@/api/services/focus.handlers";
 import { homeHandlers } from "@/api/services/home.handlers";
+import { recordRequests } from "@/test/recordRequests";
 import { buildHome } from "@/test/homeFixture";
 import { renderWithProviders } from "@/test/renderWithProviders";
 import { server } from "@/test/server";
@@ -54,7 +56,6 @@ describe("HomePage", () => {
 
     expect(screen.getByRole("img").getAttribute("src")).toBe("/sprites/dog-cansado.svg");
     expect(bar("Energia").getAttribute("value")).toBe("74");
-    expect(bar("Saúde").getAttribute("value")).toBe("88");
     expect(bar("Fadiga").getAttribute("value")).toBe("61");
     expect(bar("Estresse").getAttribute("value")).toBe("42");
     expect(screen.getByText("Você se sente pior do que as noites dizem.")).toBeTruthy();
@@ -74,6 +75,67 @@ describe("HomePage", () => {
     expect(within(habits).getByText("1 folga guardada")).toBeTruthy();
     expect(within(habits).getByText("semana boa · folga ganha")).toBeTruthy();
     expect(screen.queryByText(/^Daruma v\d/)).toBeNull();
+  });
+
+  it("shows no Saúde meter", async () => {
+    await renderHome();
+
+    expect(screen.queryByRole("progressbar", { name: "Saúde" })).toBeNull();
+    expect(screen.queryByText(/Saúde/)).toBeNull();
+  });
+
+  it("shows each habit's maturity stage and points to the next stage", async () => {
+    await renderHome();
+
+    const habits = screen.getByRole("region", { name: "Hábitos da semana" });
+    expect(within(habits).getByText("Sono · Em formação")).toBeTruthy();
+    expect(within(habits).getByText("faltam 16 para Estável")).toBeTruthy();
+    expect(within(habits).getByText("Treino · Novo")).toBeTruthy();
+    expect(within(habits).getByText("faltam 7 para Em formação")).toBeTruthy();
+    expect(within(habits).getByText("Leitura · Consolidado")).toBeTruthy();
+    expect(within(habits).getAllByText("Consolidado")).toHaveLength(1);
+  });
+
+  it("shows the focus habit first with its stage", async () => {
+    const [sleep, training, reading] = buildHome().maturity;
+    await renderHome({ maturity: [{ ...training, focus: true }, sleep, reading], canAddFocus: false });
+
+    const rows = within(screen.getByRole("region", { name: "Hábitos da semana" })).getAllByRole("listitem");
+    expect(rows[0].textContent).toContain("Treino · Novo · Foco");
+    expect(within(rows[0]).getByRole("button", { name: "Tirar foco de Treino" })).toBeTruthy();
+    expect(rows[1].textContent).not.toContain("Foco");
+    expect(screen.queryByText("Escolha um hábito para focar.")).toBeNull();
+    expect(screen.queryByRole("button", { name: "Focar Sono" })).toBeNull();
+  });
+
+  it("invites to choose a focus when there is none", async () => {
+    await renderHome();
+    server.use(focusHandlers.add({ foci: ["sleep"] }));
+    const requests = recordRequests();
+
+    expect(screen.getByText("Escolha um hábito para focar.")).toBeTruthy();
+    await userEvent.click(screen.getByRole("button", { name: "Focar Sono" }));
+
+    await vi.waitFor(() => expect(requests.some((request) => request.method === "POST")).toBe(true));
+    const post = requests.find((request) => request.method === "POST");
+    expect(new URL(post!.url).pathname).toBe("/api/daruma/focus");
+    expect(await post!.json()).toEqual({ habit: "sleep" });
+  });
+
+  it("shows why a focus was refused", async () => {
+    const [sleep, training, reading] = buildHome().maturity;
+    await renderHome({ maturity: [{ ...sleep, focus: true }, training, reading] });
+    server.use(
+      focusHandlers.addRefused({
+        type: "urn:daruma:problem:focus-not-stable",
+        status: 409,
+        detail: "Seu foco atual ainda não está Estável.",
+      }),
+    );
+
+    await userEvent.click(screen.getByRole("button", { name: "Focar Treino" }));
+
+    expect((await screen.findByRole("alert")).textContent).toContain("Seu foco atual ainda não está Estável.");
   });
 
   it("hides Fadiga and Estresse when the API does not send them", async () => {
@@ -226,7 +288,6 @@ describe("HomePage", () => {
     });
 
     expect(bar("Energia").className).toContain("bg-energy");
-    expect(bar("Saúde").className).toContain("bg-health");
     expect(bar("Fadiga").className).toContain("bg-bad");
     expect(bar("Estresse").className).toContain("bg-bad");
     expect(bar("Treino").className).toContain("bg-habit");
