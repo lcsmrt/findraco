@@ -68,7 +68,10 @@ specced before building; the decided themes ship together.
 failure since the oldest record). Lucas reframed it: the app should ease consistency, encourage habits and curb
 boom-bust cycles, and "quando olho pra essa parte de formação de hábitos, vejo uma grande lacuna". Saúde is not
 the mechanism for habits. Draft on hold: `features/daruma-janela-registro/spec.md` (late-record window, weeks
-without data, daily questions). Debate next, from his real pains.
+without data, daily questions). Model in `features/daruma-formacao-habitos/context.md` (F1-F19). First delivery
+built 2026-12-11, waiting for Lucas's review: `features/daruma-maturidade-habitos` (maturity per habit, focus habit,
+Saúde hidden). Next candidates: daily questions / low-friction logging, the agenda with durations, SRBAI at
+Consolidado, the old context on return, the Saúde redesign.
 
 **Later**
 
