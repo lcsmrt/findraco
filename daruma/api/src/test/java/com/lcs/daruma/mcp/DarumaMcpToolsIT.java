@@ -42,6 +42,7 @@ class DarumaMcpToolsIT extends AbstractDarumaIT {
             "agendar",
             "editar_evento",
             "remover_evento",
+            "agendar_habito",
             "mover_habito",
             "horario_habito");
 

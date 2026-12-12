@@ -82,6 +82,20 @@ public class AgendaTools implements DarumaToolSet {
             + "as ocorrências anteriores ficam. Sem ele remove só a ocorrência.\"}},"
             + "\"additionalProperties\":false}";
 
+    private static final String READING_SCHEMA = "{\"type\":\"object\",\"properties\":{"
+            + "\"habito\":{\"type\":\"string\",\"enum\":[\"leitura\"],\"description\":\"O hábito a agendar: só a "
+            + "leitura (o treino se planeja com planejar_semana).\"},"
+            + "\"dias_semana\":{\"type\":\"array\",\"minItems\":1,\"maxItems\":7,\"items\":{\"type\":\"string\","
+            + "\"enum\":[\"dom\",\"seg\",\"ter\",\"qua\",\"qui\",\"sex\",\"sab\"]},\"description\":\"Os dias da "
+            + "semana em que a leitura se repete. Use este ou 'dia'.\"},"
+            + "\"a_partir_de\":{" + DATE + ",\"description\":\"Quando a série começa; sem ele vale hoje.\"},"
+            + "\"dia\":{" + DATE + ",\"description\":\"A data de uma leitura só, AAAA-MM-DD.\"},"
+            + "\"inicio\":{" + TIME + ",\"description\":\"O horário, HH:mm, de 15 em 15 minutos; sem ele vale o "
+            + "horário do hábito (horario_habito) ou fica sem horário.\"},"
+            + "\"duracao_min\":{\"type\":\"integer\",\"minimum\":5,\"maximum\":960,\"description\":\"A duração em "
+            + "minutos; sem ela vale a do hábito ou 30 min.\"}},"
+            + "\"required\":[\"habito\"],\"additionalProperties\":false}";
+
     private static final String MOVE_SCHEMA = "{\"type\":\"object\",\"properties\":{" + REF
             + "\"para\":{" + DATE + ",\"description\":\"O dia para onde o bloco vai, de hoje até o sábado desta "
             + "semana.\"},"
@@ -131,6 +145,33 @@ public class AgendaTools implements DarumaToolSet {
                                             weekdays(arguments),
                                             DarumaToolArguments.date(arguments, "dia"),
                                             DarumaToolArguments.date(arguments, "a_partir_de")));
+                            return new McpNarratedResponse<>(change, DarumaNarration.agendaChange(change));
+                        })),
+                new DarumaTool(
+                        "agendar_habito",
+                        DarumaTool.WRITE,
+                        "Agendar leitura",
+                        "Agenda a leitura na agenda: com 'dias_semana' é uma série semanal, com 'dia' é uma "
+                                + "leitura só naquela data. A leitura só aparece nos dias em que está agendada. "
+                                + "Sem 'inicio' o bloco fica no horário do hábito (horario_habito). Editar, remover "
+                                + "e mover funcionam como em qualquer bloco.",
+                        false,
+                        READING_SCHEMA,
+                        arguments -> runner.run("agendar_habito", player -> {
+                            String word = DarumaToolArguments.requiredString(arguments, "habito");
+                            if (!"leitura".equals(word.toLowerCase(Locale.ROOT))) {
+                                throw new DarumaMcpExceptions.InvalidArgumentException(
+                                        "habito",
+                                        "Só a leitura se agenda aqui: o treino se planeja com planejar_semana.");
+                            }
+                            AgendaChangeResponse change = agenda.scheduleReading(
+                                    player,
+                                    weekdays(arguments),
+                                    DarumaToolArguments.date(arguments, "dia"),
+                                    DarumaToolArguments.date(arguments, "a_partir_de"),
+                                    DarumaToolArguments.time(arguments, "inicio"),
+                                    DarumaToolArguments.integer(
+                                            arguments, "duracao_min", Integer.MIN_VALUE, Integer.MAX_VALUE));
                             return new McpNarratedResponse<>(change, DarumaNarration.agendaChange(change));
                         })),
                 new DarumaTool(

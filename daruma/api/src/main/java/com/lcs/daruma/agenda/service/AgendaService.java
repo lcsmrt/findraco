@@ -108,6 +108,48 @@ public class AgendaService {
     }
 
     /**
+     * Schedules reading as a weekly series (weekdays given) or on one date; without a time the block takes the habit's,
+     * and without a length the habit's or the default.
+     */
+    @DarumaTransactional
+    public AgendaChangeResponse scheduleReading(
+            PlayerRef ref,
+            Set<DayOfWeek> weekdays,
+            @Nullable LocalDate day,
+            @Nullable LocalDate from,
+            @Nullable LocalTime start,
+            @Nullable Integer durationMinutes) {
+        LocalTime time = start == null ? null : start("inicio", start);
+        Integer duration = durationMinutes == null ? null : duration("duracao_min", durationMinutes);
+        boolean series = !weekdays.isEmpty();
+        if (series == (day != null)) {
+            throw new InvalidValueException(
+                    "dias_semana", "Informe dias_semana (toda semana) ou dia (uma data), um dos dois.");
+        }
+        Instant now = clock.instant();
+        Player player = players.lockForWrite(ref, null, now);
+        AgendaKind kind = AgendaKind.LEITURA;
+        if (!series) {
+            agenda.insertSingle(player.id(), day, null, kind, time, duration);
+            return new AgendaChangeResponse(
+                    "scheduled",
+                    kind.label(),
+                    kind.label(),
+                    null,
+                    null,
+                    clockOf(time),
+                    duration,
+                    List.of(),
+                    day,
+                    null,
+                    null);
+        }
+        LocalDate startsOn = from != null ? from : today(player, now);
+        long id = agenda.insertSeries(player.id(), null, kind, null, weekdays, time, duration, startsOn, null);
+        return series(id, kind.label(), kind, weekdays, time, duration, startsOn, null, "scheduled");
+    }
+
+    /**
      * Changes one occurrence (its time or length) or cancels it; the rest of its series stays. The occurrence is a
      * stored event, or the one of a series on a day, which becomes an override.
      */

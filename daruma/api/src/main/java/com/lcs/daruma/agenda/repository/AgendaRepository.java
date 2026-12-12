@@ -144,7 +144,7 @@ public class AgendaRepository {
 
     public long insertSeries(
             long playerId,
-            String title,
+            @Nullable String title,
             AgendaKind kind,
             @Nullable String routineCode,
             Set<DayOfWeek> weekdays,
@@ -169,7 +169,12 @@ public class AgendaRepository {
     }
 
     public void insertSingle(
-            long playerId, LocalDate day, String title, AgendaKind kind, LocalTime start, int duration) {
+            long playerId,
+            LocalDate day,
+            @Nullable String title,
+            AgendaKind kind,
+            @Nullable LocalTime start,
+            @Nullable Integer duration) {
         jdbc.sql("INSERT INTO agenda_events (player_id, day, title, kind, start_time, duration_minutes) "
                         + "VALUES (:player, :day, :title, :kind, :start, :duration)")
                 .param("player", playerId)

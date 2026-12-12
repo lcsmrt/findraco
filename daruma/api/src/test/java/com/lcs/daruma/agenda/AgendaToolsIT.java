@@ -373,6 +373,34 @@ class AgendaToolsIT extends AbstractDarumaIT {
         assertThat(blocksOf(claude, "2026-12-12")).containsOnlyKeys("Treino B");
     }
 
+    @Test
+    void agendarHabitoSchedulesReading() throws Exception {
+        String player = "player-agenda-reading";
+        McpClient claude = claude(player);
+        claude.callJson("horario_habito", Map.of("habito", "leitura", "inicio", "22:00"));
+        Map<String, Object> weekly = new LinkedHashMap<>();
+        weekly.put("habito", "leitura");
+        weekly.put("dias_semana", List.of("seg", "qua"));
+        weekly.put("a_partir_de", "2026-12-07");
+        JsonNode series = claude.callJson("agendar_habito", weekly);
+        claude.callJson("agendar_habito", Map.of("habito", "leitura", "dia", "2026-12-12"));
+
+        assertThat(series.path("narracao").asString())
+                .isEqualTo("Agendado \"Leitura\" (Leitura) toda semana (seg, qua), a partir de 07/12.");
+        Map<String, List<String>> thisWeek = week(claude, "2026-12-06");
+        assertThat(thisWeek.get("2026-12-07")).containsExactly("Leitura 22:00-22:30 série");
+        assertThat(thisWeek.get("2026-12-08")).isEmpty();
+        assertThat(thisWeek.get("2026-12-09")).containsExactly("Leitura 22:00-22:30 série");
+        assertThat(thisWeek.get("2026-12-12")).containsExactly("Leitura 22:00-22:30");
+        assertThat(week(claude, "2026-12-13").get("2026-12-14")).containsExactly("Leitura 22:00-22:30 série");
+        assertThat(errorText(claude.callTool("agendar_habito", Map.of("habito", "treino", "dia", "2026-12-12"))))
+                .contains("habito");
+        long single =
+                blocksOf(claude, "2026-12-12").get("Leitura").path("eventId").asLong();
+        claude.callJson("mover_habito", Map.of("evento", single, "para", "2026-12-11"));
+        assertThat(blocksOf(claude, "2026-12-11")).containsOnlyKeys("Leitura");
+    }
+
     private static Map<String, Object> with(Map<String, Object> arguments, String name, Object value) {
         Map<String, Object> changed = new LinkedHashMap<>(arguments);
         changed.put(name, value);

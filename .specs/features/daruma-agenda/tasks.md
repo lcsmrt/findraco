@@ -479,6 +479,9 @@ Proof: cd daruma/api && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -
 **C42** - A series starting on a Wednesday shows from Wednesday only (Edge case: mid-week series)
 Proof: cd daruma/api && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q test -Dtest='AgendaEngineTest#aSeriesShowsFromItsStartDate' -Dsurefire.failIfNoSpecifiedTests=true
 
+**C43** - agendar_habito schedules reading as a weekly series or on one date, at the habit time (HAB-05, AC 5)
+Proof: cd daruma/api && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -Dit.test='AgendaToolsIT#agendarHabitoSchedulesReading' -Dsurefire.skip=true -Dfailsafe.failIfNoSpecifiedTests=true
+
 ---
 
 ## Handoff
