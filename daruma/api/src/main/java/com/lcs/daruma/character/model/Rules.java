@@ -28,7 +28,8 @@ public record Rules(
         Levels levels,
         Maturity maturity,
         Questions questions,
-        Week week) {
+        Week week,
+        Agenda agenda) {
 
     public static final Rules CURRENT = new Rules(
             9,
@@ -100,7 +101,8 @@ public record Rules(
                     1,
                     LocalTime.of(4, 0)),
             new Questions(LocalTime.of(18, 0), 14),
-            new Week(DayOfWeek.SUNDAY));
+            new Week(DayOfWeek.SUNDAY),
+            new Agenda(5, 60, 30, LocalTime.of(7, 0), 15, 5, 960));
 
     /** A night is good with {@code goodPoints}; a sleep is valid between the two bounds, in minutes. */
     public record Sleep(
@@ -223,6 +225,22 @@ public record Rules(
 
     /** The first day of the game week; the week runs from it through the day before its next occurrence. */
     public record Week(DayOfWeek start) {}
+
+    /**
+     * The agenda: a workout block lasts the mean of the routine's last {@code historySessions} sessions (rounded to 5
+     * minutes), or {@code defaultWorkoutMinutes} with none; a reading block {@code defaultReadingMinutes}; a day
+     * without a wake target wakes at {@code defaultWake}; an activity starts on a {@code minuteStep} and lasts
+     * {@code minDuration} to {@code maxDuration} minutes. The bedtime is {@code Sleep.durationFromMinutes} before the
+     * next wake target.
+     */
+    public record Agenda(
+            int historySessions,
+            int defaultWorkoutMinutes,
+            int defaultReadingMinutes,
+            LocalTime defaultWake,
+            int minuteStep,
+            int minDuration,
+            int maxDuration) {}
 
     /** The smallest raise of the next load: barbell, machine and cable; per dumbbell. */
     public record Progression(double stepKg, double dumbbellStepKg) {}

@@ -394,4 +394,64 @@ class CharacterEngineTest {
                         .suggestions())
                 .isEmpty();
     }
+
+    @Test
+    void plannedBlocksNotDoneChangeNothing() {
+        List<SleepNight> nights = lastSevenNights(FRIDAY, 7.5);
+        CharacterInput bare = with(input(FRIDAY, nights), nights, List.of(), List.of(), List.of(), List.of());
+        AgendaInput planned = new AgendaInput(
+                List.of(new SeriesInput(
+                        1,
+                        "Trabalho",
+                        AgendaKind.TRABALHO,
+                        null,
+                        java.util.EnumSet.of(DayOfWeek.FRIDAY),
+                        LocalTime.of(9, 0),
+                        540,
+                        d("2026-11-01"),
+                        null,
+                        0)),
+                List.of(
+                        new EventInput(2, null, null, FRIDAY, null, AgendaKind.TREINO, "A", null, null, false, 0),
+                        new EventInput(3, null, null, FRIDAY, null, AgendaKind.LEITURA, null, null, null, false, 0)),
+                Map.of(Habit.TRAINING, new HabitTime(LocalTime.of(18, 30), null)),
+                Map.of());
+        CharacterInput withPlan = new CharacterInput(
+                bare.today(),
+                bare.profile(),
+                bare.settings(),
+                bare.sleep(),
+                bare.legacyNights(),
+                bare.checkins(),
+                bare.answers(),
+                bare.sessions(),
+                bare.readings(),
+                bare.books(),
+                bare.weights(),
+                bare.vo2max(),
+                bare.folgas(),
+                AgendaEngine.plans(planned, FRIDAY.minusDays(1), FRIDAY.plusDays(1)),
+                planned,
+                bare.focus(),
+                bare.localTime(),
+                bare.dailyAnswers());
+
+        CharacterState without = compute(bare);
+        CharacterState with = compute(withPlan);
+
+        assertThat(with.status()).isEqualTo(without.status());
+        assertThat(with.conditions()).isEqualTo(without.conditions());
+        assertThat(with.vigor()).isEqualTo(without.vigor());
+        assertThat(with.sabedoria()).isEqualTo(without.sabedoria());
+        assertThat(with.maturity()).isEqualTo(without.maturity());
+        assertThat(with.achievements()).isEqualTo(without.achievements());
+        assertThat(with.mood()).isEqualTo(without.mood());
+        assertThat(with.weeks().saude()).isEqualTo(without.weeks().saude());
+        for (Habit habit : Habit.values()) {
+            assertThat(with.weeks().week(habit, d("2026-11-29")))
+                    .isEqualTo(without.weeks().week(habit, d("2026-11-29")));
+            assertThat(with.weeks().balance(habit)).isEqualTo(without.weeks().balance(habit));
+            assertThat(with.weeks().streak(habit)).isEqualTo(without.weeks().streak(habit));
+        }
+    }
 }

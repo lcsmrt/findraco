@@ -37,6 +37,9 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.ZoneId;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -147,7 +150,7 @@ public class CharacterService {
     private CharacterInput load(long playerId, LocalDate today, LocalTime localTime) {
         Optional<Profile> profile = profiles.profileOf(playerId);
         List<StoredWorkout> stored = workouts.sessionsOf(playerId);
-        AgendaInput agenda = agendas.inputOf(playerId);
+        AgendaInput agenda = agendas.inputOf(playerId).withRoutineMinutes(routineMinutes(stored));
         return new CharacterInput(
                 today,
                 profile.map(p -> new ProfileInput(p.birthDate(), p.sex())).orElse(null),
@@ -167,6 +170,18 @@ public class CharacterService {
                 focus.events(playerId),
                 localTime,
                 dailyAnswers.effective(playerId, today.minusDays(1)));
+    }
+
+    /** The minutes of each routine's sessions, oldest first: what a workout block's length is read from. */
+    private static Map<String, List<Integer>> routineMinutes(List<StoredWorkout> stored) {
+        Map<String, List<Integer>> minutes = new HashMap<>();
+        stored.stream()
+                .filter(s -> s.routineCode() != null)
+                .sorted(Comparator.comparing((StoredWorkout s) -> s.workout().day())
+                        .thenComparing(s -> s.workout().firstRecorded()))
+                .forEach(s -> minutes.computeIfAbsent(s.routineCode(), code -> new ArrayList<>())
+                        .add(s.workout().minutes()));
+        return minutes;
     }
 
     /** The routines planned from the day before today through the last day of today's week: what the readers look at. */

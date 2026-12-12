@@ -238,6 +238,7 @@ class MaturityEngineTest {
                 RULES.levels(),
                 maturity,
                 RULES.questions(),
-                RULES.week());
+                RULES.week(),
+                RULES.agenda());
     }
 }

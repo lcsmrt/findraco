@@ -161,7 +161,7 @@ C20, C23, C30, C32, C34, C42.
 
 **Done when**:
 
-- [ ] Checks listed green; phase build green
+- [x] Checks listed green; phase build green
 
 **Tests**: unit
 **Gate**: build
