@@ -60,7 +60,9 @@ test("sign-in returns to the starting page", async ({ page, browser }) => {
 test("second app signs in silently", async ({ page }) => {
   const user = newUser();
   await signUp(page, user);
-  // A fresh browser session at the account: the first app shows the form, the second one none.
+  // A fresh browser session at the account: the first app shows the form, the second one none. Wait for the account
+  // page's own requests first, or one of them sets the session cookie again after it was cleared.
+  await page.waitForLoadState("networkidle");
   await page.context().clearCookies({ domain: "account.apps.test" });
 
   await page.goto(`${FINDRACO}/overview`);
