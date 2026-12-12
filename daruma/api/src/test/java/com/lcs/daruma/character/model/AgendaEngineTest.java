@@ -308,6 +308,14 @@ class AgendaEngineTest {
         // Friday: Sono of Thursday's night (420) + 120 of the shift; the night of Friday starts after midnight.
         assertThat(friday.plannedMinutes()).isEqualTo(540);
         assertThat(friday.freeMinutes()).isEqualTo(900);
+        // Saturday with wake 10:00 sleeps 03:00-10:00, clear of the shift's 00:00-02:00: both count, 120 + 420.
+        AgendaDayFacts lateWake = new AgendaDayFacts(
+                LocalTime.of(10, 0), LocalTime.of(7, 0), List.of(), false, MONDAY, MONDAY.atTime(12, 0));
+        DayAgenda lateSaturday = full(agenda, lateWake, SATURDAY);
+        assertThat(lateSaturday.plannedMinutes()).isEqualTo(540);
+        assertThat(lateSaturday.freeMinutes()).isEqualTo(900);
+        // With the usual wake the sleep swallows the part: only 420 count.
+        assertThat(saturday.plannedMinutes()).isEqualTo(420);
     }
 
     @Test
@@ -374,10 +382,13 @@ class AgendaEngineTest {
 
     @Test
     void aPastDayHasNoFreeTime() {
-        EventInput work = single(1, FRIDAY.minusDays(1), "Trabalho", AgendaKind.TRABALHO, null, "09:00", 540);
+        EventInput work = single(1, FRIDAY.minusDays(1), "Trabalho", AgendaKind.TRABALHO, null, "07:00", 960);
+        EventInput untimed = single(2, FRIDAY.minusDays(1), null, AgendaKind.TREINO, "A", null, 120);
 
-        DayAgenda thursday = full(events(work), facts(0, false, FRIDAY), FRIDAY.minusDays(1));
+        // Overloaded: 420 sleep + 960 timed + 120 untimed is 1500 of 1440, yet a past day reports neither number.
+        DayAgenda thursday = full(events(work, untimed), facts(0, false, FRIDAY), FRIDAY.minusDays(1));
 
+        assertThat(thursday.plannedMinutes()).isEqualTo(1500);
         assertThat(thursday.freeMinutes()).isNull();
         assertThat(thursday.overMinutes()).isZero();
         assertThat(thursday.blocks()).extracting(AgendaBlock::title).contains("Trabalho");
