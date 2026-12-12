@@ -94,7 +94,7 @@ class SleepRecordIT extends AbstractDarumaIT {
                 .containsEntry("feeling", 4)
                 .containsEntry("time_zone", "America/Sao_Paulo")
                 .containsEntry("source", "pwa")
-                .containsEntry("rules_version", 8)
+                .containsEntry("rules_version", 9)
                 .containsEntry("schema_version", 1)
                 .containsEntry("stamped", true);
     }
@@ -257,20 +257,20 @@ class SleepRecordIT extends AbstractDarumaIT {
 
     @Test
     void answerCarriesEnergiaShortfallAndSleepWeek() {
-        // Six nights of 7 h 30 from Monday 11-30, then Sunday's night of 7 h 15.
+        // Six nights of 7 h 30 from Sunday 11-29, then Saturday's night of 7 h 15.
         for (int day = 0; day < 6; day++) {
-            sleep.record(ref(PLAYER), command(LocalDate.of(2026, 11, 30).plusDays(day), "23:00", "06:30"), MORNING);
+            sleep.record(ref(PLAYER), command(LocalDate.of(2026, 11, 29).plusDays(day), "23:00", "06:30"), MORNING);
         }
 
         SleepRecordedResponse answer =
-                feedback.recordNight(ref(PLAYER), command(LocalDate.of(2026, 12, 6), "23:00", "06:15"), MORNING);
+                feedback.recordNight(ref(PLAYER), command(LocalDate.of(2026, 12, 5), "23:00", "06:15"), MORNING);
 
         assertThat(answer.energiaBefore()).isEqualTo(100);
         assertThat(answer.energiaAfter()).isEqualTo(98);
         assertThat(answer.shortfallMinutes()).isEqualTo(15);
-        assertThat(answer.sleepWeek()).isEqualTo(new SleepWeekResponse(LocalDate.of(2026, 11, 30), 7, 5, true));
+        assertThat(answer.sleepWeek()).isEqualTo(new SleepWeekResponse(LocalDate.of(2026, 11, 29), 7, 5, true));
         // A full night has no shortfall.
-        assertThat(feedback.recordNight(ref(PLAYER), command(LocalDate.of(2026, 12, 6), "23:00", "06:30"), MORNING)
+        assertThat(feedback.recordNight(ref(PLAYER), command(LocalDate.of(2026, 12, 5), "23:00", "06:30"), MORNING)
                         .shortfallMinutes())
                 .isZero();
     }

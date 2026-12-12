@@ -64,10 +64,12 @@ public class DarumaCharacterTools implements DarumaToolSet {
                         "ver_semana",
                         DarumaTool.READ,
                         "Ver semana",
-                        "Mostra uma semana: os sete dias (rotina planejada, horário de acordar da meta, noite, "
-                                + "check-in, treinos, páginas e folgas), cada hábito contra a meta, as sugestões e o "
-                                + "resumo da semana passada (no domingo, o da semana que termina). Sem 'semana' vale "
-                                + "a semana de hoje.",
+                        "Mostra uma semana (de domingo a sábado): os sete dias (rotina planejada, horário de "
+                                + "acordar da meta, noite, check-in, treinos, páginas e folgas) e a agenda de cada "
+                                + "um, com os blocos (nome, tipo, início, fim, se é série, feito, e o eventId ou "
+                                + "seriesId para editar ou mover) e o tempo livre; cada hábito contra a meta, as "
+                                + "sugestões e o resumo da semana passada (no sábado, o da semana que termina). Sem "
+                                + "'semana' vale a semana de hoje.",
                         true,
                         WEEK_SCHEMA,
                         arguments -> runner.run("ver_semana", player -> {

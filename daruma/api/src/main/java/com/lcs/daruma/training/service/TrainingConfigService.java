@@ -1,5 +1,6 @@
 package com.lcs.daruma.training.service;
 
+import com.lcs.daruma.agenda.service.AgendaService;
 import com.lcs.daruma.night.model.Player;
 import com.lcs.daruma.night.service.PlayerService;
 import com.lcs.daruma.shared.config.DarumaTransactional;
@@ -24,6 +25,7 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -44,20 +46,20 @@ public class TrainingConfigService {
     private final PlayerService players;
     private final TrainingConfigRepository config;
     private final MachineRepository machines;
+    private final AgendaService agenda;
     private final Clock clock;
 
     public TrainingConfigService(
-            PlayerService players, TrainingConfigRepository config, MachineRepository machines, Clock clock) {
+            PlayerService players,
+            TrainingConfigRepository config,
+            MachineRepository machines,
+            AgendaService agenda,
+            Clock clock) {
         this.players = players;
+        this.agenda = agenda;
         this.config = config;
         this.machines = machines;
         this.clock = clock;
-    }
-
-    /** The routine planned for each day of the player. */
-    @DarumaTransactional(readOnly = true)
-    public Map<LocalDate, String> plansOf(long playerId) {
-        return config.plans(playerId);
     }
 
     /** The player's gyms with their base weights. */
@@ -140,7 +142,10 @@ public class TrainingConfigService {
                         .toList());
     }
 
-    /** Plans the days named, each with its routine or none; the other days keep their plan. */
+    /**
+     * Plans the days named: a day named once with a routine plans that routine, a day named several times plans each
+     * of them as its own workout, and a day named with none is cleared; the other days keep their plan.
+     */
     @DarumaTransactional
     public WeekPlanResponse planWeek(PlayerRef ref, List<DayPlanEntry> days) {
         days.forEach(day -> {
@@ -149,13 +154,14 @@ public class TrainingConfigService {
             }
         });
         Player player = players.lockForWrite(ref, null, clock.instant());
+        Map<LocalDate, List<String>> routines = new LinkedHashMap<>();
         for (DayPlanEntry day : days) {
-            if (day.routineCode() == null) {
-                config.clearDay(player.id(), day.day());
-            } else {
-                config.planDay(player.id(), day.day(), day.routineCode().strip());
+            List<String> planned = routines.computeIfAbsent(day.day(), d -> new ArrayList<>());
+            if (day.routineCode() != null) {
+                planned.add(day.routineCode().strip());
             }
         }
+        routines.forEach((day, codes) -> agenda.planTraining(player.id(), day, codes));
         return new WeekPlanResponse(days.stream()
                 .map(day -> new DayPlanResponse(
                         day.day(),

@@ -48,7 +48,7 @@ test("daruma serves with findraco stopped", async ({ page }) => {
   stack.stop("findraco-api");
   try {
     await page.goto(`${DARUMA}/semana`);
-    await expect(page.getByRole("heading", { level: 1, name: "Semana", exact: true })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "Agenda", exact: true })).toBeVisible();
     expect(await sessionStatus(page.context().request, "daruma")).toBe(200);
 
     const week = (await callDarumaTool(page.request, token, "ver_semana")) as { result?: { isError?: boolean } };
@@ -72,7 +72,7 @@ test("account signs in to daruma with findraco stopped", async ({ page, browser 
     await fillSignIn(page, user);
 
     await expect(page).toHaveURL(`${DARUMA}/semana`);
-    await expect(page.getByRole("heading", { level: 1, name: "Semana", exact: true })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "Agenda", exact: true })).toBeVisible();
   } finally {
     stack.start("findraco-api");
   }
@@ -88,7 +88,7 @@ test("account down keeps sessions and explains sign-in", async ({ page, browser 
     await page.waitForTimeout(11_000);
 
     await page.goto(`${DARUMA}/semana`);
-    await expect(page.getByRole("heading", { level: 1, name: "Semana", exact: true })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "Agenda", exact: true })).toBeVisible();
     expect(await sessionStatus(page.context().request, "daruma")).toBe(200);
 
     const stranger = await newContext(browser);

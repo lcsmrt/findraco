@@ -79,7 +79,7 @@ class FolgaIT extends AbstractDarumaIT {
         assertThat(week.habits().stream().map(h -> h.habit() + " " + h.done() + " " + h.folgaUsed()))
                 .containsExactly("sleep 1 1", "training 0 0", "reading 0 0");
         assertThat(week.habits().stream().map(h -> h.folgas())).containsExactly(0, 0, 0);
-        assertThat(week.days().get(1).folgas()).containsExactly("sleep");
+        assertThat(week.days().get(2).folgas()).containsExactly("sleep");
         // A folga never moves Energia, Fadiga, maturity or what the day shows as slept.
         HomeResponse beforeHome = HomeResponse.of(before, Map.of());
         HomeResponse afterHome = HomeResponse.of(characters.view(player, null, NOW), Map.of());
@@ -102,7 +102,7 @@ class FolgaIT extends AbstractDarumaIT {
         assertRefused(
                 () -> folgas.use(holder, Habit.SLEEP, LocalDate.of(2026, 11, 20), NOW),
                 DarumaProblemType.FOLGA_OUTSIDE_WINDOW,
-                "Folga só vale para esta semana (ou a anterior, até segunda).");
+                "Folga só vale para esta semana (ou a anterior, até domingo).");
         assertRefused(
                 () -> folgas.use(holder, Habit.SLEEP, TUESDAY, NOW),
                 DarumaProblemType.DAY_ALREADY_COUNTS,

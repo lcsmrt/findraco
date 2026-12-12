@@ -20,7 +20,7 @@ public class RecordAdjustmentTools implements DarumaToolSet {
             + "\"habito\":{\"type\":\"string\",\"enum\":[\"sono\",\"treino\",\"leitura\"],\"description\":\"O hábito "
             + "cuja meta da semana o dia vai ajudar a cumprir.\"},"
             + "\"dia\":{\"type\":\"string\",\"format\":\"date\",\"description\":\"AAAA-MM-DD, um dia desta semana (ou "
-            + "da anterior, até segunda).\"}},"
+            + "da anterior, até domingo).\"}},"
             + "\"required\":[\"habito\",\"dia\"],\"additionalProperties\":false}";
 
     private static final String REMOVAL_SCHEMA = "{\"type\":\"object\",\"properties\":{"
@@ -49,7 +49,7 @@ public class RecordAdjustmentTools implements DarumaToolSet {
                         DarumaTool.WRITE,
                         "Usar folga",
                         "Gasta uma folga de um hábito (sono, treino ou leitura) em um dia desta semana, ou da "
-                                + "anterior até segunda: o dia passa a contar só para a meta daquele hábito. Recusa "
+                                + "anterior até domingo: o dia passa a contar só para a meta daquele hábito. Recusa "
                                 + "sem folga disponível, fora da janela ou em um dia que já conta.",
                         false,
                         FOLGA_SCHEMA,

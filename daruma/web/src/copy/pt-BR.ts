@@ -1,4 +1,4 @@
-import { withUnit } from "@/lib/duration";
+import { formatHourMinute, withUnit } from "@/lib/duration";
 import { formatNumber } from "@/lib/numbers";
 
 /** "1 página", "30 páginas", "1.234 páginas". */
@@ -18,7 +18,7 @@ export const copy = {
       label: "Navegação",
       home: "Início",
       sheet: "Ficha",
-      week: "Semana",
+      week: "Agenda",
       account: "Conta",
       backTo: (label: string) => `Voltar para ${label}`,
     },
@@ -285,13 +285,38 @@ export const copy = {
     names: { sleep: "sono", training: "treino", reading: "leitura" },
   },
   week: {
-    title: "Semana",
+    title: "Agenda",
+    loadFailed: "Não deu para carregar a agenda.",
     previous: "Semana anterior",
     next: "Próxima semana",
     range: (start: string, end: string) => `${start} a ${end}`,
-    agenda: { title: "Agenda" },
+    agenda: {
+      title: "Dias da semana",
+      today: "hoje",
+      free: (minutes: number) => `livre ${formatHourMinute(minutes)}`,
+      over: (minutes: number) => `Não cabe: passa ${formatHourMinute(minutes)}`,
+      empty: "Nada planejado. Peça ao Claude para colocar seu trabalho e seus compromissos.",
+    },
+    dayView: {
+      back: "Voltar para a semana",
+      planned: (minutes: number) => `planejado ${formatHourMinute(minutes)}`,
+      untimed: "Sem horário",
+      timeline: "Linha do tempo do dia",
+      range: (start: string, end: string) => `${start}–${end}`,
+      done: "feito",
+      move: "Mover",
+      moveBlock: (title: string) => `Mover ${title}`,
+      records: "Registrado no dia",
+      nothingRecorded: "nada registrado",
+    },
+    move: {
+      title: (name: string) => `Mover ${name} para`,
+      cancel: "Cancelar",
+      reply: (habit: string, day: string) => `${habit} ${day}, então. Combinado.`,
+      close: "Ok",
+    },
     day: {
-      routine: (code: string) => `rotina ${code}`,
+      checkin: "check-in feito",
       wake: (time: string) => `acordar ${time}`,
       night: (points: string) => `noite: ${points}`,
       woke: (time: string) => `acordou ${time}`,
@@ -304,9 +329,7 @@ export const copy = {
       workouts: (count: number) => (count === 1 ? "1 treino" : `${count} treinos`),
       pages: pagesText,
       folga: (habit: string) => `folga de ${habit}`,
-      nothing: "nada planejado",
     },
-    columns: { night: "Noite", checkin: "Check-in", training: "Treino", reading: "Leitura" },
     habits: { title: "Hábitos da semana" },
     suggestions: { title: "Sugestões" },
     summary: {
@@ -391,7 +414,7 @@ export const copy = {
       },
       submit: "Salvar metas",
       submitting: "Salvando…",
-      saved: (monday: string) => `Metas salvas. Valem a partir de segunda, ${monday}.`,
+      saved: (sunday: string) => `Metas salvas. Valem a partir de domingo, ${sunday}.`,
       invalid: "Use de 1 a 7.",
       timeInvalid: "Use o formato hh:mm.",
     },

@@ -20,6 +20,84 @@
         },
         "type" : "object"
       },
+      "AgendaBlockResponse" : {
+        "properties" : {
+          "day" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "done" : {
+            "type" : "boolean"
+          },
+          "durationMinutes" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "end" : {
+            "type" : "string"
+          },
+          "endMinute" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "eventId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "habit" : {
+            "type" : "string"
+          },
+          "lane" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "lanes" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "movable" : {
+            "type" : "boolean"
+          },
+          "movableDays" : {
+            "items" : {
+              "format" : "date",
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "routine" : {
+            "type" : "string"
+          },
+          "series" : {
+            "type" : "boolean"
+          },
+          "seriesId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "start" : {
+            "type" : "string"
+          },
+          "startMinute" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "type" : {
+            "type" : "string"
+          },
+          "untimed" : {
+            "type" : "boolean"
+          },
+          "version" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "type" : "object"
+      },
       "AnswerQuestionRequest" : {
         "properties" : {
           "day" : {
@@ -259,6 +337,43 @@
           },
           "woke" : {
             "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "DayAgendaResponse" : {
+        "properties" : {
+          "blocks" : {
+            "items" : {
+              "$ref" : "#/components/schemas/AgendaBlockResponse"
+            },
+            "type" : "array"
+          },
+          "freeMinutes" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "overMinutes" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "plannedMinutes" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "windowEnd" : {
+            "type" : "string"
+          },
+          "windowEndMinute" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "windowStart" : {
+            "type" : "string"
+          },
+          "windowStartMinute" : {
+            "format" : "int32",
+            "type" : "integer"
           }
         },
         "type" : "object"
@@ -820,6 +935,62 @@
           },
           "label" : {
             "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "MoveEventRequest" : {
+        "properties" : {
+          "day" : {
+            "description" : "O dia do bloco; obrigatório com seriesId.",
+            "format" : "date",
+            "type" : "string"
+          },
+          "eventId" : {
+            "description" : "O id do bloco guardado (uma atividade avulsa ou uma ocorrência já alterada).",
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "seriesId" : {
+            "description" : "O id da série, quando o bloco é uma ocorrência dela ainda sem alteração.",
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "toDay" : {
+            "description" : "O dia para onde o bloco vai.",
+            "format" : "date",
+            "type" : "string"
+          },
+          "version" : {
+            "description" : "A versão do bloco que o cliente leu; uma versão antiga recusa o movimento.",
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "toDay" ],
+        "type" : "object"
+      },
+      "MovedResponse" : {
+        "properties" : {
+          "from" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "fromDay" : {
+            "$ref" : "#/components/schemas/DayAgendaResponse"
+          },
+          "habit" : {
+            "type" : "string"
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "to" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "toDay" : {
+            "$ref" : "#/components/schemas/DayAgendaResponse"
           }
         },
         "type" : "object"
@@ -1924,6 +2095,9 @@
       },
       "WeekDayResponse" : {
         "properties" : {
+          "agenda" : {
+            "$ref" : "#/components/schemas/DayAgendaResponse"
+          },
           "checkin" : {
             "type" : "boolean"
           },
@@ -2162,6 +2336,35 @@
   },
   "openapi" : "3.1.0",
   "paths" : {
+    "/api/daruma/agenda/moves" : {
+      "post" : {
+        "operationId" : "move",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/MoveEventRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MovedResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Moves a planned habit to another day of the week, keeping its time; refused for a past or done block, for a day outside today through Saturday, and for a block that changed since it was read",
+        "tags" : [ "Agenda" ]
+      }
+    },
     "/api/daruma/checkin" : {
       "post" : {
         "operationId" : "recordCheckin",
@@ -2455,7 +2658,7 @@
             "description" : "OK"
           }
         },
-        "summary" : "Saves the targets from this week's Monday; only what is sent changes",
+        "summary" : "Saves the targets from this week's first day; only what is sent changes",
         "tags" : [ "Profile" ]
       }
     },

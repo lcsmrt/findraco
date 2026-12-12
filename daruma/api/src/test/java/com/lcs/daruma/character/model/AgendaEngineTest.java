@@ -1,0 +1,340 @@
+package com.lcs.daruma.character.model;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import java.time.DayOfWeek;
+import java.time.LocalDate;
+import java.time.LocalTime;
+import java.util.EnumSet;
+import java.util.List;
+import java.util.Map;
+import org.jspecify.annotations.Nullable;
+import org.junit.jupiter.api.Test;
+
+class AgendaEngineTest {
+
+    private static final Rules RULES = Rules.CURRENT;
+    /** A Friday of the game week Sunday 2026-12-06 to Saturday 2026-12-12. */
+    private static final LocalDate FRIDAY = LocalDate.parse("2026-12-11");
+
+    private static final LocalDate SATURDAY = LocalDate.parse("2026-12-12");
+
+    private static LocalDate d(String date) {
+        return LocalDate.parse(date);
+    }
+
+    private static AgendaInput agenda(
+            List<SeriesInput> series,
+            List<EventInput> events,
+            Map<Habit, HabitTime> habitTimes,
+            Map<String, List<Integer>> routineMinutes) {
+        return new AgendaInput(series, events, habitTimes, routineMinutes);
+    }
+
+    private static AgendaInput events(EventInput... events) {
+        return agenda(List.of(), List.of(events), Map.of(), Map.of());
+    }
+
+    private static EventInput single(
+            long id,
+            LocalDate day,
+            @Nullable String title,
+            AgendaKind kind,
+            @Nullable String routine,
+            @Nullable String start,
+            @Nullable Integer minutes) {
+        return new EventInput(
+                id,
+                null,
+                null,
+                day,
+                title,
+                kind,
+                routine,
+                start == null ? null : LocalTime.parse(start),
+                minutes,
+                false,
+                0);
+    }
+
+    private static EventInput workout(long id, LocalDate day, String routine, @Nullable String start) {
+        return single(id, day, null, AgendaKind.TREINO, routine, start, null);
+    }
+
+    private static SeriesInput series(
+            long id, AgendaKind kind, EnumSet<DayOfWeek> weekdays, String start, int minutes, LocalDate startsOn) {
+        return new SeriesInput(
+                id, kind.label(), kind, null, weekdays, LocalTime.parse(start), minutes, startsOn, null, 0);
+    }
+
+    private static AgendaDayFacts facts(int sessions, boolean reading, LocalDate today) {
+        return facts(java.util.Collections.nCopies(sessions, null), reading, today);
+    }
+
+    private static AgendaDayFacts facts(List<@Nullable String> sessions, boolean reading, LocalDate today) {
+        return new AgendaDayFacts(LocalTime.of(7, 0), LocalTime.of(7, 0), sessions, reading, today);
+    }
+
+    private static DayAgenda day(AgendaInput agenda, AgendaDayFacts facts, LocalDate day) {
+        return AgendaEngine.day(agenda, RULES, facts, day);
+    }
+
+    private static AgendaBlock block(DayAgenda day, AgendaKind kind) {
+        return day.blocks().stream().filter(b -> b.kind() == kind).findFirst().orElseThrow();
+    }
+
+    @Test
+    void habitBlocksTakeTheHabitTime() {
+        EventInput training = workout(1, FRIDAY, "B", null);
+        EventInput reading = single(2, FRIDAY, null, AgendaKind.LEITURA, null, null, null);
+        EventInput ownTime = workout(3, FRIDAY, "C", "06:00");
+        Map<Habit, HabitTime> times = Map.of(
+                Habit.TRAINING, new HabitTime(LocalTime.of(18, 30), null),
+                Habit.READING, new HabitTime(LocalTime.of(22, 0), null));
+
+        DayAgenda withTimes = day(
+                agenda(List.of(), List.of(training, reading, ownTime), times, Map.of()),
+                facts(0, false, FRIDAY),
+                FRIDAY);
+        DayAgenda withoutTimes =
+                day(agenda(List.of(), List.of(training, reading), Map.of(), Map.of()), facts(0, false, FRIDAY), FRIDAY);
+
+        assertThat(withTimes.blocks())
+                .extracting(AgendaBlock::title, AgendaBlock::startMinute, AgendaBlock::untimed)
+                .containsExactly(
+                        org.assertj.core.groups.Tuple.tuple("Treino C", 360, false),
+                        org.assertj.core.groups.Tuple.tuple("Treino B", 1110, false),
+                        org.assertj.core.groups.Tuple.tuple("Leitura", 1320, false));
+        assertThat(withoutTimes.blocks())
+                .extracting(AgendaBlock::title, AgendaBlock::startMinute, AgendaBlock::untimed)
+                .containsExactly(
+                        org.assertj.core.groups.Tuple.tuple("Treino B", null, true),
+                        org.assertj.core.groups.Tuple.tuple("Leitura", null, true));
+    }
+
+    @Test
+    void workoutDurationIsTheMeanOfTheLastFiveSessions() {
+        Map<String, List<Integer>> history = Map.of(
+                "B", List.of(100, 60, 70, 70, 80, 70),
+                "D", List.of(40, 65, 65, 70, 70, 65),
+                "E", List.of(70, 65, 70, 70, 65));
+        AgendaInput agenda = agenda(
+                List.of(),
+                List.of(
+                        workout(1, FRIDAY, "B", "18:30"),
+                        workout(2, FRIDAY, "C", "07:00"),
+                        workout(3, FRIDAY, "D", "12:00"),
+                        workout(4, FRIDAY, "E", "15:00")),
+                Map.of(),
+                history);
+
+        DayAgenda day = day(agenda, facts(0, false, FRIDAY), FRIDAY);
+
+        assertThat(day.blocks())
+                .extracting(AgendaBlock::routineCode, AgendaBlock::durationMinutes, AgendaBlock::endMinute)
+                .containsExactly(
+                        org.assertj.core.groups.Tuple.tuple("C", 60, 480),
+                        org.assertj.core.groups.Tuple.tuple("D", 65, 785),
+                        org.assertj.core.groups.Tuple.tuple("E", 70, 970),
+                        org.assertj.core.groups.Tuple.tuple("B", 70, 1180));
+    }
+
+    @Test
+    void readingTakesThirtyMinutesUnlessSet() {
+        EventInput plain = single(1, FRIDAY, null, AgendaKind.LEITURA, null, "22:00", null);
+        EventInput set = single(2, SATURDAY, null, AgendaKind.LEITURA, null, "22:00", 45);
+
+        DayAgenda friday = day(events(plain, set), facts(0, false, FRIDAY), FRIDAY);
+        DayAgenda saturday = day(events(plain, set), facts(0, false, FRIDAY), SATURDAY);
+
+        assertThat(block(friday, AgendaKind.LEITURA).durationMinutes()).isEqualTo(30);
+        assertThat(block(saturday, AgendaKind.LEITURA).durationMinutes()).isEqualTo(45);
+    }
+
+    @Test
+    void readingShowsOnlyWhenScheduled() {
+        SeriesInput weekdaysReading = new SeriesInput(
+                1,
+                null,
+                AgendaKind.LEITURA,
+                null,
+                EnumSet.of(DayOfWeek.MONDAY, DayOfWeek.WEDNESDAY),
+                LocalTime.of(22, 0),
+                null,
+                d("2026-12-01"),
+                null,
+                0);
+        EventInput thursdayOnly = single(2, d("2026-12-10"), null, AgendaKind.LEITURA, null, "21:00", null);
+        AgendaInput agenda = agenda(List.of(weekdaysReading), List.of(thursdayOnly), Map.of(), Map.of());
+        AgendaDayFacts facts = facts(0, false, d("2026-12-07"));
+
+        List<String> shown = List.of("2026-12-07", "2026-12-08", "2026-12-09", "2026-12-10", "2026-12-11").stream()
+                .filter(date ->
+                        day(agenda, facts, d(date)).blocks().stream().anyMatch(b -> b.kind() == AgendaKind.LEITURA))
+                .toList();
+
+        assertThat(shown).containsExactly("2026-12-07", "2026-12-09", "2026-12-10");
+    }
+
+    @Test
+    void aDurationSetByThePlayerWins() {
+        Map<String, List<Integer>> history = Map.of("B", List.of(70, 70, 70));
+        EventInput own =
+                new EventInput(1, null, null, FRIDAY, null, AgendaKind.TREINO, "B", LocalTime.of(18, 30), 90, false, 0);
+        EventInput habitSet = workout(2, SATURDAY, "B", null);
+        Map<Habit, HabitTime> times = Map.of(Habit.TRAINING, new HabitTime(LocalTime.of(18, 30), 80));
+
+        DayAgenda ownDay = day(agenda(List.of(), List.of(own), Map.of(), history), facts(0, false, FRIDAY), FRIDAY);
+        DayAgenda habitDay =
+                day(agenda(List.of(), List.of(habitSet), times, history), facts(0, false, FRIDAY), SATURDAY);
+
+        assertThat(block(ownDay, AgendaKind.TREINO).durationMinutes()).isEqualTo(90);
+        assertThat(block(habitDay, AgendaKind.TREINO).durationMinutes()).isEqualTo(80);
+    }
+
+    @Test
+    void freeTimeIsTheWindowMinusPlannedBlocks() {
+        EventInput work = single(1, FRIDAY, "Trabalho", AgendaKind.TRABALHO, null, "09:00", 540);
+        EventInput workout = single(2, FRIDAY, null, AgendaKind.TREINO, "B", "18:30", 70);
+        EventInput reading = single(3, FRIDAY, null, AgendaKind.LEITURA, null, "22:00", 30);
+        EventInput inside = single(4, FRIDAY, "Reunião", AgendaKind.COMPROMISSO, null, "10:00", 60);
+        EventInput pastTheEnd = single(5, FRIDAY, "Jantar", AgendaKind.LAZER, null, "23:30", 60);
+        AgendaDayFacts facts = facts(0, false, FRIDAY);
+
+        DayAgenda base = day(events(work, workout, reading), facts, FRIDAY);
+        DayAgenda overlapping = day(events(work, workout, reading, inside), facts, FRIDAY);
+        DayAgenda late = day(events(work, workout, reading, pastTheEnd), facts, FRIDAY);
+
+        assertThat(base.windowStartMinute()).isEqualTo(420);
+        assertThat(base.windowEndMinute()).isEqualTo(1440);
+        assertThat(base.plannedMinutes()).isEqualTo(640);
+        assertThat(base.freeMinutes()).isEqualTo(380);
+        assertThat(base.overMinutes()).isZero();
+        assertThat(overlapping.plannedMinutes()).isEqualTo(640);
+        assertThat(overlapping.freeMinutes()).isEqualTo(380);
+        assertThat(late.plannedMinutes()).isEqualTo(670);
+        assertThat(late.freeMinutes()).isEqualTo(350);
+    }
+
+    @Test
+    void anOverloadedDayReportsHowMuchPassesTheWindow() {
+        EventInput all = single(1, FRIDAY, "Trabalho", AgendaKind.TRABALHO, null, "07:00", 960);
+        EventInput untimed = single(2, FRIDAY, null, AgendaKind.TREINO, "A", null, 120);
+
+        DayAgenda day = day(events(all, untimed), facts(0, false, FRIDAY), FRIDAY);
+
+        assertThat(day.plannedMinutes()).isEqualTo(1080);
+        assertThat(day.freeMinutes()).isZero();
+        assertThat(day.overMinutes()).isEqualTo(60);
+    }
+
+    @Test
+    void aHabitBlockIsDoneWhenRecorded() {
+        EventInput morning = workout(1, FRIDAY, "A", "08:00");
+        EventInput evening = workout(2, FRIDAY, "B", "18:00");
+        EventInput reading = single(3, FRIDAY, null, AgendaKind.LEITURA, null, "22:00", null);
+        AgendaInput agenda = events(morning, evening, reading);
+
+        assertThat(done(day(agenda, facts(0, false, FRIDAY), FRIDAY))).containsExactly(false, false, false);
+        assertThat(done(day(agenda, facts(1, false, FRIDAY), FRIDAY))).containsExactly(true, false, false);
+        assertThat(done(day(agenda, facts(2, true, FRIDAY), FRIDAY))).containsExactly(true, true, true);
+        assertThat(done(day(agenda, facts(java.util.Arrays.asList("B"), false, FRIDAY), FRIDAY)))
+                .containsExactly(false, true, false);
+        assertThat(done(day(agenda, facts(java.util.Arrays.asList("B", null), false, FRIDAY), FRIDAY)))
+                .containsExactly(true, true, false);
+        // A routine not planned that day still trains: C completes the first open block, and the block stops moving.
+        DayAgenda unplanned = day(agenda, facts(java.util.Arrays.asList("C"), false, FRIDAY), FRIDAY);
+        assertThat(done(unplanned)).containsExactly(true, false, false);
+        assertThat(unplanned.blocks().get(0).movable()).isFalse();
+    }
+
+    private static List<Boolean> done(DayAgenda day) {
+        return day.blocks().stream().map(AgendaBlock::done).toList();
+    }
+
+    @Test
+    void overlappingBlocksShareLanes() {
+        EventInput work = single(1, FRIDAY, "Trabalho", AgendaKind.TRABALHO, null, "09:00", 60);
+        EventInput meeting = single(2, FRIDAY, "Reunião", AgendaKind.COMPROMISSO, null, "09:30", 60);
+        EventInput later = single(3, FRIDAY, "Lazer", AgendaKind.LAZER, null, "11:00", 60);
+
+        DayAgenda day = day(events(work, meeting, later), facts(0, false, FRIDAY), FRIDAY);
+
+        assertThat(day.blocks())
+                .extracting(AgendaBlock::title, AgendaBlock::lane, AgendaBlock::lanes)
+                .containsExactly(
+                        org.assertj.core.groups.Tuple.tuple("Trabalho", 0, 2),
+                        org.assertj.core.groups.Tuple.tuple("Reunião", 1, 2),
+                        org.assertj.core.groups.Tuple.tuple("Lazer", 0, 1));
+    }
+
+    @Test
+    void movableDaysRunFromTodayToSaturday() {
+        LocalDate wednesday = d("2026-12-09");
+        AgendaDayFacts facts = facts(0, false, wednesday);
+        EventInput future = workout(1, FRIDAY, "B", "18:30");
+        EventInput past = workout(2, d("2026-12-07"), "A", "18:30");
+        EventInput work = single(3, FRIDAY, "Trabalho", AgendaKind.TRABALHO, null, "09:00", 60);
+        EventInput nextWeek = workout(4, d("2026-12-14"), "A", "18:30");
+        EventInput todays = workout(5, wednesday, "C", "18:30");
+        AgendaInput agenda = events(future, past, work, nextWeek, todays);
+
+        DayAgenda friday = day(agenda, facts, FRIDAY);
+        DayAgenda monday = day(agenda, facts, d("2026-12-07"));
+        DayAgenda following = day(agenda, facts, d("2026-12-14"));
+        DayAgenda today = day(agenda, facts, wednesday);
+        DayAgenda doneToday = day(agenda, facts(1, false, wednesday), wednesday);
+
+        assertThat(block(friday, AgendaKind.TREINO).movable()).isTrue();
+        assertThat(block(friday, AgendaKind.TREINO).movableDays())
+                .containsExactly(wednesday, d("2026-12-10"), SATURDAY);
+        assertThat(block(friday, AgendaKind.TRABALHO).movable()).isFalse();
+        assertThat(block(monday, AgendaKind.TREINO).movable()).isFalse();
+        // A later week's block moves within its own week, Sunday 13/12 to Saturday 19/12.
+        assertThat(block(following, AgendaKind.TREINO).movableDays())
+                .containsExactly(
+                        d("2026-12-13"),
+                        d("2026-12-15"),
+                        d("2026-12-16"),
+                        d("2026-12-17"),
+                        d("2026-12-18"),
+                        d("2026-12-19"));
+        assertThat(block(today, AgendaKind.TREINO).movableDays()).containsExactly(d("2026-12-10"), FRIDAY, SATURDAY);
+        assertThat(block(doneToday, AgendaKind.TREINO).movable()).isFalse();
+        assertThat(block(doneToday, AgendaKind.TREINO).movableDays()).isEmpty();
+        EventInput lastDay = workout(6, SATURDAY, "A", "18:30");
+        AgendaBlock saturday = block(day(events(lastDay), facts, SATURDAY), AgendaKind.TREINO);
+        assertThat(saturday.movableDays()).containsExactly(wednesday, d("2026-12-10"), FRIDAY);
+        AgendaDayFacts onSaturday = facts(0, false, SATURDAY);
+        AgendaBlock noWhere = block(day(events(lastDay), onSaturday, SATURDAY), AgendaKind.TREINO);
+        assertThat(noWhere.movableDays()).isEmpty();
+        assertThat(noWhere.movable()).isFalse();
+    }
+
+    @Test
+    void aSeriesShowsFromItsStartDate() {
+        SeriesInput work = series(
+                1,
+                AgendaKind.TRABALHO,
+                EnumSet.of(
+                        DayOfWeek.MONDAY, DayOfWeek.TUESDAY, DayOfWeek.WEDNESDAY, DayOfWeek.THURSDAY, DayOfWeek.FRIDAY),
+                "09:00",
+                540,
+                d("2026-12-09"));
+        AgendaInput agenda = agenda(List.of(work), List.of(), Map.of(), Map.of());
+
+        List<String> shown = List.of(
+                        "2026-12-07",
+                        "2026-12-08",
+                        "2026-12-09",
+                        "2026-12-10",
+                        "2026-12-11",
+                        "2026-12-12",
+                        "2026-12-14")
+                .stream()
+                .filter(date -> !AgendaEngine.occurrences(agenda, d(date)).isEmpty())
+                .toList();
+
+        assertThat(shown).containsExactly("2026-12-09", "2026-12-10", "2026-12-11", "2026-12-14");
+    }
+}

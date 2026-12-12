@@ -170,11 +170,14 @@ class TrainingConfigIT extends AbstractDarumaIT {
 
         assertThat(second.path("narracao").asString())
                 .isEqualTo("Plano salvo: seg 07/12 rotina C, qua 09/12 rotina A.");
-        assertThat(rows("SELECT day::text || ' ' || routine_code FROM day_plans ORDER BY day"))
+        assertThat(
+                        rows(
+                                "SELECT day::text || ' ' || routine_code FROM agenda_events WHERE kind = 'treino' ORDER BY day"))
                 .containsExactly("2026-12-07 C", "2026-12-08 B", "2026-12-09 A");
 
         call("planejar_semana", Map.of("dias", List.of(clear("2026-12-08"))));
-        assertThat(rows("SELECT day::text FROM day_plans ORDER BY day")).containsExactly("2026-12-07", "2026-12-09");
+        assertThat(rows("SELECT day::text FROM agenda_events WHERE kind = 'treino' ORDER BY day"))
+                .containsExactly("2026-12-07", "2026-12-09");
     }
 
     private static Map<String, Object> clear(String day) {

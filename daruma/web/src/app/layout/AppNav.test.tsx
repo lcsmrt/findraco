@@ -16,14 +16,14 @@ function renderNav(route: string = PATHS.home) {
 }
 
 describe("AppNav", () => {
-  it("shows the Início, Ficha and Semana tabs and the Conta link", () => {
+  it("shows the Início, Ficha and Agenda tabs and the Conta link", () => {
     renderNav();
 
     const links = screen.getAllByRole("link").map((link) => [link.textContent, link.getAttribute("href")]);
     expect(links).toEqual([
       ["Início", "/"],
       ["Ficha", "/ficha"],
-      ["Semana", "/semana"],
+      ["Agenda", "/semana"],
       ["Conta", "/conta"],
     ]);
   });
@@ -34,8 +34,8 @@ describe("AppNav", () => {
     expect(screen.getByRole("link", { name: "Ficha" }).getAttribute("aria-current")).toBe("page");
     expect(screen.getByRole("link", { name: "Início" }).getAttribute("aria-current")).toBeNull();
 
-    await userEvent.setup().click(screen.getByRole("link", { name: "Semana" }));
+    await userEvent.setup().click(screen.getByRole("link", { name: "Agenda" }));
 
-    expect(screen.getByRole("link", { name: "Semana" }).getAttribute("aria-current")).toBe("page");
+    expect(screen.getByRole("link", { name: "Agenda" }).getAttribute("aria-current")).toBe("page");
   });
 });

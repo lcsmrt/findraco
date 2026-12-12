@@ -55,7 +55,8 @@ public final class DailyQuestions {
             Map<Long, List<ReadingInput>> byBook,
             Rules.Questions config,
             List<DailyQuestion> into) {
-        String routine = input.plans().get(day);
+        List<String> routines = input.plans().get(day);
+        String routine = routines == null ? null : routines.get(0);
         if (routine != null && !workoutDays.contains(day) && !closed.contains(key(Habit.TRAINING, day))) {
             into.add(new DailyQuestion(Habit.TRAINING, day, routine, List.of()));
         }

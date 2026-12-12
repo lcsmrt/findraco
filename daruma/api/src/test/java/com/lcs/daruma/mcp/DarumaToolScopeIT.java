@@ -65,7 +65,7 @@ class DarumaToolScopeIT extends AbstractDarumaIT {
         JsonNode read = claude.callJson("ver_personagem", Map.of());
         JsonNode write = claude.callTool("registrar_peso", Map.of("kg", 80));
 
-        assertThat(read.path("result").path("rulesVersion").asInt()).isEqualTo(8);
+        assertThat(read.path("result").path("rulesVersion").asInt()).isEqualTo(9);
         assertThat(write.path("isError").asBoolean(false)).isFalse();
         assertThat(count("bodyweight_facts")).isEqualTo(1);
     }
@@ -74,7 +74,7 @@ class DarumaToolScopeIT extends AbstractDarumaIT {
     void aTokenWithTheScopeReachesTheToolThroughTheReadableBody() throws Exception {
         JsonNode reply = mcpClient("player-scope", List.of("daruma.read")).callJson("ver_personagem", Map.of());
 
-        assertThat(reply.path("result").path("rulesVersion").asInt()).isEqualTo(8);
+        assertThat(reply.path("result").path("rulesVersion").asInt()).isEqualTo(9);
     }
 
     @Test

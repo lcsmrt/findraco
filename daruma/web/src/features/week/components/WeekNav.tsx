@@ -7,7 +7,7 @@ import { copy } from "@/copy/pt-BR";
 import { dayMonth, shiftDays } from "@/lib/dates";
 
 type WeekNavProps = {
-  /** The Monday of the week on screen. */
+  /** The Sunday of the week on screen. */
   start: string;
 };
 

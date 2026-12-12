@@ -1,5 +1,10 @@
 package com.lcs.daruma.mcp.tool;
 
+import com.lcs.daruma.agenda.response.AgendaBlockResponse;
+import com.lcs.daruma.agenda.response.AgendaChangeResponse;
+import com.lcs.daruma.agenda.response.DayAgendaResponse;
+import com.lcs.daruma.agenda.response.HabitTimeResponse;
+import com.lcs.daruma.agenda.response.MovedResponse;
 import com.lcs.daruma.character.model.Habit;
 import com.lcs.daruma.character.model.LevelMissing;
 import com.lcs.daruma.character.response.DailyAnswerResponse;
@@ -142,6 +147,49 @@ public final class DarumaNarration {
                                 + (day.routine() == null ? "sem rotina" : "rotina " + day.routine()))
                         .collect(Collectors.joining(", "))
                 + ".";
+    }
+
+    /** What a change to the agenda left: a series or a single scheduled, one occurrence changed or cancelled, a series changed or ended. */
+    public static String agendaChange(AgendaChangeResponse change) {
+        String what = "\"" + change.title() + "\" (" + change.type() + ")";
+        String when = change.start() == null ? "" : " às " + change.start();
+        String length = change.durationMinutes() == null ? "" : " por " + change.durationMinutes() + " min";
+        String weekdays = String.join(", ", change.weekdays());
+        return switch (change.action()) {
+            case "scheduled" ->
+                change.day() != null
+                        ? "Agendado " + what + " em " + dayAndDate(change.day()) + when + length + "."
+                        : "Agendado " + what + " toda semana (" + weekdays + ")" + when + length + ", a partir de "
+                                + dayAndMonth(change.from()) + ".";
+            case "cancelled" -> "Cancelado " + what + " em " + dayAndDate(change.day()) + "; o resto da série segue.";
+            case "ended" ->
+                change.until().isBefore(change.from())
+                        ? "Série " + what + " removida."
+                        : "Série " + what + " encerrada: a última ocorrência foi em " + dayAndMonth(change.until())
+                                + ".";
+            default ->
+                change.day() != null
+                        ? "Alterado " + what + " em " + dayAndDate(change.day()) + ": agora" + when + length + "."
+                        : "Alterado " + what + " a partir de " + dayAndMonth(change.from()) + ": toda semana ("
+                                + weekdays + ")" + when + length + ".";
+        };
+    }
+
+    /** A habit's time stored. */
+    public static String habitTime(HabitTimeResponse time) {
+        return "Horário de " + Habit.parse(time.habit()).orElseThrow().label() + " salvo: " + time.start()
+                + (time.durationMinutes() == null ? "" : " por " + time.durationMinutes() + " min")
+                + ", em todos os dias em que o hábito está planejado.";
+    }
+
+    /** A planned habit moved to another day, keeping its time. */
+    public static String moved(MovedResponse moved) {
+        return moved.title() + " movido de " + dayAndDate(moved.from()) + " para " + dayAndDate(moved.to())
+                + ", no mesmo horário.";
+    }
+
+    private static String dayAndDate(LocalDate date) {
+        return DAYS.get(date.getDayOfWeek()) + " " + dayAndMonth(date);
     }
 
     /** A workout stored: where, how long, how hard, its load and the key that corrects it. */
@@ -432,10 +480,41 @@ public final class DarumaNarration {
             }
             text += ".";
         }
+        text += agenda(week);
         if (week.sundayNote() != null) {
             text += " " + week.sundayNote();
         }
         return text;
+    }
+
+    /** Each day's blocks and what is left of its awake window; the days without blocks are left out. */
+    private static String agenda(WeekResponse week) {
+        List<String> days = week.days().stream()
+                .filter(day -> !day.agenda().blocks().isEmpty())
+                .map(day -> dayAndDate(day.date()) + ": "
+                        + day.agenda().blocks().stream()
+                                .map(DarumaNarration::block)
+                                .collect(Collectors.joining(", "))
+                        + "; " + room(day.agenda()))
+                .toList();
+        return days.isEmpty() ? "" : " Agenda: " + String.join(". ", days) + ".";
+    }
+
+    private static String block(AgendaBlockResponse block) {
+        return block.title()
+                + (block.untimed() ? " (sem horário)" : " " + block.start() + "-" + block.end())
+                + (block.series() ? " (série)" : "")
+                + (block.done() ? " (feito)" : "");
+    }
+
+    private static String room(DayAgendaResponse day) {
+        return day.overMinutes() > 0
+                ? "não cabe: passa " + hoursAndMinutes(day.overMinutes())
+                : "livre " + hoursAndMinutes(day.freeMinutes());
+    }
+
+    private static String hoursAndMinutes(int minutes) {
+        return "%dh%02d".formatted(minutes / 60, minutes % 60);
     }
 
     private static String habitsLine(List<HabitResponse> habits) {

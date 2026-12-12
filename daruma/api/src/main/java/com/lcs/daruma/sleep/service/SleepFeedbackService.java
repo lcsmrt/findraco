@@ -3,6 +3,7 @@ package com.lcs.daruma.sleep.service;
 import com.lcs.daruma.character.model.CharacterView;
 import com.lcs.daruma.character.model.Habit;
 import com.lcs.daruma.character.model.HabitWeek;
+import com.lcs.daruma.character.model.Rules;
 import com.lcs.daruma.character.model.WeekEngine;
 import com.lcs.daruma.character.service.CharacterService;
 import com.lcs.daruma.shared.config.DarumaTransactional;
@@ -58,7 +59,7 @@ public class SleepFeedbackService {
     }
 
     private static SleepWeekResponse sleepWeek(CharacterView view, LocalDate night) {
-        HabitWeek week = view.state().weeks().week(Habit.SLEEP, WeekEngine.mondayOf(night));
+        HabitWeek week = view.state().weeks().week(Habit.SLEEP, WeekEngine.weekStartOf(night, Rules.CURRENT));
         return new SleepWeekResponse(week.weekStart(), week.count(), week.target(), week.good());
     }
 }

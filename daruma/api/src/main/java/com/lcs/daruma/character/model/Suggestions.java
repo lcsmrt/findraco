@@ -30,7 +30,7 @@ public final class Suggestions {
             HabitWeek training,
             HabitWeek reading,
             List<LocalDate> sessionDays,
-            Map<LocalDate, String> plans,
+            Map<LocalDate, List<String>> plans,
             OptionalDouble meanWakeDrift) {
         List<String> suggestions = new ArrayList<>();
         if (status.fadiga() >= HIGH_FADIGA) {
@@ -46,10 +46,10 @@ public final class Suggestions {
                                 + RelativeDay.of(condition.endsOn(), today) + ".");
             }
         }
-        LocalDate sunday = training.weekStart().plusDays(6);
+        LocalDate weekEnd = training.weekStart().plusDays(6);
         List<String> planned = new ArrayList<>();
         List<String> free = new ArrayList<>();
-        for (LocalDate day = today; !day.isAfter(sunday); day = day.plusDays(1)) {
+        for (LocalDate day = today; !day.isAfter(weekEnd); day = day.plusDays(1)) {
             if (sessionDays.contains(day)) {
                 continue;
             }
@@ -68,7 +68,7 @@ public final class Suggestions {
             suggestions.add(line + ".");
         }
         int missingReading = reading.target() - reading.count();
-        if (missingReading > 0 && !today.isAfter(sunday)) {
+        if (missingReading > 0 && !today.isAfter(weekEnd)) {
             suggestions.add((missingReading == 1 ? "Falta 1 dia" : "Faltam " + missingReading + " dias")
                     + " de leitura para a meta.");
         }

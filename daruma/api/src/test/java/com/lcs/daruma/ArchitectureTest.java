@@ -53,7 +53,8 @@ class ArchitectureTest {
 
     private static final String ROOT = "com.lcs.daruma";
 
-    private static final String FEATURES = "[night|sleep|checkin|training|reading|profile|character|account|mcp]";
+    private static final String FEATURES =
+            "[night|sleep|checkin|training|reading|profile|character|account|agenda|mcp]";
 
     @ArchTest
     static final ArchRule controllersNeverAccessRepositories = noClasses()
@@ -97,7 +98,8 @@ class ArchitectureTest {
 
     /** A class of a feature: group 1 is the root and feature, group 2 the layer. */
     private static final Pattern FEATURE_LAYER = Pattern.compile("(" + Pattern.quote(ROOT)
-            + "\\.(?:night|sleep|checkin|training|reading|profile|character|account|mcp))" + "\\.([a-z]+)(\\..*)?");
+            + "\\.(?:night|sleep|checkin|training|reading|profile|character|account|agenda|mcp))"
+            + "\\.([a-z]+)(\\..*)?");
 
     @ArchTest
     static final ArchRule packagesFollowTheFeatureLayout = classes()

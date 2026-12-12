@@ -7,8 +7,8 @@ import java.util.Map;
 
 /**
  * Everything the engine reads, as effective facts only (a removal or a correction is already applied by the
- * repositories): {@code today} is the game day, {@code plans} the routine planned per day,
- * {@code localTime} the request instant on the player's clock and {@code dailyAnswers} the negative answers.
+ * repositories): {@code today} is the game day, {@code plans} the routines planned per day
+ * (derived from {@code agenda}, for the days the readers look at), {@code localTime} the request instant on the player's clock and {@code dailyAnswers} the negative answers.
  */
 public record CharacterInput(
         LocalDate today,
@@ -24,7 +24,8 @@ public record CharacterInput(
         List<WeightInput> weights,
         List<Vo2Input> vo2max,
         List<FolgaInput> folgas,
-        Map<LocalDate, String> plans,
+        Map<LocalDate, List<String>> plans,
+        AgendaInput agenda,
         List<FocusInput> focus,
         LocalTime localTime,
         List<DailyAnswerInput> dailyAnswers) {}

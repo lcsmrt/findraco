@@ -14,7 +14,7 @@ class SuggestionsTest {
     private static final LocalDate MONDAY = LocalDate.parse("2026-12-07");
 
     private static List<String> trainingSuggestions(
-            LocalDate today, int target, Map<LocalDate, String> plans, List<LocalDate> sessions) {
+            LocalDate today, int target, Map<LocalDate, List<String>> plans, List<LocalDate> sessions) {
         Status status = StatusEngine.compute(today, Map.of(), List.of(), List.of(), RULES);
         HabitWeek training =
                 new HabitWeek(Habit.TRAINING, MONDAY, sessions.size(), target, false, false, List.of(), List.of(), 0);
@@ -24,19 +24,26 @@ class SuggestionsTest {
 
     @Test
     void trainingLineListsPlannedThenFreeShortDays() {
-        Map<LocalDate, String> everyPlannedDay =
-                Map.of(MONDAY, "A", MONDAY.plusDays(2), "B", MONDAY.plusDays(4), "A", MONDAY.plusDays(5), "B");
-        Map<LocalDate, String> fiveDays = Map.of(
+        Map<LocalDate, List<String>> everyPlannedDay = Map.of(
                 MONDAY,
-                "A",
+                List.of("A"),
                 MONDAY.plusDays(2),
-                "B",
+                List.of("B"),
                 MONDAY.plusDays(4),
-                "A",
+                List.of("A"),
                 MONDAY.plusDays(5),
-                "B",
+                List.of("B"));
+        Map<LocalDate, List<String>> fiveDays = Map.of(
+                MONDAY,
+                List.of("A"),
+                MONDAY.plusDays(2),
+                List.of("B"),
+                MONDAY.plusDays(4),
+                List.of("A"),
+                MONDAY.plusDays(5),
+                List.of("B"),
                 MONDAY.plusDays(6),
-                "A");
+                List.of("A"));
 
         // Planned days cover what is missing: no free days named.
         assertThat(trainingSuggestions(MONDAY, 4, everyPlannedDay, List.of()))

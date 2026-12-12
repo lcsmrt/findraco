@@ -20,6 +20,11 @@ export function weekdayDay(isoDate: string): string {
   return `${WEEKDAYS[weekday]} ${day}`;
 }
 
+/** "2026-12-05" as "sáb". */
+export function weekdayShort(isoDate: string): string {
+  return weekdayDay(isoDate).split(" ")[0];
+}
+
 /** "2026-12-06" as "dom 06/12". */
 export function weekdayDayMonth(isoDate: string): string {
   return `${weekdayDay(isoDate).split(" ")[0]} ${dayMonth(isoDate)}`;

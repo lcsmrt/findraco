@@ -53,14 +53,16 @@ test("sign-in returns to the starting page", async ({ page, browser }) => {
   await fillSignIn(page, user);
 
   await expect(page).toHaveURL(`${DARUMA}/semana`);
-  await expect(page.getByRole("heading", { level: 1, name: "Semana", exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Agenda", exact: true })).toBeVisible();
   expect(await sessionStatus(page.context().request, "daruma")).toBe(200);
 });
 
 test("second app signs in silently", async ({ page }) => {
   const user = newUser();
   await signUp(page, user);
-  // A fresh browser session at the account: the first app shows the form, the second one none.
+  // A fresh browser session at the account: the first app shows the form, the second one none. Wait for the account
+  // page's own requests first, or one of them sets the session cookie again after it was cleared.
+  await page.waitForLoadState("networkidle");
   await page.context().clearCookies({ domain: "account.apps.test" });
 
   await page.goto(`${FINDRACO}/overview`);
@@ -74,7 +76,7 @@ test("second app signs in silently", async ({ page }) => {
   await page.goto(`${DARUMA}/semana`);
 
   await expect(page).toHaveURL(`${DARUMA}/semana`);
-  await expect(page.getByRole("heading", { level: 1, name: "Semana", exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Agenda", exact: true })).toBeVisible();
   expect(visited.filter((url) => url.startsWith(`${ACCOUNT}/sign-in`))).toEqual([]);
   expect(await sessionStatus(page.context().request, "daruma")).toBe(200);
 });

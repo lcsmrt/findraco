@@ -80,7 +80,7 @@ public class ProfileController {
                 clock.instant()));
     }
 
-    @Operation(summary = "Saves the targets from this week's Monday; only what is sent changes")
+    @Operation(summary = "Saves the targets from this week's first day; only what is sent changes")
     @PutMapping(ProfileRoutes.TARGETS)
     public ResponseEntity<TargetsResponse> updateTargets(
             @RequestBody @Valid UpdateTargetsRequest request,

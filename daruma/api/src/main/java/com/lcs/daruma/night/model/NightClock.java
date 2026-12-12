@@ -1,13 +1,13 @@
 package com.lcs.daruma.night.model;
 
-import java.time.DayOfWeek;
+import com.lcs.daruma.character.model.Rules;
+import com.lcs.daruma.character.model.WeekEngine;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
-import java.time.temporal.TemporalAdjusters;
 
 /**
  * Time rules of the nightly ritual, over an instant and the zone the night is judged in (the request's zone, or the
@@ -41,15 +41,15 @@ public record NightClock(Instant now, ZoneId zone) {
         return !now.isAfter(at(night, FOLGA_CUTOFF).toInstant());
     }
 
-    /** The first day of the ISO week (Monday to Sunday) the night belongs to; it identifies the week. */
+    /** The first day of the game week the night belongs to; it identifies the week. */
     public static LocalDate weekOf(LocalDate night) {
-        return night.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY));
+        return WeekEngine.weekStartOf(night, Rules.CURRENT);
     }
 
-    /** When the night's week closes: 23:59 of the Monday after that week's Sunday. */
+    /** When the night's week closes: 23:59 of the day after that week's last day, the first day of the next week. */
     public ZonedDateTime recordDeadline(LocalDate night) {
-        LocalDate mondayAfter = weekOf(night).plusWeeks(1);
-        return at(mondayAfter, DEADLINE_TIME);
+        LocalDate nextWeekStart = weekOf(night).plusWeeks(1);
+        return at(nextWeekStart, DEADLINE_TIME);
     }
 
     /** A fiz or falhei is accepted from the night's start until its week closes; a correction follows the same window. */
@@ -57,7 +57,7 @@ public record NightClock(Instant now, ZoneId zone) {
         return hasStarted(night) && !weekClosed(night);
     }
 
-    /** The week stays open through the whole minute 23:59 of that Monday and closes when Tuesday begins. */
+    /** The week stays open through the whole minute 23:59 of the next week's first day and closes when its second day begins. */
     public boolean weekClosed(LocalDate night) {
         Instant closesAt = recordDeadline(night)
                 .toLocalDate()

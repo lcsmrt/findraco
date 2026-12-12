@@ -82,7 +82,7 @@ public final class CharacterEngine {
                 rendimentos(input, nights, status, conditionEngine, rules),
                 achievements,
                 Companion.mood(status, conditions, achievements),
-                suggestions(input, weeks, status, conditions, drift),
+                suggestions(input, weeks, status, conditions, drift, rules),
                 maturity.all(),
                 foci,
                 FocusEngine.canAddFocus(foci, maturity),
@@ -190,18 +190,19 @@ public final class CharacterEngine {
             WeekEngine weeks,
             Status status,
             List<Condition> conditions,
-            Map<LocalDate, OptionalInt> drift) {
-        LocalDate monday = WeekEngine.mondayOf(input.today());
+            Map<LocalDate, OptionalInt> drift,
+            Rules rules) {
+        LocalDate weekStart = WeekEngine.weekStartOf(input.today(), rules);
         OptionalDouble meanDrift = drift.entrySet().stream()
-                .filter(e -> !e.getKey().isBefore(monday) && e.getValue().isPresent())
+                .filter(e -> !e.getKey().isBefore(weekStart) && e.getValue().isPresent())
                 .mapToDouble(e -> Math.abs(e.getValue().getAsInt()))
                 .average();
         return Suggestions.of(
                 input.today(),
                 status,
                 conditions,
-                weeks.week(Habit.TRAINING, monday),
-                weeks.week(Habit.READING, monday),
+                weeks.week(Habit.TRAINING, weekStart),
+                weeks.week(Habit.READING, weekStart),
                 input.sessions().stream().map(WorkoutInput::day).toList(),
                 input.plans(),
                 meanDrift);

@@ -55,7 +55,7 @@ public record HomeResponse(
         LocalDate today = input.today();
         Status status = state.status();
         WeekEngine weeks = state.weeks();
-        LocalDate monday = WeekEngine.mondayOf(today);
+        LocalDate weekStart = WeekEngine.weekStartOf(today, Rules.CURRENT);
         TodayResponse todayResponse = today(view, routineNames);
         return new HomeResponse(
                 state.rulesVersion(),
@@ -75,7 +75,7 @@ public record HomeResponse(
                 state.stillQuestions().stream().map(HomeResponse::still).toList(),
                 todayResponse,
                 Arrays.stream(Habit.values())
-                        .map(habit -> HabitResponse.of(weeks, habit, weeks.week(habit, monday), true))
+                        .map(habit -> HabitResponse.of(weeks, habit, weeks.week(habit, weekStart), true))
                         .toList(),
                 state.achievements().stream().map(AchievementResponse::of).toList(),
                 HabitMaturityResponse.of(state.maturity(), state.foci()),
@@ -109,7 +109,8 @@ public record HomeResponse(
         LocalDate today = input.today();
         LocalDate expected = today.minusDays(1);
         LocalTime wakeTarget = new SettingsHistory(input.settings(), Rules.CURRENT).wakeTarget(today);
-        String routine = input.plans().get(today);
+        List<String> routines = input.plans().get(today);
+        String routine = routines == null ? null : routines.get(0);
         return new TodayResponse(
                 expected,
                 !state.nights().isEmpty() || !input.legacyNights().isEmpty(),
