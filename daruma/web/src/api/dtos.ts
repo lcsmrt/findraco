@@ -248,6 +248,68 @@ export type RecordResponse = {
   date: string;
 };
 
+/**
+ * One activity on a day. `eventId`, `seriesId`, `day` and `version` name it for a move; a series occurrence has no
+ * `eventId` until it is changed. `startMinute` and `endMinute` count from the day's midnight and may pass 1440;
+ * an `untimed` block has no time.
+ */
+export type AgendaBlockResponse = {
+  eventId?: number | null;
+  seriesId?: number | null;
+  day: string;
+  version: number;
+  title: string;
+  /** "Trabalho", "Compromisso", "Estudo", "Lazer", "Treino" or "Leitura". */
+  type: string;
+  habit?: HabitCode | null;
+  routine?: string | null;
+  /** "HH:mm". */
+  start?: string | null;
+  end?: string | null;
+  startMinute?: number | null;
+  endMinute?: number | null;
+  durationMinutes: number;
+  series: boolean;
+  untimed: boolean;
+  done: boolean;
+  movable: boolean;
+  /** ISO days the block can move to. */
+  movableDays: string[];
+  /** Overlapping blocks sit side by side: `lane` of `lanes`. */
+  lane: number;
+  lanes: number;
+};
+
+/** A day's awake window, what the blocks take of it, what is free and how much the plan exceeds it. */
+export type DayAgendaResponse = {
+  windowStart: string;
+  windowEnd: string;
+  windowStartMinute: number;
+  windowEndMinute: number;
+  plannedMinutes: number;
+  freeMinutes: number;
+  overMinutes: number;
+  blocks: AgendaBlockResponse[];
+};
+
+export type MoveEventRequest = {
+  eventId?: number | null;
+  seriesId?: number | null;
+  day?: string | null;
+  version?: number | null;
+  toDay: string;
+};
+
+/** A block moved: what it is, the days it left and reached, and both days as they stand now. */
+export type MovedResponse = {
+  title: string;
+  habit?: HabitCode | null;
+  from: string;
+  to: string;
+  fromDay: DayAgendaResponse;
+  toDay: DayAgendaResponse;
+};
+
 export type WeekDayResponse = {
   date: string;
   plannedRoutine?: string | null;
@@ -267,6 +329,7 @@ export type WeekDayResponse = {
   workouts: number;
   pages: number;
   folgas: HabitCode[];
+  agenda: DayAgendaResponse;
 };
 
 export type MilestoneResponse = { habit: HabitCode; label: string; goodWeeks: number };

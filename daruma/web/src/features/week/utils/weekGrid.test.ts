@@ -1,11 +1,12 @@
 import { describe, expect, it } from "vitest";
 import type { WeekDayResponse } from "@/api/dtos";
+import { emptyAgenda } from "@/test/weekFixture";
 import { weekGrid } from "./weekGrid";
 
 const GAME_DAY = "2026-12-02";
 
 function day(date: string, overrides: Partial<WeekDayResponse> = {}): WeekDayResponse {
-  return { date, checkin: false, workouts: 0, pages: 0, folgas: [], ...overrides };
+  return { date, checkin: false, workouts: 0, pages: 0, folgas: [], agenda: emptyAgenda(), ...overrides };
 }
 
 describe("weekGrid", () => {

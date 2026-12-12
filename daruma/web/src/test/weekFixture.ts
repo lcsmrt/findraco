@@ -1,9 +1,23 @@
-import type { WeekDayResponse, WeekResponse } from "@/api/dtos";
+import type { DayAgendaResponse, WeekDayResponse, WeekResponse } from "@/api/dtos";
 
 const DAYS = ["2026-11-30", "2026-12-01", "2026-12-02", "2026-12-03", "2026-12-04", "2026-12-05", "2026-12-06"];
 
+/** A day with nothing planned: the awake window 07:00 to midnight, all of it free. */
+export function emptyAgenda(): DayAgendaResponse {
+  return {
+    windowStart: "07:00",
+    windowEnd: "00:00",
+    windowStartMinute: 420,
+    windowEndMinute: 1440,
+    plannedMinutes: 0,
+    freeMinutes: 1020,
+    overMinutes: 0,
+    blocks: [],
+  };
+}
+
 function emptyDay(date: string): WeekDayResponse {
-  return { date, checkin: false, workouts: 0, pages: 0, folgas: [] };
+  return { date, checkin: false, workouts: 0, pages: 0, folgas: [], agenda: emptyAgenda() };
 }
 
 /** The week of Monday 30/11/2026 as the API answers it on a Wednesday: some days done, some planned. */
