@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useForm } from "react-hook-form";
-import { expect, within } from "storybook/test";
+import { expect, waitFor, within } from "storybook/test";
 import { MovementKindField } from "./MovementKindField";
 import {
   buildDefaultValues,
@@ -85,6 +85,8 @@ export const Chosen: Story = {
     await userEvent.click(await within(document.body).findByRole("option", { name: "Card bill" }));
 
     await expect(select).toHaveTextContent("Card bill");
+    // The a11y check runs after play: wait for the popup to finish closing, or its focus guards are still in the DOM.
+    await waitFor(() => expect(within(document.body).queryByRole("listbox")).toBeNull());
   },
 };
 
