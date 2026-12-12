@@ -199,7 +199,7 @@ with web `problems` copy. C35, C37-C39, C41.
 
 **Done when**:
 
-- [ ] Checks listed green; role/auth tests cover the new route
+- [x] Checks listed green; role/auth tests cover the new route
 
 **Tests**: integration
 **Gate**: quick

@@ -32,6 +32,8 @@ public enum DarumaProblemType {
     DAY_ALREADY_COUNTS("day-already-counts"),
     FOCUS_NOT_STABLE("focus-not-stable"),
     QUESTION_NOT_OPEN("question-not-open"),
+    MOVE_NOT_ALLOWED("move-not-allowed"),
+    EVENT_NOT_FOUND("event-not-found"),
 
     // Account
     DELETE_NOT_CONFIRMED("delete-not-confirmed");

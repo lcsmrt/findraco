@@ -103,6 +103,34 @@ public class AgendaRepository {
                 .update();
     }
 
+    /** Moves a stored event to {@code day}; 0 when the event is not the player's or its version is no longer {@code version}. */
+    public int moveEvent(long playerId, long eventId, long version, LocalDate day) {
+        return jdbc.sql("UPDATE agenda_events SET day = :day, version = version + 1 "
+                        + "WHERE id = :id AND player_id = :player AND version = :version")
+                .param("day", day)
+                .param("id", eventId)
+                .param("player", playerId)
+                .param("version", version)
+                .update();
+    }
+
+    /** Stores the override that moves {@code series}' occurrence of {@code originalDay} to {@code day}, keeping its time and length. */
+    public void insertOverride(long playerId, SeriesInput series, LocalDate originalDay, LocalDate day) {
+        jdbc.sql("INSERT INTO agenda_events (player_id, series_id, original_day, day, title, kind, routine_code, "
+                        + "start_time, duration_minutes) VALUES (:player, :series, :original, :day, :title, :kind, "
+                        + ":code, :start, :duration)")
+                .param("player", playerId)
+                .param("series", series.id())
+                .param("original", originalDay)
+                .param("day", day)
+                .param("title", series.title())
+                .param("kind", series.kind().column())
+                .param("code", series.routineCode())
+                .param("start", series.start())
+                .param("duration", series.durationMinutes())
+                .update();
+    }
+
     private static @Nullable Integer integer(ResultSet rs, String column) throws SQLException {
         return rs.getObject(column, Integer.class);
     }
