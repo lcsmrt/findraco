@@ -180,7 +180,7 @@ regenerated.
 
 **Done when**:
 
-- [ ] `DarumaOpenApiSnapshotIT` green; `WeekIT` green
+- [x] `DarumaOpenApiSnapshotIT` green; `WeekIT` green
 
 **Tests**: integration
 **Gate**: quick
@@ -484,5 +484,5 @@ Proof: cd daruma/api && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q test -Dt
 ## Handoff
 
 **Settled mid-build:** none
-**Dispatched:** B1 (T1-T3, Sonnet) at HEAD after the specs commit
+**Dispatched:** B1 (T1-T3, Sonnet) at ea93099d, returned; B2 (T4-T7, Sonnet) at a78f017f
 **Walked:** none

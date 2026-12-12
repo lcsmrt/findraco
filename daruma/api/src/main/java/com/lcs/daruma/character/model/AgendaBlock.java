@@ -12,6 +12,7 @@ import org.jspecify.annotations.Nullable;
 public record AgendaBlock(
         @Nullable Long seriesId,
         @Nullable Long eventId,
+        long version,
         LocalDate day,
         String title,
         AgendaKind kind,

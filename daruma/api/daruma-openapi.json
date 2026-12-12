@@ -20,6 +20,84 @@
         },
         "type" : "object"
       },
+      "AgendaBlockResponse" : {
+        "properties" : {
+          "day" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "done" : {
+            "type" : "boolean"
+          },
+          "durationMinutes" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "end" : {
+            "type" : "string"
+          },
+          "endMinute" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "eventId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "habit" : {
+            "type" : "string"
+          },
+          "lane" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "lanes" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "movable" : {
+            "type" : "boolean"
+          },
+          "movableDays" : {
+            "items" : {
+              "format" : "date",
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "routine" : {
+            "type" : "string"
+          },
+          "series" : {
+            "type" : "boolean"
+          },
+          "seriesId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "start" : {
+            "type" : "string"
+          },
+          "startMinute" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "type" : {
+            "type" : "string"
+          },
+          "untimed" : {
+            "type" : "boolean"
+          },
+          "version" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "type" : "object"
+      },
       "AnswerQuestionRequest" : {
         "properties" : {
           "day" : {
@@ -259,6 +337,43 @@
           },
           "woke" : {
             "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "DayAgendaResponse" : {
+        "properties" : {
+          "blocks" : {
+            "items" : {
+              "$ref" : "#/components/schemas/AgendaBlockResponse"
+            },
+            "type" : "array"
+          },
+          "freeMinutes" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "overMinutes" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "plannedMinutes" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "windowEnd" : {
+            "type" : "string"
+          },
+          "windowEndMinute" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "windowStart" : {
+            "type" : "string"
+          },
+          "windowStartMinute" : {
+            "format" : "int32",
+            "type" : "integer"
           }
         },
         "type" : "object"
@@ -1924,6 +2039,9 @@
       },
       "WeekDayResponse" : {
         "properties" : {
+          "agenda" : {
+            "$ref" : "#/components/schemas/DayAgendaResponse"
+          },
           "checkin" : {
             "type" : "boolean"
           },

@@ -30,6 +30,7 @@ public final class AgendaEngine {
                 found.add(new AgendaOccurrence(
                         series.id(),
                         null,
+                        series.version(),
                         day,
                         series.title(),
                         series.kind(),
@@ -43,6 +44,7 @@ public final class AgendaEngine {
                 found.add(new AgendaOccurrence(
                         event.seriesId(),
                         event.id(),
+                        event.version(),
                         day,
                         event.title(),
                         event.kind(),
@@ -77,6 +79,22 @@ public final class AgendaEngine {
         return plans;
     }
 
+    /** What the agenda needs to know about {@code day}: the wake targets, the records of the day, today and the week's end. */
+    public static AgendaDayFacts factsOf(CharacterInput input, SettingsHistory settings, LocalDate day) {
+        return new AgendaDayFacts(
+                settings.wakeTarget(day),
+                settings.wakeTarget(day.plusDays(1)),
+                (int) input.sessions().stream().filter(s -> s.day().equals(day)).count(),
+                input.readings().stream().anyMatch(r -> r.day().equals(day)),
+                input.today(),
+                WeekEngine.weekStartOf(input.today(), settings.rules()).plusDays(6));
+    }
+
+    /** The day laid out with the facts the character holds about it. */
+    public static DayAgenda dayOf(CharacterInput input, SettingsHistory settings, LocalDate day) {
+        return day(input.agenda(), settings.rules(), factsOf(input, settings, day), day);
+    }
+
     /** The day laid out: its blocks, the awake window and what the plan takes of it. */
     public static DayAgenda day(AgendaInput agenda, Rules rules, AgendaDayFacts facts, LocalDate day) {
         Rules.Agenda config = rules.agenda();
@@ -103,6 +121,7 @@ public final class AgendaEngine {
             blocks.add(new AgendaBlock(
                     occurrence.seriesId(),
                     occurrence.eventId(),
+                    occurrence.version(),
                     day,
                     titleOf(occurrence),
                     occurrence.kind(),
@@ -233,6 +252,7 @@ public final class AgendaEngine {
             result.add(new AgendaBlock(
                     b.seriesId(),
                     b.eventId(),
+                    b.version(),
                     b.day(),
                     b.title(),
                     b.kind(),

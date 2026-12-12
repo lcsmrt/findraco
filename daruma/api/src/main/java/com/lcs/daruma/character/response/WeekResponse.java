@@ -1,5 +1,6 @@
 package com.lcs.daruma.character.response;
 
+import com.lcs.daruma.agenda.response.DayAgendaResponse;
 import com.lcs.daruma.character.model.AgendaEngine;
 import com.lcs.daruma.character.model.CharacterInput;
 import com.lcs.daruma.character.model.CharacterState;
@@ -119,7 +120,8 @@ public record WeekResponse(
                                 .fundedFolgaDays()
                                 .contains(date))
                         .map(habit -> habit.name().toLowerCase(Locale.ROOT))
-                        .toList());
+                        .toList(),
+                DayAgendaResponse.of(AgendaEngine.dayOf(input, settings, date)));
     }
 
     private static DayNightResponse dayNight(NightScore night, OptionalInt drift, SettingsHistory settings) {
