@@ -70,11 +70,12 @@ my progression and Força read what I lifted.
 **Acceptance Criteria**:
 
 1. The system SHALL give every catalog exercise a "por lado" default: on for dumbbell exercises, off for the rest.
-2. WHEN the player adds a set row to an exercise in the register form THEN the system SHALL start its "por lado" at the exercise's default.
+2. WHEN the player adds the first set row to an exercise in the register form THEN the system SHALL start its "por lado" at the exercise's default.
 3. WHEN the player turns "por lado" on or off in a set row THEN the system SHALL record that set with the player's choice.
 4. WHEN a workout is recorded through Claude without "unilateral" on a set THEN the system SHALL record that set with the exercise's default.
 5. WHEN a workout is recorded through Claude with "unilateral" on a set THEN the system SHALL record the value sent.
 6. The system SHALL show each exercise's "por lado" default in the catalog Claude reads (`ver_catalogo`).
+7. WHEN the player adds a set row after another THEN the system SHALL start it with the "por lado" the previous row has at that moment (Lucas: "Pode manter a cópia").
 
 **Independent Test**: A new set of Elevação lateral starts "por lado"; a new set of Puxada frontal starts without it; `registrar_treino` with Rosca alternada and no `unilateral` stores it "por lado".
 
@@ -129,11 +130,12 @@ my progression and Força read what I lifted.
 | SIDE-04 | P1: "Por lado" comes from the exercise | Design | Pending |
 | SIDE-05 | P1: "Por lado" comes from the exercise | Design | Pending |
 | SIDE-06 | P1: "Por lado" comes from the exercise | Design | Pending |
+| SIDE-07 | P1: "Por lado" comes from the exercise | Design | Pending |
 | PAST-01 | P1: Past dumbbell sets read per side | Design | Pending |
 | PAST-02 | P1: Past dumbbell sets read per side | Design | Pending |
 | PAST-03 | P1: Past dumbbell sets read per side | Design | Pending |
 
-**Coverage:** 14 total, 0 mapped to tasks.
+**Coverage:** 15 total, 0 mapped to tasks.
 
 ---
 

@@ -238,10 +238,13 @@ Proof: cd daruma/api && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -
 **C15** - The register plan says Elevação lateral is per side and Puxada frontal is not (SIDE-06 is the catalog; SIDE-02, AC 2 is the field the form reads)
 Proof: cd daruma/api && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -Dit.test='TrainingRegisterIT#theRegisterPlanSaysWhichExercisesArePerSide' -Dsurefire.skip=true -Dfailsafe.failIfNoSpecifiedTests=true
 
+**C16** - An added set copies the side the previous set has at that moment, including after a toggle (SIDE-07, AC 7)
+Proof: run daruma | ✓ ExerciseCard > an added set copies the side of the set before it
+
 ---
 
 ## Handoff
 
-**Settled mid-build:** none
+**Settled mid-build:** Lucas, on "Adicionar série" copying the previous row's side: "Pode manter a cópia." (SIDE-07, C16)
 **Dispatched:** batch worker B1 (T1-T6, Sonnet) at 2abbf193, returned; Verifier (Opus) at 187d1f4c+proofs
 **Walked:** none

@@ -77,4 +77,13 @@ describe("ExerciseCard", () => {
     await userEvent.click(screen.getByRole("button", { name: "Unilateral" }));
     expect(screen.getByLabelText("sides").textContent).toBe("together");
   });
+
+  it("an added set copies the side of the set before it", async () => {
+    render(<Harness onMachineChange={vi.fn()} onSwap={vi.fn()} equipment="HALTER" perSide />);
+    await userEvent.click(screen.getByRole("button", { name: "Remover série" }));
+    await userEvent.click(screen.getByRole("button", { name: "Adicionar série" }));
+    await userEvent.click(screen.getByRole("button", { name: "Unilateral" }));
+    await userEvent.click(screen.getByRole("button", { name: "Adicionar série" }));
+    expect(screen.getByLabelText("sides").textContent).toBe("together,together");
+  });
 });
