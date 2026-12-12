@@ -18,7 +18,8 @@ public record CatalogResponse(
                         e.muscleGroup().label(),
                         e.equipment(),
                         e.equipment().label(),
-                        e.rulerLift()))
+                        e.rulerLift(),
+                        e.perSide()))
                 .toList();
         return new CatalogResponse(
                 exercises,

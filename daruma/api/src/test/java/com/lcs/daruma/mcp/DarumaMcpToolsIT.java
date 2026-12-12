@@ -631,6 +631,30 @@ class DarumaMcpToolsIT extends AbstractDarumaIT {
     }
 
     @Test
+    void theCatalogSaysWhichExercisesArePerSide() throws Exception {
+        JsonNode reply = mcpClient(PLAYER, READ_WRITE).callJson("ver_catalogo", Map.of());
+
+        assertThat(reply.path("result")
+                        .path("exercises")
+                        .valueStream()
+                        .filter(e -> "Elevação lateral".equals(e.path("name").asString()))
+                        .findFirst()
+                        .orElseThrow()
+                        .path("perSide")
+                        .asBoolean())
+                .isTrue();
+        assertThat(reply.path("result")
+                        .path("exercises")
+                        .valueStream()
+                        .filter(e -> "Puxada frontal".equals(e.path("name").asString()))
+                        .findFirst()
+                        .orElseThrow()
+                        .path("perSide")
+                        .asBoolean())
+                .isFalse();
+    }
+
+    @Test
     void verCatalogoListsTheNewExercises() throws Exception {
         JsonNode reply = mcpClient(PLAYER, READ_WRITE).callJson("ver_catalogo", Map.of());
 

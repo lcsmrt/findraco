@@ -551,6 +551,9 @@
           },
           "newMachine" : {
             "$ref" : "#/components/schemas/PrefillResponse"
+          },
+          "perSide" : {
+            "type" : "boolean"
           }
         },
         "type" : "object"

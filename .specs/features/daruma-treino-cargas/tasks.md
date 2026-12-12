@@ -129,8 +129,8 @@ T5 → T6
 
 **Done when**:
 
-- [ ] `DarumaMcpToolsIT` test for C11 passes; snapshot IT green
-- [ ] Gate passes
+- [x] `DarumaMcpToolsIT` test for C11 passes; snapshot IT green
+- [x] Gate passes
 
 **Tests**: integration
 **Gate**: quick
