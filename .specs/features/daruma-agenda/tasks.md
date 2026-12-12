@@ -308,7 +308,7 @@ with stories.
 
 **Done when**:
 
-- [ ] Stories render; lint green
+- [x] Stories render; lint green
 
 **Tests**: unit
 **Gate**: quick

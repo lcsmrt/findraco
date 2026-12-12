@@ -308,6 +308,12 @@ export const copy = {
       records: "Registrado no dia",
       nothingRecorded: "nada registrado",
     },
+    move: {
+      title: (name: string) => `Mover ${name} para`,
+      cancel: "Cancelar",
+      reply: (habit: string, day: string) => `${habit} ${day}, então. Combinado.`,
+      close: "Ok",
+    },
     day: {
       checkin: "check-in feito",
       routine: (code: string) => `rotina ${code}`,
