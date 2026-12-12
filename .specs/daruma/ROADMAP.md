@@ -59,7 +59,20 @@ specced before building; the decided themes ship together.
   lack of a fit (candidates: Comunicação, Desenvolvimento pessoal). Also: a way to log a book read in the past
   without a date (today it is one reading on an estimated day, which shows as a "Páginas em um dia" record).
 - **U8 - Game look** (VIS-6, 13, 14, 15, 16). Pixel icons, medals, character sheet. Lucas wants to work on
-  the art.
+  the art. Explored 2026-12-11 on a canvas (https://claude.ai/artifact/AYDpQbMsttdYbjdGN1LjvA): three
+  directions (A RPG pocket, B cozy pet, C week board) and a pixel-art kit. Lucas: "O melhorzinho pra mim foi
+  o A. B e C perderam muito o aspecto de pixel art"; A loses the character, "ele tem que ter reações, ser algo
+  vivo". Chosen base: A2 "Personagem no palco" - Sweetie 16 palette, pixel fonts, the Daruma in the centre on
+  a stage with idle bob and blink, questions one at a time in an RPG dialog box, a reaction (hop, face,
+  speech bubble, XP) on each answer, compact status bars under the stage. Liked on 2026-12-11: the stage
+  changes with the time of day; tap the Daruma to open the sheet; unprompted comments ("excelentes pra deixar
+  mais vivo"). Accessories tied to habits: "potencial enorme", but big and long term. Daruma eyes: one painted
+  on choosing a focus, the other on consolidating (proposal, not decided). Sprites by Lucas (32x32 companion
+  with moods, 16x16 icons); the mock's 12x13 sprite is a placeholder.
+- **U12 - Move a planned workout within the week.** "eu não vou treinar hoje, mas eu vou treinar amanhã.
+  Ainda é dentro da semana, só estou reprogramando. Não consigo." (2026-12-11) Goes into the agenda feature
+  (F14: the day's planned activities with their expected duration), Lucas: "bora incluir nisso na feat de
+  agenda". Until then Claude moves it (`planejar_semana`).
 - **U9 - What only Claude does** (UX-7, 15, 17). Mostly organisation.
 - **U10 - Polish** (VIS-1, 20, 21; UX-18, 20; DATA-11, 23). Many small fixes.
 - **U11 - Reminders.** A nudge at the right time. Lucas first trims other apps' notifications.
