@@ -65,7 +65,7 @@ public record WeekResponse(
                 weekStart,
                 current,
                 sunday,
-                sunday ? SUNDAY_NOTE : null,
+                sunday && current ? SUNDAY_NOTE : null,
                 days,
                 habits(weeks, weekStart, current),
                 current ? state.suggestions() : List.of(),

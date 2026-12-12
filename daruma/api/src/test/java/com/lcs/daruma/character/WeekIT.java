@@ -86,6 +86,9 @@ class WeekIT extends AbstractDarumaIT {
         assertThat(saturday.summary().habits().get(0).done()).isZero();
         assertThat(saturday.summary().habits().get(0).good()).isFalse();
         assertThat(saturday.days()).hasSize(7);
+        // The note belongs to the week that ends today, not to another week opened on a Saturday.
+        WeekResponse nextWeek = characters.week(ref(subject), null, LocalDate.of(2026, 12, 6), at(2026, 12, 5));
+        assertThat(nextWeek.sundayNote()).isNull();
         // The week closed with 4 recorded nights and none good, and the new week starts on Sunday, not at its end.
         assertThat(sunday.isSunday()).isFalse();
         assertThat(sunday.sundayNote()).isNull();
