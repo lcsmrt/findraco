@@ -5,8 +5,8 @@ import java.util.Optional;
 import org.jspecify.annotations.Nullable;
 
 /**
- * What an agenda activity is: the four types a player schedules through Claude, and the two habits the agenda places
- * by themselves (a planned workout, a scheduled reading).
+ * What an agenda activity is: the four types a player schedules through Claude, the two habits the agenda places by
+ * themselves (a planned workout, a scheduled reading) and sleep, a block of its own that is never moved.
  */
 public enum AgendaKind {
     TRABALHO("Trabalho", null),
@@ -14,7 +14,8 @@ public enum AgendaKind {
     ESTUDO("Estudo", null),
     LAZER("Lazer", null),
     TREINO("Treino", Habit.TRAINING),
-    LEITURA("Leitura", Habit.READING);
+    LEITURA("Leitura", Habit.READING),
+    SONO("Sono", Habit.SLEEP);
 
     private final String label;
     private final Habit habit;
@@ -34,8 +35,9 @@ public enum AgendaKind {
         return Optional.ofNullable(habit);
     }
 
+    /** A planned habit the player can move to another day: the workout and the reading, never sleep. */
     public boolean isHabit() {
-        return habit != null;
+        return habit != null && this != SONO;
     }
 
     /** What a block is called: its own title, else the kind's name with the routine ("Treino B"). */

@@ -69,7 +69,8 @@ class DarumaMigrationsIT extends AbstractIntegrationTest {
                         "folga_uses.recorded_at",
                         "focus_facts.recorded_at",
                         "daily_answers.recorded_at",
-                        "record_removals.recorded_at");
+                        "record_removals.recorded_at",
+                        "agenda_changes.at");
     }
 
     @Test
@@ -119,6 +120,35 @@ class DarumaMigrationsIT extends AbstractIntegrationTest {
                                     + ".player_settings ORDER BY recorded_at",
                             String.class))
                     .containsExactly("2026-11-18 4", "2026-11-29 2", "2026-12-14 5");
+        } finally {
+            jdbc.execute("DROP SCHEMA IF EXISTS " + schema + " CASCADE");
+        }
+    }
+
+    @Test
+    void everyAgendaRowThatExistedBeforeTheHistoryStartsItAsACreation() {
+        String schema = "daruma_history_it";
+        JdbcTemplate jdbc = new JdbcTemplate(dataSource);
+        jdbc.execute("DROP SCHEMA IF EXISTS " + schema + " CASCADE");
+        try {
+            flyway(schema, "10").migrate();
+            jdbc.update("INSERT INTO " + schema + ".players (issuer, subject, created_at) VALUES ('i', 's', now())");
+            jdbc.update("INSERT INTO " + schema + ".agenda_series (player_id, title, kind, weekdays, start_time, "
+                    + "duration_minutes, starts_on) SELECT id, 'Trabalho', 'trabalho', 62, time '09:00', 540, "
+                    + "date '2026-12-07' FROM " + schema + ".players");
+            jdbc.update("INSERT INTO " + schema + ".agenda_events (player_id, day, kind, routine_code) "
+                    + "SELECT id, date '2026-12-09', 'treino', 'B' FROM " + schema + ".players");
+            jdbc.update("INSERT INTO " + schema + ".agenda_habit_times (player_id, habit, start_time) "
+                    + "SELECT id, 'training', time '18:30' FROM " + schema + ".players");
+
+            flyway(schema, "11").migrate();
+
+            assertThat(jdbc.queryForList(
+                            "SELECT entity || ' ' || (before IS NULL) || ' ' || (after ->> 'kind' IS NOT NULL "
+                                    + "OR after ->> 'habit' IS NOT NULL) FROM " + schema
+                                    + ".agenda_changes ORDER BY entity",
+                            String.class))
+                    .containsExactly("event true true", "habit_time true true", "series true true");
         } finally {
             jdbc.execute("DROP SCHEMA IF EXISTS " + schema + " CASCADE");
         }

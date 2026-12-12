@@ -65,7 +65,7 @@ class DarumaIsolationIT extends AbstractIntegrationTest {
                         "SELECT version FROM daruma.flyway_schema_history WHERE success AND type = 'SQL' "
                                 + "ORDER BY installed_rank",
                         String.class))
-                .containsExactly("1", "2", "3", "4", "5", "6", "7", "8", "9", "10");
+                .containsExactly("1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11");
         assertThat(daruma.queryForObject("SELECT to_regclass('public.flyway_schema_history')", String.class))
                 .isNull();
     }

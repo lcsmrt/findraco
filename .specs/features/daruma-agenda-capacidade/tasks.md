@@ -96,7 +96,7 @@ T6 → T7 → T8 → T9 → T10
 
 **Done when**:
 
-- [ ] Existing tests green
+- [x] Existing tests green
 
 **Tests**: migration
 **Gate**: quick
