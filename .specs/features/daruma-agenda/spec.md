@@ -159,6 +159,7 @@ folga.
 5. IF the block is on a past day or already done THEN the system SHALL not offer "Mover".
 6. The system SHALL keep the week's goal and folgas unchanged by a move.
 7. WHEN Claude moves a planned habit with the same rules THEN the system SHALL apply the same refusals.
+8. WHEN the block is in a later week THEN the system SHALL offer the days of that block's own week, Sunday to Saturday, other than its own. (Added 2026-12-12 from the walk: planning happens on Sunday for the week ahead; Verifier finding 10.)
 
 **Independent Test**: On Friday, Treino B moved to Saturday shows on Saturday at 18:30, and the goal still reads "treino 1/2".
 
@@ -232,8 +233,9 @@ folga.
 | MOVE-05 | P1: Move a planned habit | Design | Pending |
 | MOVE-06 | P1: Move a planned habit | Design | Pending |
 | MOVE-07 | P1: Move a planned habit | Design | Pending |
+| MOVE-08 | P1: Move a planned habit | Design | Pending |
 
-**Coverage:** 39 total, 0 mapped to tasks.
+**Coverage:** 40 total, 0 mapped to tasks.
 
 ---
 

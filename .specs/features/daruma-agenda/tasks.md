@@ -491,6 +491,9 @@ Proof: cd daruma/api && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -
 **C46** - A refused move (409 or 404) refreshes the week on screen (design Error Handling)
 Proof: run daruma | ✓ WeekPage > refreshes the week after a refused move
 
+**C47** - A later week's block offers every day of its own week, Sunday to Saturday, except its own (MOVE-08, AC 8)
+Proof: cd daruma/api && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q test -Dtest='AgendaEngineTest#movableDaysRunFromTodayToSaturday' -Dsurefire.failIfNoSpecifiedTests=true
+
 ---
 
 ## Handoff
