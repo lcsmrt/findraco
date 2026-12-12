@@ -147,8 +147,8 @@ T5 → T6
 
 **Done when**:
 
-- [ ] `DarumaMigrationsIT` tests for C12-C14 pass; `DarumaIsolationIT` lists "12"
-- [ ] Build gate passes (phase end)
+- [x] `DarumaMigrationsIT` tests for C12-C14 pass; `DarumaIsolationIT` lists "12"
+- [x] Build gate passes (phase end)
 
 **Tests**: integration
 **Gate**: build

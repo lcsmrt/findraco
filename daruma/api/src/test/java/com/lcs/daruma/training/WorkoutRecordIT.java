@@ -254,7 +254,7 @@ class WorkoutRecordIT extends AbstractDarumaIT {
                 .update();
         darumaJdbc
                 .sql("INSERT INTO workout_sets (session_id, position, exercise, machine_id, base_kg, added_kg, "
-                        + "sets, reps, unilateral) SELECT s.id, 0, 'SUPINO_RETO_BARRA', m.id, 20, 10, 3, 8, true "
+                        + "sets, reps, unilateral) SELECT s.id, 0, 'SUPINO_RETO_BARRA', m.id, 20, 10, 3, 8, false "
                         + "FROM workout_sessions s, machines m WHERE s.entry_key = 'old'")
                 .update();
 

@@ -9,6 +9,7 @@ import org.flywaydb.core.Flyway;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.util.StringUtils;
 
 /** Schema {@code daruma} follows the naming and indexing rules {@code MigrationsIT} holds schema {@code public} to. */
 class DarumaMigrationsIT extends AbstractIntegrationTest {
@@ -149,6 +150,113 @@ class DarumaMigrationsIT extends AbstractIntegrationTest {
                                     + ".agenda_changes ORDER BY entity",
                             String.class))
                     .containsExactly("event true true", "habit_time true true", "series true true");
+        } finally {
+            jdbc.execute("DROP SCHEMA IF EXISTS " + schema + " CASCADE");
+        }
+    }
+
+    /** A session of a gym with one set per entry {@code exercise|day|addedKg|unilateral}, on the schema at V11. */
+    private void sets(JdbcTemplate jdbc, String schema, String... entries) {
+        jdbc.update("INSERT INTO " + schema + ".players (issuer, subject, created_at) VALUES ('i', 's', now())");
+        jdbc.update("INSERT INTO " + schema + ".gyms (player_id, name, created_at) SELECT id, 'Bulk Fit', now() FROM "
+                + schema + ".players");
+        for (String entry : entries) {
+            List<String> part = List.of(StringUtils.delimitedListToStringArray(entry, "|"));
+            jdbc.update(
+                    "INSERT INTO " + schema + ".machines (gym_id, exercise, name, base_kg, created_at) "
+                            + "SELECT id, ?, ?, 0, now() FROM " + schema + ".gyms",
+                    part.get(0),
+                    part.get(0));
+            jdbc.update(
+                    "INSERT INTO " + schema + ".workout_sessions (player_id, entry_key, recorded_at, time_zone, "
+                            + "schema_version, rules_version, source, day, gym_id, minutes, effort) SELECT p.id, ?, now(), "
+                            + "'America/Sao_Paulo', 2, 1, 'mcp', ?::date, g.id, 60, 7 FROM " + schema + ".players p, "
+                            + schema + ".gyms g",
+                    part.get(0) + part.get(1),
+                    part.get(1));
+            jdbc.update(
+                    "INSERT INTO " + schema + ".workout_sets (session_id, position, exercise, machine_id, base_kg, "
+                            + "added_kg, sets, reps, unilateral) SELECT s.id, 0, ?, m.id, 0, ?::numeric, 3, 10, ?::boolean "
+                            + "FROM " + schema + ".workout_sessions s, " + schema + ".machines m WHERE s.entry_key = ? "
+                            + "AND m.exercise = ?",
+                    part.get(0),
+                    part.get(2),
+                    part.get(3),
+                    part.get(0) + part.get(1),
+                    part.get(0));
+        }
+    }
+
+    private List<String> setsRead(JdbcTemplate jdbc, String schema) {
+        return jdbc.queryForList(
+                "SELECT w.exercise || ' ' || s.day || ' ' || w.added_kg || ' ' || w.unilateral FROM " + schema
+                        + ".workout_sets w JOIN " + schema + ".workout_sessions s ON s.id = w.session_id "
+                        + "ORDER BY s.day, w.exercise",
+                String.class);
+    }
+
+    @Test
+    void aDumbbellSetStoredTogetherReadsPerSideAfterV12() {
+        String schema = "daruma_v12_dumbbell_it";
+        JdbcTemplate jdbc = new JdbcTemplate(dataSource);
+        jdbc.execute("DROP SCHEMA IF EXISTS " + schema + " CASCADE");
+        try {
+            flyway(schema, "11").migrate();
+            sets(jdbc, schema, "ROSCA_ALTERNADA|2026-12-01|8|false", "AFUNDO|2026-12-02|10|true");
+
+            flyway(schema, "12").migrate();
+
+            assertThat(setsRead(jdbc, schema))
+                    .containsExactly("ROSCA_ALTERNADA 2026-12-01 8.00 true", "AFUNDO 2026-12-02 10.00 true");
+        } finally {
+            jdbc.execute("DROP SCHEMA IF EXISTS " + schema + " CASCADE");
+        }
+    }
+
+    @Test
+    void aMachineSetStoredTogetherStaysTogetherAfterV12() {
+        String schema = "daruma_v12_machine_it";
+        JdbcTemplate jdbc = new JdbcTemplate(dataSource);
+        jdbc.execute("DROP SCHEMA IF EXISTS " + schema + " CASCADE");
+        try {
+            flyway(schema, "11").migrate();
+            sets(jdbc, schema, "PUXADA_FRONTAL|2026-12-01|40|false", "SUPINO_RETO_BARRA|2026-12-02|10|false");
+
+            flyway(schema, "12").migrate();
+
+            assertThat(setsRead(jdbc, schema))
+                    .containsExactly(
+                            "PUXADA_FRONTAL 2026-12-01 40.00 false", "SUPINO_RETO_BARRA 2026-12-02 10.00 false");
+        } finally {
+            jdbc.execute("DROP SCHEMA IF EXISTS " + schema + " CASCADE");
+        }
+    }
+
+    @Test
+    void elevacaoLateralBecomesOnePerSideLineAfterV12() {
+        String schema = "daruma_v12_lateral_it";
+        JdbcTemplate jdbc = new JdbcTemplate(dataSource);
+        jdbc.execute("DROP SCHEMA IF EXISTS " + schema + " CASCADE");
+        try {
+            flyway(schema, "11").migrate();
+            sets(jdbc, schema, "ELEVACAO_LATERAL|2026-12-01|4|false");
+            jdbc.update("INSERT INTO " + schema + ".workout_sessions (player_id, entry_key, recorded_at, time_zone, "
+                    + "schema_version, rules_version, source, day, gym_id, minutes, effort) SELECT player_id, 'last', "
+                    + "now(), 'America/Sao_Paulo', 2, 1, 'mcp', date '2026-12-12', gym_id, 60, 7 FROM " + schema
+                    + ".workout_sessions");
+            jdbc.update("INSERT INTO " + schema + ".workout_sets (session_id, position, exercise, machine_id, base_kg, "
+                    + "added_kg, sets, reps, unilateral) SELECT s.id, 0, 'ELEVACAO_LATERAL', w.machine_id, 0, 5, 3, "
+                    + "10, true FROM " + schema + ".workout_sessions s, " + schema + ".workout_sets w "
+                    + "WHERE s.entry_key = 'last'");
+
+            flyway(schema, "12").migrate();
+
+            assertThat(jdbc.queryForList(
+                            "SELECT count(DISTINCT w.machine_id || ' ' || w.unilateral) || ' ' || string_agg("
+                                    + "w.added_kg::text, ' > ' ORDER BY s.day) FROM " + schema + ".workout_sets w JOIN "
+                                    + schema + ".workout_sessions s ON s.id = w.session_id",
+                            String.class))
+                    .containsExactly("1 4.00 > 5.00");
         } finally {
             jdbc.execute("DROP SCHEMA IF EXISTS " + schema + " CASCADE");
         }
