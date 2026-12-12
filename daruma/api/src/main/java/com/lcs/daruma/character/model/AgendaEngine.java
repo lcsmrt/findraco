@@ -144,7 +144,9 @@ public final class AgendaEngine {
                 input.agenda().sessionRoutines().getOrDefault(day, List.of()),
                 input.readings().stream().anyMatch(r -> r.day().equals(day)),
                 input.today(),
-                now);
+                now,
+                input.agenda().sessionRoutines().getOrDefault(day.minusDays(1), List.of()),
+                input.readings().stream().anyMatch(r -> r.day().equals(day.minusDays(1))));
     }
 
     /** The day laid out with the facts the character holds about it. */
@@ -176,13 +178,19 @@ public final class AgendaEngine {
                                     occurrence, day.atStartOfDay().plusMinutes(start), duration, done, moveTo, day));
         }
         LocalDate before = day.minusDays(1);
-        for (AgendaOccurrence occurrence : occurrences(agenda, before)) {
+        List<AgendaOccurrence> yesterday = occurrences(agenda, before);
+        boolean[] trainedBefore = trainingDone(yesterday, facts.previousSessions());
+        for (int index = 0; index < yesterday.size(); index++) {
+            AgendaOccurrence occurrence = yesterday.get(index);
             Integer start = startMinuteOf(agenda, occurrence);
             if (start != null) {
                 int duration = durationOf(agenda, rules, occurrence);
                 if (start + duration > MINUTES_IN_DAY) {
+                    // The block is one event: it reads as done on its second day as it does on its first.
+                    boolean done = trainedBefore[index]
+                            || (occurrence.kind() == AgendaKind.LEITURA && facts.previousReading());
                     blocks.add(timedPart(
-                            occurrence, before.atStartOfDay().plusMinutes(start), duration, false, List.of(), day));
+                            occurrence, before.atStartOfDay().plusMinutes(start), duration, done, List.of(), day));
                 }
             }
         }

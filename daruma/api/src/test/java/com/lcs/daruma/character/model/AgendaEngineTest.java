@@ -311,6 +311,37 @@ class AgendaEngineTest {
     }
 
     @Test
+    void aFinishedBlockAcrossMidnightIsDoneOnBothDays() {
+        EventInput workout = single(1, FRIDAY, null, AgendaKind.TREINO, "B", "23:00", 120);
+        AgendaInput agenda = events(workout);
+        AgendaDayFacts fridayFacts = new AgendaDayFacts(
+                LocalTime.of(7, 0),
+                LocalTime.of(7, 0),
+                java.util.Arrays.asList("B"),
+                false,
+                MONDAY,
+                MONDAY.atTime(12, 0));
+        AgendaDayFacts saturdayFacts = new AgendaDayFacts(
+                LocalTime.of(7, 0),
+                LocalTime.of(7, 0),
+                List.of(),
+                false,
+                MONDAY,
+                MONDAY.atTime(12, 0),
+                java.util.Arrays.asList("B"),
+                false);
+
+        AgendaBlock first = block(full(agenda, fridayFacts, FRIDAY), AgendaKind.TREINO);
+        AgendaBlock second = block(full(agenda, saturdayFacts, SATURDAY), AgendaKind.TREINO);
+        AgendaBlock notDone = block(full(agenda, facts(0, false, MONDAY), SATURDAY), AgendaKind.TREINO);
+
+        assertThat(first.done()).isTrue();
+        assertThat(second.fromPrevious()).isTrue();
+        assertThat(second.done()).isTrue();
+        assertThat(notDone.done()).isFalse();
+    }
+
+    @Test
     void todayCountsFromNow() {
         EventInput past = single(1, FRIDAY, "Trabalho", AgendaKind.TRABALHO, null, "09:00", 540);
         AgendaDayFacts facts = factsAt(FRIDAY, "20:00", "07:00", "06:00");
