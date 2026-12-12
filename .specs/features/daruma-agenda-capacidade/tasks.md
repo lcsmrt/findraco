@@ -113,7 +113,7 @@ T6 → T7 → T8 → T9 → T10
 
 **Done when**:
 
-- [ ] C1 green
+- [x] C1 green
 
 **Tests**: unit
 **Gate**: quick

@@ -84,6 +84,23 @@ class AgendaEngineTest {
     }
 
     @Test
+    void sleepIsDerivedFromTheNextWakeTarget() {
+        PlannedSleep sevenOclock = AgendaEngine.sleepOf(AgendaInput.EMPTY, RULES, FRIDAY, LocalTime.of(7, 0))
+                .orElseThrow();
+        PlannedSleep sixOclock = AgendaEngine.sleepOf(AgendaInput.EMPTY, RULES, FRIDAY, LocalTime.of(6, 0))
+                .orElseThrow();
+        PlannedSleep noTarget =
+                AgendaEngine.sleepOf(AgendaInput.EMPTY, RULES, FRIDAY, null).orElseThrow();
+
+        assertThat(sevenOclock.start()).isEqualTo(java.time.LocalDateTime.parse("2026-12-12T00:00"));
+        assertThat(sevenOclock.end()).isEqualTo(java.time.LocalDateTime.parse("2026-12-12T07:00"));
+        assertThat(sixOclock.start()).isEqualTo(java.time.LocalDateTime.parse("2026-12-11T23:00"));
+        assertThat(sixOclock.end()).isEqualTo(java.time.LocalDateTime.parse("2026-12-12T06:00"));
+        assertThat(noTarget.start()).isEqualTo(java.time.LocalDateTime.parse("2026-12-12T00:00"));
+        assertThat(noTarget.end()).isEqualTo(java.time.LocalDateTime.parse("2026-12-12T07:00"));
+    }
+
+    @Test
     void habitBlocksTakeTheHabitTime() {
         EventInput training = workout(1, FRIDAY, "B", null);
         EventInput reading = single(2, FRIDAY, null, AgendaKind.LEITURA, null, null, null);

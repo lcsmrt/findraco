@@ -1,11 +1,13 @@
 package com.lcs.daruma.character.model;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.TreeMap;
 import org.jspecify.annotations.Nullable;
 
@@ -20,13 +22,16 @@ public final class AgendaEngine {
     private static final Comparator<AgendaOccurrence> BY_KIND_AND_NAME = Comparator.comparing(AgendaOccurrence::kind)
             .thenComparing(o -> o.routineCode() != null ? o.routineCode() : o.title() != null ? o.title() : "");
 
+    /** A night is set at a time of the evening, or after midnight when the time is before this hour. */
+    private static final LocalTime NIGHT_STARTS_AFTER_MIDNIGHT_BEFORE = LocalTime.NOON;
+
     private AgendaEngine() {}
 
     /** The activities of {@code day} in start order, those without a time last. */
     public static List<AgendaOccurrence> occurrences(AgendaInput agenda, LocalDate day) {
         List<AgendaOccurrence> found = new ArrayList<>();
         for (SeriesInput series : agenda.series()) {
-            if (series.occursOn(day) && !replaced(agenda, series, day)) {
+            if (series.kind() != AgendaKind.SONO && series.occursOn(day) && !replaced(agenda, series, day)) {
                 found.add(new AgendaOccurrence(
                         series.id(),
                         null,
@@ -40,7 +45,7 @@ public final class AgendaEngine {
             }
         }
         for (EventInput event : agenda.events()) {
-            if (event.day().equals(day) && !event.cancelled()) {
+            if (event.kind() != AgendaKind.SONO && event.day().equals(day) && !event.cancelled()) {
                 found.add(new AgendaOccurrence(
                         event.seriesId(),
                         event.id(),
@@ -57,6 +62,45 @@ public final class AgendaEngine {
                         (AgendaOccurrence o) -> startOf(agenda, o), Comparator.nullsLast(Comparator.naturalOrder()))
                 .thenComparing(BY_KIND_AND_NAME));
         return found;
+    }
+
+    /**
+     * The sleep of the night that starts on {@code night} (the evening's date, as a night is named). Precedence: a
+     * single sleep on that night (a cancelled one means no sleep), else the sleep series covering it (the latest
+     * started wins), else the sleep derived from the next day's wake target: it ends at that wake target (07:00 when
+     * none) and lasts {@link Rules.Sleep#durationFromMinutes()}. Never changed by what was recorded.
+     */
+    public static Optional<PlannedSleep> sleepOf(
+            AgendaInput agenda, Rules rules, LocalDate night, @Nullable LocalTime nextWake) {
+        for (EventInput event : agenda.events()) {
+            if (event.kind() == AgendaKind.SONO
+                    && event.seriesId() == null
+                    && event.day().equals(night)) {
+                return event.cancelled() || event.start() == null || event.durationMinutes() == null
+                        ? Optional.empty()
+                        : Optional.of(sleepFrom(
+                                night, event.start(), event.durationMinutes(), null, event.id(), event.version()));
+            }
+        }
+        Optional<SeriesInput> series = agenda.series().stream()
+                .filter(s -> s.kind() == AgendaKind.SONO && s.occursOn(night))
+                .filter(s -> s.start() != null && s.durationMinutes() != null)
+                .max(Comparator.comparing(SeriesInput::startsOn).thenComparingLong(SeriesInput::id));
+        if (series.isPresent()) {
+            SeriesInput found = series.get();
+            return Optional.of(
+                    sleepFrom(night, found.start(), found.durationMinutes(), found.id(), null, found.version()));
+        }
+        LocalTime wake = nextWake != null ? nextWake : rules.agenda().defaultWake();
+        LocalDateTime end = night.plusDays(1).atTime(wake);
+        return Optional.of(new PlannedSleep(end.minusMinutes(rules.sleep().durationFromMinutes()), end, null, null, 0));
+    }
+
+    private static PlannedSleep sleepFrom(
+            LocalDate night, LocalTime at, int minutes, @Nullable Long seriesId, @Nullable Long eventId, long version) {
+        LocalDate startDay = at.isBefore(NIGHT_STARTS_AFTER_MIDNIGHT_BEFORE) ? night.plusDays(1) : night;
+        LocalDateTime start = startDay.atTime(at);
+        return new PlannedSleep(start, start.plusMinutes(minutes), seriesId, eventId, version);
     }
 
     /** The routines planned for {@code day}, in start order; an empty list when the day plans none. */
