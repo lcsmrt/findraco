@@ -487,5 +487,5 @@ Proof: cd daruma/api && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -
 ## Handoff
 
 **Settled mid-build:** none
-**Dispatched:** B1 (T1-T3, Sonnet) at ea93099d, returned; B2 (T4-T7, Sonnet) at a78f017f, returned (+ ed12728e reading gap, C43); B3 (T8-T13, Sonnet) at ed12728e
+**Dispatched:** B1 (T1-T3, Sonnet) at ea93099d, returned; B2 (T4-T7, Sonnet) at a78f017f, returned (+ ed12728e reading gap, C43); B3 (T8-T13, Sonnet) at ed12728e, returned; Verifier (Opus) at the proofs commit after f6873811
 **Walked:** none
