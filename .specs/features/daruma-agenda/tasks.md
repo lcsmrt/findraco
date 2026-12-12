@@ -482,6 +482,15 @@ Proof: cd daruma/api && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q test -Dt
 **C43** - agendar_habito schedules reading as a weekly series or on one date, at the habit time (HAB-05, AC 5)
 Proof: cd daruma/api && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -Dit.test='AgendaToolsIT#agendarHabitoSchedulesReading' -Dsurefire.skip=true -Dfailsafe.failIfNoSpecifiedTests=true
 
+**C44** - The day timeline stretches to show a block before or after the awake window (DAY-02, verification finding 2)
+Proof: run daruma | ✓ agendaLayout > stretches the timeline to show blocks before and after the awake window
+
+**C45** - A retried agendar or agendar_habito with the same key stores nothing more and answers the stored result (Implicit: idempotency)
+Proof: cd daruma/api && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -Dit.test='AgendaToolsIT#aRetriedCallWithTheSameKeyStoresNothingMore' -Dsurefire.skip=true -Dfailsafe.failIfNoSpecifiedTests=true
+
+**C46** - A refused move (409 or 404) refreshes the week on screen (design Error Handling)
+Proof: run daruma | ✓ WeekPage > refreshes the week after a refused move
+
 ---
 
 ## Handoff
