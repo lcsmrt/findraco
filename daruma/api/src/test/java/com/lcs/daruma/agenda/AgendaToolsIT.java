@@ -256,6 +256,123 @@ class AgendaToolsIT extends AbstractDarumaIT {
         assertThat(week(claude, "2026-12-13").get("2026-12-18")).containsExactly("Treino A 18:00-19:00");
     }
 
+    /** The blocks of one day of the week that holds it, by title, as ver_semana returns them. */
+    private Map<String, JsonNode> blocksOf(McpClient claude, String day) throws Exception {
+        JsonNode week = claude.callJson("ver_semana", Map.of("semana", day)).path("result");
+        Map<String, JsonNode> blocks = new LinkedHashMap<>();
+        for (JsonNode d : week.path("days")) {
+            if (day.equals(d.path("date").asString())) {
+                d.path("agenda")
+                        .path("blocks")
+                        .forEach(b -> blocks.put(b.path("title").asString(), b));
+            }
+        }
+        return blocks;
+    }
+
+    private static Map<String, Object> plan(String day, String routine) {
+        Map<String, Object> entry = new LinkedHashMap<>();
+        entry.put("dia", day);
+        entry.put("rotina", routine);
+        return entry;
+    }
+
+    @Test
+    void verSemanaListsEachBlock() throws Exception {
+        String player = "player-agenda-read";
+        McpClient claude = claude(player);
+        claude.callJson("agendar", workSeries("2026-12-07"));
+        Map<String, Object> dentist = work("14:00", 60);
+        dentist.put("nome", "Dentista");
+        dentist.put("tipo", "Compromisso");
+        dentist.put("dia", "2026-12-11");
+        claude.callJson("agendar", dentist);
+
+        JsonNode reply = claude.callJson("ver_semana", Map.of("semana", "2026-12-06"));
+
+        Map<String, JsonNode> friday = blocksOf(claude, "2026-12-11");
+        assertThat(friday.keySet()).containsExactly("Trabalho", "Dentista");
+        assertThat(friday.get("Trabalho").path("type").asString()).isEqualTo("Trabalho");
+        assertThat(friday.get("Trabalho").path("start").asString()).isEqualTo("09:00");
+        assertThat(friday.get("Trabalho").path("end").asString()).isEqualTo("18:00");
+        assertThat(friday.get("Trabalho").path("series").asBoolean()).isTrue();
+        assertThat(friday.get("Dentista").path("type").asString()).isEqualTo("Compromisso");
+        assertThat(friday.get("Dentista").path("start").asString()).isEqualTo("14:00");
+        assertThat(friday.get("Dentista").path("end").asString()).isEqualTo("15:00");
+        assertThat(friday.get("Dentista").path("series").asBoolean()).isFalse();
+        assertThat(reply.path("narracao").asString())
+                .contains("Agenda: seg 07/12: Trabalho 09:00-18:00 (série); livre 8h00. ")
+                .contains("sex 11/12: Trabalho 09:00-18:00 (série), Dentista 14:00-15:00; livre 8h00.");
+    }
+
+    @Test
+    void planejarSemanaKeepsTwoWorkoutsOnADay() throws Exception {
+        String player = "player-agenda-two";
+        McpClient claude = claude(player);
+
+        JsonNode reply = claude.callJson(
+                "planejar_semana", Map.of("dias", List.of(plan("2026-12-11", "A"), plan("2026-12-11", "B"))));
+
+        assertThat(reply.path("narracao").asString()).isEqualTo("Plano salvo: sex 11/12 rotina A, sex 11/12 rotina B.");
+        Map<String, JsonNode> friday = blocksOf(claude, "2026-12-11");
+        assertThat(friday.keySet()).containsExactly("Treino A", "Treino B");
+        assertThat(friday.get("Treino A").path("eventId").asLong())
+                .isNotEqualTo(friday.get("Treino B").path("eventId").asLong());
+        claude.callJson("planejar_semana", Map.of("dias", List.of(plan("2026-12-11", null))));
+        assertThat(blocksOf(claude, "2026-12-11")).isEmpty();
+    }
+
+    @Test
+    void moverHabitoAppliesTheSameRefusals() throws Exception {
+        String player = "player-agenda-mover";
+        McpClient claude = claude(player);
+        String refusal = "Esse bloco não pode ser movido para esse dia.";
+        claude.callJson(
+                "planejar_semana",
+                Map.of("dias", List.of(plan("2026-12-10", "C"), plan("2026-12-11", "A"), plan("2026-12-11", "B"))));
+        Map<String, JsonNode> friday = blocksOf(claude, "2026-12-11");
+        long past =
+                blocksOf(claude, "2026-12-10").get("Treino C").path("eventId").asLong();
+        long first = friday.get("Treino A").path("eventId").asLong();
+        long second = friday.get("Treino B").path("eventId").asLong();
+
+        JsonNode moved = claude.callJson("mover_habito", Map.of("evento", second, "para", "2026-12-12"));
+        claude.callJson(
+                "cadastrar_academia",
+                Map.of(
+                        "nome",
+                        "Bulk",
+                        "equipamentos",
+                        List.of(Map.of("exercicio", "Supino reto com barra", "peso_base_kg", 20))));
+        claude.callJson(
+                "registrar_treino",
+                Map.of(
+                        "academia",
+                        "Bulk",
+                        "minutos",
+                        45,
+                        "esforco",
+                        7,
+                        "dia",
+                        "2026-12-11",
+                        "series",
+                        List.of(Map.of(
+                                "exercicio", "Supino reto com barra", "carga_kg", 10, "series", 3, "repeticoes", 8))));
+
+        assertThat(moved.path("narracao").asString())
+                .isEqualTo("Treino B movido de sex 11/12 para sáb 12/12, no mesmo horário.");
+        assertThat(blocksOf(claude, "2026-12-12")).containsOnlyKeys("Treino B");
+        assertThat(errorText(claude.callTool("mover_habito", Map.of("evento", past, "para", "2026-12-12"))))
+                .isEqualTo(refusal);
+        assertThat(errorText(claude.callTool("mover_habito", Map.of("evento", first, "para", "2026-12-12"))))
+                .isEqualTo(refusal);
+        assertThat(errorText(claude.callTool("mover_habito", Map.of("evento", second, "para", "2026-12-13"))))
+                .isEqualTo(refusal);
+        assertThat(blocksOf(claude, "2026-12-10")).containsOnlyKeys("Treino C");
+        assertThat(blocksOf(claude, "2026-12-11")).containsOnlyKeys("Treino A");
+        assertThat(blocksOf(claude, "2026-12-12")).containsOnlyKeys("Treino B");
+    }
+
     private static Map<String, Object> with(Map<String, Object> arguments, String name, Object value) {
         Map<String, Object> changed = new LinkedHashMap<>(arguments);
         changed.put(name, value);

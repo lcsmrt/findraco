@@ -1,7 +1,10 @@
 package com.lcs.daruma.mcp.tool;
 
+import com.lcs.daruma.agenda.response.AgendaBlockResponse;
 import com.lcs.daruma.agenda.response.AgendaChangeResponse;
+import com.lcs.daruma.agenda.response.DayAgendaResponse;
 import com.lcs.daruma.agenda.response.HabitTimeResponse;
+import com.lcs.daruma.agenda.response.MovedResponse;
 import com.lcs.daruma.character.model.Habit;
 import com.lcs.daruma.character.model.LevelMissing;
 import com.lcs.daruma.character.response.DailyAnswerResponse;
@@ -177,6 +180,12 @@ public final class DarumaNarration {
         return "Horário de " + Habit.parse(time.habit()).orElseThrow().label() + " salvo: " + time.start()
                 + (time.durationMinutes() == null ? "" : " por " + time.durationMinutes() + " min")
                 + ", em todos os dias em que o hábito está planejado.";
+    }
+
+    /** A planned habit moved to another day, keeping its time. */
+    public static String moved(MovedResponse moved) {
+        return moved.title() + " movido de " + dayAndDate(moved.from()) + " para " + dayAndDate(moved.to())
+                + ", no mesmo horário.";
     }
 
     private static String dayAndDate(LocalDate date) {
@@ -471,10 +480,41 @@ public final class DarumaNarration {
             }
             text += ".";
         }
+        text += agenda(week);
         if (week.sundayNote() != null) {
             text += " " + week.sundayNote();
         }
         return text;
+    }
+
+    /** Each day's blocks and what is left of its awake window; the days without blocks are left out. */
+    private static String agenda(WeekResponse week) {
+        List<String> days = week.days().stream()
+                .filter(day -> !day.agenda().blocks().isEmpty())
+                .map(day -> dayAndDate(day.date()) + ": "
+                        + day.agenda().blocks().stream()
+                                .map(DarumaNarration::block)
+                                .collect(Collectors.joining(", "))
+                        + "; " + room(day.agenda()))
+                .toList();
+        return days.isEmpty() ? "" : " Agenda: " + String.join(". ", days) + ".";
+    }
+
+    private static String block(AgendaBlockResponse block) {
+        return block.title()
+                + (block.untimed() ? " (sem horário)" : " " + block.start() + "-" + block.end())
+                + (block.series() ? " (série)" : "")
+                + (block.done() ? " (feito)" : "");
+    }
+
+    private static String room(DayAgendaResponse day) {
+        return day.overMinutes() > 0
+                ? "não cabe: passa " + hoursAndMinutes(day.overMinutes())
+                : "livre " + hoursAndMinutes(day.freeMinutes());
+    }
+
+    private static String hoursAndMinutes(int minutes) {
+        return "%dh%02d".formatted(minutes / 60, minutes % 60);
     }
 
     private static String habitsLine(List<HabitResponse> habits) {

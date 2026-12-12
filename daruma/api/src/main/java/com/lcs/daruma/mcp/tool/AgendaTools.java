@@ -1,9 +1,12 @@
 package com.lcs.daruma.mcp.tool;
 
 import com.lcs.daruma.agenda.model.EventRef;
+import com.lcs.daruma.agenda.model.MoveCommand;
 import com.lcs.daruma.agenda.model.ScheduleCommand;
 import com.lcs.daruma.agenda.response.AgendaChangeResponse;
 import com.lcs.daruma.agenda.response.HabitTimeResponse;
+import com.lcs.daruma.agenda.response.MovedResponse;
+import com.lcs.daruma.agenda.service.AgendaMoveService;
 import com.lcs.daruma.agenda.service.AgendaService;
 import com.lcs.daruma.character.model.Habit;
 import com.lcs.daruma.mcp.exception.DarumaMcpExceptions;
@@ -22,7 +25,8 @@ import org.springframework.stereotype.Component;
 
 /**
  * The agenda tools: {@code agendar} (a weekly series or one activity), {@code editar_evento} and {@code
- * remover_evento} (one occurrence, or a series from a date) and {@code horario_habito} (where a habit's block sits).
+ * remover_evento} (one occurrence, or a series from a date), {@code mover_habito} (a planned habit to another day of
+ * the week) and {@code horario_habito} (where a habit's block sits).
  */
 @Component
 public class AgendaTools implements DarumaToolSet {
@@ -78,6 +82,13 @@ public class AgendaTools implements DarumaToolSet {
             + "as ocorrências anteriores ficam. Sem ele remove só a ocorrência.\"}},"
             + "\"additionalProperties\":false}";
 
+    private static final String MOVE_SCHEMA = "{\"type\":\"object\",\"properties\":{" + REF
+            + "\"para\":{" + DATE + ",\"description\":\"O dia para onde o bloco vai, de hoje até o sábado desta "
+            + "semana.\"},"
+            + "\"versao\":{\"type\":\"integer\",\"description\":\"A versão do bloco que você leu no ver_semana; uma "
+            + "versão antiga recusa o movimento.\"}},"
+            + "\"required\":[\"para\"],\"additionalProperties\":false}";
+
     private static final String HABIT_TIME_SCHEMA = "{\"type\":\"object\",\"properties\":{"
             + "\"habito\":{\"type\":\"string\",\"enum\":[\"treino\",\"leitura\"],\"description\":\"O hábito.\"},"
             + "\"inicio\":{" + TIME + ",\"description\":\"O horário do bloco, HH:mm, de 15 em 15 minutos.\"},"
@@ -87,10 +98,12 @@ public class AgendaTools implements DarumaToolSet {
 
     private final DarumaToolRunner runner;
     private final AgendaService agenda;
+    private final AgendaMoveService moves;
 
-    public AgendaTools(DarumaToolRunner runner, AgendaService agenda) {
+    public AgendaTools(DarumaToolRunner runner, AgendaService agenda, AgendaMoveService moves) {
         this.runner = runner;
         this.agenda = agenda;
+        this.moves = moves;
     }
 
     @Override
@@ -161,6 +174,28 @@ public class AgendaTools implements DarumaToolSet {
                             AgendaChangeResponse change = agenda.remove(
                                     player, ref(arguments), DarumaToolArguments.date(arguments, "a_partir_de"));
                             return new McpNarratedResponse<>(change, DarumaNarration.agendaChange(change));
+                        })),
+                new DarumaTool(
+                        "mover_habito",
+                        DarumaTool.WRITE,
+                        "Mover hábito",
+                        "Move um treino planejado ou uma leitura agendada, ainda não feitos, para outro dia desta "
+                                + "semana (de hoje até o sábado), no mesmo horário; as mesmas recusas do app valem. "
+                                + "Mover para um dia que já tem treino mantém os dois, e a meta da semana e as folgas "
+                                + "não mudam. O bloco vem do ver_semana (eventId, ou seriesId com o dia).",
+                        false,
+                        MOVE_SCHEMA,
+                        arguments -> runner.run("mover_habito", player -> {
+                            EventRef ref = ref(arguments);
+                            MovedResponse moved = moves.move(
+                                    player,
+                                    new MoveCommand(
+                                            ref.eventId(),
+                                            ref.seriesId(),
+                                            ref.day(),
+                                            id(arguments, "versao"),
+                                            DarumaToolArguments.requiredDate(arguments, "para")));
+                            return new McpNarratedResponse<>(moved, DarumaNarration.moved(moved));
                         })),
                 new DarumaTool(
                         "horario_habito",

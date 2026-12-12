@@ -22,8 +22,10 @@ import com.lcs.daruma.training.response.RoutineResponse;
 import com.lcs.daruma.training.response.WeekPlanResponse;
 import java.time.Clock;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -140,7 +142,10 @@ public class TrainingConfigService {
                         .toList());
     }
 
-    /** Plans the days named, each with its routine or none; the other days keep their plan. */
+    /**
+     * Plans the days named: a day named once with a routine plans that routine, a day named several times plans each
+     * of them as its own workout, and a day named with none is cleared; the other days keep their plan.
+     */
     @DarumaTransactional
     public WeekPlanResponse planWeek(PlayerRef ref, List<DayPlanEntry> days) {
         days.forEach(day -> {
@@ -149,12 +154,14 @@ public class TrainingConfigService {
             }
         });
         Player player = players.lockForWrite(ref, null, clock.instant());
+        Map<LocalDate, List<String>> routines = new LinkedHashMap<>();
         for (DayPlanEntry day : days) {
-            agenda.planTraining(
-                    player.id(),
-                    day.day(),
-                    day.routineCode() == null ? null : day.routineCode().strip());
+            List<String> planned = routines.computeIfAbsent(day.day(), d -> new ArrayList<>());
+            if (day.routineCode() != null) {
+                planned.add(day.routineCode().strip());
+            }
         }
+        routines.forEach((day, codes) -> agenda.planTraining(player.id(), day, codes));
         return new WeekPlanResponse(days.stream()
                 .map(day -> new DayPlanResponse(
                         day.day(),

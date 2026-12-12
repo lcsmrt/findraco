@@ -235,7 +235,7 @@ training); `ver_semana` returns and narrates each day's blocks and free time. C1
 
 **Done when**:
 
-- [ ] Checks listed green; phase build green
+- [x] Checks listed green; phase build green
 
 **Tests**: integration
 **Gate**: build

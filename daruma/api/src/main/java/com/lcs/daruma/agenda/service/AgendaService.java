@@ -62,13 +62,11 @@ public class AgendaService {
                 agenda.seriesOf(playerId), agenda.eventsOf(playerId), agenda.habitTimesOf(playerId), Map.of());
     }
 
-    /** Plans {@code routineCode} as the day's only training event, or clears the day's training when null. */
+    /** Plans {@code routineCodes} as the day's training events, in that order; none clears the day's training. */
     @DarumaTransactional
-    public void planTraining(long playerId, LocalDate day, @Nullable String routineCode) {
+    public void planTraining(long playerId, LocalDate day, List<String> routineCodes) {
         agenda.deleteTrainingSingles(playerId, day);
-        if (routineCode != null) {
-            agenda.insertTrainingSingle(playerId, day, routineCode);
-        }
+        routineCodes.forEach(code -> agenda.insertTrainingSingle(playerId, day, code));
     }
 
     /** Schedules a weekly series (weekdays given) or a single activity on one date. */

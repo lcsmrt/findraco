@@ -42,6 +42,7 @@ class DarumaMcpToolsIT extends AbstractDarumaIT {
             "agendar",
             "editar_evento",
             "remover_evento",
+            "mover_habito",
             "horario_habito");
 
     private static final List<String> READ_TOOLS =

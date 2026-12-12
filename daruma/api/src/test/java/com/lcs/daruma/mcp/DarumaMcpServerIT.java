@@ -45,6 +45,7 @@ class DarumaMcpServerIT extends AbstractDarumaIT {
             "agendar",
             "editar_evento",
             "remover_evento",
+            "mover_habito",
             "horario_habito");
 
     /** A tool of findraco's MCP server, which is another application. */

@@ -53,7 +53,8 @@ public class TrainingTools implements DarumaToolSet {
 
     private static final String PLAN_SCHEMA = "{\"type\":\"object\",\"properties\":{"
             + "\"dias\":{\"type\":\"array\",\"minItems\":1,\"maxItems\":31,\"description\":\"Os dias a planejar; os "
-            + "outros dias mantêm o plano. Sem rotina (null), o dia fica sem treino planejado.\","
+            + "outros dias mantêm o plano. Um dia pode aparecer mais de uma vez, e cada rotina vira um treino do "
+            + "dia. Sem rotina (null), o dia fica sem treino planejado.\","
             + "\"items\":{\"type\":\"object\",\"properties\":{"
             + "\"dia\":{\"type\":\"string\",\"format\":\"date\",\"description\":\"AAAA-MM-DD.\"},"
             + "\"rotina\":{\"type\":[\"string\",\"null\"],\"maxLength\":8,\"description\":\"O código da rotina.\"}},"
@@ -152,8 +153,9 @@ public class TrainingTools implements DarumaToolSet {
                         "planejar_semana",
                         DarumaTool.WRITE,
                         "Planejar semana",
-                        "Planeja qual rotina cai em cada dia. Só os dias citados mudam; um dia sem rotina fica sem "
-                                + "treino planejado.",
+                        "Planeja qual rotina cai em cada dia. Só os dias citados mudam; um dia pode ter mais de um "
+                                + "treino (cite o dia de novo com outra rotina) e um dia sem rotina fica sem treino "
+                                + "planejado.",
                         false,
                         PLAN_SCHEMA,
                         arguments -> runner.run("planejar_semana", player -> {
