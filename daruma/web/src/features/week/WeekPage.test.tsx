@@ -1,4 +1,4 @@
-import { screen, within } from "@testing-library/react";
+import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { Route, Routes } from "react-router-dom";
 import { describe, expect, it } from "vitest";
@@ -249,5 +249,30 @@ describe("WeekPage", () => {
     expect(dayRow(/sáb 05/).textContent).toContain("livre 15h50");
     const post = requests.find((request) => request.method === "POST");
     expect(await post?.json()).toEqual({ seriesId: 7, day: "2026-12-02", version: 0, toDay: "2026-12-05" });
+  });
+
+  it("refreshes the week after a refused move", async () => {
+    const week = buildWeek();
+    const requests = recordRequests();
+    await renderWeek(week);
+    function weekReads() {
+      return requests.filter((request) => request.method === "GET" && request.url.includes("/daruma/week")).length;
+    }
+    const readsBefore = weekReads();
+    server.use(
+      agendaHandlers.moveRefused({
+        type: "urn:daruma:problem:move-not-allowed",
+        status: 409,
+        detail: "Esse bloco já foi movido.",
+      }),
+    );
+    const user = userEvent.setup();
+
+    await user.click(dayRow(/qua 02/));
+    await user.click(screen.getByRole("button", { name: "Mover Treino B" }));
+    await user.click(screen.getByRole("button", { name: "sáb 05" }));
+
+    expect(await screen.findByText("Esse bloco já foi movido.")).toBeTruthy();
+    await waitFor(() => expect(weekReads()).toBeGreaterThan(readsBefore));
   });
 });
