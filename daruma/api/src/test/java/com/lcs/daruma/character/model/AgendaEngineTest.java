@@ -242,6 +242,10 @@ class AgendaEngineTest {
                 .containsExactly(false, true, false);
         assertThat(done(day(agenda, facts(java.util.Arrays.asList("B", null), false, FRIDAY), FRIDAY)))
                 .containsExactly(true, true, false);
+        // A routine not planned that day still trains: C completes the first open block, and the block stops moving.
+        DayAgenda unplanned = day(agenda, facts(java.util.Arrays.asList("C"), false, FRIDAY), FRIDAY);
+        assertThat(done(unplanned)).containsExactly(true, false, false);
+        assertThat(unplanned.blocks().get(0).movable()).isFalse();
     }
 
     private static List<Boolean> done(DayAgenda day) {

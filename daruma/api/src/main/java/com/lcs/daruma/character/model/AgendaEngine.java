@@ -159,10 +159,9 @@ public final class AgendaEngine {
         }
         for (int i = 0; i < done.length; i++) {
             if (occurrences.get(i).kind() == AgendaKind.TREINO && !done[i]) {
-                int session = open.indexOf(null);
-                if (session < 0 && occurrences.get(i).routineCode() == null && !open.isEmpty()) {
-                    session = 0;
-                }
+                // A session no planned block claimed by its routine (none, or a routine not planned that day) still
+                // trains that day: it completes the next open block.
+                int session = open.contains(null) ? open.indexOf(null) : (open.isEmpty() ? -1 : 0);
                 if (session >= 0) {
                     open.remove(session);
                     done[i] = true;
