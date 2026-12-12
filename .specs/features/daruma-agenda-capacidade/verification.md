@@ -42,6 +42,11 @@ The now-inside-a-block, Saturday clash and varying-wake examples came out right.
 | C26 | `AgendaEngineTest#aBlockEndingAtMidnightStaysOnItsDay` | yes - a `>=` mutation puts it on Saturday and fails |
 | C27 | `AgendaEngineTest#sleepPiecesTouchingDoNotClash` | yes |
 | C28 | `AgendaEngineTest#todayAfterEveryBlockIsTheRestOfTheDay` | yes |
+| C29 | `AgendaEngineTest#todayLeavesOutADoneUntimedBlock` | yes - judged in round 2 by the orchestrator (not its author): the same day with the reading open reads over 15, so counting a done block would fail it |
+| C30 | `AgendaEngineTest#aFinishedBlockAcrossMidnightIsDoneOnBothDays` | yes - round 2: the second part is asserted done with the first day's session and not done without it |
+| C31 | `AgendaToolsIT#aLaterSleepChangeWinsFromItsOwnStartEvenWhenItStartsEarlier` | yes - round 2: nights after the first series' start must read 22:00; latest-start precedence would read 23:00 |
+| C32 | `AgendaHistoryIT#aHabitTimedWorkoutKeepsTheHabitTimeItHadWhenTheDayBegan` | yes - round 2: the plan must carry 18:30 while the live agenda reads 19:30; a dropped or live habit time fails it |
+| C33 | `AgendaEngineTest#anOverloadedDayReportsHowMuchPassesTheDay` | yes - round 2: computes over 60 from blocks the engine lays out, the rule half C12's story does not hold |
 
 ## Deviations judged
 
