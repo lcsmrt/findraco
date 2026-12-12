@@ -87,6 +87,7 @@ export function buildRegister(overrides: Partial<RegisterResponse> = {}): Regist
         name: "Supino reto com barra",
         equipment: "BARRA_LIVRE",
         convertible: true,
+        perSide: false,
         defaultMachineId: 1,
         machines: [
           {
@@ -103,6 +104,7 @@ export function buildRegister(overrides: Partial<RegisterResponse> = {}): Regist
         name: "Tríceps corda",
         equipment: "CABO",
         convertible: false,
+        perSide: false,
         defaultMachineId: null,
         machines: [],
         newMachine: { kind: "NONE", sets: [], hint: null, suggestions: [] },

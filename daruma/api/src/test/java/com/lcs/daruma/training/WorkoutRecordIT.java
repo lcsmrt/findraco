@@ -2,21 +2,27 @@ package com.lcs.daruma.training;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.tuple;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import com.lcs.daruma.character.controller.CharacterRoutes;
 import com.lcs.daruma.character.model.SetInput;
 import com.lcs.daruma.night.model.NightSource;
 import com.lcs.daruma.shared.security.PlayerRef;
 import com.lcs.daruma.support.AbstractDarumaIT;
+import com.lcs.daruma.training.controller.TrainingRoutes;
 import com.lcs.daruma.training.model.Exercise;
 import com.lcs.daruma.training.model.RecordWorkoutCommand;
 import com.lcs.daruma.training.model.StoredWorkout;
 import com.lcs.daruma.training.model.WorkoutSetEntry;
 import com.lcs.daruma.training.service.WorkoutService;
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 
 /** Recording a workout: the gym's base weight is snapshotted per set, a known session key makes a new version. */
 class WorkoutRecordIT extends AbstractDarumaIT {
@@ -26,6 +32,9 @@ class WorkoutRecordIT extends AbstractDarumaIT {
 
     @Autowired
     private WorkoutService workouts;
+
+    @Autowired
+    private ObjectMapper objectMapper;
 
     private JsonNode call(String tool, Map<String, Object> arguments) throws Exception {
         return mcpClient(PLAYER, READ_WRITE).callJson(tool, arguments);
@@ -254,7 +263,7 @@ class WorkoutRecordIT extends AbstractDarumaIT {
                 .update();
         darumaJdbc
                 .sql("INSERT INTO workout_sets (session_id, position, exercise, machine_id, base_kg, added_kg, "
-                        + "sets, reps, unilateral) SELECT s.id, 0, 'SUPINO_RETO_BARRA', m.id, 20, 10, 3, 8, true "
+                        + "sets, reps, unilateral) SELECT s.id, 0, 'SUPINO_RETO_BARRA', m.id, 20, 10, 3, 8, false "
                         + "FROM workout_sessions s, machines m WHERE s.entry_key = 'old'")
                 .update();
 
@@ -274,5 +283,124 @@ class WorkoutRecordIT extends AbstractDarumaIT {
                         .query(Integer.class)
                         .single())
                 .isEqualTo(2);
+    }
+
+    private List<Double> totals() {
+        return workouts.sessionsOf(player(PLAYER)).stream()
+                .flatMap(w -> w.workout().sets().stream())
+                .map(SetInput::totalKg)
+                .toList();
+    }
+
+    @Test
+    void aSetTotalIsTheMachinesCurrentBasePlusItsLoad() throws Exception {
+        bulk(20);
+        call("registrar_treino", session("Bulk", List.of(set("Supino reto com barra", 5, 3, 8))));
+
+        bulk(18);
+
+        assertThat(darumaJdbc
+                        .sql("SELECT base_kg FROM workout_sets")
+                        .query(BigDecimal.class)
+                        .single())
+                .isEqualByComparingTo("20");
+        assertThat(totals()).containsExactly(23.0);
+    }
+
+    private JsonNode read(String route) throws Exception {
+        return objectMapper.readTree(mockMvc.perform(get(route).with(asPlayer(PLAYER)))
+                .andExpect(status().isOk())
+                .andReturn()
+                .getResponse()
+                .getContentAsString());
+    }
+
+    @Test
+    void aBaseChangeRewritesEveryPastTotalOnThatMachine() throws Exception {
+        String day = gameToday().minusDays(3).toString();
+        call(
+                "configurar_perfil",
+                Map.of("nascimento", gameToday().minusYears(30).toString(), "sexo", "M"));
+        call("registrar_peso", Map.of("kg", 80, "dia", day));
+        bulk(20);
+        call(
+                "registrar_treino",
+                Map.of(
+                        "academia",
+                        "Bulk",
+                        "minutos",
+                        60,
+                        "esforco",
+                        8,
+                        "dia",
+                        day,
+                        "series",
+                        List.of(set("Supino reto com barra", 5, 3, 8))));
+
+        bulk(18);
+
+        assertThat(totals()).containsExactly(23.0);
+        JsonNode training = read(TrainingRoutes.TRAINING);
+        assertThat(training.path("sessions")
+                        .path(0)
+                        .path("sets")
+                        .path(0)
+                        .path("totalKg")
+                        .asDouble())
+                .isEqualTo(23.0);
+        assertThat(training.path("progression")
+                        .path(0)
+                        .path("points")
+                        .path(0)
+                        .path("kg")
+                        .asDouble())
+                .isEqualTo(23.0);
+        JsonNode sheet = read(CharacterRoutes.SHEET);
+        assertThat(sheet.path("records").path(0).path("value").asDouble()).isEqualTo(23.0);
+        assertThat(sheet.path("forca").path("lifts").path(0).path("setKg").asDouble())
+                .isEqualTo(23.0);
+    }
+
+    @Test
+    void aBaseChangeKeepsLoadRepsAndSets() throws Exception {
+        bulk(20);
+        call("registrar_treino", session("Bulk", List.of(set("Supino reto com barra", 5, 3, 8))));
+
+        bulk(18);
+
+        assertThat(workouts.sessionsOf(player(PLAYER)).getFirst().workout().sets())
+                .extracting(SetInput::addedKg, SetInput::sets, SetInput::reps)
+                .containsExactly(tuple(5.0, 3, 8));
+    }
+
+    @Test
+    void aBaseChangeLeavesOtherMachinesAlone() throws Exception {
+        call(
+                "cadastrar_academia",
+                Map.of(
+                        "nome",
+                        "Bulk",
+                        "equipamentos",
+                        List.of(
+                                Map.of("exercicio", "Supino reto com barra", "peso_base_kg", 20),
+                                Map.of("exercicio", "Agachamento livre", "peso_base_kg", 15))));
+        call(
+                "registrar_treino",
+                session("Bulk", List.of(set("Supino reto com barra", 5, 3, 8), set("Agachamento livre", 10, 3, 8))));
+
+        bulk(18);
+
+        assertThat(totals()).containsExactly(23.0, 25.0);
+    }
+
+    @Test
+    void aNewSetTotalsWithTheCurrentBase() throws Exception {
+        bulk(20);
+        bulk(18);
+
+        JsonNode reply = call("registrar_treino", session("Bulk", List.of(set("Supino reto com barra", 5, 3, 8))));
+
+        assertThat(reply.path("result").path("sets").path(0).path("totalKg").asDouble())
+                .isEqualTo(23.0);
     }
 }

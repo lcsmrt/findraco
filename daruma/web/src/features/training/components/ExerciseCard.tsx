@@ -46,6 +46,8 @@ export function ExerciseCard({
   const machineId = useWatch({ control, name: `${base}.machineId` });
   const targetReps = useWatch({ control, name: `${base}.targetReps` });
   const rows = useFieldArray({ control, name: `${base}.rows` });
+  // The field array keeps each row as it was appended; the typed values live in the form.
+  const rowValues = useWatch({ control, name: `${base}.rows` });
   const [swapping, setSwapping] = useState(initiallySwapping);
   const { control: picker, reset } = useForm<PickerValues>({ values: { machine: String(machineId ?? ""), swap: "" } });
 
@@ -56,8 +58,8 @@ export function ExerciseCard({
   const hint = suggestionLine(plan, machineId, routine) ?? (current ? current.prefill : plan?.newMachine)?.hint;
 
   function addSet() {
-    const last = rows.fields.length > 0 ? rows.fields[rows.fields.length - 1] : undefined;
-    rows.append({ done: false, load: last?.load ?? "", reps: last?.reps ?? "", unilateral: last?.unilateral ?? false });
+    const last = rowValues.length > 0 ? rowValues[rowValues.length - 1] : undefined;
+    rows.append({ done: false, load: last?.load ?? "", reps: last?.reps ?? "", unilateral: last?.unilateral ?? plan?.perSide ?? false });
   }
 
   return (

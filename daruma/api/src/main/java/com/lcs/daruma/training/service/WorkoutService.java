@@ -102,7 +102,9 @@ public class WorkoutService {
                     entry.reps(),
                     machine.id(),
                     machine.name(),
-                    entry.unilateral()));
+                    entry.unilateral() != null
+                            ? entry.unilateral()
+                            : exercises.get(i).perSide()));
         }
         long sessionId = workouts.insertSession(
                 FactStamp.of(

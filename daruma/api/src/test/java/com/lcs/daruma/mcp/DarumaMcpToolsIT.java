@@ -590,6 +590,70 @@ class DarumaMcpToolsIT extends AbstractDarumaIT {
         assertThat(reply.path("narracao").asString()).contains("por lado");
     }
 
+    private List<String> sideOf(String exercise) {
+        return darumaJdbc
+                .sql("SELECT unilateral::text FROM workout_sets WHERE exercise = :exercise")
+                .param("exercise", exercise)
+                .query(String.class)
+                .list();
+    }
+
+    private Map<String, Object> bernalSet(String exercise, Boolean unilateral, String key) {
+        Map<String, Object> set = new java.util.HashMap<>();
+        set.put("exercicio", exercise);
+        set.put("carga_kg", 10);
+        set.put("series", 3);
+        set.put("repeticoes", 10);
+        if (unilateral != null) {
+            set.put("unilateral", unilateral);
+        }
+        return Map.of("academia", "Bernal Mesas", "minutos", 45, "esforco", 7, "series", List.of(set), "chave", key);
+    }
+
+    @Test
+    void aSetWithoutASideTakesTheExerciseDefault() throws Exception {
+        tableGym();
+
+        call("registrar_treino", bernalSet("Rosca alternada", null, "chave-rosca"));
+        call("registrar_treino", bernalSet("Puxada frontal", null, "chave-puxada"));
+
+        assertThat(sideOf("ROSCA_ALTERNADA")).containsExactly("true");
+        assertThat(sideOf("PUXADA_FRONTAL")).containsExactly("false");
+    }
+
+    @Test
+    void aSentSideOverridesTheDefault() throws Exception {
+        tableGym();
+
+        call("registrar_treino", bernalSet("Elevação lateral", false, "chave-elevacao"));
+
+        assertThat(sideOf("ELEVACAO_LATERAL")).containsExactly("false");
+    }
+
+    @Test
+    void theCatalogSaysWhichExercisesArePerSide() throws Exception {
+        JsonNode reply = mcpClient(PLAYER, READ_WRITE).callJson("ver_catalogo", Map.of());
+
+        assertThat(reply.path("result")
+                        .path("exercises")
+                        .valueStream()
+                        .filter(e -> "Elevação lateral".equals(e.path("name").asString()))
+                        .findFirst()
+                        .orElseThrow()
+                        .path("perSide")
+                        .asBoolean())
+                .isTrue();
+        assertThat(reply.path("result")
+                        .path("exercises")
+                        .valueStream()
+                        .filter(e -> "Puxada frontal".equals(e.path("name").asString()))
+                        .findFirst()
+                        .orElseThrow()
+                        .path("perSide")
+                        .asBoolean())
+                .isFalse();
+    }
+
     @Test
     void verCatalogoListsTheNewExercises() throws Exception {
         JsonNode reply = mcpClient(PLAYER, READ_WRITE).callJson("ver_catalogo", Map.of());

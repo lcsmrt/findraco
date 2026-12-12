@@ -12,4 +12,5 @@ public record CatalogExerciseResponse(
         String muscleGroupLabel,
         Equipment equipment,
         String equipmentLabel,
-        boolean rulerLift) {}
+        boolean rulerLift,
+        boolean perSide) {}

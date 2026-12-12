@@ -31,7 +31,7 @@ public class WorkoutRepository {
     public record Gym(long id, String name) {}
 
     private static final String SELECT = "SELECT e.id, e.entry_key, e.day, g.name AS gym, e.routine_code, e.minutes, "
-            + "e.effort, e.schema_version, w.exercise, w.base_kg, w.added_kg, w.sets, w.reps, w.machine_id, "
+            + "e.effort, e.schema_version, w.exercise, m.base_kg, w.added_kg, w.sets, w.reps, w.machine_id, "
             + "m.name AS machine, w.unilateral, e.time_zone, e.first_recorded FROM ";
 
     /** Each session once, with the first recording of its key (computed per session, not per joined set). */
@@ -41,9 +41,6 @@ public class WorkoutRepository {
 
     private static final String JOINS = " JOIN gyms g ON g.id = e.gym_id LEFT JOIN workout_sets w "
             + "ON w.session_id = e.id LEFT JOIN machines m ON m.id = w.machine_id ORDER BY e.day, e.id, w.position";
-
-    /** The first stored shape of a session: it had no unilateral mark, so its sets read bilateral. */
-    private static final int BILATERAL_ONLY_SCHEMA = 1;
 
     private final JdbcClient jdbc;
 
@@ -160,7 +157,7 @@ public class WorkoutRepository {
                         rs.getString("machine") == null
                                 ? Exercise.valueOf(exercise).displayName()
                                 : rs.getString("machine"),
-                        rs.getInt("schema_version") > BILATERAL_ONLY_SCHEMA && rs.getBoolean("unilateral"));
+                        rs.getBoolean("unilateral"));
         return new Row(
                 rs.getLong("id"),
                 rs.getString("entry_key"),

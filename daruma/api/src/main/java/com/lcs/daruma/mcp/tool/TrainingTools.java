@@ -78,7 +78,7 @@ public class TrainingTools implements DarumaToolSet {
             + "halter nos exercícios de halter; nos de barra ou máquina, o que foi colocado além do peso base (a "
             + "barra ou a máquina vazia, que o sistema soma).\"},"
             + "\"unilateral\":{\"type\":\"boolean\",\"description\":\"true quando a série foi feita um lado de "
-            + "cada vez: carga e repetições valem por lado. Sem ele, vale false.\"},"
+            + "cada vez: carga e repetições valem por lado. Sem ele, vale o padrão do exercício (por lado nos de halter).\"},"
             + "\"series\":{\"type\":\"integer\",\"minimum\":1,\"maximum\":20},"
             + "\"repeticoes\":{\"type\":\"integer\",\"minimum\":1,\"maximum\":100}},"
             + "\"required\":[\"exercicio\",\"carga_kg\",\"series\",\"repeticoes\"],"
@@ -197,7 +197,7 @@ public class TrainingTools implements DarumaToolSet {
                                                             DarumaToolArguments.requiredInteger(item, "series", 1, 20),
                                                             DarumaToolArguments.requiredInteger(
                                                                     item, "repeticoes", 1, 100),
-                                                            DarumaToolArguments.booleanOrFalse(item, "unilateral")))
+                                                            DarumaToolArguments.booleanOrNull(item, "unilateral")))
                                                     .toList(),
                                             DarumaToolArguments.key(arguments),
                                             null,

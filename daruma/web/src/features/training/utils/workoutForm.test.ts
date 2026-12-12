@@ -32,6 +32,14 @@ function entry(rows: ReturnType<typeof row>[], machineId: number | null = 1) {
 }
 
 describe("workoutForm", () => {
+  it("a new row starts with the exercise's per-side default", () => {
+    const [bench, triceps] = buildRegister().exercises;
+    const dumbbell = { ...triceps!, equipment: "HALTER" as const, perSide: true };
+    expect(exerciseRows(dumbbell, null, { sets: 2, reps: 10 }).map((r) => r.unilateral)).toEqual([true, true]);
+    expect(exerciseRows(triceps!, null, { sets: 2, reps: 10 }).map((r) => r.unilateral)).toEqual([false, false]);
+    expect(exerciseRows(bench!, null, null).map((r) => r.unilateral)).toEqual([false]);
+  });
+
   it("sends only the checked sets merging equal neighbours", () => {
     const body = toRequest(
       values({
