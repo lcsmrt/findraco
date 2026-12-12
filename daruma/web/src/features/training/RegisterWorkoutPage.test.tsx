@@ -22,6 +22,7 @@ const remada: ExercisePlanResponse = {
   name: "Remada baixa",
   equipment: "CABO",
   convertible: false,
+  perSide: false,
   defaultMachineId: 5,
   machines: [{ id: 5, name: "Polia", baseKg: 0, prefill: { kind: "OWN", sets: [{ addedKg: 30, reps: 10, unilateral: false }], hint: null, suggestions: [] } }],
   newMachine: NONE,
@@ -32,6 +33,7 @@ const rosca: ExercisePlanResponse = {
   name: "Rosca direta",
   equipment: "HALTER",
   convertible: false,
+  perSide: true,
   defaultMachineId: null,
   machines: [],
   newMachine: NONE,
@@ -122,7 +124,7 @@ describe("RegisterWorkoutPage", () => {
 
     await user.selectOptions(screen.getByLabelText("Adicionar exercício"), "ROSCA_DIRETA");
 
-    expect(screen.getAllByLabelText("Carga (kg por halter)").length).toBeGreaterThan(0);
+    expect(screen.getAllByLabelText("Carga (kg por halter, por lado)").length).toBeGreaterThan(0);
   });
 
   it("prefills the suggested load with its reason line", async () => {

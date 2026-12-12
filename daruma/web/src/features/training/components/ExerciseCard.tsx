@@ -57,7 +57,7 @@ export function ExerciseCard({
 
   function addSet() {
     const last = rows.fields.length > 0 ? rows.fields[rows.fields.length - 1] : undefined;
-    rows.append({ done: false, load: last?.load ?? "", reps: last?.reps ?? "", unilateral: last?.unilateral ?? false });
+    rows.append({ done: false, load: last?.load ?? "", reps: last?.reps ?? "", unilateral: last?.unilateral ?? plan?.perSide ?? false });
   }
 
   return (

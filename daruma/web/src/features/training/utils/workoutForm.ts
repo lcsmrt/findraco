@@ -59,8 +59,9 @@ export type WorkoutFormValues = z.infer<typeof workoutValuesShape>;
 
 export type RoutineTarget = { sets: number; reps: number };
 
-function emptyRow(): WorkoutSetRow {
-  return { done: false, load: "", reps: "", unilateral: false };
+/** A row with nothing typed, per side or not as the exercise defaults. */
+function emptyRow(perSide: boolean): WorkoutSetRow {
+  return { done: false, load: "", reps: "", unilateral: perSide };
 }
 
 function kgText(kg: number): string {
@@ -71,9 +72,9 @@ function suggestionOf(prefill: PrefillResponse, routine: string | null) {
   return routine === null ? undefined : prefill.suggestions.find((suggestion) => suggestion.routine === routine);
 }
 
-function rowsOf(prefill: PrefillResponse, target: RoutineTarget | null, routine: string | null): WorkoutSetRow[] {
+function rowsOf(prefill: PrefillResponse, target: RoutineTarget | null, routine: string | null, perSide: boolean): WorkoutSetRow[] {
   const sets = suggestionOf(prefill, routine)?.sets ?? prefill.sets;
-  if (sets.length === 0) return Array.from({ length: Math.max(target?.sets ?? 1, 1) }, emptyRow);
+  if (sets.length === 0) return Array.from({ length: Math.max(target?.sets ?? 1, 1) }, () => emptyRow(perSide));
   const hinted = prefill.kind === "HINT";
   return sets.map((set) => ({
     done: false,
@@ -88,7 +89,7 @@ function rowsOf(prefill: PrefillResponse, target: RoutineTarget | null, routine:
  * new one. A never recorded exercise has no sets, so it gets the routine's target number of empty rows.
  */
 export function exerciseRows(plan: ExercisePlanResponse, machineId: number | null, target: RoutineTarget | null, routine: string | null = null): WorkoutSetRow[] {
-  return rowsOf(prefillOf(plan, machineId), target, routine);
+  return rowsOf(prefillOf(plan, machineId), target, routine, plan.perSide);
 }
 
 function prefillOf(plan: ExercisePlanResponse, machineId: number | null): PrefillResponse {
@@ -122,7 +123,7 @@ export function listFor(routine: RoutineResponse | undefined, register: Register
     const target = { sets: item.targetSets, reps: item.targetReps };
     const plan = register.exercises.find((candidate) => candidate.name === item.exercise);
     if (plan) return entryFor(plan, target, routine.code);
-    return { exercise: item.exercise, name: item.exercise, machineId: null, targetReps: target.reps, routine: routine.code, rows: rowsOf({ kind: "NONE", sets: [], suggestions: [] }, target, null) };
+    return { exercise: item.exercise, name: item.exercise, machineId: null, targetReps: target.reps, routine: routine.code, rows: rowsOf({ kind: "NONE", sets: [], suggestions: [] }, target, null, false) };
   });
 }
 

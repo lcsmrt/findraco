@@ -165,8 +165,8 @@ T5 → T6
 
 **Done when**:
 
-- [ ] `workoutForm.test.ts` and `ExerciseCard.test.tsx` tests for C7, C8 pass
-- [ ] Gate passes
+- [x] `workoutForm.test.ts` and `ExerciseCard.test.tsx` tests for C7, C8 pass
+- [x] Gate passes
 
 **Tests**: unit
 **Gate**: quick

@@ -452,6 +452,8 @@ export type ExercisePlanResponse = {
   equipment: "BARRA_LIVRE" | "HALTER" | "MAQUINA" | "CABO" | "PESO_CORPORAL";
   /** Whether the load can be carried from another machine through an equivalence. */
   convertible: boolean;
+  /** Whether a new set of it starts "por lado" (every dumbbell exercise does). */
+  perSide: boolean;
   defaultMachineId?: number | null;
   machines: MachinePlanResponse[];
   newMachine: PrefillResponse;
