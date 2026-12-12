@@ -146,8 +146,8 @@ describe("ProfilePage", () => {
     expect((screen.getByLabelText("Peso de hoje (kg)") as HTMLInputElement).value).toBe("90");
   });
 
-  it("saves the targets with the seven wake times and names the Monday", async () => {
-    server.use(profileHandlers.saveTargets({ effectiveFrom: "2026-12-07", trainingPerWeek: 5, readingDaysPerWeek: 3 }));
+  it("saves the targets with the seven wake times and names the Sunday", async () => {
+    server.use(profileHandlers.saveTargets({ effectiveFrom: "2026-12-06", trainingPerWeek: 5, readingDaysPerWeek: 3 }));
     const user = await renderProfile();
     const metas = screen.getByRole("region", { name: "Metas" });
     const requests = recordRequests();
@@ -158,7 +158,7 @@ describe("ProfilePage", () => {
     await user.type(within(metas).getByLabelText("Terça"), "0715");
     await user.click(within(metas).getByRole("button", { name: "Salvar metas" }));
 
-    expect((await within(metas).findByRole("status")).textContent).toBe("Metas salvas. Valem a partir de segunda, 07/12.");
+    expect((await within(metas).findByRole("status")).textContent).toBe("Metas salvas. Valem a partir de domingo, 06/12.");
     const [request] = writes(requests);
     expect(request.method).toBe("PUT");
     expect(new URL(request.url).pathname).toBe("/api/daruma/profile/targets");

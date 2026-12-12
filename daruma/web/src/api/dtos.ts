@@ -633,7 +633,7 @@ export type UpdateTargetsRequest = {
   body: { trainingPerWeek: number; readingDaysPerWeek: number; wake: Record<Weekday, string | null> };
 };
 
-/** The row the targets write stored: `effectiveFrom` is the Monday the targets start applying. */
+/** The row the targets write stored: `effectiveFrom` is the Sunday the targets start applying. */
 export type TargetsResponse = { effectiveFrom: string; trainingPerWeek: number; readingDaysPerWeek: number };
 
 export type RecordWeightRequest = { body: { kg: number } };

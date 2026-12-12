@@ -414,7 +414,7 @@ export const copy = {
       },
       submit: "Salvar metas",
       submitting: "Salvando…",
-      saved: (monday: string) => `Metas salvas. Valem a partir de segunda, ${monday}.`,
+      saved: (sunday: string) => `Metas salvas. Valem a partir de domingo, ${sunday}.`,
       invalid: "Use de 1 a 7.",
       timeInvalid: "Use o formato hh:mm.",
     },
