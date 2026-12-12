@@ -31,7 +31,7 @@ public class WorkoutRepository {
     public record Gym(long id, String name) {}
 
     private static final String SELECT = "SELECT e.id, e.entry_key, e.day, g.name AS gym, e.routine_code, e.minutes, "
-            + "e.effort, e.schema_version, w.exercise, w.base_kg, w.added_kg, w.sets, w.reps, w.machine_id, "
+            + "e.effort, e.schema_version, w.exercise, m.base_kg, w.added_kg, w.sets, w.reps, w.machine_id, "
             + "m.name AS machine, w.unilateral, e.time_zone, e.first_recorded FROM ";
 
     /** Each session once, with the first recording of its key (computed per session, not per joined set). */

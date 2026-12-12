@@ -93,8 +93,8 @@ T5 → T6
 
 **Done when**:
 
-- [ ] `WorkoutRecordIT` tests for C1-C5 pass; existing training ITs stay green
-- [ ] Gate passes
+- [x] `WorkoutRecordIT` tests for C1-C5 pass; existing training ITs stay green
+- [x] Gate passes
 
 **Tests**: integration
 **Gate**: quick
@@ -240,5 +240,5 @@ Proof: cd daruma/api && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -
 ## Handoff
 
 **Settled mid-build:** none
-**Dispatched:** none
+**Dispatched:** batch worker B1 (T1-T6, Sonnet) at 2abbf193
 **Walked:** none

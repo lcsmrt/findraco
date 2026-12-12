@@ -275,4 +275,75 @@ class WorkoutRecordIT extends AbstractDarumaIT {
                         .single())
                 .isEqualTo(2);
     }
+
+    private List<Double> totals() {
+        return workouts.sessionsOf(player(PLAYER)).stream()
+                .flatMap(w -> w.workout().sets().stream())
+                .map(SetInput::totalKg)
+                .toList();
+    }
+
+    @Test
+    void aSetTotalIsTheMachinesCurrentBasePlusItsLoad() throws Exception {
+        bulk(18);
+
+        call("registrar_treino", session("Bulk", List.of(set("Supino reto com barra", 5, 3, 8))));
+
+        assertThat(totals()).containsExactly(23.0);
+    }
+
+    @Test
+    void aBaseChangeRewritesEveryPastTotalOnThatMachine() throws Exception {
+        bulk(20);
+        call("registrar_treino", session("Bulk", List.of(set("Supino reto com barra", 5, 3, 8))));
+
+        bulk(18);
+
+        assertThat(totals()).containsExactly(23.0);
+        assertThat(call("ver_treino", Map.of()).path("result").path("gyms").toString())
+                .contains("\"baseKg\":18.0");
+    }
+
+    @Test
+    void aBaseChangeKeepsLoadRepsAndSets() throws Exception {
+        bulk(20);
+        call("registrar_treino", session("Bulk", List.of(set("Supino reto com barra", 5, 3, 8))));
+
+        bulk(18);
+
+        assertThat(workouts.sessionsOf(player(PLAYER)).getFirst().workout().sets())
+                .extracting(SetInput::addedKg, SetInput::sets, SetInput::reps)
+                .containsExactly(tuple(5.0, 3, 8));
+    }
+
+    @Test
+    void aBaseChangeLeavesOtherMachinesAlone() throws Exception {
+        call(
+                "cadastrar_academia",
+                Map.of(
+                        "nome",
+                        "Bulk",
+                        "equipamentos",
+                        List.of(
+                                Map.of("exercicio", "Supino reto com barra", "peso_base_kg", 20),
+                                Map.of("exercicio", "Agachamento livre", "peso_base_kg", 15))));
+        call(
+                "registrar_treino",
+                session("Bulk", List.of(set("Supino reto com barra", 5, 3, 8), set("Agachamento livre", 10, 3, 8))));
+
+        bulk(18);
+
+        assertThat(totals()).containsExactly(23.0, 25.0);
+    }
+
+    @Test
+    void aNewSetTotalsWithTheCurrentBase() throws Exception {
+        bulk(20);
+        bulk(18);
+
+        JsonNode reply = call("registrar_treino", session("Bulk", List.of(set("Supino reto com barra", 5, 3, 8))));
+
+        assertThat(reply.path("result").path("sets").path(0).path("totalKg").asDouble())
+                .isEqualTo(23.0);
+    }
 }
