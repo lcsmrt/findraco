@@ -181,7 +181,7 @@ T6 → T7 → T8 → T9 → T10
 
 **Done when**:
 
-- [ ] C21 green
+- [x] C21 green
 
 **Tests**: integration
 **Gate**: build
@@ -344,6 +344,6 @@ Proof: cd daruma/api && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q test -Dt
 
 ## Handoff
 
-**Settled mid-build:** none
+**Settled mid-build:** B1 (no user words; closest to spec and design): (1) the contract change (`DayAgendaResponse`, `AgendaBlockResponse`, OpenAPI snapshot, `ver_semana` narration) landed in T3, not T6, because the phase-1 full build needs it to compile and pass; T6 added C21 and the "Não cabe" narration test. (2) A custom night is named by its evening: `dormir` at or after 12:00 starts on the named day, before 12:00 starts after midnight on the next day; the derived night starts at next wake minus 7 h. (3) Among sono series covering a night the latest `starts_on` wins (then the highest id); older series are not edited. (4) Sleep is refused as an event in every form: `remover_evento` and `editar_evento` on a sono series or single answer 422 `sleep-series-required`; overrides of a sono series are ignored by the engine. (5) A part cut at midnight keeps `day` = the occurrence's day (yesterday's for a "vem de ontem" part), `durationMinutes` = the part's minutes (untimed: the whole), `endMinute` up to 1440, and `end` reads "24:00" at the day's end; a part from yesterday is never movable and shows `done` false. (6) Today's free time counts from `AgendaDayFacts.now` (game day: between 00:00 and 04:00 `now` is past midnight of the game day). (7) `agenda_changes` is seeded at migration time (`at = now()`), so a day before the deploy rebuilds an empty plan; the account export carries the table. (8) `AgendaService.planOn(playerId, day, zone)` returns the day's occurrences as the agenda stood at 00:00; habit times are not resolved into them.
 **Dispatched:** B1 (T1-T6, Sonnet) at the spec commit
 **Walked:** not yet

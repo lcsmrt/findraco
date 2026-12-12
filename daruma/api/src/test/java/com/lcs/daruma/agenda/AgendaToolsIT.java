@@ -377,6 +377,30 @@ class AgendaToolsIT extends AbstractDarumaIT {
     }
 
     @Test
+    void verSemanaNarratesWhatDoesNotFit() throws Exception {
+        McpClient claude = claude("player-agenda-over");
+        Map<String, Object> allDay = work("07:00", 960);
+        allDay.put("dia", "2026-12-12");
+        Map<String, Object> evening = work("23:00", 60);
+        evening.put("nome", "Estudo");
+        evening.put("tipo", "Estudo");
+        evening.put("dia", "2026-12-12");
+        claude.callJson("agendar", allDay);
+        claude.callJson("agendar", evening);
+        claude.callJson("agendar_habito", Map.of("habito", "leitura", "dia", "2026-12-12"));
+
+        String narration = claude.callJson("ver_semana", Map.of("semana", "2026-12-06"))
+                .path("narracao")
+                .asString();
+
+        // Saturday holds Sono 7 h, Trabalho 16 h and Estudo 1 h: the 30-minute reading without a time does not fit.
+        assertThat(narration)
+                .contains(
+                        "sáb 12/12: Sono 00:00-07:00, Trabalho 07:00-23:00, Estudo 23:00-24:00, Leitura (sem horário); "
+                                + "Não cabe: passa 0h30.");
+    }
+
+    @Test
     void planejarSemanaKeepsTwoWorkoutsOnADay() throws Exception {
         String player = "player-agenda-two";
         McpClient claude = claude(player);
