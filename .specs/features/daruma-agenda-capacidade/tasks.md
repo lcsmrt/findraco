@@ -147,7 +147,7 @@ T6 → T7 → T8 → T9 → T10
 
 **Done when**:
 
-- [ ] C2, C3, C4, C5, C6, C7 green
+- [x] C2, C3, C4, C5, C6, C7 green
 
 **Tests**: integration
 **Gate**: quick

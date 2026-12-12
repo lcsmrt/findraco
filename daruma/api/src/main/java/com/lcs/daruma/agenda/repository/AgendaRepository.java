@@ -221,6 +221,32 @@ public class AgendaRepository {
                 .update();
     }
 
+    /**
+     * Stores the sleep of one night as a single sono event, or, when {@code cancelled}, the absence of it: a cancelled
+     * single means the night has no sleep.
+     */
+    public void insertSleepNight(
+            long playerId, LocalDate night, @Nullable LocalTime start, @Nullable Integer duration, boolean cancelled) {
+        jdbc.sql("INSERT INTO agenda_events (player_id, day, title, kind, start_time, duration_minutes, cancelled) "
+                        + "VALUES (:player, :day, :title, 'sono', :start, :duration, :cancelled)")
+                .param("player", playerId)
+                .param("day", night)
+                .param("title", AgendaKind.SONO.label())
+                .param("start", start)
+                .param("duration", duration)
+                .param("cancelled", cancelled)
+                .update();
+    }
+
+    /** Drops the single sono event of the night, cancelled or not. */
+    public void deleteSleepNight(long playerId, LocalDate night) {
+        jdbc.sql("DELETE FROM agenda_events WHERE player_id = :player AND day = :day AND series_id IS NULL "
+                        + "AND kind = 'sono'")
+                .param("player", playerId)
+                .param("day", night)
+                .update();
+    }
+
     /** Gives the series a new time and length; a null keeps the stored one. */
     public void updateSeries(long playerId, long seriesId, @Nullable LocalTime start, @Nullable Integer duration) {
         jdbc.sql("UPDATE agenda_series SET start_time = COALESCE(:start, start_time), "

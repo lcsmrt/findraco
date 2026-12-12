@@ -179,9 +179,11 @@ public class AgendaService {
         AgendaInput stored = inputOf(player.id());
         if (occurrence.eventId() != null) {
             EventInput event = event(stored, occurrence.eventId());
+            requireNotSleep(event.kind());
             return changeEvent(player, event, newStart, newDuration, cancel);
         }
         SeriesInput series = series(stored, occurrence.seriesId());
+        requireNotSleep(series.kind());
         LocalDate day = occurrence.day();
         if (day == null) {
             throw new InvalidValueException("dia", "Informe o dia da ocorrência.");
@@ -222,6 +224,7 @@ public class AgendaService {
         Integer newDuration = duration == null ? null : duration("nova_duracao", duration);
         Player player = players.lockForWrite(ref, null, clock.instant());
         SeriesInput series = series(inputOf(player.id()), seriesId);
+        requireNotSleep(series.kind());
         requireRunningOn(series, from);
         long id = series.id();
         LocalDate startsOn = series.startsOn();
@@ -267,6 +270,7 @@ public class AgendaService {
         }
         Player player = players.lockForWrite(ref, null, clock.instant());
         SeriesInput series = series(inputOf(player.id()), occurrence.seriesId());
+        requireNotSleep(series.kind());
         requireRunningOn(series, from);
         if (!from.isAfter(series.startsOn())) {
             agenda.deleteSeries(player.id(), series.id());
@@ -283,6 +287,70 @@ public class AgendaService {
                 series.startsOn(),
                 from.minusDays(1),
                 "ended");
+    }
+
+    /**
+     * Sets the sleep: as a series of the nights of {@code weekdays} from {@code from} (today when null), or for the one
+     * night {@code day}, replacing what that night had. {@code sleepAt} before noon starts after midnight.
+     */
+    @DarumaTransactional
+    public AgendaChangeResponse setSleep(
+            PlayerRef ref,
+            Set<DayOfWeek> weekdays,
+            @Nullable LocalDate day,
+            @Nullable LocalDate from,
+            LocalTime sleepAt,
+            int durationMinutes) {
+        LocalTime start = start("dormir", sleepAt);
+        int duration = duration("duracao_min", durationMinutes);
+        boolean series = !weekdays.isEmpty();
+        if (series == (day != null)) {
+            throw new InvalidValueException(
+                    "dias_semana", "Informe dias_semana (toda semana) ou dia (uma noite), um dos dois.");
+        }
+        Instant now = clock.instant();
+        Player player = players.lockForWrite(ref, null, now);
+        AgendaKind kind = AgendaKind.SONO;
+        if (!series) {
+            agenda.deleteSleepNight(player.id(), day);
+            agenda.insertSleepNight(player.id(), day, start, duration, false);
+            return new AgendaChangeResponse(
+                    "scheduled",
+                    kind.label(),
+                    kind.label(),
+                    null,
+                    null,
+                    start.toString(),
+                    duration,
+                    List.of(),
+                    day,
+                    null,
+                    null);
+        }
+        LocalDate startsOn = from != null ? from : today(player, now);
+        long id = agenda.insertSeries(
+                player.id(), kind.label(), kind, null, weekdays, start, duration, startsOn, null, null);
+        return series(id, kind.label(), kind, weekdays, start, duration, startsOn, null, "scheduled");
+    }
+
+    /** Drops the sleep of one night; the other nights keep theirs. */
+    @DarumaTransactional
+    public AgendaChangeResponse removeSleep(PlayerRef ref, LocalDate night) {
+        Player player = players.lockForWrite(ref, null, clock.instant());
+        agenda.deleteSleepNight(player.id(), night);
+        agenda.insertSleepNight(player.id(), night, null, null, true);
+        return new AgendaChangeResponse(
+                "removed",
+                AgendaKind.SONO.label(),
+                AgendaKind.SONO.label(),
+                null,
+                null,
+                null,
+                null,
+                List.of(),
+                night,
+                null,
+                null);
     }
 
     /** Where a habit's block sits on every day it is planned or scheduled, and how long it lasts when told. */
@@ -405,6 +473,13 @@ public class AgendaService {
                 .flatMap(wanted -> stored.series().stream().filter(s -> s.id() == wanted))
                 .findFirst()
                 .orElseThrow(AgendaExceptions.EventNotFoundException::new);
+    }
+
+    /** Sleep has its own tools: it is neither edited nor removed as an event. */
+    private static void requireNotSleep(AgendaKind kind) {
+        if (kind == AgendaKind.SONO) {
+            throw new AgendaExceptions.SleepSeriesRequiredException();
+        }
     }
 
     private static void requireRunningOn(SeriesInput series, LocalDate from) {

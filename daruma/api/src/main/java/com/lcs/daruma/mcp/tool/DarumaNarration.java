@@ -149,7 +149,7 @@ public final class DarumaNarration {
                 + ".";
     }
 
-    /** What a change to the agenda left: a series or a single scheduled, one occurrence changed or cancelled, a series changed or ended. */
+    /** What a change to the agenda left: a series or a single scheduled, one occurrence changed or cancelled, a night of sleep removed, a series changed or ended. */
     public static String agendaChange(AgendaChangeResponse change) {
         String what = "\"" + change.title() + "\" (" + change.type() + ")";
         String when = change.start() == null ? "" : " às " + change.start();
@@ -162,6 +162,8 @@ public final class DarumaNarration {
                         : "Agendado " + what + " toda semana (" + weekdays + ")" + when + length + ", a partir de "
                                 + dayAndMonth(change.from()) + ".";
             case "cancelled" -> "Cancelado " + what + " em " + dayAndDate(change.day()) + "; o resto da série segue.";
+            case "removed" ->
+                "Removido " + what + " da noite de " + dayAndDate(change.day()) + "; as outras noites seguem.";
             case "ended" ->
                 change.until().isBefore(change.from())
                         ? "Série " + what + " removida."

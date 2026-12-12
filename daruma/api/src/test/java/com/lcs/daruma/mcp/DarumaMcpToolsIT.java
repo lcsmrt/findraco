@@ -44,7 +44,9 @@ class DarumaMcpToolsIT extends AbstractDarumaIT {
             "remover_evento",
             "agendar_habito",
             "mover_habito",
-            "horario_habito");
+            "horario_habito",
+            "horario_sono",
+            "remover_sono");
 
     private static final List<String> READ_TOOLS =
             List.of("ver_personagem", "ver_ficha", "ver_semana", "ver_treino", "ver_catalogo");

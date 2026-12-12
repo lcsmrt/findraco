@@ -26,7 +26,8 @@ import org.springframework.stereotype.Component;
 /**
  * The agenda tools: {@code agendar} (a weekly series or one activity), {@code editar_evento} and {@code
  * remover_evento} (one occurrence, or a series from a date), {@code mover_habito} (a planned habit to another day of
- * the week) and {@code horario_habito} (where a habit's block sits).
+ * the week), {@code horario_habito} (where a habit's block sits) and {@code horario_sono} and {@code remover_sono}
+ * (the sleep block).
  */
 @Component
 public class AgendaTools implements DarumaToolSet {
@@ -116,6 +117,24 @@ public class AgendaTools implements DarumaToolSet {
             + "\"duracao_min\":{\"type\":\"integer\",\"minimum\":5,\"maximum\":960,\"description\":\"A duração do "
             + "bloco em minutos; sem ela vale a média dos últimos treinos (treino) ou 30 min (leitura).\"}},"
             + "\"required\":[\"habito\",\"inicio\"],\"additionalProperties\":false}";
+
+    private static final String SLEEP_SCHEMA = "{\"type\":\"object\",\"properties\":{"
+            + "\"dormir\":{" + TIME + ",\"description\":\"A hora de dormir, HH:mm, de 15 em 15 minutos; antes do "
+            + "meio-dia vale depois da meia-noite (01:00 é de madrugada).\"},"
+            + "\"duracao_min\":{\"type\":\"integer\",\"minimum\":5,\"maximum\":960,\"description\":\"Quanto dura "
+            + "o sono, em minutos.\"},"
+            + "\"dias_semana\":{\"type\":\"array\",\"minItems\":1,\"maxItems\":7,\"items\":{\"type\":\"string\","
+            + "\"enum\":[\"dom\",\"seg\",\"ter\",\"qua\",\"qui\",\"sex\",\"sab\"]},\"description\":\"Os dias da "
+            + "semana em que a noite começa, toda semana. Use este ou 'dia'.\"},"
+            + "\"a_partir_de\":{" + DATE + ",\"description\":\"Quando a série começa (com 'dias_semana'); sem ele "
+            + "vale hoje.\"},"
+            + "\"dia\":{" + DATE + ",\"description\":\"A noite de uma vez só: o dia em que ela começa, "
+            + "AAAA-MM-DD. Use este ou 'dias_semana'.\"}},"
+            + "\"required\":[\"dormir\",\"duracao_min\"],\"additionalProperties\":false}";
+
+    private static final String REMOVE_SLEEP_SCHEMA = "{\"type\":\"object\",\"properties\":{"
+            + "\"dia\":{" + DATE + ",\"description\":\"A noite a tirar: o dia em que ela começa, AAAA-MM-DD.\"}},"
+            + "\"required\":[\"dia\"],\"additionalProperties\":false}";
 
     private final DarumaToolRunner runner;
     private final AgendaService agenda;
@@ -217,12 +236,47 @@ public class AgendaTools implements DarumaToolSet {
                         "Remover evento",
                         "Tira uma atividade da agenda: uma avulsa some, uma ocorrência de série é cancelada só "
                                 + "naquele dia, e com 'a_partir_de' a série acaba naquela data (as ocorrências "
-                                + "anteriores ficam). O bloco vem do ver_semana (eventId, ou seriesId com o dia).",
+                                + "anteriores ficam). O bloco vem do ver_semana (eventId, ou seriesId com o dia). "
+                                + "O sono não se remove por aqui: use remover_sono.",
                         false,
                         REMOVE_SCHEMA,
                         arguments -> runner.run("remover_evento", player -> {
                             AgendaChangeResponse change = agenda.remove(
                                     player, ref(arguments), DarumaToolArguments.date(arguments, "a_partir_de"));
+                            return new McpNarratedResponse<>(change, DarumaNarration.agendaChange(change));
+                        })),
+                new DarumaTool(
+                        "horario_sono",
+                        DarumaTool.WRITE,
+                        "Horário do sono",
+                        "Muda o sono planejado: sem isso ele vem da hora de acordar do dia seguinte menos 7 horas. "
+                                + "Com 'dias_semana' vale toda semana a partir de 'a_partir_de' (hoje, se faltar); "
+                                + "com 'dia' muda só aquela noite, a que começa naquele dia. O sono é um bloco da "
+                                + "agenda e nunca se move; registrar uma noite não o altera.",
+                        false,
+                        SLEEP_SCHEMA,
+                        arguments -> runner.run("horario_sono", player -> {
+                            AgendaChangeResponse change = agenda.setSleep(
+                                    player,
+                                    weekdays(arguments),
+                                    DarumaToolArguments.date(arguments, "dia"),
+                                    DarumaToolArguments.date(arguments, "a_partir_de"),
+                                    DarumaToolArguments.requiredTime(arguments, "dormir"),
+                                    DarumaToolArguments.requiredInteger(
+                                            arguments, "duracao_min", Integer.MIN_VALUE, Integer.MAX_VALUE));
+                            return new McpNarratedResponse<>(change, DarumaNarration.agendaChange(change));
+                        })),
+                new DarumaTool(
+                        "remover_sono",
+                        DarumaTool.WRITE,
+                        "Remover sono",
+                        "Tira o sono de uma noite só, a que começa no 'dia'; as outras noites seguem como estão. A "
+                                + "série do sono não se remove: para mudá-la use horario_sono.",
+                        false,
+                        REMOVE_SLEEP_SCHEMA,
+                        arguments -> runner.run("remover_sono", player -> {
+                            AgendaChangeResponse change =
+                                    agenda.removeSleep(player, DarumaToolArguments.requiredDate(arguments, "dia"));
                             return new McpNarratedResponse<>(change, DarumaNarration.agendaChange(change));
                         })),
                 new DarumaTool(

@@ -1,21 +1,30 @@
 package com.lcs.daruma.agenda;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import com.lcs.daruma.agenda.exception.AgendaExceptions;
+import com.lcs.daruma.agenda.model.EventRef;
+import com.lcs.daruma.agenda.service.AgendaService;
+import com.lcs.daruma.shared.error.DarumaProblemType;
+import com.lcs.daruma.shared.security.PlayerRef;
 import com.lcs.daruma.support.AbstractDarumaIT;
 import com.lcs.daruma.support.McpClient;
 import java.time.Clock;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
 import org.springframework.context.annotation.Primary;
+import org.springframework.http.HttpStatus;
 import tools.jackson.databind.JsonNode;
 
 /**
@@ -37,6 +46,9 @@ class AgendaToolsIT extends AbstractDarumaIT {
             return Clock.fixed(NOW, ZoneOffset.UTC);
         }
     }
+
+    @Autowired
+    private AgendaService agendaService;
 
     private McpClient claude(String player) {
         return mcpClient(player, READ_WRITE);
@@ -77,6 +89,22 @@ class AgendaToolsIT extends AbstractDarumaIT {
             blocks.put(d.path("date").asString(), shown);
         }
         return blocks;
+    }
+
+    /** The sleep parts of each day of the week that holds {@code day}, by date, as "start-end". */
+    private Map<String, List<String>> sleep(McpClient claude, String day) throws Exception {
+        JsonNode week = claude.callJson("ver_semana", Map.of("semana", day)).path("result");
+        Map<String, List<String>> parts = new LinkedHashMap<>();
+        for (JsonNode d : week.path("days")) {
+            List<String> shown = new ArrayList<>();
+            d.path("agenda").path("blocks").forEach(b -> {
+                if ("Sono".equals(b.path("type").asString())) {
+                    shown.add(b.path("start").asString() + "-" + b.path("end").asString());
+                }
+            });
+            parts.put(d.path("date").asString(), shown);
+        }
+        return parts;
     }
 
     private long rows(String table, String player) {
@@ -442,6 +470,122 @@ class AgendaToolsIT extends AbstractDarumaIT {
                 blocksOf(claude, "2026-12-12").get("Leitura").path("eventId").asLong();
         claude.callJson("mover_habito", Map.of("evento", single, "para", "2026-12-11"));
         assertThat(blocksOf(claude, "2026-12-11")).containsOnlyKeys("Leitura");
+    }
+
+    private Map<String, Object> sleepArguments(String at, int minutes) {
+        Map<String, Object> arguments = new LinkedHashMap<>();
+        arguments.put("dormir", at);
+        arguments.put("duracao_min", minutes);
+        return arguments;
+    }
+
+    @Test
+    void horarioSonoSeriesChangesEveryNightFromItsStart() throws Exception {
+        McpClient claude = claude("player-sleep-series");
+        Map<String, Object> arguments = sleepArguments("22:30", 480);
+        arguments.put("dias_semana", WORKWEEK);
+        arguments.put("a_partir_de", "2026-12-09");
+
+        JsonNode reply = claude.callJson("horario_sono", arguments);
+
+        assertThat(reply.path("narracao").asString())
+                .isEqualTo("Agendado \"Sono\" (Sono) toda semana (seg, ter, qua, qui, sex) às 22:30 por 480 min, "
+                        + "a partir de 09/12.");
+        Map<String, List<String>> week = sleep(claude, "2026-12-06");
+        // The nights of Monday and Tuesday come before the series and keep the derived sleep (07:00 less 7 hours).
+        assertThat(week.get("2026-12-06")).containsExactly("00:00-07:00");
+        assertThat(week.get("2026-12-07")).containsExactly("00:00-07:00");
+        assertThat(week.get("2026-12-08")).containsExactly("00:00-07:00");
+        // Wednesday's night is the series' first: 22:30 to 06:30, split at midnight.
+        assertThat(week.get("2026-12-09")).containsExactly("00:00-07:00", "22:30-24:00");
+        assertThat(week.get("2026-12-10")).containsExactly("00:00-06:30", "22:30-24:00");
+        assertThat(week.get("2026-12-11")).containsExactly("00:00-06:30", "22:30-24:00");
+        // Saturday is not a weekday of the series: its night is the derived one, starting after midnight.
+        assertThat(week.get("2026-12-12")).containsExactly("00:00-06:30");
+        assertThat(sleep(claude, "2026-12-13").get("2026-12-13")).containsExactly("00:00-07:00");
+        assertThat(sleep(claude, "2026-12-13").get("2026-12-14")).containsExactly("00:00-07:00", "22:30-24:00");
+    }
+
+    @Test
+    void horarioSonoOnOneDayChangesOnlyThatNight() throws Exception {
+        McpClient claude = claude("player-sleep-single");
+        Map<String, Object> arguments = sleepArguments("23:00", 360);
+        arguments.put("dia", "2026-12-10");
+
+        JsonNode reply = claude.callJson("horario_sono", arguments);
+
+        assertThat(reply.path("narracao").asString())
+                .isEqualTo("Agendado \"Sono\" (Sono) em qui 10/12 às 23:00 por 360 min.");
+        Map<String, List<String>> week = sleep(claude, "2026-12-06");
+        assertThat(week.get("2026-12-09")).containsExactly("00:00-07:00");
+        assertThat(week.get("2026-12-10")).containsExactly("00:00-07:00", "23:00-24:00");
+        assertThat(week.get("2026-12-11")).containsExactly("00:00-05:00");
+        assertThat(week.get("2026-12-12")).containsExactly("00:00-07:00");
+        assertThat(rows("agenda_series", "player-sleep-single")).isZero();
+        assertThat(rows("agenda_events", "player-sleep-single")).isEqualTo(1);
+    }
+
+    @Test
+    void removerSonoDropsOneNightOnly() throws Exception {
+        McpClient claude = claude("player-sleep-remove");
+
+        JsonNode reply = claude.callJson("remover_sono", Map.of("dia", "2026-12-10"));
+
+        assertThat(reply.path("narracao").asString())
+                .isEqualTo("Removido \"Sono\" (Sono) da noite de qui 10/12; as outras noites seguem.");
+        Map<String, List<String>> week = sleep(claude, "2026-12-06");
+        // Thursday's night is gone: Friday has no sleep; the nights before and after are as they were.
+        assertThat(week.get("2026-12-10")).containsExactly("00:00-07:00");
+        assertThat(week.get("2026-12-11")).isEmpty();
+        assertThat(week.get("2026-12-12")).containsExactly("00:00-07:00");
+        assertThat(week.get("2026-12-09")).containsExactly("00:00-07:00");
+    }
+
+    @Test
+    void removingTheSleepSeriesIsRefused() throws Exception {
+        String player = "player-sleep-series-kept";
+        McpClient claude = claude(player);
+        Map<String, Object> arguments = sleepArguments("23:00", 420);
+        arguments.put("dias_semana", List.of("dom", "seg", "ter", "qua", "qui", "sex", "sab"));
+        arguments.put("a_partir_de", "2026-12-06");
+        long series = claude.callJson("horario_sono", arguments)
+                .path("result")
+                .path("seriesId")
+                .asLong();
+        Map<String, List<String>> before = sleep(claude, "2026-12-06");
+        String refusal = "O sono não se remove nem se edita como evento: use horario_sono para mudar o horário e "
+                + "remover_sono para tirar uma noite.";
+
+        assertThat(errorText(claude.callTool("remover_evento", Map.of("serie", series, "dia", "2026-12-10"))))
+                .isEqualTo(refusal);
+        assertThat(errorText(claude.callTool("remover_evento", Map.of("serie", series, "a_partir_de", "2026-12-08"))))
+                .isEqualTo(refusal);
+        assertThat(errorText(claude.callTool(
+                        "editar_evento", Map.of("serie", series, "dia", "2026-12-10", "cancelar", true))))
+                .isEqualTo(refusal);
+        assertThat(sleep(claude, "2026-12-06")).isEqualTo(before);
+        assertThat(rows("agenda_series", player)).isEqualTo(1);
+        assertThatThrownBy(() -> agendaService.remove(
+                        new PlayerRef(ISSUER, player), new EventRef(null, series, null), LocalDate.parse("2026-12-08")))
+                .isInstanceOfSatisfying(AgendaExceptions.SleepSeriesRequiredException.class, e -> {
+                    assertThat(e.type()).isEqualTo(DarumaProblemType.SLEEP_SERIES_REQUIRED);
+                    assertThat(e.status()).isEqualTo(HttpStatus.UNPROCESSABLE_CONTENT);
+                });
+    }
+
+    @Test
+    void aRecordedNightKeepsThePlannedSleep() throws Exception {
+        McpClient claude = claude("player-sleep-recorded");
+        Map<String, Object> arguments = sleepArguments("23:00", 420);
+        arguments.put("dias_semana", List.of("dom", "seg", "ter", "qua", "qui", "sex", "sab"));
+        arguments.put("a_partir_de", "2026-12-06");
+        claude.callJson("horario_sono", arguments);
+        Map<String, List<String>> planned = sleep(claude, "2026-12-06");
+
+        claude.callJson("registrar_noite", Map.of("noite", "2026-12-09", "dormiu", "03:00", "acordou", "06:00"));
+
+        assertThat(planned.get("2026-12-10")).containsExactly("00:00-06:00", "23:00-24:00");
+        assertThat(sleep(claude, "2026-12-06")).isEqualTo(planned);
     }
 
     private static Map<String, Object> with(Map<String, Object> arguments, String name, Object value) {
