@@ -10,7 +10,6 @@ import com.lcs.daruma.character.model.NightScore;
 import com.lcs.daruma.character.model.Rules;
 import com.lcs.daruma.character.model.SettingsHistory;
 import com.lcs.daruma.character.model.WeekEngine;
-import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.ZonedDateTime;
@@ -24,8 +23,9 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * Semana: the seven days of the week that starts on {@code start} (agenda, wake target, what was done), each habit
- * against its target, the suggestions and a summary: the week that is ending while the game day is a Sunday (then
- * {@code sundayNote} is set), else the last closed week. A v1 night hides the v0 night of its date.
+ * against its target, the suggestions and a summary: the week that is ending while the game day is the week's last day
+ * (then {@code sundayNote} is set, and {@code isSunday} is true: the names are the contract's, kept from when the week
+ * ended on Sunday), else the last closed week. A v1 night hides the v0 night of its date.
  */
 public record WeekResponse(
         int rulesVersion,
@@ -39,7 +39,7 @@ public record WeekResponse(
         List<String> suggestions,
         @Nullable WeekSummaryResponse summary) {
 
-    public static final String SUNDAY_NOTE = "Segunda começa uma semana nova.";
+    public static final String SUNDAY_NOTE = "Domingo começa uma semana nova.";
 
     private static final DateTimeFormatter HOUR_MINUTE = DateTimeFormatter.ofPattern("HH:mm");
 
@@ -47,41 +47,42 @@ public record WeekResponse(
         CharacterInput input = view.input();
         CharacterState state = view.state();
         LocalDate today = input.today();
-        LocalDate monday = WeekEngine.mondayOf(requestedStart != null ? requestedStart : today);
-        boolean sunday = today.getDayOfWeek() == DayOfWeek.SUNDAY;
-        boolean current = monday.equals(WeekEngine.mondayOf(today));
+        LocalDate weekStart = WeekEngine.weekStartOf(requestedStart != null ? requestedStart : today, Rules.CURRENT);
+        boolean sunday =
+                today.equals(WeekEngine.weekStartOf(today, Rules.CURRENT).plusDays(6));
+        boolean current = weekStart.equals(WeekEngine.weekStartOf(today, Rules.CURRENT));
         SettingsHistory settings = new SettingsHistory(input.settings(), Rules.CURRENT);
         WeekEngine weeks = state.weeks();
         List<WeekDayResponse> days = new ArrayList<>();
         for (int offset = 0; offset < 7; offset++) {
-            days.add(day(view, settings, monday.plusDays(offset)));
+            days.add(day(view, settings, weekStart.plusDays(offset)));
         }
         return new WeekResponse(
                 state.rulesVersion(),
                 today,
-                monday,
+                weekStart,
                 current,
                 sunday,
                 sunday ? SUNDAY_NOTE : null,
                 days,
-                habits(weeks, monday, current),
+                habits(weeks, weekStart, current),
                 current ? state.suggestions() : List.of(),
-                summary(view, summaryMonday(today, monday, sunday)));
+                summary(view, summaryWeekStart(today, weekStart, sunday)));
     }
 
-    private static List<HabitResponse> habits(WeekEngine weeks, LocalDate monday, boolean current) {
+    private static List<HabitResponse> habits(WeekEngine weeks, LocalDate weekStart, boolean current) {
         return Arrays.stream(Habit.values())
-                .map(habit -> HabitResponse.of(weeks, habit, weeks.week(habit, monday), current))
+                .map(habit -> HabitResponse.of(weeks, habit, weeks.week(habit, weekStart), current))
                 .toList();
     }
 
     /** The week the summary is about: the current week leads with the ending or last closed one; a closed week with itself; a future week with none. */
-    private static @Nullable LocalDate summaryMonday(LocalDate today, LocalDate monday, boolean sunday) {
-        LocalDate currentMonday = WeekEngine.mondayOf(today);
-        if (monday.equals(currentMonday)) {
-            return sunday ? currentMonday : currentMonday.minusWeeks(1);
+    private static @Nullable LocalDate summaryWeekStart(LocalDate today, LocalDate weekStart, boolean sunday) {
+        LocalDate currentWeekStart = WeekEngine.weekStartOf(today, Rules.CURRENT);
+        if (weekStart.equals(currentWeekStart)) {
+            return sunday ? currentWeekStart : currentWeekStart.minusWeeks(1);
         }
-        return monday.isBefore(currentMonday) ? monday : null;
+        return weekStart.isBefore(currentWeekStart) ? weekStart : null;
     }
 
     private static WeekDayResponse day(CharacterView view, SettingsHistory settings, LocalDate date) {
@@ -90,7 +91,7 @@ public record WeekResponse(
         LocalTime wake = settings.inForce(date).wake().get(date.getDayOfWeek());
         NightScore night = state.nights().get(date);
         OptionalInt drift = state.wakeDriftMinutes().getOrDefault(date, OptionalInt.empty());
-        LocalDate monday = WeekEngine.mondayOf(date);
+        LocalDate weekStart = WeekEngine.weekStartOf(date, Rules.CURRENT);
         return new WeekDayResponse(
                 date,
                 input.plans().get(date),
@@ -111,7 +112,7 @@ public record WeekResponse(
                         .sum(),
                 Arrays.stream(Habit.values())
                         .filter(habit -> state.weeks()
-                                .week(habit, monday)
+                                .week(habit, weekStart)
                                 .fundedFolgaDays()
                                 .contains(date))
                         .map(habit -> habit.name().toLowerCase(Locale.ROOT))
@@ -133,39 +134,39 @@ public record WeekResponse(
         return new LegacyNightResponse(legacy.result());
     }
 
-    private static @Nullable WeekSummaryResponse summary(CharacterView view, @Nullable LocalDate monday) {
-        if (monday == null) {
+    private static @Nullable WeekSummaryResponse summary(CharacterView view, @Nullable LocalDate weekStart) {
+        if (weekStart == null) {
             return null;
         }
         CharacterInput input = view.input();
         CharacterState state = view.state();
-        LocalDate sunday = monday.plusDays(6);
-        boolean anyRecord = state.nights().keySet().stream().anyMatch(d -> !d.isAfter(sunday))
-                || input.checkins().stream().anyMatch(c -> !c.day().isAfter(sunday))
-                || input.sessions().stream().anyMatch(s -> !s.day().isAfter(sunday))
-                || input.readings().stream().anyMatch(r -> !r.day().isAfter(sunday));
+        LocalDate weekEnd = weekStart.plusDays(6);
+        boolean anyRecord = state.nights().keySet().stream().anyMatch(d -> !d.isAfter(weekEnd))
+                || input.checkins().stream().anyMatch(c -> !c.day().isAfter(weekEnd))
+                || input.sessions().stream().anyMatch(s -> !s.day().isAfter(weekEnd))
+                || input.readings().stream().anyMatch(r -> !r.day().isAfter(weekEnd));
         if (!anyRecord) {
             return null;
         }
         WeekEngine weeks = state.weeks();
         List<HabitWeek> judged =
-                Arrays.stream(Habit.values()).map(h -> weeks.week(h, monday)).toList();
+                Arrays.stream(Habit.values()).map(h -> weeks.week(h, weekStart)).toList();
         return new WeekSummaryResponse(
-                monday,
+                weekStart,
                 judged.get(0).closed(),
                 habits(
                         weeks,
-                        monday,
-                        monday.equals(WeekEngine.mondayOf(view.input().today()))),
+                        weekStart,
+                        weekStart.equals(WeekEngine.weekStartOf(view.input().today(), Rules.CURRENT))),
                 weeks.milestones().stream()
-                        .filter(m -> m.weekStart().equals(monday))
+                        .filter(m -> m.weekStart().equals(weekStart))
                         .map(m -> new MilestoneResponse(
                                 m.habit().name().toLowerCase(Locale.ROOT),
                                 m.habit().label(),
                                 m.goodWeeks()))
                         .toList(),
                 state.records().stream()
-                        .filter(r -> !r.date().isBefore(monday) && !r.date().isAfter(sunday))
+                        .filter(r -> !r.date().isBefore(weekStart) && !r.date().isAfter(weekEnd))
                         .map(RecordResponse::of)
                         .toList());
     }

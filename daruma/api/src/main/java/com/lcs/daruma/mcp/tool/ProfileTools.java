@@ -56,7 +56,7 @@ public class ProfileTools implements DarumaToolSet {
             + weekday("seg") + "," + weekday("ter") + "," + weekday("qua") + "," + weekday("qui") + ","
             + weekday("sex") + "," + weekday("sab") + "," + weekday("dom") + "},\"additionalProperties\":false},"
             + "\"a_partir_de\":{\"type\":\"string\",\"format\":\"date\",\"description\":\"Dia em que as metas passam "
-            + "a valer, AAAA-MM-DD; sem ele vale a segunda-feira desta semana. Semanas passadas não mudam.\"}},"
+            + "a valer, AAAA-MM-DD; sem ele vale o domingo desta semana. Semanas passadas não mudam.\"}},"
             + "\"additionalProperties\":false}";
 
     private static final String WEIGHT_SCHEMA = "{\"type\":\"object\",\"properties\":{"
@@ -117,7 +117,7 @@ public class ProfileTools implements DarumaToolSet {
                         "Configurar metas",
                         "Define as metas semanais de treino e de leitura e o horário de acordar por dia da semana. "
                                 + "Só o que for citado muda; a mudança vale a partir de 'a_partir_de' (padrão: a "
-                                + "segunda-feira desta semana) e nunca reescreve semanas passadas.",
+                                + "domingo desta semana) e nunca reescreve semanas passadas.",
                         false,
                         TARGETS_SCHEMA,
                         arguments -> runner.run("configurar_metas", player -> {

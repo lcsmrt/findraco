@@ -137,14 +137,14 @@ class DarumaMcpToolsIT extends AbstractDarumaIT {
     @Test
     void writeToolsReturnStructuredResultAndTemplateNarration() throws Exception {
         LocalDate today = gameToday();
-        LocalDate monday = today.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY));
+        LocalDate weekStart = today.with(TemporalAdjusters.previousOrSame(DayOfWeek.SUNDAY));
         // A good Sono week two weeks back earns the folga that usar_folga spends.
         for (int offset = 0; offset < 5; offset++) {
             call(
                     "registrar_noite",
                     Map.of(
                             "noite",
-                            monday.minusWeeks(2).plusDays(offset).toString(),
+                            weekStart.minusWeeks(2).plusDays(offset).toString(),
                             "dormiu",
                             "23:00",
                             "acordou",
@@ -228,13 +228,13 @@ class DarumaMcpToolsIT extends AbstractDarumaIT {
                         + ": o dia conta para a meta de sono. Restam 0 folgas de sono.");
         assertThat(replies.get("usar_folga").path("result").path("folgasLeft").asInt())
                 .isZero();
-        String mondayDayAndMonth = "%02d/%02d".formatted(monday.getDayOfMonth(), monday.getMonthValue());
+        String weekStartDayAndMonth = "%02d/%02d".formatted(weekStart.getDayOfMonth(), weekStart.getMonthValue());
         String weekday = List.of("seg", "ter", "qua", "qui", "sex", "sáb", "dom")
                 .get(today.getDayOfWeek().getValue() - 1);
         assertThat(replies.get("configurar_perfil").path("narracao").asString())
                 .isEqualTo("Perfil atualizado: nascimento 1990-05-03, sexo M, companheiro cachorro.");
         assertThat(replies.get("configurar_metas").path("narracao").asString())
-                .isEqualTo("Metas valendo desde " + mondayDayAndMonth
+                .isEqualTo("Metas valendo desde " + weekStartDayAndMonth
                         + ": 4 treinos e 5 dias de leitura por semana; despertar: sem horário de despertar.");
         assertThat(replies.get("definir_rotina").path("narracao").asString())
                 .isEqualTo("Rotina A (Peito) salva: Supino reto com barra 4x8.");
@@ -349,13 +349,13 @@ class DarumaMcpToolsIT extends AbstractDarumaIT {
 
     @Test
     void narrationNeverMentionsSaude() throws Exception {
-        LocalDate lastMonday = gameToday()
-                .with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY))
+        LocalDate lastWeekStart = gameToday()
+                .with(TemporalAdjusters.previousOrSame(DayOfWeek.SUNDAY))
                 .minusWeeks(1);
         for (int offset = 0; offset < 4; offset++) {
             call(
                     "registrar_noite",
-                    Map.of("noite", lastMonday.plusDays(offset).toString(), "dormiu", "01:00", "acordou", "05:00"));
+                    Map.of("noite", lastWeekStart.plusDays(offset).toString(), "dormiu", "01:00", "acordou", "05:00"));
         }
 
         String home = call("ver_personagem", Map.of()).path("narracao").asString();

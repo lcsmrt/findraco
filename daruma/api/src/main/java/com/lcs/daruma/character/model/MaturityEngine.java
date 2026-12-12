@@ -19,6 +19,7 @@ import java.util.TreeMap;
 public final class MaturityEngine {
 
     private final Rules.Maturity rules;
+    private final Rules gameRules;
     private final Map<Habit, HabitMaturity> maturity = new EnumMap<>(Habit.class);
     private final Map<Habit, Map<LocalDate, Integer>> peakInWeek = new EnumMap<>(Habit.class);
 
@@ -30,6 +31,7 @@ public final class MaturityEngine {
             WeekEngine weeks,
             Rules rules) {
         this.rules = rules.maturity();
+        this.gameRules = rules;
         Map<Habit, Map<LocalDate, Integer>> repetitions = new EnumMap<>(Habit.class);
         Map<Habit, LocalDate> firstDay = new EnumMap<>(Habit.class);
         List<LocalDate> sleepDays = new ArrayList<>();
@@ -71,21 +73,22 @@ public final class MaturityEngine {
                 .ifPresent(d -> firstDay.put(Habit.READING, d));
         sleepDays.stream().min(LocalDate::compareTo).ifPresent(d -> firstDay.put(Habit.SLEEP, d));
 
-        LocalDate currentWeek = WeekEngine.mondayOf(today);
+        LocalDate currentWeek = WeekEngine.weekStartOf(today, gameRules);
         for (Habit habit : Habit.values()) {
             Map<LocalDate, Integer> after = new TreeMap<>();
             peakInWeek.put(habit, after);
             int score = 0;
             LocalDate first = firstDay.get(habit);
             if (first != null) {
-                for (LocalDate monday = WeekEngine.mondayOf(first);
-                        !monday.isAfter(currentWeek);
-                        monday = monday.plusWeeks(1)) {
-                    int reps = repetitions.get(habit).getOrDefault(monday, 0);
-                    boolean closed = today.isAfter(monday.plusDays(6));
-                    after.put(monday, score + reps);
+                for (LocalDate weekStart = WeekEngine.weekStartOf(first, gameRules);
+                        !weekStart.isAfter(currentWeek);
+                        weekStart = weekStart.plusWeeks(1)) {
+                    int reps = repetitions.get(habit).getOrDefault(weekStart, 0);
+                    boolean closed = today.isAfter(weekStart.plusDays(6));
+                    after.put(weekStart, score + reps);
                     if (closed) {
-                        int funded = weeks.week(habit, monday).fundedFolgaDays().size();
+                        int funded =
+                                weeks.week(habit, weekStart).fundedFolgaDays().size();
                         int missed = Math.max(0, this.rules.referencePerWeek().get(habit) - reps - funded);
                         score = Math.max(0, score + reps - missed);
                     } else {
@@ -102,9 +105,9 @@ public final class MaturityEngine {
         return firstRecorded.isBefore(day.plusDays(1L + rules.onTimeDaysAfter()).atTime(rules.dayRollover()));
     }
 
-    private static Map<LocalDate, Integer> perWeek(Set<LocalDate> days) {
+    private Map<LocalDate, Integer> perWeek(Set<LocalDate> days) {
         Map<LocalDate, Integer> byWeek = new HashMap<>();
-        days.forEach(day -> byWeek.merge(WeekEngine.mondayOf(day), 1, Integer::sum));
+        days.forEach(day -> byWeek.merge(WeekEngine.weekStartOf(day, gameRules), 1, Integer::sum));
         return byWeek;
     }
 
@@ -118,12 +121,12 @@ public final class MaturityEngine {
     }
 
     /**
-     * Whether the habit reached Consolidado at any moment of a week whose Monday is on or after the Monday of
+     * Whether the habit reached Consolidado at any moment of a week whose first day is on or after the first day of the week of
      * {@code day}: the peak of a closed week is its score before the missed reps are subtracted.
      */
     public boolean reachedConsolidadoSince(Habit habit, LocalDate day) {
         int consolidado = MaturityStage.CONSOLIDADO.start(rules.stageStarts());
-        LocalDate from = WeekEngine.mondayOf(day);
+        LocalDate from = WeekEngine.weekStartOf(day, gameRules);
         return peakInWeek.get(habit).entrySet().stream()
                 .anyMatch(e -> !e.getKey().isBefore(from) && e.getValue() >= consolidado);
     }

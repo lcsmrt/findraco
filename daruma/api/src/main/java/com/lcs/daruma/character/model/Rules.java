@@ -2,6 +2,7 @@ package com.lcs.daruma.character.model;
 
 import com.lcs.daruma.profile.model.Sex;
 import com.lcs.daruma.training.model.Exercise;
+import java.time.DayOfWeek;
 import java.time.LocalTime;
 import java.util.List;
 import java.util.Map;
@@ -26,10 +27,11 @@ public record Rules(
         Progression progression,
         Levels levels,
         Maturity maturity,
-        Questions questions) {
+        Questions questions,
+        Week week) {
 
     public static final Rules CURRENT = new Rules(
-            8,
+            9,
             new Sleep(420, 540, LocalTime.of(2, 0), LocalTime.of(4, 0), 7, 3, 86, 2, 30, 960),
             new Energia(450, 8, 8, 14, 5, 4),
             new Fadiga(15, 0.70, 0.78, 0.85, 0.75, 0.05, 360, 0.5),
@@ -97,7 +99,8 @@ public record Rules(
                     List.of(0, 10, 30, 66),
                     1,
                     LocalTime.of(4, 0)),
-            new Questions(LocalTime.of(18, 0), 14));
+            new Questions(LocalTime.of(18, 0), 14),
+            new Week(DayOfWeek.SUNDAY));
 
     /** A night is good with {@code goodPoints}; a sleep is valid between the two bounds, in minutes. */
     public record Sleep(
@@ -217,6 +220,9 @@ public record Rules(
      * and a book is in progress with a reading in the last {@code inProgressDays} days and pages left.
      */
     public record Questions(LocalTime eveningFrom, int inProgressDays) {}
+
+    /** The first day of the game week; the week runs from it through the day before its next occurrence. */
+    public record Week(DayOfWeek start) {}
 
     /** The smallest raise of the next load: barbell, machine and cable; per dumbbell. */
     public record Progression(double stepKg, double dumbbellStepKg) {}

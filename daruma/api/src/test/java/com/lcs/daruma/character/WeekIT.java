@@ -26,13 +26,13 @@ import java.util.Map;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
-/** Semana: the agenda of a week, the summary it leads with on a Sunday and how v0 nights show beside v1 ones. */
+/** Semana: the agenda of a week, the summary it leads with on its last day (Saturday) and how v0 nights show beside v1 ones. */
 class WeekIT extends AbstractDarumaIT {
 
-    private static final LocalDate MONDAY = LocalDate.of(2026, 11, 30);
+    private static final LocalDate SUNDAY = LocalDate.of(2026, 11, 29);
 
-    /** When the facts below are written: the Monday after the week of 30 November. */
-    private static final Instant WRITTEN = at(2026, 12, 7);
+    /** When the facts below are written: the Sunday after the week of 29 November. */
+    private static final Instant WRITTEN = at(2026, 12, 6);
 
     @Autowired
     private SleepService sleep;
@@ -69,36 +69,36 @@ class WeekIT extends AbstractDarumaIT {
     }
 
     @Test
-    void sundayLeadsWithTheEndingWeekSummary() {
+    void saturdayShowsTheWeekSummaryAndTheSundayNote() {
         String subject = "player-week-sunday";
         for (int offset = 0; offset < 4; offset++) {
-            weakNight(subject, MONDAY.plusDays(offset));
+            weakNight(subject, SUNDAY.plusDays(offset));
         }
 
+        WeekResponse saturday = characters.week(ref(subject), null, null, at(2026, 12, 5));
         WeekResponse sunday = characters.week(ref(subject), null, null, at(2026, 12, 6));
-        WeekResponse monday = characters.week(ref(subject), null, null, at(2026, 12, 7));
 
-        assertThat(sunday.isSunday()).isTrue();
-        assertThat(sunday.sundayNote()).isEqualTo("Segunda começa uma semana nova.");
-        assertThat(sunday.start()).isEqualTo(MONDAY);
-        assertThat(sunday.summary().weekStart()).isEqualTo(MONDAY);
-        assertThat(sunday.summary().closed()).isFalse();
-        assertThat(sunday.summary().habits().get(0).done()).isZero();
-        assertThat(sunday.summary().habits().get(0).good()).isFalse();
-        assertThat(sunday.days()).hasSize(7);
-        // The week closed with 4 recorded nights and none good, and the new week is not a Sunday.
-        assertThat(monday.isSunday()).isFalse();
-        assertThat(monday.sundayNote()).isNull();
-        assertThat(monday.start()).isEqualTo(LocalDate.of(2026, 12, 7));
-        assertThat(monday.summary().weekStart()).isEqualTo(MONDAY);
-        assertThat(monday.summary().closed()).isTrue();
+        assertThat(saturday.isSunday()).isTrue();
+        assertThat(saturday.sundayNote()).isEqualTo("Domingo começa uma semana nova.");
+        assertThat(saturday.start()).isEqualTo(SUNDAY);
+        assertThat(saturday.summary().weekStart()).isEqualTo(SUNDAY);
+        assertThat(saturday.summary().closed()).isFalse();
+        assertThat(saturday.summary().habits().get(0).done()).isZero();
+        assertThat(saturday.summary().habits().get(0).good()).isFalse();
+        assertThat(saturday.days()).hasSize(7);
+        // The week closed with 4 recorded nights and none good, and the new week starts on Sunday, not at its end.
+        assertThat(sunday.isSunday()).isFalse();
+        assertThat(sunday.sundayNote()).isNull();
+        assertThat(sunday.start()).isEqualTo(LocalDate.of(2026, 12, 6));
+        assertThat(sunday.summary().weekStart()).isEqualTo(SUNDAY);
+        assertThat(sunday.summary().closed()).isTrue();
     }
 
     @Test
-    void routeTakesAnyDayOfTheWeekAndAnswersItsMonday() throws Exception {
+    void routeTakesAnyDayOfTheWeekAndAnswersItsFirstDay() throws Exception {
         mockMvc.perform(get(CharacterRoutes.WEEK).param("start", "2026-12-02").with(asPlayer("player-week-route")))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.start").value("2026-11-30"))
+                .andExpect(jsonPath("$.start").value("2026-11-29"))
                 .andExpect(jsonPath("$.days.length()").value(7));
     }
 
@@ -111,18 +111,18 @@ class WeekIT extends AbstractDarumaIT {
 
         assertThat(wednesday.isSunday()).isFalse();
         assertThat(wednesday.sundayNote()).isNull();
-        assertThat(wednesday.summary().weekStart()).isEqualTo(LocalDate.of(2026, 11, 23));
+        assertThat(wednesday.summary().weekStart()).isEqualTo(LocalDate.of(2026, 11, 22));
         assertThat(wednesday.summary().closed()).isTrue();
     }
 
     @Test
     void legacyNightsShownAsRegistroAntigo() {
         long id = player("player-week-legacy");
-        fact(id, MONDAY.plusDays(1), "fiz", WRITTEN, "America/Sao_Paulo");
-        fact(id, MONDAY.plusDays(2), "falhei", WRITTEN, "America/Sao_Paulo");
-        fact(id, MONDAY.plusDays(3), "folga", WRITTEN, "America/Sao_Paulo");
+        fact(id, SUNDAY.plusDays(1), "fiz", WRITTEN, "America/Sao_Paulo");
+        fact(id, SUNDAY.plusDays(2), "falhei", WRITTEN, "America/Sao_Paulo");
+        fact(id, SUNDAY.plusDays(3), "folga", WRITTEN, "America/Sao_Paulo");
 
-        WeekResponse week = characters.week(ref("player-week-legacy"), null, MONDAY, WRITTEN);
+        WeekResponse week = characters.week(ref("player-week-legacy"), null, SUNDAY, WRITTEN);
 
         assertThat(week.days().stream()
                         .map(day -> day.legacy() == null ? "-" : day.legacy().result()))
@@ -134,11 +134,11 @@ class WeekIT extends AbstractDarumaIT {
     void v1NightHidesLegacyOfSameDate() {
         String subject = "player-week-v1-wins";
         long id = player(subject);
-        fact(id, MONDAY.plusDays(1), "fiz", WRITTEN, "America/Sao_Paulo");
-        fact(id, MONDAY.plusDays(2), "falhei", WRITTEN, "America/Sao_Paulo");
-        goodNight(subject, MONDAY.plusDays(1));
+        fact(id, SUNDAY.plusDays(1), "fiz", WRITTEN, "America/Sao_Paulo");
+        fact(id, SUNDAY.plusDays(2), "falhei", WRITTEN, "America/Sao_Paulo");
+        goodNight(subject, SUNDAY.plusDays(1));
 
-        WeekResponse week = characters.week(ref(subject), null, MONDAY, WRITTEN);
+        WeekResponse week = characters.week(ref(subject), null, SUNDAY, WRITTEN);
 
         assertThat(week.days().get(1).night().points()).isGreaterThanOrEqualTo(2);
         assertThat(week.days().get(1).legacy()).isNull();
@@ -152,8 +152,8 @@ class WeekIT extends AbstractDarumaIT {
         goodNight(subject, LocalDate.of(2026, 11, 25));
 
         WeekResponse current = characters.week(ref(subject), null, null, at(2026, 12, 2));
-        WeekResponse past = characters.week(ref(subject), null, MONDAY.minusWeeks(1), at(2026, 12, 2));
-        WeekResponse future = characters.week(ref(subject), null, MONDAY.plusWeeks(1), at(2026, 12, 2));
+        WeekResponse past = characters.week(ref(subject), null, SUNDAY.minusWeeks(1), at(2026, 12, 2));
+        WeekResponse future = characters.week(ref(subject), null, SUNDAY.plusWeeks(1), at(2026, 12, 2));
 
         assertThat(current.current()).isTrue();
         assertThat(current.suggestions()).isNotEmpty();
@@ -166,12 +166,12 @@ class WeekIT extends AbstractDarumaIT {
     void closedWeekCarriesItsOwnSummary() {
         String subject = "player-week-closed";
         for (int offset = 0; offset < 4; offset++) {
-            weakNight(subject, MONDAY.plusDays(offset));
+            weakNight(subject, SUNDAY.plusDays(offset));
         }
 
-        WeekResponse closed = characters.week(ref(subject), null, MONDAY, at(2026, 12, 9));
+        WeekResponse closed = characters.week(ref(subject), null, SUNDAY, at(2026, 12, 9));
 
-        assertThat(closed.summary().weekStart()).isEqualTo(MONDAY);
+        assertThat(closed.summary().weekStart()).isEqualTo(SUNDAY);
         assertThat(closed.summary().closed()).isTrue();
     }
 
@@ -179,14 +179,14 @@ class WeekIT extends AbstractDarumaIT {
     void currentWeekCarriesTheLastClosedSummary() {
         String subject = "player-week-last-closed";
         for (int offset = 0; offset < 4; offset++) {
-            weakNight(subject, MONDAY.plusDays(offset));
+            weakNight(subject, SUNDAY.plusDays(offset));
         }
 
         WeekResponse current = characters.week(ref(subject), null, null, at(2026, 12, 9));
 
         assertThat(current.current()).isTrue();
-        assertThat(current.start()).isEqualTo(LocalDate.of(2026, 12, 7));
-        assertThat(current.summary().weekStart()).isEqualTo(MONDAY);
+        assertThat(current.start()).isEqualTo(LocalDate.of(2026, 12, 6));
+        assertThat(current.summary().weekStart()).isEqualTo(SUNDAY);
     }
 
     @Test
@@ -194,7 +194,7 @@ class WeekIT extends AbstractDarumaIT {
         String subject = "player-week-future";
         goodNight(subject, LocalDate.of(2026, 11, 25));
 
-        WeekResponse future = characters.week(ref(subject), null, LocalDate.of(2026, 12, 14), at(2026, 12, 9));
+        WeekResponse future = characters.week(ref(subject), null, LocalDate.of(2026, 12, 13), at(2026, 12, 9));
 
         assertThat(future.summary()).isNull();
     }
@@ -205,7 +205,7 @@ class WeekIT extends AbstractDarumaIT {
         goodNight(subject, LocalDate.of(2026, 11, 25));
 
         WeekResponse current = characters.week(ref(subject), null, null, at(2026, 12, 2));
-        WeekResponse past = characters.week(ref(subject), null, MONDAY.minusWeeks(1), at(2026, 12, 2));
+        WeekResponse past = characters.week(ref(subject), null, SUNDAY.minusWeeks(1), at(2026, 12, 2));
 
         assertThat(current.habits()).extracting(habit -> habit.folgas()).containsExactly(0, 0, 0);
         assertThat(past.habits()).extracting(habit -> habit.folgas()).containsOnlyNulls();
@@ -219,7 +219,7 @@ class WeekIT extends AbstractDarumaIT {
         profiles.setTargets(
                 ref(subject),
                 new TargetsCommand(
-                        MONDAY,
+                        SUNDAY,
                         null,
                         null,
                         Map.of(DayOfWeek.FRIDAY, LocalTime.of(6, 0), DayOfWeek.SATURDAY, LocalTime.of(8, 0))),
@@ -238,9 +238,9 @@ class WeekIT extends AbstractDarumaIT {
                         NightSource.MCP),
                 WRITTEN);
 
-        WeekResponse week = characters.week(ref(subject), null, LocalDate.of(2026, 11, 30), WRITTEN);
+        WeekResponse week = characters.week(ref(subject), null, LocalDate.of(2026, 11, 29), WRITTEN);
 
-        DayNightResponse night = week.days().get(4).night();
+        DayNightResponse night = week.days().get(5).night();
         assertThat(night.wokeAt()).isEqualTo("06:25");
         assertThat(night.wakeTarget()).isEqualTo("08:00");
         assertThat(night.wakeDriftMinutes()).isEqualTo(-95);

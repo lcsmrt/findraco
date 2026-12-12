@@ -58,70 +58,70 @@ class NightClockTest {
     }
 
     @Test
-    void aNightCanBeRecordedUntilItsWeekClosesOnTheFollowingMonday() {
+    void aNightCanBeRecordedUntilItsWeekClosesOnTheFollowingSunday() {
         LocalDate fridayNight = day("2026-12-11");
-        LocalDate sundayNight = day("2026-12-13");
+        LocalDate saturdayNight = day("2026-12-12");
 
         assertThat(at("2026-12-11T19:59").recordOpen(fridayNight)).isFalse();
         assertThat(at("2026-12-11T20:00").recordOpen(fridayNight)).isTrue();
-        assertThat(at("2026-12-14T23:59").recordOpen(fridayNight)).isTrue();
-        assertThat(at("2026-12-14T23:59").recordOpen(sundayNight)).isTrue();
-        assertThat(at("2026-12-15T00:00").recordOpen(fridayNight)).isFalse();
-        assertThat(at("2026-12-15T00:00").recordOpen(sundayNight)).isFalse();
+        assertThat(at("2026-12-13T23:59").recordOpen(fridayNight)).isTrue();
+        assertThat(at("2026-12-13T23:59").recordOpen(saturdayNight)).isTrue();
+        assertThat(at("2026-12-14T00:00").recordOpen(fridayNight)).isFalse();
+        assertThat(at("2026-12-14T00:00").recordOpen(saturdayNight)).isFalse();
     }
 
     @Test
-    void theDeadlineIsTwentyThreeFiftyNineOfTheMondayAfterTheWeekSunday() {
+    void theDeadlineIsTwentyThreeFiftyNineOfTheSundayAfterTheWeekSaturday() {
         ZonedDateTime deadline = at("2026-12-11T21:00").recordDeadline(day("2026-12-11"));
 
-        assertThat(deadline).isEqualTo(ZonedDateTime.of(2026, 12, 14, 23, 59, 0, 0, SAO_PAULO));
-        assertThat(at("2026-12-11T21:00").recordDeadline(day("2026-12-13"))).isEqualTo(deadline);
-        assertThat(at("2026-12-11T21:00").recordDeadline(day("2026-12-14")))
-                .isEqualTo(ZonedDateTime.of(2026, 12, 21, 23, 59, 0, 0, SAO_PAULO));
+        assertThat(deadline).isEqualTo(ZonedDateTime.of(2026, 12, 13, 23, 59, 0, 0, SAO_PAULO));
+        assertThat(at("2026-12-11T21:00").recordDeadline(day("2026-12-12"))).isEqualTo(deadline);
+        assertThat(at("2026-12-11T21:00").recordDeadline(day("2026-12-13")))
+                .isEqualTo(ZonedDateTime.of(2026, 12, 20, 23, 59, 0, 0, SAO_PAULO));
     }
 
     @Test
     void aWeekIsClosedOnceItsDeadlineHasPassed() {
-        assertThat(at("2026-12-14T23:59").weekClosed(day("2026-12-11"))).isFalse();
-        assertThat(at("2026-12-15T00:00").weekClosed(day("2026-12-11"))).isTrue();
-        assertThat(at("2026-12-15T00:00").weekClosed(day("2026-12-14"))).isFalse();
+        assertThat(at("2026-12-13T23:59").weekClosed(day("2026-12-11"))).isFalse();
+        assertThat(at("2026-12-14T00:00").weekClosed(day("2026-12-11"))).isTrue();
+        assertThat(at("2026-12-14T00:00").weekClosed(day("2026-12-13"))).isFalse();
     }
 
     @Test
-    void theLastMinuteOfTheDeadlineStillCountsAndTuesdayBeginsClosed() {
+    void theLastMinuteOfTheDeadlineStillCountsAndMondayBeginsClosed() {
         LocalDate fridayNight = day("2026-12-11");
-        Instant mondayAt2359And30 =
-                ZonedDateTime.of(2026, 12, 14, 23, 59, 30, 0, SAO_PAULO).toInstant();
-        Instant mondayAt2359And59 = ZonedDateTime.of(2026, 12, 14, 23, 59, 59, 999_000_000, SAO_PAULO)
+        Instant sundayAt2359And30 =
+                ZonedDateTime.of(2026, 12, 13, 23, 59, 30, 0, SAO_PAULO).toInstant();
+        Instant sundayAt2359And59 = ZonedDateTime.of(2026, 12, 13, 23, 59, 59, 999_000_000, SAO_PAULO)
                 .toInstant();
-        Instant tuesdayAtMidnight =
-                ZonedDateTime.of(2026, 12, 15, 0, 0, 0, 0, SAO_PAULO).toInstant();
+        Instant mondayAtMidnight =
+                ZonedDateTime.of(2026, 12, 14, 0, 0, 0, 0, SAO_PAULO).toInstant();
 
-        assertThat(new NightClock(mondayAt2359And30, SAO_PAULO).weekClosed(fridayNight))
+        assertThat(new NightClock(sundayAt2359And30, SAO_PAULO).weekClosed(fridayNight))
                 .isFalse();
-        assertThat(new NightClock(mondayAt2359And30, SAO_PAULO).recordOpen(fridayNight))
+        assertThat(new NightClock(sundayAt2359And30, SAO_PAULO).recordOpen(fridayNight))
                 .isTrue();
-        assertThat(new NightClock(mondayAt2359And59, SAO_PAULO).recordOpen(fridayNight))
+        assertThat(new NightClock(sundayAt2359And59, SAO_PAULO).recordOpen(fridayNight))
                 .isTrue();
-        assertThat(new NightClock(tuesdayAtMidnight, SAO_PAULO).weekClosed(fridayNight))
+        assertThat(new NightClock(mondayAtMidnight, SAO_PAULO).weekClosed(fridayNight))
                 .isTrue();
-        assertThat(new NightClock(tuesdayAtMidnight, SAO_PAULO).recordOpen(fridayNight))
+        assertThat(new NightClock(mondayAtMidnight, SAO_PAULO).recordOpen(fridayNight))
                 .isFalse();
     }
 
     @Test
-    void weekRunsMondayThroughSundayByNightDate() {
-        assertThat(NightClock.weekOf(day("2026-12-07"))).isEqualTo(day("2026-12-07"));
-        assertThat(NightClock.weekOf(day("2026-12-13"))).isEqualTo(day("2026-12-07"));
-        assertThat(NightClock.weekOf(day("2026-12-14"))).isEqualTo(day("2026-12-14"));
+    void weekRunsSundayThroughSaturdayByNightDate() {
+        assertThat(NightClock.weekOf(day("2026-12-06"))).isEqualTo(day("2026-12-06"));
+        assertThat(NightClock.weekOf(day("2026-12-12"))).isEqualTo(day("2026-12-06"));
+        assertThat(NightClock.weekOf(day("2026-12-13"))).isEqualTo(day("2026-12-13"));
     }
 
     @Test
     void gameTodayRollsOverAtFourInTheMorning() {
-        assertThat(at("2026-12-14T03:59").gameToday()).isEqualTo(day("2026-12-13"));
-        assertThat(at("2026-12-14T04:00").gameToday()).isEqualTo(day("2026-12-14"));
-        assertThat(NightClock.weekOf(at("2026-12-14T03:59").gameToday())).isEqualTo(day("2026-12-07"));
-        assertThat(NightClock.weekOf(at("2026-12-14T04:00").gameToday())).isEqualTo(day("2026-12-14"));
+        assertThat(at("2026-12-13T03:59").gameToday()).isEqualTo(day("2026-12-12"));
+        assertThat(at("2026-12-13T04:00").gameToday()).isEqualTo(day("2026-12-13"));
+        assertThat(NightClock.weekOf(at("2026-12-13T03:59").gameToday())).isEqualTo(day("2026-12-06"));
+        assertThat(NightClock.weekOf(at("2026-12-13T04:00").gameToday())).isEqualTo(day("2026-12-13"));
     }
 
     @Test

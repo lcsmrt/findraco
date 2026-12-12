@@ -9,7 +9,7 @@ import java.util.Map;
 import org.jspecify.annotations.Nullable;
 
 /**
- * New targets from this week's Monday: only what is sent changes. A weekday in {@code wake} with a null time clears
+ * New targets from this week's first day: only what is sent changes. A weekday in {@code wake} with a null time clears
  * that day's wake time.
  */
 public record UpdateTargetsRequest(

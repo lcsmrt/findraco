@@ -31,11 +31,11 @@ public record SettingsHistory(List<SettingsInput> rows, Rules rules) {
         return inForce(day).wake().get(day.getDayOfWeek());
     }
 
-    public int target(Habit habit, LocalDate monday) {
+    public int target(Habit habit, LocalDate weekStart) {
         return switch (habit) {
             case SLEEP -> rules.weeks().sleepGoodNights();
-            case TRAINING -> inForce(monday).trainingPerWeek();
-            case READING -> inForce(monday).readingDaysPerWeek();
+            case TRAINING -> inForce(weekStart).trainingPerWeek();
+            case READING -> inForce(weekStart).readingDaysPerWeek();
         };
     }
 }

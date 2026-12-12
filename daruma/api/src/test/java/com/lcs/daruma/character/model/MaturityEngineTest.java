@@ -237,6 +237,7 @@ class MaturityEngineTest {
                 RULES.progression(),
                 RULES.levels(),
                 maturity,
-                RULES.questions());
+                RULES.questions(),
+                RULES.week());
     }
 }

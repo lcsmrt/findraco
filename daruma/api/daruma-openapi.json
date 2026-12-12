@@ -2455,7 +2455,7 @@
             "description" : "OK"
           }
         },
-        "summary" : "Saves the targets from this week's Monday; only what is sent changes",
+        "summary" : "Saves the targets from this week's first day; only what is sent changes",
         "tags" : [ "Profile" ]
       }
     },

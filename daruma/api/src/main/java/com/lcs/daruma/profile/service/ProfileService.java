@@ -82,7 +82,7 @@ public class ProfileService {
         return configure(ref, null, null, animal, zone, clock.instant());
     }
 
-    /** Stores a new targets row from the given day (default: this week's Monday), copying what is not named. */
+    /** Stores a new targets row from the given day (default: this week's first day), copying what is not named. */
     @DarumaTransactional
     public TargetsResponse setTargets(PlayerRef ref, TargetsCommand command, @Nullable ZoneId zone, Instant now) {
         Player player = players.lockForWrite(ref, zone, now);

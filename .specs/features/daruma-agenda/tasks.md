@@ -120,7 +120,7 @@ the note "Domingo começa uma semana nova." on Saturday. C1-C4.
 
 **Done when**:
 
-- [ ] C1-C4 green; existing tests that assumed Monday updated
+- [x] C1-C4 green; existing tests that assumed Monday updated
 
 **Tests**: unit
 **Gate**: quick

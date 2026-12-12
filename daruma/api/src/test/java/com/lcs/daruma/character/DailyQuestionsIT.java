@@ -217,7 +217,7 @@ class DailyQuestionsIT extends AbstractDarumaIT {
         readerAskedAboutReading(player);
         JsonNode homeBefore = home(player);
         JsonNode sheetBefore = read(CharacterRoutes.SHEET, player);
-        JsonNode weekBefore = read(CharacterRoutes.WEEK + "?start=2026-11-30", player);
+        JsonNode weekBefore = read(CharacterRoutes.WEEK + "?start=2026-12-06", player);
 
         answer(player, "reading", YESTERDAY).andExpect(status().isOk());
 
@@ -226,7 +226,7 @@ class DailyQuestionsIT extends AbstractDarumaIT {
         assertThat(homeAfter.path("maturity")).isEqualTo(homeBefore.path("maturity"));
         assertThat(homeAfter.path("energia")).isEqualTo(homeBefore.path("energia"));
         assertThat(read(CharacterRoutes.SHEET, player)).isEqualTo(sheetBefore);
-        assertThat(read(CharacterRoutes.WEEK + "?start=2026-11-30", player)).isEqualTo(weekBefore);
+        assertThat(read(CharacterRoutes.WEEK + "?start=2026-12-06", player)).isEqualTo(weekBefore);
     }
 
     @Test
@@ -295,13 +295,13 @@ class DailyQuestionsIT extends AbstractDarumaIT {
 
         read(player, book, YESTERDAY, "r-yesterday");
 
-        assertThat(before).isOne();
-        assertThat(readingDays(player)).isEqualTo(2);
+        assertThat(before).isZero();
+        assertThat(readingDays(player)).isOne();
     }
 
-    /** The days of reading that count in the week that ended yesterday. */
+    /** The days of reading that count in the week that started yesterday (a Sunday). */
     private int readingDays(String player) throws Exception {
-        return read(CharacterRoutes.WEEK + "?start=2026-11-30", player)
+        return read(CharacterRoutes.WEEK + "?start=2026-12-06", player)
                 .path("habits")
                 .valueStream()
                 .filter(h -> h.path("habit").asString().equals("reading"))

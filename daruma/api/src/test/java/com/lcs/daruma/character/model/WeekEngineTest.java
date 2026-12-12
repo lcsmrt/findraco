@@ -14,8 +14,8 @@ import org.junit.jupiter.api.Test;
 class WeekEngineTest {
 
     private static final Rules RULES = Rules.CURRENT;
-    /** Mondays: W1 = 2026-11-02, then one per week. */
-    private static final LocalDate W1 = LocalDate.parse("2026-11-02");
+    /** Sundays, the first day of a game week: W1 = 2026-11-01, then one per week. */
+    private static final LocalDate W1 = LocalDate.parse("2026-11-01");
 
     private static LocalDate week(int n) {
         return W1.plusWeeks(n - 1L);
@@ -29,10 +29,10 @@ class WeekEngineTest {
         return NightFixtures.nightAround(day.toString(), "06:00", 300);
     }
 
-    private static List<SleepNight> goodNights(LocalDate monday, int count) {
+    private static List<SleepNight> goodNights(LocalDate weekStart, int count) {
         List<SleepNight> nights = new ArrayList<>();
         for (int i = 0; i < count; i++) {
-            nights.add(goodNight(monday.plusDays(i)));
+            nights.add(goodNight(weekStart.plusDays(i)));
         }
         return nights;
     }
@@ -315,25 +315,52 @@ class WeekEngineTest {
     @Test
     void folgaRefusalsFollowTheRulesInOrder() {
         List<SleepNight> nights = new ArrayList<>(goodNights(week(1), 5));
-        LocalDate monday = week(2);
-        WeekEngine onMonday = sleepOnly(monday, nights, List.of());
-        WeekEngine midweek = sleepOnly(monday.plusDays(2), nights, List.of());
-        WeekEngine broke = sleepOnly(monday.plusDays(2), goodNights(week(1), 4), List.of());
+        LocalDate weekStart = week(2);
+        WeekEngine onFirstDay = sleepOnly(weekStart, nights, List.of());
+        WeekEngine midweek = sleepOnly(weekStart.plusDays(2), nights, List.of());
+        WeekEngine broke = sleepOnly(weekStart.plusDays(2), goodNights(week(1), 4), List.of());
 
-        assertThat(broke.folgaRefusal(Habit.SLEEP, monday).orElseThrow().message())
+        assertThat(broke.folgaRefusal(Habit.SLEEP, weekStart).orElseThrow().message())
                 .isEqualTo("Sem folga de sono disponível.");
         assertThat(midweek.folgaRefusal(Habit.SLEEP, week(1).plusDays(5))
                         .orElseThrow()
                         .message())
-                .isEqualTo("Folga só vale para esta semana (ou a anterior, até segunda).");
-        assertThat(midweek.folgaRefusal(Habit.SLEEP, monday.plusDays(7))
+                .isEqualTo("Folga só vale para esta semana (ou a anterior, até domingo).");
+        assertThat(midweek.folgaRefusal(Habit.SLEEP, weekStart.plusDays(7))
                         .orElseThrow()
                         .message())
-                .isEqualTo("Folga só vale para esta semana (ou a anterior, até segunda).");
-        assertThat(onMonday.folgaRefusal(Habit.SLEEP, week(1).plusDays(5))).isEmpty();
-        assertThat(midweek.folgaRefusal(Habit.SLEEP, monday.plusDays(1))).isEmpty();
-        assertThat(onMonday.folgaRefusal(Habit.SLEEP, week(1)).orElseThrow().message())
+                .isEqualTo("Folga só vale para esta semana (ou a anterior, até domingo).");
+        assertThat(onFirstDay.folgaRefusal(Habit.SLEEP, week(1).plusDays(5))).isEmpty();
+        assertThat(midweek.folgaRefusal(Habit.SLEEP, weekStart.plusDays(1))).isEmpty();
+        assertThat(onFirstDay.folgaRefusal(Habit.SLEEP, week(1)).orElseThrow().message())
                 .isEqualTo("Esse dia já conta para a meta.");
-        assertThat(DayOfWeek.from(monday)).isEqualTo(DayOfWeek.MONDAY);
+        assertThat(DayOfWeek.from(weekStart)).isEqualTo(DayOfWeek.SUNDAY);
+    }
+
+    @Test
+    void aWeekRunsFromSundayToSaturday() {
+        LocalDate friday = LocalDate.parse("2026-12-11");
+
+        assertThat(WeekEngine.weekStartOf(friday, RULES)).isEqualTo(LocalDate.parse("2026-12-06"));
+        assertThat(WeekEngine.weekStartOf(LocalDate.parse("2026-12-06"), RULES))
+                .isEqualTo(LocalDate.parse("2026-12-06"));
+        assertThat(WeekEngine.weekStartOf(LocalDate.parse("2026-12-12"), RULES))
+                .isEqualTo(LocalDate.parse("2026-12-06"));
+        assertThat(WeekEngine.weekStartOf(LocalDate.parse("2026-12-13"), RULES))
+                .isEqualTo(LocalDate.parse("2026-12-13"));
+        assertThat(WeekEngine.weekStartOf(friday, RULES).getDayOfWeek()).isEqualTo(DayOfWeek.SUNDAY);
+    }
+
+    @Test
+    void pastRecordsRegroupIntoSundayWeeks() {
+        LocalDate sunday = LocalDate.parse("2026-11-29");
+        LocalDate saturday = LocalDate.parse("2026-12-05");
+        List<WorkoutInput> sessions = List.of(session(sunday), session(saturday));
+
+        WeekEngine engine =
+                engine(LocalDate.parse("2026-12-08"), List.of(), sessions, List.of(), List.of(), defaults());
+
+        assertThat(engine.week(Habit.TRAINING, sunday).count()).isEqualTo(2);
+        assertThat(engine.week(Habit.TRAINING, saturday.plusDays(1)).count()).isZero();
     }
 }
