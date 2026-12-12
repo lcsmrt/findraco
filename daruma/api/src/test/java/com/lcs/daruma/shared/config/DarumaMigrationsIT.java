@@ -100,6 +100,40 @@ class DarumaMigrationsIT extends AbstractIntegrationTest {
         }
     }
 
+    @Test
+    void aTargetsRowFromAMondayBeforeTheSundayWeekStartsOnThePrecedingSunday() {
+        String schema = "daruma_targets_it";
+        JdbcTemplate jdbc = new JdbcTemplate(dataSource);
+        jdbc.execute("DROP SCHEMA IF EXISTS " + schema + " CASCADE");
+        try {
+            flyway(schema, "9").migrate();
+            jdbc.update("INSERT INTO " + schema + ".players (issuer, subject, created_at) VALUES ('i', 's', now())");
+            settings(jdbc, schema, "2026-11-30", "2026-11-30 12:00-03", 2);
+            settings(jdbc, schema, "2026-11-18", "2026-11-18 12:00-03", 4);
+            settings(jdbc, schema, "2026-12-14", "2026-12-12 12:00-03", 5);
+
+            flyway(schema, "10").migrate();
+
+            assertThat(jdbc.queryForList(
+                            "SELECT effective_from::text || ' ' || training_per_week FROM " + schema
+                                    + ".player_settings ORDER BY recorded_at",
+                            String.class))
+                    .containsExactly("2026-11-18 4", "2026-11-29 2", "2026-12-14 5");
+        } finally {
+            jdbc.execute("DROP SCHEMA IF EXISTS " + schema + " CASCADE");
+        }
+    }
+
+    private void settings(JdbcTemplate jdbc, String schema, String from, String recordedAt, int training) {
+        jdbc.update(
+                "INSERT INTO " + schema + ".player_settings (player_id, effective_from, recorded_at, "
+                        + "training_per_week, reading_days_per_week) SELECT id, ?::date, ?::timestamptz, ?, 3 FROM "
+                        + schema + ".players",
+                from,
+                recordedAt,
+                training);
+    }
+
     private Flyway flyway(String schema, String target) {
         return Flyway.configure()
                 .dataSource(dataSource)
