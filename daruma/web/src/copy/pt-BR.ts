@@ -295,6 +295,7 @@ export const copy = {
       today: "hoje",
       free: (minutes: number) => `livre ${formatHourMinute(minutes)}`,
       over: (minutes: number) => `Não cabe: passa ${formatHourMinute(minutes)}`,
+      clash: "choque",
       empty: "Nada planejado. Peça ao Claude para colocar seu trabalho e seus compromissos.",
     },
     dayView: {
@@ -303,6 +304,9 @@ export const copy = {
       untimed: "Sem horário",
       timeline: "Linha do tempo do dia",
       range: (start: string, end: string) => `${start}–${end}`,
+      continuesTomorrow: "continua amanhã",
+      cameFromYesterday: "vem de ontem",
+      whole: (start: string, end: string) => `${start} - ${end}`,
       done: "feito",
       move: "Mover",
       moveBlock: (title: string) => `Mover ${title}`,

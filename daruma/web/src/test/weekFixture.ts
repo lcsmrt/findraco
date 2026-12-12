@@ -4,7 +4,7 @@ import { shiftDays } from "@/lib/dates";
 /** The week of Sunday 29/11/2026, the Sunday-first week the API answers on Wednesday 02/12. */
 export const WEEK_START = "2026-11-29";
 
-const WINDOW_MINUTES = 1020;
+const DAY_MINUTES = 1440;
 
 function clock(minute: number): string {
   return `${String(Math.floor(minute / 60) % 24).padStart(2, "0")}:${String(minute % 60).padStart(2, "0")}`;
@@ -37,20 +37,22 @@ export function buildBlock(
     movableDays: [],
     lane: 0,
     lanes: 1,
+    clash: false,
+    continuesNext: false,
+    fromPrevious: false,
+    fullStart: null,
+    fullEnd: null,
     ...overrides,
   };
 }
 
-/** A day on the window 07:00 to midnight with `blocks`, `plannedMinutes` of it taken. */
+/** A 24-hour day with `blocks`, `plannedMinutes` of it taken. */
 export function buildAgenda(blocks: AgendaBlockResponse[] = [], plannedMinutes = 0): DayAgendaResponse {
   return {
-    windowStart: "07:00",
-    windowEnd: "00:00",
-    windowStartMinute: 420,
-    windowEndMinute: 1440,
     plannedMinutes,
-    freeMinutes: Math.max(0, WINDOW_MINUTES - plannedMinutes),
-    overMinutes: Math.max(0, plannedMinutes - WINDOW_MINUTES),
+    freeMinutes: Math.max(0, DAY_MINUTES - plannedMinutes),
+    overMinutes: Math.max(0, plannedMinutes - DAY_MINUTES),
+    clash: blocks.some((block) => block.clash),
     blocks,
   };
 }
@@ -102,10 +104,11 @@ function weekDays(): WeekDayResponse[] {
     ...friday,
     agenda: buildAgenda(
       [
+        buildBlock("Sono", "Sono", friday.date, 0, 420, { movable: false, habit: "sleep" }),
         buildBlock("Trabalho", "Trabalho", friday.date, 420, 1440),
         buildBlock("Treino A", "Treino", friday.date, 0, 0, { untimed: true, start: null, end: null, startMinute: null, endMinute: null, durationMinutes: 60 }),
       ],
-      1080,
+      1500,
     ),
   };
   return days;

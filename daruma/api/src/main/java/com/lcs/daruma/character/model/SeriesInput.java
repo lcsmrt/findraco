@@ -3,6 +3,7 @@ package com.lcs.daruma.character.model;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.LocalTime;
+import java.util.EnumSet;
 import java.util.Set;
 import org.jspecify.annotations.Nullable;
 
@@ -27,5 +28,25 @@ public record SeriesInput(
         return weekdays.contains(day.getDayOfWeek())
                 && !day.isBefore(startsOn)
                 && (endsOn == null || !day.isAfter(endsOn));
+    }
+
+    /** The weekdays as the bit mask a series is stored with: bit 0 for Sunday through bit 6 for Saturday. */
+    public static int maskOf(Set<DayOfWeek> weekdays) {
+        int mask = 0;
+        for (DayOfWeek day : weekdays) {
+            mask |= 1 << (day.getValue() % 7);
+        }
+        return mask;
+    }
+
+    /** The weekdays a stored bit mask stands for. */
+    public static Set<DayOfWeek> weekdaysOf(int mask) {
+        Set<DayOfWeek> days = EnumSet.noneOf(DayOfWeek.class);
+        for (DayOfWeek day : DayOfWeek.values()) {
+            if ((mask & (1 << (day.getValue() % 7))) != 0) {
+                days.add(day);
+            }
+        }
+        return days;
     }
 }

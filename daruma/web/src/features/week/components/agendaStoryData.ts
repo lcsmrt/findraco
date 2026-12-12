@@ -1,18 +1,15 @@
 import type { AgendaBlockResponse, DayAgendaResponse, WeekDayResponse } from "@/api/dtos";
 
-/** Plain agenda data the stories of this folder draw from: a 07:00 to midnight window and blocks with minutes. */
+/** Plain agenda data the stories of this folder draw from: 24-hour days and blocks with minutes. */
 export const DATES = ["2026-11-29", "2026-11-30", "2026-12-01", "2026-12-02", "2026-12-03", "2026-12-04", "2026-12-05"];
 
-export function agenda(blocks: AgendaBlockResponse[], plannedMinutes: number): DayAgendaResponse {
-  const free = Math.max(0, 1020 - plannedMinutes);
+/** A 24-hour day; `free` is null on a past day. */
+export function agenda(blocks: AgendaBlockResponse[], plannedMinutes: number, free: number | null = Math.max(0, 1440 - plannedMinutes)): DayAgendaResponse {
   return {
-    windowStart: "07:00",
-    windowEnd: "00:00",
-    windowStartMinute: 420,
-    windowEndMinute: 1440,
     plannedMinutes,
     freeMinutes: free,
-    overMinutes: Math.max(0, plannedMinutes - 1020),
+    overMinutes: Math.max(0, plannedMinutes - 1440),
+    clash: blocks.some((item) => item.clash),
     blocks,
   };
 }
@@ -46,6 +43,11 @@ export function block(
     movableDays: [],
     lane: 0,
     lanes: 1,
+    clash: false,
+    continuesNext: false,
+    fromPrevious: false,
+    fullStart: null,
+    fullEnd: null,
     ...overrides,
   };
 }

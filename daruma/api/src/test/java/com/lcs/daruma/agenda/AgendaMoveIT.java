@@ -91,14 +91,16 @@ class AgendaMoveIT extends AbstractDarumaIT {
         return objectMapper.readTree(body);
     }
 
-    /** The blocks of one day of the week, by title. */
+    /** The blocks of one day of the week, by title; the sleep every day has is left out. */
     private Map<String, JsonNode> blocks(JsonNode week, String day) {
         Map<String, JsonNode> blocks = new LinkedHashMap<>();
         for (JsonNode d : week.path("days")) {
             if (day.equals(d.path("date").asString())) {
-                d.path("agenda")
-                        .path("blocks")
-                        .forEach(b -> blocks.put(b.path("title").asString(), b));
+                d.path("agenda").path("blocks").forEach(b -> {
+                    if (!"Sono".equals(b.path("type").asString())) {
+                        blocks.put(b.path("title").asString(), b);
+                    }
+                });
             }
         }
         return blocks;
@@ -252,6 +254,58 @@ class AgendaMoveIT extends AbstractDarumaIT {
 
         assertThat(blocks(week(player), SATURDAY)).containsKey("Treino B");
         assertThat(blocks(week(player), FRIDAY)).doesNotContainKey("Treino B");
+    }
+
+    @Test
+    void aSleepBlockIsNeverMovable() throws Exception {
+        String player = "player-move-sleep";
+        var claude = mcpClient(player, READ_WRITE);
+        long series = claude.callJson(
+                        "horario_sono",
+                        Map.of(
+                                "dormir",
+                                "23:00",
+                                "duracao_min",
+                                420,
+                                "dias_semana",
+                                List.of("sex"),
+                                "a_partir_de",
+                                "2026-12-07"))
+                .path("result")
+                .path("seriesId")
+                .asLong();
+        claude.callJson("horario_sono", Map.of("dormir", "23:00", "duracao_min", 420, "dia", SATURDAY));
+
+        JsonNode friday = sleepOn(week(player), FRIDAY, "seriesId");
+        JsonNode saturday = sleepOn(week(player), SATURDAY, "eventId");
+
+        assertThat(friday.path("seriesId").asLong()).isEqualTo(series);
+        assertThat(friday.path("movable").asBoolean()).isFalse();
+        assertThat(friday.path("movableDays")).isEmpty();
+        assertThat(saturday.path("eventId").isNumber()).isTrue();
+        assertThat(saturday.path("movable").asBoolean()).isFalse();
+        assertThat(saturday.path("movableDays")).isEmpty();
+        move(player, Map.of("seriesId", series, "day", FRIDAY), SATURDAY)
+                .andExpect(problem(HttpStatus.CONFLICT, "move-not-allowed"));
+        move(player, eventRef(saturday), FRIDAY).andExpect(problem(HttpStatus.CONFLICT, "move-not-allowed"));
+    }
+
+    /** The part of a stored sleep (set by {@code idField}, "seriesId" or "eventId") that starts on {@code day}. */
+    private JsonNode sleepOn(JsonNode week, String day, String idField) {
+        List<JsonNode> found = new ArrayList<>();
+        for (JsonNode d : week.path("days")) {
+            if (day.equals(d.path("date").asString())) {
+                d.path("agenda").path("blocks").forEach(b -> {
+                    if ("Sono".equals(b.path("type").asString())
+                            && b.path(idField).isNumber()
+                            && !b.path("fromPrevious").asBoolean()) {
+                        found.add(b);
+                    }
+                });
+            }
+        }
+        assertThat(found).hasSize(1);
+        return found.getFirst();
     }
 
     @Test

@@ -130,3 +130,14 @@ None yet.
 
 - Calendar integration (Google Agenda) to read commitments - "futuramente", not now.
 - Custom categories with chosen colours - "mais pra frente".
+
+---
+
+## Capacity revision (2026-12-12, after the walk)
+
+- The walk showed "Não cabe" almost never fires under the approved rule (overlaps once, outside the window ignored).
+  An independent edge-case agent (19 cases, run through the engine) showed the plain sum is wrong too.
+- Lucas on the options "three warnings (livre/não cabe, conflito, sobre o sono)" vs "sum everything": "Não gostei de
+  nenhuma das duas opções. A primeira parece gerar muito ruído, a segunda parece simplista."
+- Today's free time: "A partir de agora. Deve ir contando o que já passou."
+- Lucas: "o sono não seria um evento igual o resto?" - sleep becomes a block on the day like any other.

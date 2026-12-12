@@ -22,6 +22,12 @@
       },
       "AgendaBlockResponse" : {
         "properties" : {
+          "clash" : {
+            "type" : "boolean"
+          },
+          "continuesNext" : {
+            "type" : "boolean"
+          },
           "day" : {
             "format" : "date",
             "type" : "string"
@@ -43,6 +49,17 @@
           "eventId" : {
             "format" : "int64",
             "type" : "integer"
+          },
+          "fromPrevious" : {
+            "type" : "boolean"
+          },
+          "fullEnd" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "fullStart" : {
+            "format" : "date-time",
+            "type" : "string"
           },
           "habit" : {
             "type" : "string"
@@ -349,6 +366,9 @@
             },
             "type" : "array"
           },
+          "clash" : {
+            "type" : "boolean"
+          },
           "freeMinutes" : {
             "format" : "int32",
             "type" : "integer"
@@ -358,20 +378,6 @@
             "type" : "integer"
           },
           "plannedMinutes" : {
-            "format" : "int32",
-            "type" : "integer"
-          },
-          "windowEnd" : {
-            "type" : "string"
-          },
-          "windowEndMinute" : {
-            "format" : "int32",
-            "type" : "integer"
-          },
-          "windowStart" : {
-            "type" : "string"
-          },
-          "windowStartMinute" : {
             "format" : "int32",
             "type" : "integer"
           }

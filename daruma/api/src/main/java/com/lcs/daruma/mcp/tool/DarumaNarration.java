@@ -149,7 +149,7 @@ public final class DarumaNarration {
                 + ".";
     }
 
-    /** What a change to the agenda left: a series or a single scheduled, one occurrence changed or cancelled, a series changed or ended. */
+    /** What a change to the agenda left: a series or a single scheduled, one occurrence changed or cancelled, a night of sleep removed, a series changed or ended. */
     public static String agendaChange(AgendaChangeResponse change) {
         String what = "\"" + change.title() + "\" (" + change.type() + ")";
         String when = change.start() == null ? "" : " às " + change.start();
@@ -162,6 +162,8 @@ public final class DarumaNarration {
                         : "Agendado " + what + " toda semana (" + weekdays + ")" + when + length + ", a partir de "
                                 + dayAndMonth(change.from()) + ".";
             case "cancelled" -> "Cancelado " + what + " em " + dayAndDate(change.day()) + "; o resto da série segue.";
+            case "removed" ->
+                "Removido " + what + " da noite de " + dayAndDate(change.day()) + "; as outras noites seguem.";
             case "ended" ->
                 change.until().isBefore(change.from())
                         ? "Série " + what + " removida."
@@ -487,7 +489,7 @@ public final class DarumaNarration {
         return text;
     }
 
-    /** Each day's blocks and what is left of its awake window; the days without blocks are left out. */
+    /** Each day's blocks and what is left of its 24 hours: free time, what does not fit, a clash; a past day has none. */
     private static String agenda(WeekResponse week) {
         List<String> days = week.days().stream()
                 .filter(day -> !day.agenda().blocks().isEmpty())
@@ -495,7 +497,7 @@ public final class DarumaNarration {
                         + day.agenda().blocks().stream()
                                 .map(DarumaNarration::block)
                                 .collect(Collectors.joining(", "))
-                        + "; " + room(day.agenda()))
+                        + room(day.agenda()))
                 .toList();
         return days.isEmpty() ? "" : " Agenda: " + String.join(". ", days) + ".";
     }
@@ -503,14 +505,21 @@ public final class DarumaNarration {
     private static String block(AgendaBlockResponse block) {
         return block.title()
                 + (block.untimed() ? " (sem horário)" : " " + block.start() + "-" + block.end())
+                + (block.continuesNext() ? " (continua amanhã)" : "")
+                + (block.fromPrevious() ? " (vem de ontem)" : "")
                 + (block.series() ? " (série)" : "")
                 + (block.done() ? " (feito)" : "");
     }
 
+    /** What is left of the day after its blocks: "; livre 6h20" or "; Não cabe: passa 1h30", then "; choque". */
     private static String room(DayAgendaResponse day) {
-        return day.overMinutes() > 0
-                ? "não cabe: passa " + hoursAndMinutes(day.overMinutes())
-                : "livre " + hoursAndMinutes(day.freeMinutes());
+        String room = "";
+        if (day.overMinutes() > 0) {
+            room = "; Não cabe: passa " + hoursAndMinutes(day.overMinutes());
+        } else if (day.freeMinutes() != null) {
+            room = "; livre " + hoursAndMinutes(day.freeMinutes());
+        }
+        return room + (day.clash() ? "; choque" : "");
     }
 
     private static String hoursAndMinutes(int minutes) {

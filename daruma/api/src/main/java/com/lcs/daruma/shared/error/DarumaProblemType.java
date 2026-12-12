@@ -34,6 +34,7 @@ public enum DarumaProblemType {
     QUESTION_NOT_OPEN("question-not-open"),
     MOVE_NOT_ALLOWED("move-not-allowed"),
     EVENT_NOT_FOUND("event-not-found"),
+    SLEEP_SERIES_REQUIRED("sleep-series-required"),
 
     // Account
     DELETE_NOT_CONFIRMED("delete-not-confirmed");

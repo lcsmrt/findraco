@@ -1,11 +1,14 @@
 package com.lcs.daruma.character.model;
 
+import java.time.Duration;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.TreeMap;
 import org.jspecify.annotations.Nullable;
 
@@ -20,13 +23,23 @@ public final class AgendaEngine {
     private static final Comparator<AgendaOccurrence> BY_KIND_AND_NAME = Comparator.comparing(AgendaOccurrence::kind)
             .thenComparing(o -> o.routineCode() != null ? o.routineCode() : o.title() != null ? o.title() : "");
 
+    private static final Comparator<AgendaBlock> BY_START_KIND_AND_NAME = Comparator.comparing(
+                    AgendaBlock::startMinute, Comparator.nullsLast(Comparator.naturalOrder()))
+            .thenComparing(AgendaBlock::kind)
+            .thenComparing(b -> b.routineCode() != null ? b.routineCode() : b.title());
+
+    private static final int MINUTES_IN_DAY = 1440;
+
+    /** A night is set at a time of the evening, or after midnight when the time is before this hour. */
+    private static final LocalTime NIGHT_STARTS_AFTER_MIDNIGHT_BEFORE = LocalTime.NOON;
+
     private AgendaEngine() {}
 
     /** The activities of {@code day} in start order, those without a time last. */
     public static List<AgendaOccurrence> occurrences(AgendaInput agenda, LocalDate day) {
         List<AgendaOccurrence> found = new ArrayList<>();
         for (SeriesInput series : agenda.series()) {
-            if (series.occursOn(day) && !replaced(agenda, series, day)) {
+            if (series.kind() != AgendaKind.SONO && series.occursOn(day) && !replaced(agenda, series, day)) {
                 found.add(new AgendaOccurrence(
                         series.id(),
                         null,
@@ -40,7 +53,7 @@ public final class AgendaEngine {
             }
         }
         for (EventInput event : agenda.events()) {
-            if (event.day().equals(day) && !event.cancelled()) {
+            if (event.kind() != AgendaKind.SONO && event.day().equals(day) && !event.cancelled()) {
                 found.add(new AgendaOccurrence(
                         event.seriesId(),
                         event.id(),
@@ -57,6 +70,64 @@ public final class AgendaEngine {
                         (AgendaOccurrence o) -> startOf(agenda, o), Comparator.nullsLast(Comparator.naturalOrder()))
                 .thenComparing(BY_KIND_AND_NAME));
         return found;
+    }
+
+    /**
+     * The activities of {@code day} as {@link #occurrences} lists them, each with its time resolved: its own, else the
+     * habit's in {@code agenda}. A plan rebuilt from the history reads the habit time it had then.
+     */
+    public static List<AgendaOccurrence> plannedOccurrences(AgendaInput agenda, LocalDate day) {
+        return occurrences(agenda, day).stream()
+                .map(o -> new AgendaOccurrence(
+                        o.seriesId(),
+                        o.eventId(),
+                        o.version(),
+                        o.day(),
+                        o.title(),
+                        o.kind(),
+                        o.routineCode(),
+                        startOf(agenda, o),
+                        o.durationMinutes()))
+                .toList();
+    }
+
+    /**
+     * The sleep of the night that starts on {@code night} (the evening's date, as a night is named). Precedence: a
+     * single sleep on that night (a cancelled one means no sleep), else the sleep series covering it (the latest
+     * one set wins, from its own start), else the sleep derived from the next day's wake target: it ends at that wake target (07:00 when
+     * none) and lasts {@link Rules.Sleep#durationFromMinutes()}. Never changed by what was recorded.
+     */
+    public static Optional<PlannedSleep> sleepOf(
+            AgendaInput agenda, Rules rules, LocalDate night, @Nullable LocalTime nextWake) {
+        for (EventInput event : agenda.events()) {
+            if (event.kind() == AgendaKind.SONO
+                    && event.seriesId() == null
+                    && event.day().equals(night)) {
+                return event.cancelled() || event.start() == null || event.durationMinutes() == null
+                        ? Optional.empty()
+                        : Optional.of(sleepFrom(
+                                night, event.start(), event.durationMinutes(), null, event.id(), event.version()));
+            }
+        }
+        Optional<SeriesInput> series = agenda.series().stream()
+                .filter(s -> s.kind() == AgendaKind.SONO && s.occursOn(night))
+                .filter(s -> s.start() != null && s.durationMinutes() != null)
+                .max(Comparator.comparingLong(SeriesInput::id));
+        if (series.isPresent()) {
+            SeriesInput found = series.get();
+            return Optional.of(
+                    sleepFrom(night, found.start(), found.durationMinutes(), found.id(), null, found.version()));
+        }
+        LocalTime wake = nextWake != null ? nextWake : rules.agenda().defaultWake();
+        LocalDateTime end = night.plusDays(1).atTime(wake);
+        return Optional.of(new PlannedSleep(end.minusMinutes(rules.sleep().durationFromMinutes()), end, null, null, 0));
+    }
+
+    private static PlannedSleep sleepFrom(
+            LocalDate night, LocalTime at, int minutes, @Nullable Long seriesId, @Nullable Long eventId, long version) {
+        LocalDate startDay = at.isBefore(NIGHT_STARTS_AFTER_MIDNIGHT_BEFORE) ? night.plusDays(1) : night;
+        LocalDateTime start = startDay.atTime(at);
+        return new PlannedSleep(start, start.plusMinutes(minutes), seriesId, eventId, version);
     }
 
     /** The routines planned for {@code day}, in start order; an empty list when the day plans none. */
@@ -79,14 +150,22 @@ public final class AgendaEngine {
         return plans;
     }
 
-    /** What the agenda needs to know about {@code day}: the wake targets, the records of the day, today and the week's end. */
+    /** What the agenda needs to know about {@code day}: the wake targets, the records of the day, today and now. */
     public static AgendaDayFacts factsOf(CharacterInput input, SettingsHistory settings, LocalDate day) {
+        LocalDateTime now = input.today().atTime(input.localTime());
+        if (input.localTime().isBefore(settings.rules().maturity().dayRollover())) {
+            // Between midnight and the rollover it is still the game day that began the evening before.
+            now = now.plusDays(1);
+        }
         return new AgendaDayFacts(
                 settings.wakeTarget(day),
                 settings.wakeTarget(day.plusDays(1)),
                 input.agenda().sessionRoutines().getOrDefault(day, List.of()),
                 input.readings().stream().anyMatch(r -> r.day().equals(day)),
-                input.today());
+                input.today(),
+                now,
+                input.agenda().sessionRoutines().getOrDefault(day.minusDays(1), List.of()),
+                input.readings().stream().anyMatch(r -> r.day().equals(day.minusDays(1))));
     }
 
     /** The day laid out with the facts the character holds about it. */
@@ -94,54 +173,206 @@ public final class AgendaEngine {
         return day(input.agenda(), settings.rules(), factsOf(input, settings, day), day);
     }
 
-    /** The day laid out: its blocks, the awake window and what the plan takes of it. */
+    /**
+     * The day laid out over its 24 hours: its blocks (the parts of today's, of yesterday's that run past midnight and
+     * of the two nights' sleep), which of them clash, and what is free: 24 hours, or what is left of today from now,
+     * minus the time the timed blocks cover (an overlap once) and the untimed blocks' durations.
+     */
     public static DayAgenda day(AgendaInput agenda, Rules rules, AgendaDayFacts facts, LocalDate day) {
-        Rules.Agenda config = rules.agenda();
-        int windowStart = minuteOf(facts.wake() != null ? facts.wake() : config.defaultWake());
-        int nextWake = minuteOf(facts.nextWake() != null ? facts.nextWake() : config.defaultWake());
-        int windowEnd = Math.max(windowStart, 1440 + nextWake - rules.sleep().durationFromMinutes());
-
         List<AgendaBlock> blocks = new ArrayList<>();
         List<AgendaOccurrence> occurrences = occurrences(agenda, day);
         boolean[] trained = trainingDone(occurrences, facts.sessions());
         for (int index = 0; index < occurrences.size(); index++) {
             AgendaOccurrence occurrence = occurrences.get(index);
-            Integer start = startMinuteOf(agenda, occurrence);
             int duration = durationOf(agenda, rules, occurrence);
             boolean done = trained[index] || (occurrence.kind() == AgendaKind.LEITURA && facts.reading());
             List<LocalDate> moveTo = occurrence.kind().isHabit() && !done && !day.isBefore(facts.today())
                     ? movableDays(day, facts.today(), rules)
                     : List.of();
-            boolean movable = !moveTo.isEmpty();
-            blocks.add(new AgendaBlock(
-                    occurrence.seriesId(),
-                    occurrence.eventId(),
-                    occurrence.version(),
-                    day,
-                    titleOf(occurrence),
-                    occurrence.kind(),
-                    occurrence.routineCode(),
-                    start,
-                    start == null ? null : start + duration,
-                    duration,
-                    start == null,
-                    done,
-                    movable,
-                    moveTo,
-                    0,
-                    1));
+            Integer start = startMinuteOf(agenda, occurrence);
+            blocks.add(
+                    start == null
+                            ? untimedBlock(occurrence, duration, done, moveTo)
+                            : timedPart(
+                                    occurrence, day.atStartOfDay().plusMinutes(start), duration, done, moveTo, day));
         }
-        List<AgendaBlock> laidOut = withLanes(blocks);
-        int planned = plannedMinutes(laidOut, windowStart, windowEnd);
-        int window = windowEnd - windowStart;
-        return new DayAgenda(
-                day,
-                windowStart,
-                windowEnd,
-                planned,
-                Math.max(0, window - planned),
-                Math.max(0, planned - window),
-                laidOut);
+        LocalDate before = day.minusDays(1);
+        List<AgendaOccurrence> yesterday = occurrences(agenda, before);
+        boolean[] trainedBefore = trainingDone(yesterday, facts.previousSessions());
+        for (int index = 0; index < yesterday.size(); index++) {
+            AgendaOccurrence occurrence = yesterday.get(index);
+            Integer start = startMinuteOf(agenda, occurrence);
+            if (start != null) {
+                int duration = durationOf(agenda, rules, occurrence);
+                if (start + duration > MINUTES_IN_DAY) {
+                    // The block is one event: it reads as done on its second day as it does on its first.
+                    boolean done = trainedBefore[index]
+                            || (occurrence.kind() == AgendaKind.LEITURA && facts.previousReading());
+                    blocks.add(timedPart(
+                            occurrence, before.atStartOfDay().plusMinutes(start), duration, done, List.of(), day));
+                }
+            }
+        }
+        sleepOf(agenda, rules, before, facts.wake()).ifPresent(sleep -> addSleep(blocks, sleep, before, day));
+        sleepOf(agenda, rules, day, facts.nextWake()).ifPresent(sleep -> addSleep(blocks, sleep, day, day));
+        blocks.sort(BY_START_KIND_AND_NAME);
+        List<AgendaBlock> laidOut = withClashes(withLanes(blocks));
+        boolean clash = laidOut.stream().anyMatch(AgendaBlock::clash);
+        return capacity(day, facts, laidOut, clash);
+    }
+
+    /** The part of {@code shownOn} of an occurrence that began at {@code fullStart}. */
+    private static AgendaBlock timedPart(
+            AgendaOccurrence occurrence,
+            LocalDateTime fullStart,
+            int duration,
+            boolean done,
+            List<LocalDate> moveTo,
+            LocalDate shownOn) {
+        int start = (int) Duration.between(shownOn.atStartOfDay(), fullStart).toMinutes();
+        LocalDateTime fullEnd = fullStart.plusMinutes(duration);
+        return part(
+                occurrence.seriesId(),
+                occurrence.eventId(),
+                occurrence.version(),
+                occurrence.day(),
+                titleOf(occurrence),
+                occurrence.kind(),
+                occurrence.routineCode(),
+                start,
+                start + duration,
+                fullStart,
+                fullEnd,
+                shownOn,
+                done,
+                moveTo);
+    }
+
+    private static AgendaBlock untimedBlock(
+            AgendaOccurrence occurrence, int duration, boolean done, List<LocalDate> moveTo) {
+        return new AgendaBlock(
+                occurrence.seriesId(),
+                occurrence.eventId(),
+                occurrence.version(),
+                occurrence.day(),
+                titleOf(occurrence),
+                occurrence.kind(),
+                occurrence.routineCode(),
+                null,
+                null,
+                duration,
+                true,
+                done,
+                !moveTo.isEmpty(),
+                moveTo,
+                0,
+                1,
+                false,
+                false,
+                false,
+                null,
+                null);
+    }
+
+    /** The part of the sleep of {@code night} that falls on {@code shownOn}, when any does. */
+    private static void addSleep(List<AgendaBlock> blocks, PlannedSleep sleep, LocalDate night, LocalDate shownOn) {
+        int start =
+                (int) Duration.between(shownOn.atStartOfDay(), sleep.start()).toMinutes();
+        int end = (int) Duration.between(shownOn.atStartOfDay(), sleep.end()).toMinutes();
+        if (end > 0 && start < MINUTES_IN_DAY) {
+            blocks.add(part(
+                    sleep.seriesId(),
+                    sleep.eventId(),
+                    sleep.version(),
+                    night,
+                    AgendaKind.SONO.label(),
+                    AgendaKind.SONO,
+                    null,
+                    start,
+                    end,
+                    sleep.start(),
+                    sleep.end(),
+                    shownOn,
+                    false,
+                    List.of()));
+        }
+    }
+
+    /** A timed block from minute {@code start} to {@code end} of {@code shownOn}, cut to that day. */
+    private static AgendaBlock part(
+            @Nullable Long seriesId,
+            @Nullable Long eventId,
+            long version,
+            LocalDate occurrenceDay,
+            String title,
+            AgendaKind kind,
+            @Nullable String routineCode,
+            int start,
+            int end,
+            LocalDateTime fullStart,
+            LocalDateTime fullEnd,
+            LocalDate shownOn,
+            boolean done,
+            List<LocalDate> moveTo) {
+        int from = Math.max(start, 0);
+        int to = Math.min(end, MINUTES_IN_DAY);
+        return new AgendaBlock(
+                seriesId,
+                eventId,
+                version,
+                occurrenceDay,
+                title,
+                kind,
+                routineCode,
+                from,
+                to,
+                to - from,
+                false,
+                done,
+                !moveTo.isEmpty(),
+                moveTo,
+                0,
+                1,
+                false,
+                end > MINUTES_IN_DAY,
+                fullStart.toLocalDate().isBefore(shownOn),
+                fullStart,
+                fullEnd);
+    }
+
+    /** What the blocks take of the day and what is left; a past day has no free number. */
+    private static DayAgenda capacity(LocalDate day, AgendaDayFacts facts, List<AgendaBlock> blocks, boolean clash) {
+        boolean past = day.isBefore(facts.today());
+        boolean today = day.equals(facts.today());
+        int from = today
+                ? (int) Math.max(
+                        0,
+                        Math.min(
+                                MINUTES_IN_DAY,
+                                Duration.between(day.atStartOfDay(), facts.now())
+                                        .toMinutes()))
+                : 0;
+        // Today a done untimed block needs no more time, so it is not taken from what is left.
+        int planned = blocks.stream()
+                .filter(b -> b.untimed() && !(today && b.done()))
+                .mapToInt(AgendaBlock::durationMinutes)
+                .sum();
+        int coveredUntil = from;
+        for (AgendaBlock block : blocks.stream()
+                .filter(b -> !b.untimed())
+                .sorted(Comparator.comparingInt(AgendaBlock::startMinute))
+                .toList()) {
+            int start = Math.max(block.startMinute(), coveredUntil);
+            if (block.endMinute() > start) {
+                planned += block.endMinute() - start;
+                coveredUntil = block.endMinute();
+            }
+        }
+        if (past) {
+            return new DayAgenda(day, planned, null, 0, clash, blocks);
+        }
+        int free = MINUTES_IN_DAY - from - planned;
+        return new DayAgenda(day, planned, Math.max(0, free), Math.max(0, -free), clash, blocks);
     }
 
     /**
@@ -239,7 +470,7 @@ public final class AgendaEngine {
                 timed.add(i);
             }
         }
-        timed.sort(Comparator.comparing((Integer i) -> blocks.get(i).startMinute()));
+        timed.sort(Comparator.comparingInt((Integer i) -> blocks.get(i).startMinute()));
         int[] lane = new int[blocks.size()];
         int[] lanes = new int[blocks.size()];
         java.util.Arrays.fill(lanes, 1);
@@ -269,24 +500,7 @@ public final class AgendaEngine {
         closeCluster(cluster, laneEnds, lanes);
         List<AgendaBlock> result = new ArrayList<>();
         for (int i = 0; i < blocks.size(); i++) {
-            AgendaBlock b = blocks.get(i);
-            result.add(new AgendaBlock(
-                    b.seriesId(),
-                    b.eventId(),
-                    b.version(),
-                    b.day(),
-                    b.title(),
-                    b.kind(),
-                    b.routineCode(),
-                    b.startMinute(),
-                    b.endMinute(),
-                    b.durationMinutes(),
-                    b.untimed(),
-                    b.done(),
-                    b.movable(),
-                    b.movableDays(),
-                    lane[i],
-                    lanes[i]));
+            result.add(blocks.get(i).inLane(lane[i], lanes[i]));
         }
         return result;
     }
@@ -295,26 +509,23 @@ public final class AgendaEngine {
         cluster.forEach(i -> lanes[i] = laneEnds.size());
     }
 
-    /** The union of the timed blocks clipped to the window, plus every untimed block in full. */
-    private static int plannedMinutes(List<AgendaBlock> blocks, int windowStart, int windowEnd) {
-        int planned = blocks.stream()
-                .filter(AgendaBlock::untimed)
-                .mapToInt(AgendaBlock::durationMinutes)
-                .sum();
-        List<AgendaBlock> timed = blocks.stream()
-                .filter(b -> !b.untimed())
-                .sorted(Comparator.comparing(AgendaBlock::startMinute))
-                .toList();
-        int coveredUntil = windowStart;
-        for (AgendaBlock block : timed) {
-            int from = Math.max(Math.max(block.startMinute(), windowStart), coveredUntil);
-            int to = Math.min(block.endMinute(), windowEnd);
-            if (to > from) {
-                planned += to - from;
-                coveredUntil = to;
+    /** A timed block clashes when another timed block of the day overlaps it by at least a minute: touching is not a clash. */
+    private static List<AgendaBlock> withClashes(List<AgendaBlock> blocks) {
+        List<AgendaBlock> result = new ArrayList<>(blocks);
+        for (int i = 0; i < blocks.size(); i++) {
+            for (int j = i + 1; j < blocks.size(); j++) {
+                AgendaBlock a = blocks.get(i);
+                AgendaBlock b = blocks.get(j);
+                if (!a.untimed()
+                        && !b.untimed()
+                        && a.startMinute() < b.endMinute()
+                        && b.startMinute() < a.endMinute()) {
+                    result.set(i, result.get(i).clashing());
+                    result.set(j, result.get(j).clashing());
+                }
             }
         }
-        return planned;
+        return result;
     }
 
     /** The time of the block: its own, else the habit's, else none. */

@@ -2,30 +2,25 @@ package com.lcs.daruma.agenda.response;
 
 import com.lcs.daruma.character.model.DayAgenda;
 import java.util.List;
+import org.jspecify.annotations.Nullable;
 
 /**
- * A day on the agenda: the awake window (as clock times and minutes from midnight), what the blocks take of it, what
- * is free and how much the plan exceeds it.
+ * A day on the agenda over its 24 hours: what the blocks take of it, what is free ({@code freeMinutes} is null on a
+ * past day and counts from now today), how much the plan exceeds it and whether two timed blocks overlap.
  */
 public record DayAgendaResponse(
-        String windowStart,
-        String windowEnd,
-        int windowStartMinute,
-        int windowEndMinute,
         int plannedMinutes,
-        int freeMinutes,
+        @Nullable Integer freeMinutes,
         int overMinutes,
+        boolean clash,
         List<AgendaBlockResponse> blocks) {
 
     public static DayAgendaResponse of(DayAgenda day) {
         return new DayAgendaResponse(
-                AgendaBlockResponse.clock(day.windowStartMinute()),
-                AgendaBlockResponse.clock(day.windowEndMinute()),
-                day.windowStartMinute(),
-                day.windowEndMinute(),
                 day.plannedMinutes(),
                 day.freeMinutes(),
                 day.overMinutes(),
+                day.clash(),
                 day.blocks().stream().map(AgendaBlockResponse::of).toList());
     }
 }

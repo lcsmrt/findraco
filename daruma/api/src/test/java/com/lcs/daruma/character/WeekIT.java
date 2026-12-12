@@ -5,8 +5,11 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import com.lcs.daruma.agenda.response.AgendaBlockResponse;
+import com.lcs.daruma.agenda.service.AgendaService;
 import com.lcs.daruma.character.controller.CharacterRoutes;
 import com.lcs.daruma.character.response.DayNightResponse;
+import com.lcs.daruma.character.response.WeekDayResponse;
 import com.lcs.daruma.character.response.WeekResponse;
 import com.lcs.daruma.character.service.CharacterService;
 import com.lcs.daruma.night.model.NightSource;
@@ -22,7 +25,9 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.ZonedDateTime;
+import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
@@ -36,6 +41,9 @@ class WeekIT extends AbstractDarumaIT {
 
     @Autowired
     private SleepService sleep;
+
+    @Autowired
+    private AgendaService agenda;
 
     @Autowired
     private CharacterService characters;
@@ -95,6 +103,38 @@ class WeekIT extends AbstractDarumaIT {
         assertThat(sunday.start()).isEqualTo(LocalDate.of(2026, 12, 6));
         assertThat(sunday.summary().weekStart()).isEqualTo(SUNDAY);
         assertThat(sunday.summary().closed()).isTrue();
+    }
+
+    @Test
+    void saturdaySleepShowsOnNextWeeksSunday() {
+        String subject = "player-week-sleep-boundary";
+        // Saturday's night runs 23:00 to 06:00: its second part falls on the next week's Sunday.
+        agenda.setSleep(
+                ref(subject), Set.of(DayOfWeek.SATURDAY), null, LocalDate.of(2026, 12, 6), LocalTime.of(23, 0), 420);
+
+        WeekResponse thisWeek = characters.week(ref(subject), null, LocalDate.of(2026, 12, 6), at(2026, 12, 12));
+        WeekResponse nextWeek = characters.week(ref(subject), null, LocalDate.of(2026, 12, 13), at(2026, 12, 12));
+
+        AgendaBlockResponse saturdayPart = sleepBlocks(thisWeek.days().get(6)).getFirst();
+        assertThat(sleepBlocks(thisWeek.days().get(6))).hasSize(2);
+        assertThat(saturdayPart.start()).isEqualTo("00:00");
+        assertThat(sleepBlocks(thisWeek.days().get(6)).get(1).start()).isEqualTo("23:00");
+        assertThat(sleepBlocks(thisWeek.days().get(6)).get(1).continuesNext()).isTrue();
+        WeekDayResponse sunday = nextWeek.days().get(0);
+        assertThat(sunday.date()).isEqualTo(LocalDate.of(2026, 12, 13));
+        assertThat(sleepBlocks(sunday)).hasSize(1);
+        AgendaBlockResponse sundayPart = sleepBlocks(sunday).getFirst();
+        assertThat(sundayPart.start()).isEqualTo("00:00");
+        assertThat(sundayPart.end()).isEqualTo("06:00");
+        assertThat(sundayPart.fromPrevious()).isTrue();
+        assertThat(sundayPart.fullStart()).isEqualTo(java.time.LocalDateTime.parse("2026-12-12T23:00"));
+        assertThat(sundayPart.fullEnd()).isEqualTo(java.time.LocalDateTime.parse("2026-12-13T06:00"));
+    }
+
+    private static List<AgendaBlockResponse> sleepBlocks(WeekDayResponse day) {
+        return day.agenda().blocks().stream()
+                .filter(block -> "Sono".equals(block.type()))
+                .toList();
     }
 
     @Test

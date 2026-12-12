@@ -35,6 +35,7 @@ The semantic tokens each carry one meaning and are what Tailwind exposes (`bg-ac
 | `habit` | habit and attribute progress |
 | `good` | goal reached, success, the good end of a scale |
 | `bad` | Fadiga, Estresse |
+| `sleep` | Sono on the agenda |
 
 `muted` is the one context token: secondary text is `foreground-muted` on the page and `ink-muted` inside a
 `pixel-panel`. The `secondary` and `caption` roles use it, so they read right on both surfaces.

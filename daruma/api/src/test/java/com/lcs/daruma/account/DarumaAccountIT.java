@@ -188,6 +188,7 @@ class DarumaAccountIT extends AbstractDarumaIT {
             "agenda_series",
             "agenda_events",
             "agenda_habit_times",
+            "agenda_changes",
             "workout_sessions",
             "workout_sets",
             "books",
