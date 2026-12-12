@@ -84,7 +84,7 @@ public final class AgendaEngine {
         return new AgendaDayFacts(
                 settings.wakeTarget(day),
                 settings.wakeTarget(day.plusDays(1)),
-                (int) input.sessions().stream().filter(s -> s.day().equals(day)).count(),
+                input.agenda().sessionRoutines().getOrDefault(day, List.of()),
                 input.readings().stream().anyMatch(r -> r.day().equals(day)),
                 input.today(),
                 WeekEngine.weekStartOf(input.today(), settings.rules()).plusDays(6));
@@ -103,21 +103,20 @@ public final class AgendaEngine {
         int windowEnd = Math.max(windowStart, 1440 + nextWake - rules.sleep().durationFromMinutes());
 
         List<AgendaBlock> blocks = new ArrayList<>();
-        int trainingBlocks = 0;
-        for (AgendaOccurrence occurrence : occurrences(agenda, day)) {
+        List<AgendaOccurrence> occurrences = occurrences(agenda, day);
+        boolean[] trained = trainingDone(occurrences, facts.sessions());
+        for (int index = 0; index < occurrences.size(); index++) {
+            AgendaOccurrence occurrence = occurrences.get(index);
             Integer start = startMinuteOf(agenda, occurrence);
             int duration = durationOf(agenda, rules, occurrence);
-            boolean training = occurrence.kind() == AgendaKind.TREINO;
-            if (training) {
-                trainingBlocks++;
-            }
-            boolean done = training
-                    ? facts.sessions() >= trainingBlocks
-                    : occurrence.kind() == AgendaKind.LEITURA && facts.reading();
-            boolean movable = occurrence.kind().isHabit()
-                    && !done
-                    && !day.isBefore(facts.today())
-                    && !day.isAfter(facts.lastMovableDay());
+            boolean done = trained[index] || (occurrence.kind() == AgendaKind.LEITURA && facts.reading());
+            List<LocalDate> moveTo = occurrence.kind().isHabit()
+                            && !done
+                            && !day.isBefore(facts.today())
+                            && !day.isAfter(facts.lastMovableDay())
+                    ? movableDays(day, facts)
+                    : List.of();
+            boolean movable = !moveTo.isEmpty();
             blocks.add(new AgendaBlock(
                     occurrence.seriesId(),
                     occurrence.eventId(),
@@ -132,7 +131,7 @@ public final class AgendaEngine {
                     start == null,
                     done,
                     movable,
-                    movable ? movableDays(day, facts) : List.of(),
+                    moveTo,
                     0,
                     1));
         }
@@ -147,6 +146,34 @@ public final class AgendaEngine {
                 Math.max(0, window - planned),
                 Math.max(0, planned - window),
                 laidOut);
+    }
+
+    /**
+     * Which occurrences a day's sessions finish: a session with a routine finishes the workout block of that routine;
+     * a session without one finishes the first workout block still open, in order.
+     */
+    private static boolean[] trainingDone(List<AgendaOccurrence> occurrences, List<@Nullable String> sessions) {
+        boolean[] done = new boolean[occurrences.size()];
+        List<@Nullable String> open = new ArrayList<>(sessions);
+        for (int i = 0; i < done.length; i++) {
+            AgendaOccurrence block = occurrences.get(i);
+            if (block.kind() == AgendaKind.TREINO && block.routineCode() != null && open.remove(block.routineCode())) {
+                done[i] = true;
+            }
+        }
+        for (int i = 0; i < done.length; i++) {
+            if (occurrences.get(i).kind() == AgendaKind.TREINO && !done[i]) {
+                int session = open.indexOf(null);
+                if (session < 0 && occurrences.get(i).routineCode() == null && !open.isEmpty()) {
+                    session = 0;
+                }
+                if (session >= 0) {
+                    open.remove(session);
+                    done[i] = true;
+                }
+            }
+        }
+        return done;
     }
 
     private static int minuteOf(LocalTime time) {

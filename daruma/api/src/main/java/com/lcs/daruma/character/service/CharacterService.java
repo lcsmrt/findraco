@@ -150,7 +150,7 @@ public class CharacterService {
     private CharacterInput load(long playerId, LocalDate today, LocalTime localTime) {
         Optional<Profile> profile = profiles.profileOf(playerId);
         List<StoredWorkout> stored = workouts.sessionsOf(playerId);
-        AgendaInput agenda = agendas.inputOf(playerId).withRoutineMinutes(routineMinutes(stored));
+        AgendaInput agenda = agendas.inputOf(playerId).withSessions(routineMinutes(stored), sessionRoutines(stored));
         return new CharacterInput(
                 today,
                 profile.map(p -> new ProfileInput(p.birthDate(), p.sex())).orElse(null),
@@ -182,6 +182,17 @@ public class CharacterService {
                 .forEach(s -> minutes.computeIfAbsent(s.routineCode(), code -> new ArrayList<>())
                         .add(s.workout().minutes()));
         return minutes;
+    }
+
+    /** The routine of each session by day, in recording order; null for a session recorded without one. */
+    private static Map<LocalDate, List<@Nullable String>> sessionRoutines(List<StoredWorkout> stored) {
+        Map<LocalDate, List<@Nullable String>> routines = new HashMap<>();
+        stored.stream()
+                .sorted(Comparator.comparing((StoredWorkout s) -> s.workout().day())
+                        .thenComparing(s -> s.workout().firstRecorded()))
+                .forEach(s -> routines.computeIfAbsent(s.workout().day(), day -> new ArrayList<>())
+                        .add(s.routineCode()));
+        return routines;
     }
 
     /** The routines planned from the day before today through the last day of today's week: what the readers look at. */

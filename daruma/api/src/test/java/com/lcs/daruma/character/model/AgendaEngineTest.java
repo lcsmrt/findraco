@@ -68,6 +68,10 @@ class AgendaEngineTest {
     }
 
     private static AgendaDayFacts facts(int sessions, boolean reading, LocalDate today) {
+        return facts(java.util.Collections.nCopies(sessions, null), reading, today);
+    }
+
+    private static AgendaDayFacts facts(List<@Nullable String> sessions, boolean reading, LocalDate today) {
         return new AgendaDayFacts(LocalTime.of(7, 0), LocalTime.of(7, 0), sessions, reading, today, SATURDAY);
     }
 
@@ -225,6 +229,10 @@ class AgendaEngineTest {
         assertThat(done(day(agenda, facts(0, false, FRIDAY), FRIDAY))).containsExactly(false, false, false);
         assertThat(done(day(agenda, facts(1, false, FRIDAY), FRIDAY))).containsExactly(true, false, false);
         assertThat(done(day(agenda, facts(2, true, FRIDAY), FRIDAY))).containsExactly(true, true, true);
+        assertThat(done(day(agenda, facts(java.util.Arrays.asList("B"), false, FRIDAY), FRIDAY)))
+                .containsExactly(false, true, false);
+        assertThat(done(day(agenda, facts(java.util.Arrays.asList("B", null), false, FRIDAY), FRIDAY)))
+                .containsExactly(true, true, false);
     }
 
     private static List<Boolean> done(DayAgenda day) {
@@ -273,6 +281,13 @@ class AgendaEngineTest {
         assertThat(block(today, AgendaKind.TREINO).movableDays()).containsExactly(d("2026-12-10"), FRIDAY, SATURDAY);
         assertThat(block(doneToday, AgendaKind.TREINO).movable()).isFalse();
         assertThat(block(doneToday, AgendaKind.TREINO).movableDays()).isEmpty();
+        EventInput lastDay = workout(6, SATURDAY, "A", "18:30");
+        AgendaBlock saturday = block(day(events(lastDay), facts, SATURDAY), AgendaKind.TREINO);
+        assertThat(saturday.movableDays()).containsExactly(wednesday, d("2026-12-10"), FRIDAY);
+        AgendaDayFacts onSaturday = facts(0, false, SATURDAY);
+        AgendaBlock noWhere = block(day(events(lastDay), onSaturday, SATURDAY), AgendaKind.TREINO);
+        assertThat(noWhere.movableDays()).isEmpty();
+        assertThat(noWhere.movable()).isFalse();
     }
 
     @Test
