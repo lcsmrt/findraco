@@ -70,13 +70,14 @@ public class AgendaService {
 
     /**
      * The activities planned for {@code day} as the agenda stood when the day began, 00:00 in {@code zone}: what the
-     * changes kept up to then left, however it was edited since.
+     * changes kept up to then left, however it was edited since, each with the time it had then (the habit's when it
+     * has none of its own).
      */
     @DarumaTransactional(readOnly = true)
     public List<AgendaOccurrence> planOn(long playerId, LocalDate day, ZoneId zone) {
         AgendaInput asItBegan = new AgendaHistory(agenda.changesOf(playerId))
                 .planAt(day.atStartOfDay(zone).toInstant());
-        return AgendaEngine.occurrences(asItBegan, day);
+        return AgendaEngine.plannedOccurrences(asItBegan, day);
     }
 
     /** Plans {@code routineCodes} as the day's training events, in that order; none clears the day's training. */

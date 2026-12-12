@@ -73,6 +73,25 @@ public final class AgendaEngine {
     }
 
     /**
+     * The activities of {@code day} as {@link #occurrences} lists them, each with its time resolved: its own, else the
+     * habit's in {@code agenda}. A plan rebuilt from the history reads the habit time it had then.
+     */
+    public static List<AgendaOccurrence> plannedOccurrences(AgendaInput agenda, LocalDate day) {
+        return occurrences(agenda, day).stream()
+                .map(o -> new AgendaOccurrence(
+                        o.seriesId(),
+                        o.eventId(),
+                        o.version(),
+                        o.day(),
+                        o.title(),
+                        o.kind(),
+                        o.routineCode(),
+                        startOf(agenda, o),
+                        o.durationMinutes()))
+                .toList();
+    }
+
+    /**
      * The sleep of the night that starts on {@code night} (the evening's date, as a night is named). Precedence: a
      * single sleep on that night (a cancelled one means no sleep), else the sleep series covering it (the latest
      * one set wins, from its own start), else the sleep derived from the next day's wake target: it ends at that wake target (07:00 when

@@ -247,6 +247,28 @@ class AgendaHistoryIT extends AbstractDarumaIT {
     }
 
     @Test
+    void aHabitTimedWorkoutKeepsTheHabitTimeItHadWhenTheDayBegan() throws Exception {
+        String player = "player-history-habit";
+        McpClient claude = mcpClient(player, READ_WRITE);
+        LocalDate friday = LocalDate.parse("2026-12-11");
+        clock.set("2026-12-10T15:00:00Z");
+        claude.callJson("horario_habito", Map.of("habito", "treino", "inicio", "18:30"));
+        clock.set("2026-12-10T15:01:00Z");
+        claude.callJson("planejar_semana", Map.of("dias", List.of(Map.of("dia", "2026-12-11", "rotina", "B"))));
+        // Friday 10:00 in São Paulo, after the day began: the habit time moves to 19:30.
+        clock.set("2026-12-11T13:00:00Z");
+        claude.callJson("horario_habito", Map.of("habito", "treino", "inicio", "19:30"));
+        clock.set("2026-12-11T14:00:00Z");
+
+        List<AgendaOccurrence> plan = agendaService.planOn(player(player), friday, ZONE);
+
+        assertThat(plan)
+                .extracting(AgendaOccurrence::routineCode, AgendaOccurrence::start)
+                .containsExactly(org.assertj.core.groups.Tuple.tuple("B", LocalTime.of(18, 30)));
+        assertThat(liveStart(claude, "Treino B")).isEqualTo("19:30");
+    }
+
+    @Test
     void editingAPastDayKeepsItsPlan() throws Exception {
         String player = "player-history-past";
         McpClient claude = mcpClient(player, READ_WRITE);
