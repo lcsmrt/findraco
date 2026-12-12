@@ -1,9 +1,9 @@
 # daruma-treino-cargas proofs
 
-**HEAD**: 187d1f4c
+**HEAD**: 73e932ab
 **Tree**: clean
 **Shell**: /bin/sh
-**Result**: 16 pass, 0 fail
+**Result**: 18 pass, 0 fail
 
 | Check | Proof | Result |
 | --- | --- | --- |
@@ -20,7 +20,9 @@
 | C11 | `cd daruma/api && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -Dit.test='DarumaMcpToolsIT#theCatalog` | pass (report) |
 | C12 | `cd daruma/api && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -Dit.test='DarumaMigrationsIT#aDumbbel` | pass (report) |
 | C13 | `cd daruma/api && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -Dit.test='DarumaMigrationsIT#aMachine` | pass (report) |
-| C14 | `cd daruma/api && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -Dit.test='DarumaMigrationsIT#elevacao` | pass (report) |
+| C14 | `cd daruma/api && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -Dit.test='TrainingReadIT#elevacaoLate` | pass (report) |
+| C15 | `cd daruma/api && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -Dit.test='TrainingRegisterIT#theRegis` | pass (report) |
+| C16 | `run daruma / ✓ ExerciseCard > an added set copies the side of the set before it` | pass |
 | Build | `cd daruma/api && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -DskipITs -Dsurefire.skip=true` | pass |
 | Build | `cd daruma/web && pnpm lint && pnpm build` | pass |
 
@@ -29,19 +31,19 @@
 `Run daruma` - exit 0
 
 ```
- ✓ |unit| src/lib/dates.test.ts > dates, steps > steps a day by a week across a month and a year end 0ms
- ✓ |unit| src/components/companion/spritePath.test.ts > spritePath > picks the sprite of the animal and mood 2ms
- ✓ |unit| src/components/companion/spritePath.test.ts > spritePath > points at a sprite file that ships with the app 0ms
- ✓ |unit| src/appIcon.test.ts > app icon > is 32 by 32 rects on the background colour and the theme colour matches 2ms
- ✓ |unit| src/components/designSystem.test.ts > design system files > every component under src/components has a sibling story 2ms
- ✓ |unit| src/components/designSystem.test.ts > design system files > the README names every token group, type role and component 1ms
+ ✓ |unit| src/lib/recordError.test.ts > recordErrorMessage > shows nothing when the session expired, because the sign-in screen took over 0ms
+ ✓ |unit| src/components/chart/trimSeries.test.ts > trimSeries > drops the periods without a value 2ms
  ✓ |unit| src/lib/numbers.test.ts > numbers > writes decimals with a comma and at most one place 1ms
- ✓ |unit| src/lib/numbers.test.ts > numbers > signs a change 0ms
+ ✓ |unit| src/lib/numbers.test.ts > numbers > signs a change 1ms
  ✓ |unit| src/lib/numbers.test.ts > numbers > reads a number typed with a comma or a dot and refuses what is not one 0ms
+ ✓ |unit| src/lib/duration.test.ts > formatDuration > writes 45 min, 1 h 35, 2 h 24 and 3 h 1ms
+ ✓ |unit| src/lib/duration.test.ts > withUnit > joins number and unit with a no-break space 0ms
+ ✓ |unit| src/lib/duration.test.ts > nightDuration > counts a night across midnight and one inside the same day 0ms
  ✓ |unit| src/components/navigation/activeTab.test.ts > activeTab > maps child routes to their parent tab 1ms
+ ✓ |unit| src/lib/nights.test.ts > nightPoints > writes 2/3 · boa and 1/3 · abaixo da meta 1ms
 
  Test Files  102 passed (102)
-      Tests  413 passed (413)
-   Start at  16:27:18
-   Duration  18.48s (transform 2.84s, setup 16.74s, collect 13.54s, tests 37.30s, environment 32.54s, prepare 212.08s)
+      Tests  414 passed (414)
+   Start at  16:57:50
+   Duration  19.02s (transform 2.65s, setup 17.70s, collect 13.32s, tests 40.01s, environment 33.24s, prepare 218.55s)
 ```
