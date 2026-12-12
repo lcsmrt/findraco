@@ -53,7 +53,7 @@ test("sign-in returns to the starting page", async ({ page, browser }) => {
   await fillSignIn(page, user);
 
   await expect(page).toHaveURL(`${DARUMA}/semana`);
-  await expect(page.getByRole("heading", { level: 1, name: "Semana", exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Agenda", exact: true })).toBeVisible();
   expect(await sessionStatus(page.context().request, "daruma")).toBe(200);
 });
 
@@ -74,7 +74,7 @@ test("second app signs in silently", async ({ page }) => {
   await page.goto(`${DARUMA}/semana`);
 
   await expect(page).toHaveURL(`${DARUMA}/semana`);
-  await expect(page.getByRole("heading", { level: 1, name: "Semana", exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Agenda", exact: true })).toBeVisible();
   expect(visited.filter((url) => url.startsWith(`${ACCOUNT}/sign-in`))).toEqual([]);
   expect(await sessionStatus(page.context().request, "daruma")).toBe(200);
 });
