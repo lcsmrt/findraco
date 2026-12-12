@@ -12,7 +12,7 @@ Implement these tasks with the `tlc-lcs-sdd` skill: **activate it by name and fo
 
 **Spec**: `.specs/features/daruma-agenda/spec.md` (approved 2026-12-11)
 **Design**: `.specs/features/daruma-agenda/design.md`
-**Status**: Approved
+**Status**: Done
 **Build**: cd daruma/api && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -DskipITs -Dsurefire.skip=true; cd daruma/web && pnpm lint && pnpm build
 **Run daruma**: cd daruma/web && pnpm exec vitest run --project=unit --reporter=verbose
 
