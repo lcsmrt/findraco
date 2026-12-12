@@ -215,7 +215,7 @@ T6 → T7 → T8 → T9 → T10
 
 **Done when**:
 
-- [ ] C12, C14 green
+- [x] C12, C14 green
 
 **Tests**: story
 **Gate**: quick
@@ -292,13 +292,13 @@ Proof: cd daruma/api && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q test -Dt
 Proof: cd daruma/api && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q test -Dtest='AgendaEngineTest#aPastDayHasNoFreeTime' -Dsurefire.failIfNoSpecifiedTests=true
 
 **C12** - Untimed blocks longer than the time timed blocks leave free give overMinutes and the row reads "Não cabe: passa 1h30" (DAY-05, AC 5)
-Proof: run daruma | ✓ AgendaWeek > shows Não cabe when untimed blocks do not fit
+Proof: run daruma | ✓ |storybook (chromium)| src/features/week/components/AgendaWeek.stories.tsx > Does Not Fit
 
 **C13** - Each row draws the 24-hour bar with a segment per block at its minute share (DAY-06, AC 6)
 Proof: run daruma | ✓ agendaLayout > places a block on the 24-hour bar
 
 **C14** - Trabalho 09:00-18:00 and Consulta 17:00-18:30 mark the day clash and the row reads "choque" (CLASH-01, AC 1)
-Proof: run daruma | ✓ AgendaWeek > marks choque on a day with overlapping blocks
+Proof: run daruma | ✓ |storybook (chromium)| src/features/week/components/AgendaWeek.stories.tsx > Clash
 
 **C15** - Both overlapping blocks carry clash; a third block that does not overlap does not (CLASH-02, AC 2)
 Proof: cd daruma/api && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q test -Dtest='AgendaEngineTest#overlappingBlocksBothClash' -Dsurefire.failIfNoSpecifiedTests=true

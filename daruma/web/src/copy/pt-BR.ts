@@ -295,6 +295,7 @@ export const copy = {
       today: "hoje",
       free: (minutes: number) => `livre ${formatHourMinute(minutes)}`,
       over: (minutes: number) => `Não cabe: passa ${formatHourMinute(minutes)}`,
+      clash: "choque",
       empty: "Nada planejado. Peça ao Claude para colocar seu trabalho e seus compromissos.",
     },
     dayView: {
