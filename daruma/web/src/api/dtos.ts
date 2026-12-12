@@ -250,8 +250,8 @@ export type RecordResponse = {
 
 /**
  * One activity on a day. `eventId`, `seriesId`, `day` and `version` name it for a move; a series occurrence has no
- * `eventId` until it is changed. `startMinute` and `endMinute` count from the day's midnight and may pass 1440;
- * an `untimed` block has no time.
+ * `eventId` until it is changed (a sleep block may have neither). `startMinute` and `endMinute` are the part of the
+ * block on this day, from 0 to 1440; an `untimed` block has no time.
  */
 export type AgendaBlockResponse = {
   eventId?: number | null;
@@ -259,7 +259,7 @@ export type AgendaBlockResponse = {
   day: string;
   version: number;
   title: string;
-  /** "Trabalho", "Compromisso", "Estudo", "Lazer", "Treino" or "Leitura". */
+  /** "Trabalho", "Compromisso", "Estudo", "Lazer", "Treino", "Leitura" or "Sono". */
   type: string;
   habit?: HabitCode | null;
   routine?: string | null;
@@ -278,17 +278,24 @@ export type AgendaBlockResponse = {
   /** Overlapping blocks sit side by side: `lane` of `lanes`. */
   lane: number;
   lanes: number;
+  /** The block overlaps another one of the day. */
+  clash: boolean;
+  /** The block goes on past midnight into the next day. */
+  continuesNext: boolean;
+  /** This part is the rest of a block that began the day before. */
+  fromPrevious: boolean;
+  /** ISO local date-times of the whole block, even where this part is only a piece of it; null when untimed. */
+  fullStart?: string | null;
+  fullEnd?: string | null;
 };
 
-/** A day's awake window, what the blocks take of it, what is free and how much the plan exceeds it. */
+/** A day of 24 hours: what the blocks take, what is free (null on a past day), how much the plan exceeds it. */
 export type DayAgendaResponse = {
-  windowStart: string;
-  windowEnd: string;
-  windowStartMinute: number;
-  windowEndMinute: number;
   plannedMinutes: number;
-  freeMinutes: number;
+  freeMinutes?: number | null;
   overMinutes: number;
+  /** Some blocks of the day overlap. */
+  clash: boolean;
   blocks: AgendaBlockResponse[];
 };
 

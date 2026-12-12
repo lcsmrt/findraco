@@ -25,6 +25,7 @@
   --color-habit: var(--habit);
   --color-good: var(--good);
   --color-bad: var(--bad);
+  --color-sleep: var(--sleep);
 
   /* Pixel art has square corners: no radius anywhere. */
   --radius-lg: 0;
@@ -100,6 +101,7 @@
   --pal-copper: #a04e0b;
   --pal-sky: #2f5f9a;
   --pal-plum: #7a3d8a;
+  --pal-dusk: #4a4488;
 
   --background: var(--pal-night);
   --surface: var(--pal-parchment);
@@ -122,6 +124,7 @@
   --habit: var(--pal-sky);
   --good: var(--pal-leaf);
   --bad: var(--pal-plum);
+  --sleep: var(--pal-dusk);
 
   /* The one context token: secondary text reads right on the night page and inside a parchment panel. */
   --muted: var(--foreground-muted);

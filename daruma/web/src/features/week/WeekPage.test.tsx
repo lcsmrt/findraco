@@ -44,8 +44,8 @@ describe("WeekPage", () => {
   it("shows the free time per day", async () => {
     await renderWeek();
 
-    expect(dayRow(/qua 02/).textContent).toContain("livre 6h20");
-    expect(dayRow(/dom 29/).textContent).toContain("livre 17h00");
+    expect(dayRow(/qua 02/).textContent).toContain("livre 13h20");
+    expect(dayRow(/dom 29/).textContent).toContain("livre 24h00");
   });
 
   it("shows Não cabe when the plan exceeds the day", async () => {
@@ -170,7 +170,7 @@ describe("WeekPage", () => {
     expect(screen.getByRole("heading", { name: "qua 02/12" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Voltar para a semana" })).toBeTruthy();
     expect(screen.getByText("planejado 10h40")).toBeTruthy();
-    expect(screen.getByText("livre 6h20")).toBeTruthy();
+    expect(screen.getByText("livre 13h20")).toBeTruthy();
     expect(screen.getByRole("list", { name: "Linha do tempo do dia" })).toBeTruthy();
     expect(screen.queryByRole("region", { name: "Dias da semana" })).toBeNull();
   });
@@ -246,7 +246,7 @@ describe("WeekPage", () => {
     await user.click(screen.getByRole("button", { name: "sáb 05" }));
 
     expect((await screen.findByRole("status")).textContent).toContain("Treino sáb, então. Combinado.");
-    expect(dayRow(/sáb 05/).textContent).toContain("livre 15h50");
+    expect(dayRow(/sáb 05/).textContent).toContain("livre 22h50");
     const post = requests.find((request) => request.method === "POST");
     expect(await post?.json()).toEqual({ seriesId: 7, day: "2026-12-02", version: 0, toDay: "2026-12-05" });
   });

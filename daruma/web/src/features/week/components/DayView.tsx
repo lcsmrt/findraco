@@ -56,15 +56,15 @@ function BlockCard({ block, onMove }: { block: AgendaBlockResponse; onMove: DayV
 function Timeline({ day, onMove }: { day: WeekDayResponse; onMove: DayViewProps["onMove"] }) {
   const { agenda } = day;
   return (
-    <div className="relative" style={{ height: timelineHeight(agenda) }}>
-      {hourMarks(agenda).map((mark) => (
+    <div className="relative" style={{ height: timelineHeight() }}>
+      {hourMarks().map((mark) => (
         <span key={mark.label} aria-hidden className="absolute inset-x-0 border-t border-surface-sunken" style={{ top: mark.top }}>
           <Text variant="caption">{mark.label}</Text>
         </span>
       ))}
       <ol aria-label={copy.week.dayView.timeline} className="absolute inset-y-0 left-12 right-0">
         {timedBlocks(agenda.blocks).map((block) => {
-          const place = placeBlock(block, agenda);
+          const place = placeBlock(block);
           return (
             <li
               key={blockKey(block)}
@@ -127,7 +127,7 @@ export function DayView({ day, onBack, onMove }: DayViewProps) {
         <div className="flex flex-wrap gap-x-4">
           <Text variant="label">{copy.week.dayView.planned(agenda.plannedMinutes)}</Text>
           <Text variant="label" className={cn(over && "text-danger")}>
-            {over ? copy.week.agenda.over(agenda.overMinutes) : copy.week.agenda.free(agenda.freeMinutes)}
+            {over ? copy.week.agenda.over(agenda.overMinutes) : agenda.freeMinutes != null && copy.week.agenda.free(agenda.freeMinutes)}
           </Text>
         </div>
         {untimed.length > 0 && <UntimedStrip blocks={untimed} onMove={onMove} />}

@@ -46,7 +46,7 @@ function DayRow({ day, isToday, onOpen }: { day: WeekDayResponse; isToday: boole
             {isToday && <Text variant="caption">{copy.week.agenda.today}</Text>}
           </span>
           <Text variant="secondary" className={cn(over && "text-danger")}>
-            {over ? copy.week.agenda.over(overMinutes) : copy.week.agenda.free(freeMinutes)}
+            {over ? copy.week.agenda.over(overMinutes) : freeMinutes != null && copy.week.agenda.free(freeMinutes)}
           </Text>
         </span>
         <WindowBar day={day} />
