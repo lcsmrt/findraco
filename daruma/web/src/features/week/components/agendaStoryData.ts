@@ -21,7 +21,13 @@ function clock(minute: number): string {
   return `${String(Math.floor(minute / 60) % 24).padStart(2, "0")}:${String(minute % 60).padStart(2, "0")}`;
 }
 
-export function block(title: string, type: string, startMinute: number, endMinute: number): AgendaBlockResponse {
+export function block(
+  title: string,
+  type: string,
+  startMinute: number,
+  endMinute: number,
+  overrides: Partial<AgendaBlockResponse> = {},
+): AgendaBlockResponse {
   return {
     seriesId: 1,
     day: "2026-12-02",
@@ -40,6 +46,7 @@ export function block(title: string, type: string, startMinute: number, endMinut
     movableDays: [],
     lane: 0,
     lanes: 1,
+    ...overrides,
   };
 }
 

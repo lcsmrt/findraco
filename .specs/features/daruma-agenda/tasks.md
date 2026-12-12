@@ -290,7 +290,7 @@ by lanes (name, start, end, colour by type or habit), done marks, the day's reco
 
 **Done when**:
 
-- [ ] Stories render; lint green
+- [x] Stories render; lint green
 
 **Tests**: unit
 **Gate**: quick
