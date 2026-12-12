@@ -441,6 +441,7 @@ class CharacterEngineGoldenTest {
                 List.of(new Vo2Input(d("2026-11-10"), 44.2, "watch")),
                 List.of(),
                 Map.of(),
+                AgendaInput.EMPTY,
                 List.of(),
                 LocalTime.NOON,
                 List.of());
@@ -475,6 +476,7 @@ class CharacterEngineGoldenTest {
                 vo2,
                 List.of(),
                 Map.of(),
+                AgendaInput.EMPTY,
                 List.of(),
                 LocalTime.NOON,
                 List.of());

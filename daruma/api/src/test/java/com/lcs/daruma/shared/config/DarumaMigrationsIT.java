@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import com.lcs.daruma.support.AbstractIntegrationTest;
 import java.util.List;
 import javax.sql.DataSource;
+import org.flywaydb.core.Flyway;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -69,6 +70,45 @@ class DarumaMigrationsIT extends AbstractIntegrationTest {
                         "focus_facts.recorded_at",
                         "daily_answers.recorded_at",
                         "record_removals.recorded_at");
+    }
+
+    @Test
+    void aPlannedDaySurvivesTheAgendaMigrationAsATrainingEvent() {
+        String schema = "daruma_agenda_it";
+        JdbcTemplate jdbc = new JdbcTemplate(dataSource);
+        jdbc.execute("DROP SCHEMA IF EXISTS " + schema + " CASCADE");
+        try {
+            flyway(schema, "8").migrate();
+            jdbc.update("INSERT INTO " + schema + ".players (issuer, subject, created_at) VALUES ('i', 's', now())");
+            jdbc.update("INSERT INTO " + schema + ".day_plans (player_id, day, routine_code) "
+                    + "SELECT id, date '2026-12-07', 'A' FROM " + schema + ".players");
+            jdbc.update("INSERT INTO " + schema + ".day_plans (player_id, day, routine_code) "
+                    + "SELECT id, date '2026-12-09', 'B' FROM " + schema + ".players");
+
+            flyway(schema, "9").migrate();
+
+            assertThat(jdbc.queryForList(
+                            "SELECT day::text || ' ' || kind || ' ' || routine_code FROM " + schema
+                                    + ".agenda_events WHERE series_id IS NULL AND NOT cancelled ORDER BY day",
+                            String.class))
+                    .containsExactly("2026-12-07 treino A", "2026-12-09 treino B");
+            assertThat(names("SELECT table_name FROM information_schema.tables WHERE table_schema = '" + schema
+                            + "' AND table_name = 'day_plans'"))
+                    .isEmpty();
+        } finally {
+            jdbc.execute("DROP SCHEMA IF EXISTS " + schema + " CASCADE");
+        }
+    }
+
+    private Flyway flyway(String schema, String target) {
+        return Flyway.configure()
+                .dataSource(dataSource)
+                .schemas(schema)
+                .defaultSchema(schema)
+                .createSchemas(true)
+                .locations("classpath:db/daruma")
+                .target(target)
+                .load();
     }
 
     private List<String> names(String sql) {

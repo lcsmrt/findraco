@@ -160,6 +160,18 @@ class DarumaAccountIT extends AbstractDarumaIT {
                         + "'America/Sao_Paulo', 1, 9, 'mcp', 'sleep', 'add' FROM players WHERE subject = :player")
                 .param("player", player)
                 .update();
+        darumaJdbc
+                .sql("INSERT INTO agenda_series (player_id, title, kind, weekdays, start_time, duration_minutes, "
+                        + "starts_on) SELECT id, 'Trabalho', 'trabalho', 62, time '09:00', 540, cast(:day AS date) "
+                        + "FROM players WHERE subject = :player")
+                .param("day", today.toString())
+                .param("player", player)
+                .update();
+        darumaJdbc
+                .sql("INSERT INTO agenda_habit_times (player_id, habit, start_time) "
+                        + "SELECT id, 'training', time '18:30' FROM players WHERE subject = :player")
+                .param("player", player)
+                .update();
     }
 
     private static final List<String> V1_TABLES = List.of(
@@ -173,7 +185,9 @@ class DarumaAccountIT extends AbstractDarumaIT {
             "machine_equivalences",
             "routines",
             "routine_items",
-            "day_plans",
+            "agenda_series",
+            "agenda_events",
+            "agenda_habit_times",
             "workout_sessions",
             "workout_sets",
             "books",

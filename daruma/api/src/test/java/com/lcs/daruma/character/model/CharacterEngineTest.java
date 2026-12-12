@@ -64,6 +64,7 @@ class CharacterEngineTest {
                 List.of(),
                 List.of(),
                 Map.of(),
+                AgendaInput.EMPTY,
                 List.of(),
                 LocalTime.NOON,
                 List.of());
@@ -91,6 +92,7 @@ class CharacterEngineTest {
                 base.vo2max(),
                 base.folgas(),
                 base.plans(),
+                base.agenda(),
                 base.focus(),
                 base.localTime(),
                 base.dailyAnswers());
@@ -133,6 +135,7 @@ class CharacterEngineTest {
                 List.of(new Vo2Input(d("2026-11-25"), 46, "lab")),
                 List.of(),
                 Map.of(),
+                AgendaInput.EMPTY,
                 List.of(),
                 LocalTime.NOON,
                 List.of());
@@ -355,6 +358,7 @@ class CharacterEngineTest {
                 List.of(),
                 List.of(),
                 Map.of(),
+                AgendaInput.EMPTY,
                 List.of(),
                 LocalTime.NOON,
                 List.of());

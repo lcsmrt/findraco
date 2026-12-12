@@ -40,7 +40,9 @@ public class AccountExportRepository {
                 "routine_items",
                 "routine_items t JOIN routines p ON p.id = t.routine_id WHERE p.player_id = :player "
                         + "ORDER BY t.routine_id, t.position");
-        TABLES.put("day_plans", own("day_plans", "t.day"));
+        TABLES.put("agenda_series", own("agenda_series", "t.id"));
+        TABLES.put("agenda_events", own("agenda_events", "t.id"));
+        TABLES.put("agenda_habit_times", own("agenda_habit_times", "t.habit"));
         TABLES.put("workout_sessions", own("workout_sessions", "t.id"));
         TABLES.put(
                 "workout_sets",

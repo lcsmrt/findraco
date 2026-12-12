@@ -141,7 +141,7 @@ export and delete include the tables.
 
 **Done when**:
 
-- [ ] `DarumaMigrationsIT` green with a planned day surviving the migration; existing plan tests updated
+- [x] `DarumaMigrationsIT` green with a planned day surviving the migration; existing plan tests updated
 
 **Tests**: integration
 **Gate**: quick

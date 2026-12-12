@@ -30,7 +30,7 @@ public final class Suggestions {
             HabitWeek training,
             HabitWeek reading,
             List<LocalDate> sessionDays,
-            Map<LocalDate, String> plans,
+            Map<LocalDate, List<String>> plans,
             OptionalDouble meanWakeDrift) {
         List<String> suggestions = new ArrayList<>();
         if (status.fadiga() >= HIGH_FADIGA) {

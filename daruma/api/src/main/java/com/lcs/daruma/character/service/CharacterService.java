@@ -1,10 +1,14 @@
 package com.lcs.daruma.character.service;
 
+import com.lcs.daruma.agenda.service.AgendaService;
+import com.lcs.daruma.character.model.AgendaEngine;
+import com.lcs.daruma.character.model.AgendaInput;
 import com.lcs.daruma.character.model.CharacterEngine;
 import com.lcs.daruma.character.model.CharacterInput;
 import com.lcs.daruma.character.model.CharacterView;
 import com.lcs.daruma.character.model.ProfileInput;
 import com.lcs.daruma.character.model.Rules;
+import com.lcs.daruma.character.model.WeekEngine;
 import com.lcs.daruma.character.repository.DailyAnswerRepository;
 import com.lcs.daruma.character.repository.FocusRepository;
 import com.lcs.daruma.character.repository.FolgaUseRepository;
@@ -55,6 +59,7 @@ public class CharacterService {
     private final MeasurementService measurements;
     private final ProfileService profiles;
     private final TrainingConfigService training;
+    private final AgendaService agendas;
     private final NightFactService legacyNights;
     private final FolgaUseRepository folgas;
     private final FocusRepository focus;
@@ -70,6 +75,7 @@ public class CharacterService {
             MeasurementService measurements,
             ProfileService profiles,
             TrainingConfigService training,
+            AgendaService agendas,
             NightFactService legacyNights,
             FolgaUseRepository folgas,
             FocusRepository focus,
@@ -83,6 +89,7 @@ public class CharacterService {
         this.measurements = measurements;
         this.profiles = profiles;
         this.training = training;
+        this.agendas = agendas;
         this.legacyNights = legacyNights;
         this.folgas = folgas;
         this.focus = focus;
@@ -140,6 +147,7 @@ public class CharacterService {
     private CharacterInput load(long playerId, LocalDate today, LocalTime localTime) {
         Optional<Profile> profile = profiles.profileOf(playerId);
         List<StoredWorkout> stored = workouts.sessionsOf(playerId);
+        AgendaInput agenda = agendas.inputOf(playerId);
         return new CharacterInput(
                 today,
                 profile.map(p -> new ProfileInput(p.birthDate(), p.sex())).orElse(null),
@@ -154,15 +162,38 @@ public class CharacterService {
                 measurements.weightsOf(playerId),
                 measurements.vo2maxOf(playerId),
                 folgas.uses(playerId),
-                training.plansOf(playerId),
+                plans(agenda, today),
+                agenda,
                 focus.events(playerId),
                 localTime,
                 dailyAnswers.effective(playerId, today.minusDays(1)));
     }
 
+    /** The routines planned from the day before today through the last day of today's week: what the readers look at. */
+    private static Map<LocalDate, List<String>> plans(AgendaInput agenda, LocalDate today) {
+        LocalDate weekEnd = WeekEngine.weekStartOf(today, Rules.CURRENT).plusDays(6);
+        return AgendaEngine.plans(agenda, today.minusDays(1), weekEnd);
+    }
+
     private static CharacterInput empty(LocalDate today, LocalTime localTime) {
         return new CharacterInput(
-                today, null, List.of(), List.of(), List.of(), List.of(), List.of(), List.of(), List.of(), List.of(),
-                List.of(), List.of(), List.of(), Map.of(), List.of(), localTime, List.of());
+                today,
+                null,
+                List.of(),
+                List.of(),
+                List.of(),
+                List.of(),
+                List.of(),
+                List.of(),
+                List.of(),
+                List.of(),
+                List.of(),
+                List.of(),
+                List.of(),
+                Map.of(),
+                AgendaInput.EMPTY,
+                List.of(),
+                localTime,
+                List.of());
     }
 }

@@ -7,14 +7,12 @@ import com.lcs.daruma.training.response.MachineResponse;
 import com.lcs.daruma.training.response.RoutineItemResponse;
 import com.lcs.daruma.training.response.RoutineResponse;
 import java.time.Instant;
-import java.time.LocalDate;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import java.util.TreeMap;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.context.annotation.DependsOn;
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -103,32 +101,6 @@ public class TrainingConfigRepository {
                     .param("reps", item.reps())
                     .update();
         }
-    }
-
-    public void planDay(long playerId, LocalDate day, String routineCode) {
-        jdbc.sql("INSERT INTO day_plans (player_id, day, routine_code) VALUES (:player, :day, :code) "
-                        + "ON CONFLICT (player_id, day) DO UPDATE SET routine_code = :code")
-                .param("player", playerId)
-                .param("day", day)
-                .param("code", routineCode)
-                .update();
-    }
-
-    public void clearDay(long playerId, LocalDate day) {
-        jdbc.sql("DELETE FROM day_plans WHERE player_id = :player AND day = :day")
-                .param("player", playerId)
-                .param("day", day)
-                .update();
-    }
-
-    /** The routine planned for each day, oldest first. */
-    public Map<LocalDate, String> plans(long playerId) {
-        Map<LocalDate, String> plans = new TreeMap<>();
-        jdbc.sql("SELECT day, routine_code FROM day_plans WHERE player_id = :player")
-                .param("player", playerId)
-                .query((rs, row) -> plans.put(rs.getObject("day", LocalDate.class), rs.getString("routine_code")))
-                .list();
-        return plans;
     }
 
     /** The gyms with their machines, by name. */

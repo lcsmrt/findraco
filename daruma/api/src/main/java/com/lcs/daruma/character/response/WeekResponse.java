@@ -1,5 +1,6 @@
 package com.lcs.daruma.character.response;
 
+import com.lcs.daruma.character.model.AgendaEngine;
 import com.lcs.daruma.character.model.CharacterInput;
 import com.lcs.daruma.character.model.CharacterState;
 import com.lcs.daruma.character.model.CharacterView;
@@ -94,7 +95,9 @@ public record WeekResponse(
         LocalDate weekStart = WeekEngine.weekStartOf(date, Rules.CURRENT);
         return new WeekDayResponse(
                 date,
-                input.plans().get(date),
+                AgendaEngine.routinesOn(input.agenda(), date).stream()
+                        .findFirst()
+                        .orElse(null),
                 wake == null ? null : wake.format(HOUR_MINUTE),
                 night == null ? null : dayNight(night, drift, settings),
                 state.legacyNights().stream()

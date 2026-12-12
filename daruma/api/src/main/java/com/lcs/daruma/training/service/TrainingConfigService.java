@@ -1,5 +1,6 @@
 package com.lcs.daruma.training.service;
 
+import com.lcs.daruma.agenda.service.AgendaService;
 import com.lcs.daruma.night.model.Player;
 import com.lcs.daruma.night.service.PlayerService;
 import com.lcs.daruma.shared.config.DarumaTransactional;
@@ -21,7 +22,6 @@ import com.lcs.daruma.training.response.RoutineResponse;
 import com.lcs.daruma.training.response.WeekPlanResponse;
 import java.time.Clock;
 import java.time.Instant;
-import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -44,20 +44,20 @@ public class TrainingConfigService {
     private final PlayerService players;
     private final TrainingConfigRepository config;
     private final MachineRepository machines;
+    private final AgendaService agenda;
     private final Clock clock;
 
     public TrainingConfigService(
-            PlayerService players, TrainingConfigRepository config, MachineRepository machines, Clock clock) {
+            PlayerService players,
+            TrainingConfigRepository config,
+            MachineRepository machines,
+            AgendaService agenda,
+            Clock clock) {
         this.players = players;
+        this.agenda = agenda;
         this.config = config;
         this.machines = machines;
         this.clock = clock;
-    }
-
-    /** The routine planned for each day of the player. */
-    @DarumaTransactional(readOnly = true)
-    public Map<LocalDate, String> plansOf(long playerId) {
-        return config.plans(playerId);
     }
 
     /** The player's gyms with their base weights. */
@@ -150,11 +150,10 @@ public class TrainingConfigService {
         });
         Player player = players.lockForWrite(ref, null, clock.instant());
         for (DayPlanEntry day : days) {
-            if (day.routineCode() == null) {
-                config.clearDay(player.id(), day.day());
-            } else {
-                config.planDay(player.id(), day.day(), day.routineCode().strip());
-            }
+            agenda.planTraining(
+                    player.id(),
+                    day.day(),
+                    day.routineCode() == null ? null : day.routineCode().strip());
         }
         return new WeekPlanResponse(days.stream()
                 .map(day -> new DayPlanResponse(

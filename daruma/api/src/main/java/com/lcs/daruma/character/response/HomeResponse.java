@@ -109,7 +109,8 @@ public record HomeResponse(
         LocalDate today = input.today();
         LocalDate expected = today.minusDays(1);
         LocalTime wakeTarget = new SettingsHistory(input.settings(), Rules.CURRENT).wakeTarget(today);
-        String routine = input.plans().get(today);
+        List<String> routines = input.plans().get(today);
+        String routine = routines == null ? null : routines.get(0);
         return new TodayResponse(
                 expected,
                 !state.nights().isEmpty() || !input.legacyNights().isEmpty(),

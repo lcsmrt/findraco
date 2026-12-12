@@ -45,7 +45,7 @@ class DailyQuestionsTest {
             List<ReadingInput> readings,
             List<BookInput> books,
             List<FolgaInput> folgas,
-            Map<LocalDate, String> plans,
+            Map<LocalDate, List<String>> plans,
             List<DailyAnswerInput> answers) {
         return new CharacterInput(
                 TODAY,
@@ -62,6 +62,7 @@ class DailyQuestionsTest {
                 List.of(),
                 folgas,
                 plans,
+                AgendaInput.EMPTY,
                 List.of(),
                 LocalTime.parse(at),
                 answers);
@@ -99,7 +100,7 @@ class DailyQuestionsTest {
                 List.of(),
                 List.of(),
                 List.of(),
-                Map.of(d("2026-12-09"), "A"),
+                Map.of(d("2026-12-09"), List.of("A")),
                 List.of());
 
         List<DailyQuestion> questions = open(input);
@@ -135,7 +136,7 @@ class DailyQuestionsTest {
                 List.of(),
                 List.of(),
                 List.of(),
-                Map.of(d("2026-12-08"), "A"),
+                Map.of(d("2026-12-08"), List.of("A")),
                 List.of());
         CharacterInput noBook = input(
                 "20:00",
@@ -177,7 +178,7 @@ class DailyQuestionsTest {
     @Test
     void asksAboutTodayFromEighteenUntilTheRollover() {
         List<ReadingInput> readings = List.of(reading("2026-12-08", 1, 20));
-        Map<LocalDate, String> plans = Map.of(TODAY, "A", d("2026-12-09"), "B");
+        Map<LocalDate, List<String>> plans = Map.of(TODAY, List.of("A"), d("2026-12-09"), List.of("B"));
         List<SleepNight> nights = nights("2026-12-09");
         List<String> evening =
                 List.of("TRAINING@2026-12-10", "READING@2026-12-10", "TRAINING@2026-12-09", "READING@2026-12-09");
@@ -196,7 +197,7 @@ class DailyQuestionsTest {
     @Test
     void aRecordAnAnswerOrAFolgaClosesTheQuestion() {
         LocalDate yesterday = d("2026-12-09");
-        Map<LocalDate, String> plans = Map.of(yesterday, "A", d("2026-12-08"), "A");
+        Map<LocalDate, List<String>> plans = Map.of(yesterday, List.of("A"), d("2026-12-08"), List.of("A"));
         List<ReadingInput> readings = List.of(reading("2026-12-05", 1, 20));
         List<BookInput> books = List.of(MEDITACOES);
 
@@ -251,7 +252,7 @@ class DailyQuestionsTest {
                 List.of(),
                 List.of(MEDITACOES),
                 List.of(),
-                Map.of(TODAY, "A", d("2026-12-09"), "A"),
+                Map.of(TODAY, List.of("A"), d("2026-12-09"), List.of("A")),
                 List.of());
 
         assertThat(asked(open(input))).containsExactly("SLEEP@2026-12-09");
