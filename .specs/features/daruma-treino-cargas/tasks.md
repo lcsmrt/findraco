@@ -240,5 +240,5 @@ Proof: cd daruma/api && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -
 ## Handoff
 
 **Settled mid-build:** none
-**Dispatched:** batch worker B1 (T1-T6, Sonnet) at 2abbf193
+**Dispatched:** batch worker B1 (T1-T6, Sonnet) at 2abbf193, returned; Verifier (Opus) at 187d1f4c+proofs
 **Walked:** none
