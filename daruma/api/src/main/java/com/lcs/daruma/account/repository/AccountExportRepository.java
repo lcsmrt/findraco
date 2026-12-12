@@ -43,6 +43,7 @@ public class AccountExportRepository {
         TABLES.put("agenda_series", own("agenda_series", "t.id"));
         TABLES.put("agenda_events", own("agenda_events", "t.id"));
         TABLES.put("agenda_habit_times", own("agenda_habit_times", "t.habit"));
+        TABLES.put("agenda_changes", own("agenda_changes", "t.id"));
         TABLES.put("workout_sessions", own("workout_sessions", "t.id"));
         TABLES.put(
                 "workout_sets",

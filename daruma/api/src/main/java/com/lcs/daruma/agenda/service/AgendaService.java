@@ -1,13 +1,16 @@
 package com.lcs.daruma.agenda.service;
 
 import com.lcs.daruma.agenda.exception.AgendaExceptions;
+import com.lcs.daruma.agenda.model.AgendaHistory;
 import com.lcs.daruma.agenda.model.EventRef;
 import com.lcs.daruma.agenda.model.ScheduleCommand;
 import com.lcs.daruma.agenda.repository.AgendaRepository;
 import com.lcs.daruma.agenda.response.AgendaChangeResponse;
 import com.lcs.daruma.agenda.response.HabitTimeResponse;
+import com.lcs.daruma.character.model.AgendaEngine;
 import com.lcs.daruma.character.model.AgendaInput;
 import com.lcs.daruma.character.model.AgendaKind;
+import com.lcs.daruma.character.model.AgendaOccurrence;
 import com.lcs.daruma.character.model.EventInput;
 import com.lcs.daruma.character.model.Habit;
 import com.lcs.daruma.character.model.Rules;
@@ -23,6 +26,7 @@ import java.time.DayOfWeek;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalTime;
+import java.time.ZoneId;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
@@ -62,6 +66,17 @@ public class AgendaService {
     public AgendaInput inputOf(long playerId) {
         return new AgendaInput(
                 agenda.seriesOf(playerId), agenda.eventsOf(playerId), agenda.habitTimesOf(playerId), Map.of());
+    }
+
+    /**
+     * The activities planned for {@code day} as the agenda stood when the day began, 00:00 in {@code zone}: what the
+     * changes kept up to then left, however it was edited since.
+     */
+    @DarumaTransactional(readOnly = true)
+    public List<AgendaOccurrence> planOn(long playerId, LocalDate day, ZoneId zone) {
+        AgendaInput asItBegan = new AgendaHistory(agenda.changesOf(playerId))
+                .planAt(day.atStartOfDay(zone).toInstant());
+        return AgendaEngine.occurrences(asItBegan, day);
     }
 
     /** Plans {@code routineCodes} as the day's training events, in that order; none clears the day's training. */

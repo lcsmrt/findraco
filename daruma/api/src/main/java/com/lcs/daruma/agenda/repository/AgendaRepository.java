@@ -1,5 +1,6 @@
 package com.lcs.daruma.agenda.repository;
 
+import com.lcs.daruma.agenda.model.AgendaChange;
 import com.lcs.daruma.character.model.AgendaKind;
 import com.lcs.daruma.character.model.EventInput;
 import com.lcs.daruma.character.model.Habit;
@@ -7,16 +8,20 @@ import com.lcs.daruma.character.model.HabitTime;
 import com.lcs.daruma.character.model.SeriesInput;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.time.Clock;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.LocalTime;
+import java.time.OffsetDateTime;
+import java.time.ZoneOffset;
 import java.util.EnumMap;
-import java.util.EnumSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.function.Supplier;
 import org.jspecify.annotations.Nullable;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.context.annotation.DependsOn;
@@ -25,7 +30,9 @@ import org.springframework.stereotype.Repository;
 
 /**
  * The agenda's rows: weekly series, single activities with the overrides of a series' occurrences, and the habit times.
- * A series stores its weekdays as a bit mask, bit 0 for Sunday through bit 6 for Saturday.
+ * A series stores its weekdays as a bit mask, bit 0 for Sunday through bit 6 for Saturday. Every insert, update, cancel
+ * and delete of those rows also writes one change with the row before and after it, in the same transaction, so the
+ * agenda of any past instant can be rebuilt.
  */
 @Repository
 @DependsOn("darumaMigrations")
@@ -39,9 +46,91 @@ public class AgendaRepository {
             + "start_time, duration_minutes, cancelled, version FROM agenda_events ";
 
     private final JdbcClient jdbc;
+    private final Clock clock;
 
-    public AgendaRepository(@Qualifier("daruma") JdbcClient jdbc) {
+    public AgendaRepository(@Qualifier("daruma") JdbcClient jdbc, Clock clock) {
         this.jdbc = jdbc;
+        this.clock = clock;
+    }
+
+    /** Every change kept for the player, oldest first. */
+    public List<AgendaChange> changesOf(long playerId) {
+        return jdbc.sql("SELECT id, at, entity, entity_key, before::text AS before, after::text AS after "
+                        + "FROM agenda_changes WHERE player_id = :player ORDER BY at, id")
+                .param("player", playerId)
+                .query((rs, row) -> new AgendaChange(
+                        rs.getLong("id"),
+                        rs.getObject("at", OffsetDateTime.class).toInstant(),
+                        rs.getString("entity"),
+                        rs.getString("entity_key"),
+                        rs.getString("before"),
+                        rs.getString("after")))
+                .list();
+    }
+
+    private void record(long playerId, String entity, String key, @Nullable String before, @Nullable String after) {
+        jdbc.sql("INSERT INTO agenda_changes (player_id, at, entity, entity_key, before, after) "
+                        + "VALUES (:player, :at, :entity, :key, cast(:before AS jsonb), cast(:after AS jsonb))")
+                .param("player", playerId)
+                .param("at", OffsetDateTime.ofInstant(clock.instant(), ZoneOffset.UTC))
+                .param("entity", entity)
+                .param("key", key)
+                .param("before", before)
+                .param("after", after)
+                .update();
+    }
+
+    private @Nullable String seriesRowJson(long id) {
+        return jdbc.sql("SELECT to_jsonb(t)::text FROM agenda_series t WHERE id = :id")
+                .param("id", id)
+                .query(String.class)
+                .optional()
+                .orElse(null);
+    }
+
+    private @Nullable String eventRowJson(long id) {
+        return jdbc.sql("SELECT to_jsonb(t)::text FROM agenda_events t WHERE id = :id")
+                .param("id", id)
+                .query(String.class)
+                .optional()
+                .orElse(null);
+    }
+
+    private void recordCreated(long playerId, String entity, long id, @Nullable String after) {
+        record(playerId, entity, Long.toString(id), null, after);
+    }
+
+    /** Runs {@code change} on the event and keeps the change it made. */
+    private int changeEvent(long playerId, long eventId, Supplier<Integer> change) {
+        String before = eventRowJson(eventId);
+        int updated = change.get();
+        if (updated > 0 && before != null) {
+            record(playerId, AgendaChange.EVENT, Long.toString(eventId), before, eventRowJson(eventId));
+        }
+        return updated;
+    }
+
+    /** Runs {@code change} on the series and keeps the change it made. */
+    private int changeSeries(long playerId, long seriesId, Supplier<Integer> change) {
+        String before = seriesRowJson(seriesId);
+        int updated = change.get();
+        if (updated > 0 && before != null) {
+            record(playerId, AgendaChange.SERIES, Long.toString(seriesId), before, seriesRowJson(seriesId));
+        }
+        return updated;
+    }
+
+    /** Deletes the events with these ids and keeps each as a removal. */
+    private void removeEvents(long playerId, List<Long> ids, Runnable delete) {
+        Map<Long, String> before = new LinkedHashMap<>();
+        ids.forEach(id -> {
+            String json = eventRowJson(id);
+            if (json != null) {
+                before.put(id, json);
+            }
+        });
+        delete.run();
+        before.forEach((id, json) -> record(playerId, AgendaChange.EVENT, Long.toString(id), json, null));
     }
 
     public List<SeriesInput> seriesOf(long playerId) {
@@ -75,7 +164,7 @@ public class AgendaRepository {
                 rs.getString("title"),
                 AgendaKind.ofColumn(rs.getString("kind")),
                 rs.getString("routine_code"),
-                weekdaysOf(rs.getInt("weekdays")),
+                SeriesInput.weekdaysOf(rs.getInt("weekdays")),
                 rs.getObject("start_time", LocalTime.class),
                 integer(rs, "duration_minutes"),
                 rs.getObject("starts_on", LocalDate.class),
@@ -118,31 +207,32 @@ public class AgendaRepository {
 
     /** Removes the single training events of the day (an override of a series stays). */
     public void deleteTrainingSingles(long playerId, LocalDate day) {
-        jdbc.sql("DELETE FROM agenda_events WHERE player_id = :player AND day = :day AND series_id IS NULL "
-                        + "AND kind = 'treino'")
-                .param("player", playerId)
-                .param("day", day)
-                .update();
+        deleteSingles(playerId, day, "treino");
     }
 
     public void insertTrainingSingle(long playerId, LocalDate day, String routineCode) {
-        jdbc.sql("INSERT INTO agenda_events (player_id, day, kind, routine_code) "
-                        + "VALUES (:player, :day, 'treino', :code)")
+        long id = jdbc.sql("INSERT INTO agenda_events (player_id, day, kind, routine_code) "
+                        + "VALUES (:player, :day, 'treino', :code) RETURNING id")
                 .param("player", playerId)
                 .param("day", day)
                 .param("code", routineCode)
-                .update();
+                .query(Long.class)
+                .single();
+        recordCreated(playerId, AgendaChange.EVENT, id, eventRowJson(id));
     }
 
     /** Moves a stored event to {@code day}; 0 when the event is not the player's or its version is no longer {@code version}. */
     public int moveEvent(long playerId, long eventId, long version, LocalDate day) {
-        return jdbc.sql("UPDATE agenda_events SET day = :day, version = version + 1 "
-                        + "WHERE id = :id AND player_id = :player AND version = :version")
-                .param("day", day)
-                .param("id", eventId)
-                .param("player", playerId)
-                .param("version", version)
-                .update();
+        return changeEvent(
+                playerId,
+                eventId,
+                () -> jdbc.sql("UPDATE agenda_events SET day = :day, "
+                                + "version = version + 1 WHERE id = :id AND player_id = :player AND version = :version")
+                        .param("day", day)
+                        .param("id", eventId)
+                        .param("player", playerId)
+                        .param("version", version)
+                        .update());
     }
 
     /**
@@ -157,9 +247,9 @@ public class AgendaRepository {
             @Nullable LocalTime start,
             @Nullable Integer duration,
             boolean cancelled) {
-        jdbc.sql("INSERT INTO agenda_events (player_id, series_id, original_day, day, title, kind, routine_code, "
-                        + "start_time, duration_minutes, cancelled) VALUES (:player, :series, :original, :day, "
-                        + ":title, :kind, :code, :start, :duration, :cancelled)")
+        long id = jdbc.sql("INSERT INTO agenda_events (player_id, series_id, original_day, day, title, kind, "
+                        + "routine_code, start_time, duration_minutes, cancelled) VALUES (:player, :series, "
+                        + ":original, :day, :title, :kind, :code, :start, :duration, :cancelled) RETURNING id")
                 .param("player", playerId)
                 .param("series", series.id())
                 .param("original", originalDay)
@@ -170,7 +260,9 @@ public class AgendaRepository {
                 .param("start", start != null ? start : series.start())
                 .param("duration", duration != null ? duration : series.durationMinutes())
                 .param("cancelled", cancelled)
-                .update();
+                .query(Long.class)
+                .single();
+        recordCreated(playerId, AgendaChange.EVENT, id, eventRowJson(id));
     }
 
     public long insertSeries(
@@ -184,7 +276,7 @@ public class AgendaRepository {
             LocalDate startsOn,
             @Nullable LocalDate endsOn,
             @Nullable String idempotencyKey) {
-        return jdbc.sql("INSERT INTO agenda_series (player_id, title, kind, routine_code, weekdays, start_time, "
+        long id = jdbc.sql("INSERT INTO agenda_series (player_id, title, kind, routine_code, weekdays, start_time, "
                         + "duration_minutes, starts_on, ends_on, idempotency_key) VALUES (:player, :title, :kind, "
                         + ":code, :weekdays, :start, :duration, :startsOn, :endsOn, :key) RETURNING id")
                 .param("key", idempotencyKey)
@@ -192,13 +284,15 @@ public class AgendaRepository {
                 .param("title", title)
                 .param("kind", kind.column())
                 .param("code", routineCode)
-                .param("weekdays", maskOf(weekdays))
+                .param("weekdays", SeriesInput.maskOf(weekdays))
                 .param("start", start)
                 .param("duration", duration)
                 .param("startsOn", startsOn)
                 .param("endsOn", endsOn)
                 .query(Long.class)
                 .single();
+        recordCreated(playerId, AgendaChange.SERIES, id, seriesRowJson(id));
+        return id;
     }
 
     public void insertSingle(
@@ -209,8 +303,9 @@ public class AgendaRepository {
             @Nullable LocalTime start,
             @Nullable Integer duration,
             @Nullable String idempotencyKey) {
-        jdbc.sql("INSERT INTO agenda_events (player_id, day, title, kind, start_time, duration_minutes, "
-                        + "idempotency_key) VALUES (:player, :day, :title, :kind, :start, :duration, :key)")
+        long id = jdbc.sql("INSERT INTO agenda_events (player_id, day, title, kind, start_time, duration_minutes, "
+                        + "idempotency_key) VALUES (:player, :day, :title, :kind, :start, :duration, :key) "
+                        + "RETURNING id")
                 .param("key", idempotencyKey)
                 .param("player", playerId)
                 .param("day", day)
@@ -218,7 +313,9 @@ public class AgendaRepository {
                 .param("kind", kind.column())
                 .param("start", start)
                 .param("duration", duration)
-                .update();
+                .query(Long.class)
+                .single();
+        recordCreated(playerId, AgendaChange.EVENT, id, eventRowJson(id));
     }
 
     /**
@@ -227,124 +324,173 @@ public class AgendaRepository {
      */
     public void insertSleepNight(
             long playerId, LocalDate night, @Nullable LocalTime start, @Nullable Integer duration, boolean cancelled) {
-        jdbc.sql("INSERT INTO agenda_events (player_id, day, title, kind, start_time, duration_minutes, cancelled) "
-                        + "VALUES (:player, :day, :title, 'sono', :start, :duration, :cancelled)")
+        long id = jdbc.sql("INSERT INTO agenda_events (player_id, day, title, kind, start_time, duration_minutes, "
+                        + "cancelled) VALUES (:player, :day, :title, 'sono', :start, :duration, :cancelled) "
+                        + "RETURNING id")
                 .param("player", playerId)
                 .param("day", night)
                 .param("title", AgendaKind.SONO.label())
                 .param("start", start)
                 .param("duration", duration)
                 .param("cancelled", cancelled)
-                .update();
+                .query(Long.class)
+                .single();
+        recordCreated(playerId, AgendaChange.EVENT, id, eventRowJson(id));
     }
 
     /** Drops the single sono event of the night, cancelled or not. */
     public void deleteSleepNight(long playerId, LocalDate night) {
-        jdbc.sql("DELETE FROM agenda_events WHERE player_id = :player AND day = :day AND series_id IS NULL "
-                        + "AND kind = 'sono'")
+        deleteSingles(playerId, night, "sono");
+    }
+
+    private void deleteSingles(long playerId, LocalDate day, String kind) {
+        List<Long> ids = jdbc.sql("SELECT id FROM agenda_events WHERE player_id = :player AND day = :day "
+                        + "AND series_id IS NULL AND kind = :kind")
                 .param("player", playerId)
-                .param("day", night)
-                .update();
+                .param("day", day)
+                .param("kind", kind)
+                .query(Long.class)
+                .list();
+        removeEvents(
+                playerId,
+                ids,
+                () -> jdbc.sql("DELETE FROM agenda_events WHERE player_id = :player "
+                                + "AND day = :day AND series_id IS NULL AND kind = :kind")
+                        .param("player", playerId)
+                        .param("day", day)
+                        .param("kind", kind)
+                        .update());
     }
 
     /** Gives the series a new time and length; a null keeps the stored one. */
     public void updateSeries(long playerId, long seriesId, @Nullable LocalTime start, @Nullable Integer duration) {
-        jdbc.sql("UPDATE agenda_series SET start_time = COALESCE(:start, start_time), "
-                        + "duration_minutes = COALESCE(:duration, duration_minutes), version = version + 1 "
-                        + "WHERE id = :id AND player_id = :player")
-                .param("start", start)
-                .param("duration", duration)
-                .param("id", seriesId)
-                .param("player", playerId)
-                .update();
+        changeSeries(
+                playerId,
+                seriesId,
+                () -> jdbc.sql("UPDATE agenda_series SET "
+                                + "start_time = COALESCE(:start, start_time), "
+                                + "duration_minutes = COALESCE(:duration, duration_minutes), version = version + 1 "
+                                + "WHERE id = :id AND player_id = :player")
+                        .param("start", start)
+                        .param("duration", duration)
+                        .param("id", seriesId)
+                        .param("player", playerId)
+                        .update());
     }
 
     public void endSeries(long playerId, long seriesId, LocalDate endsOn) {
-        jdbc.sql("UPDATE agenda_series SET ends_on = :endsOn, version = version + 1 "
-                        + "WHERE id = :id AND player_id = :player")
-                .param("endsOn", endsOn)
-                .param("id", seriesId)
-                .param("player", playerId)
-                .update();
+        changeSeries(
+                playerId,
+                seriesId,
+                () -> jdbc.sql("UPDATE agenda_series SET ends_on = :endsOn, "
+                                + "version = version + 1 WHERE id = :id AND player_id = :player")
+                        .param("endsOn", endsOn)
+                        .param("id", seriesId)
+                        .param("player", playerId)
+                        .update());
     }
 
-    /** Deletes the series; the overrides of its occurrences go with it. */
+    /** Deletes the series; the overrides of its occurrences go with it, each kept as a removal too. */
     public void deleteSeries(long playerId, long seriesId) {
-        jdbc.sql("DELETE FROM agenda_series WHERE id = :id AND player_id = :player")
+        String before = seriesRowJson(seriesId);
+        List<Long> overrides = jdbc.sql("SELECT id FROM agenda_events WHERE series_id = :id AND player_id = :player")
                 .param("id", seriesId)
                 .param("player", playerId)
-                .update();
+                .query(Long.class)
+                .list();
+        removeEvents(
+                playerId,
+                overrides,
+                () -> jdbc.sql("DELETE FROM agenda_series WHERE id = :id " + "AND player_id = :player")
+                        .param("id", seriesId)
+                        .param("player", playerId)
+                        .update());
+        if (before != null) {
+            record(playerId, AgendaChange.SERIES, Long.toString(seriesId), before, null);
+        }
     }
 
     /** Hands the overrides of the occurrences from {@code from} on to another series (the one that continues it). */
     public void handOverOverrides(long playerId, long fromSeries, long toSeries, LocalDate from) {
-        jdbc.sql("UPDATE agenda_events SET series_id = :to WHERE series_id = :from AND original_day >= :day "
+        List<Long> ids = jdbc.sql("SELECT id FROM agenda_events WHERE series_id = :from AND original_day >= :day "
                         + "AND player_id = :player")
-                .param("to", toSeries)
                 .param("from", fromSeries)
                 .param("day", from)
                 .param("player", playerId)
-                .update();
+                .query(Long.class)
+                .list();
+        ids.forEach(id -> changeEvent(
+                playerId,
+                id,
+                () -> jdbc.sql("UPDATE agenda_events SET series_id = :to " + "WHERE id = :id")
+                        .param("to", toSeries)
+                        .param("id", id)
+                        .update()));
     }
 
     /** Gives the event a new time and length; a null keeps the stored one. */
     public void updateEvent(long playerId, long eventId, @Nullable LocalTime start, @Nullable Integer duration) {
-        jdbc.sql("UPDATE agenda_events SET start_time = COALESCE(:start, start_time), "
-                        + "duration_minutes = COALESCE(:duration, duration_minutes), version = version + 1 "
-                        + "WHERE id = :id AND player_id = :player")
-                .param("start", start)
-                .param("duration", duration)
-                .param("id", eventId)
-                .param("player", playerId)
-                .update();
+        changeEvent(
+                playerId,
+                eventId,
+                () -> jdbc.sql("UPDATE agenda_events SET "
+                                + "start_time = COALESCE(:start, start_time), "
+                                + "duration_minutes = COALESCE(:duration, duration_minutes), version = version + 1 "
+                                + "WHERE id = :id AND player_id = :player")
+                        .param("start", start)
+                        .param("duration", duration)
+                        .param("id", eventId)
+                        .param("player", playerId)
+                        .update());
     }
 
     /** Hides the override's occurrence. */
     public void cancelEvent(long playerId, long eventId) {
-        jdbc.sql("UPDATE agenda_events SET cancelled = true, version = version + 1 "
-                        + "WHERE id = :id AND player_id = :player")
-                .param("id", eventId)
-                .param("player", playerId)
-                .update();
+        changeEvent(
+                playerId,
+                eventId,
+                () -> jdbc.sql("UPDATE agenda_events SET cancelled = true, "
+                                + "version = version + 1 WHERE id = :id AND player_id = :player")
+                        .param("id", eventId)
+                        .param("player", playerId)
+                        .update());
     }
 
     public void deleteEvent(long playerId, long eventId) {
-        jdbc.sql("DELETE FROM agenda_events WHERE id = :id AND player_id = :player")
-                .param("id", eventId)
-                .param("player", playerId)
-                .update();
+        removeEvents(
+                playerId,
+                List.of(eventId),
+                () -> jdbc.sql("DELETE FROM agenda_events WHERE id = :id " + "AND player_id = :player")
+                        .param("id", eventId)
+                        .param("player", playerId)
+                        .update());
     }
 
     public void upsertHabitTime(long playerId, Habit habit, LocalTime start, @Nullable Integer duration) {
+        String key = habit.name().toLowerCase(Locale.ROOT);
+        String before = habitTimeRowJson(playerId, key);
         jdbc.sql("INSERT INTO agenda_habit_times (player_id, habit, start_time, duration_minutes) "
                         + "VALUES (:player, :habit, :start, :duration) ON CONFLICT (player_id, habit) "
                         + "DO UPDATE SET start_time = :start, duration_minutes = :duration")
                 .param("player", playerId)
-                .param("habit", habit.name().toLowerCase(Locale.ROOT))
+                .param("habit", key)
                 .param("start", start)
                 .param("duration", duration)
                 .update();
+        record(playerId, AgendaChange.HABIT_TIME, key, before, habitTimeRowJson(playerId, key));
+    }
+
+    private @Nullable String habitTimeRowJson(long playerId, String habit) {
+        return jdbc.sql("SELECT to_jsonb(t)::text FROM agenda_habit_times t WHERE player_id = :player "
+                        + "AND habit = :habit")
+                .param("player", playerId)
+                .param("habit", habit)
+                .query(String.class)
+                .optional()
+                .orElse(null);
     }
 
     private static @Nullable Integer integer(ResultSet rs, String column) throws SQLException {
         return rs.getObject(column, Integer.class);
-    }
-
-    private static int maskOf(Set<DayOfWeek> weekdays) {
-        int mask = 0;
-        for (DayOfWeek day : weekdays) {
-            mask |= 1 << (day.getValue() % 7);
-        }
-        return mask;
-    }
-
-    private static Set<DayOfWeek> weekdaysOf(int mask) {
-        Set<DayOfWeek> days = EnumSet.noneOf(DayOfWeek.class);
-        for (DayOfWeek day : DayOfWeek.values()) {
-            if ((mask & (1 << (day.getValue() % 7))) != 0) {
-                days.add(day);
-            }
-        }
-        return days;
     }
 }

@@ -164,7 +164,7 @@ T6 → T7 → T8 → T9 → T10
 
 **Done when**:
 
-- [ ] C22, C23, C24, C25 green
+- [x] C22, C23, C24, C25 green
 
 **Tests**: integration
 **Gate**: quick
