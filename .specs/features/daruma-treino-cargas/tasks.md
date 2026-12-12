@@ -183,7 +183,7 @@ T5 → T6
 
 **Done when**:
 
-- [ ] Build gate passes (phase end)
+- [x] Build gate passes (phase end)
 
 **Tests**: none
 **Gate**: build
