@@ -1,10 +1,10 @@
 # Daruma: agenda verification
 
-**Verdict**: FAIL
+**Verdict**: PASS
 **Proofs**: `proofs.md` at c4ed64a5
 **Verifier**: independent sub-agent (author != verifier)
 
-Diff read: `git diff ea93099d..c4ed64a5 -- daruma/`; round 2 read the fix commits c77aaddb..7a351c73 (HEAD dc841abd). Own examples run at HEAD as throwaway tests (removed afterwards):
+Diff read: `git diff ea93099d..c4ed64a5 -- daruma/`; round 2 read the fix commits c77aaddb..7a351c73 (HEAD dc841abd); round 3 read 65e4ade7 and d61be853 (HEAD cb83cfc2). Own examples run at HEAD as throwaway tests (removed afterwards):
 `AgendaEngine.day` with a 73-min and a 72-min history (75 and 70: rounding right), a block today on Saturday
 (movable with no days), a 05:30 workout and a 23:15 reading against a 07:00-23:00 window (planned 0, both
 outside), five blocks in a lane chain (lanes right), an empty day woken 10:00 with next wake 04:00 (window
@@ -60,6 +60,7 @@ outside), five blocks in a lane chain (lanes right), an empty day woken 10:00 wi
 | C44 | `agendaLayout.test.ts` `stretches the timeline to show blocks before and after the awake window` | yes - a 05:30-06:30 and a 00:15-00:45 block get their real top and height, the range and hour marks stretch |
 | C45 | `AgendaToolsIT#aRetriedCallWithTheSameKeyStoresNothingMore` | yes - same key twice on series, single, reading series and reading date: identical reply, 2 + 2 rows; a new key stores a third |
 | C46 | `WeekPage.test.tsx` `refreshes the week after a refused move` | yes - a 409 shows its detail and the week is read again (404 takes the same `isStaleMove` path, not exercised) |
+| C47 | `AgendaEngineTest#movableDaysRunFromTodayToSaturday` | yes - a block on Mon 14/12 seen on Wed 09/12 offers exactly 13/12 and 15/12-19/12; a same-week block still starts at today |
 
 ## Findings
 
