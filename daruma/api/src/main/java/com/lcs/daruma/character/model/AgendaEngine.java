@@ -86,8 +86,7 @@ public final class AgendaEngine {
                 settings.wakeTarget(day.plusDays(1)),
                 input.agenda().sessionRoutines().getOrDefault(day, List.of()),
                 input.readings().stream().anyMatch(r -> r.day().equals(day)),
-                input.today(),
-                WeekEngine.weekStartOf(input.today(), settings.rules()).plusDays(6));
+                input.today());
     }
 
     /** The day laid out with the facts the character holds about it. */
@@ -110,11 +109,8 @@ public final class AgendaEngine {
             Integer start = startMinuteOf(agenda, occurrence);
             int duration = durationOf(agenda, rules, occurrence);
             boolean done = trained[index] || (occurrence.kind() == AgendaKind.LEITURA && facts.reading());
-            List<LocalDate> moveTo = occurrence.kind().isHabit()
-                            && !done
-                            && !day.isBefore(facts.today())
-                            && !day.isAfter(facts.lastMovableDay())
-                    ? movableDays(day, facts)
+            List<LocalDate> moveTo = occurrence.kind().isHabit() && !done && !day.isBefore(facts.today())
+                    ? movableDays(day, facts.today(), rules)
                     : List.of();
             boolean movable = !moveTo.isEmpty();
             blocks.add(new AgendaBlock(
@@ -221,10 +217,13 @@ public final class AgendaEngine {
         return (int) Math.round(mean / 5) * 5;
     }
 
-    private static List<LocalDate> movableDays(LocalDate day, AgendaDayFacts facts) {
+    /** A block moves within its own week, from today (or the week's first day, for a later week) to its last day. */
+    private static List<LocalDate> movableDays(LocalDate day, LocalDate today, Rules rules) {
         List<LocalDate> days = new ArrayList<>();
-        for (LocalDate candidate = facts.today();
-                !candidate.isAfter(facts.lastMovableDay());
+        LocalDate weekStart = WeekEngine.weekStartOf(day, rules);
+        LocalDate first = weekStart.isAfter(today) ? weekStart : today;
+        for (LocalDate candidate = first;
+                !candidate.isAfter(weekStart.plusDays(6));
                 candidate = candidate.plusDays(1)) {
             if (!candidate.equals(day)) {
                 days.add(candidate);

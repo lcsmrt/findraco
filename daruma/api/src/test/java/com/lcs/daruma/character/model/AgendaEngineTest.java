@@ -72,7 +72,7 @@ class AgendaEngineTest {
     }
 
     private static AgendaDayFacts facts(List<@Nullable String> sessions, boolean reading, LocalDate today) {
-        return new AgendaDayFacts(LocalTime.of(7, 0), LocalTime.of(7, 0), sessions, reading, today, SATURDAY);
+        return new AgendaDayFacts(LocalTime.of(7, 0), LocalTime.of(7, 0), sessions, reading, today);
     }
 
     private static DayAgenda day(AgendaInput agenda, AgendaDayFacts facts, LocalDate day) {
@@ -286,7 +286,15 @@ class AgendaEngineTest {
                 .containsExactly(wednesday, d("2026-12-10"), SATURDAY);
         assertThat(block(friday, AgendaKind.TRABALHO).movable()).isFalse();
         assertThat(block(monday, AgendaKind.TREINO).movable()).isFalse();
-        assertThat(block(following, AgendaKind.TREINO).movable()).isFalse();
+        // A later week's block moves within its own week, Sunday 13/12 to Saturday 19/12.
+        assertThat(block(following, AgendaKind.TREINO).movableDays())
+                .containsExactly(
+                        d("2026-12-13"),
+                        d("2026-12-15"),
+                        d("2026-12-16"),
+                        d("2026-12-17"),
+                        d("2026-12-18"),
+                        d("2026-12-19"));
         assertThat(block(today, AgendaKind.TREINO).movableDays()).containsExactly(d("2026-12-10"), FRIDAY, SATURDAY);
         assertThat(block(doneToday, AgendaKind.TREINO).movable()).isFalse();
         assertThat(block(doneToday, AgendaKind.TREINO).movableDays()).isEmpty();
