@@ -232,7 +232,7 @@ T6 → T7 → T8 → T9 → T10
 
 **Done when**:
 
-- [ ] C17, C18, C19, C20 green
+- [x] C17, C18, C19, C20 green
 
 **Tests**: story
 **Gate**: quick
@@ -307,16 +307,16 @@ Proof: cd daruma/api && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q test -Dt
 Proof: cd daruma/api && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q test -Dtest='AgendaEngineTest#touchingBlocksDoNotClash' -Dsurefire.failIfNoSpecifiedTests=true
 
 **C17** - The day full screen timeline shows hour marks from 00:00 to 24:00 (MID-01, AC 1)
-Proof: run daruma | ✓ DayView > draws the timeline from 00:00 to 24:00
+Proof: run daruma | ✓ |storybook (chromium)| src/features/week/components/DayView.stories.tsx > Normal
 
 **C18** - The first day's part of a block across midnight reads "continua amanhã" (MID-02, AC 2)
-Proof: run daruma | ✓ DayView > labels the part that continues tomorrow
+Proof: run daruma | ✓ |storybook (chromium)| src/features/week/components/DayView.stories.tsx > Continues Tomorrow
 
 **C19** - The second day's part reads "vem de ontem" (MID-03, AC 3)
-Proof: run daruma | ✓ DayView > labels the part that came from yesterday
+Proof: run daruma | ✓ |storybook (chromium)| src/features/week/components/DayView.stories.tsx > From Yesterday
 
 **C20** - Tapping a part shows the whole block's start and end (sex 22:00 - sáb 02:00) (MID-04, AC 4)
-Proof: run daruma | ✓ DayView > tapping a part shows the whole block
+Proof: run daruma | ✓ |storybook (chromium)| src/features/week/components/DayView.stories.tsx > Whole Block
 
 **C21** - Saturday's sleep after midnight shows on the next week's Sunday in the week payload (MID-05, AC 5)
 Proof: cd daruma/api && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -Dit.test='WeekIT#saturdaySleepShowsOnNextWeeksSunday' -Dsurefire.skip=true -Dfailsafe.failIfNoSpecifiedTests=true

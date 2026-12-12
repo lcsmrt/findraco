@@ -1,4 +1,5 @@
 import type { AgendaBlockResponse, DayAgendaResponse } from "@/api/dtos";
+import { weekdayShort } from "@/lib/dates";
 
 /** The height of a minute on the day's timeline: a 30-minute block is as tall as a thumb target. */
 const PX_PER_MINUTE = 1.5;
@@ -79,4 +80,16 @@ export function hourMarks(): HourMark[] {
     label: `${String(hour).padStart(2, "0")}:00`,
     top: hour * 60 * PX_PER_MINUTE,
   }));
+}
+
+/** "2026-12-11T22:00:00" as "sex 22:00". */
+function weekdayTime(dateTime: string): string {
+  const [date, time] = dateTime.split("T");
+  return `${weekdayShort(date)} ${time.slice(0, 5)}`;
+}
+
+/** The whole block's start and end, for a part of it that crosses midnight; null for a block that stays on its day. */
+export function wholeBlockRange(block: AgendaBlockResponse): { start: string; end: string } | null {
+  if (!(block.continuesNext || block.fromPrevious) || !block.fullStart || !block.fullEnd) return null;
+  return { start: weekdayTime(block.fullStart), end: weekdayTime(block.fullEnd) };
 }

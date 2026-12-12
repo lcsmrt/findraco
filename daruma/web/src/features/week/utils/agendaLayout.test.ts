@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { buildAgenda, buildBlock } from "@/test/weekFixture";
-import { barSegments, blockTone, hourMarks, placeBlock, timelineHeight } from "./agendaLayout";
+import { barSegments, blockTone, hourMarks, placeBlock, timelineHeight, wholeBlockRange } from "./agendaLayout";
 
 const DAY = "2026-12-11";
 
@@ -34,5 +34,13 @@ describe("agendaLayout", () => {
 
     expect(byType.bar).toBe("bg-sleep");
     expect(byHabit).toEqual(byType);
+  });
+
+  it("reads the whole block of a part that crosses midnight", () => {
+    const part = buildBlock("Festa", "Lazer", DAY, 1320, 1440, { continuesNext: true, fullStart: "2026-12-11T22:00:00", fullEnd: "2026-12-12T02:00:00" });
+    const inside = buildBlock("Trabalho", "Trabalho", DAY, 540, 1080, { fullStart: "2026-12-11T09:00:00", fullEnd: "2026-12-11T18:00:00" });
+
+    expect(wholeBlockRange(part)).toEqual({ start: "sex 22:00", end: "sáb 02:00" });
+    expect(wholeBlockRange(inside)).toBeNull();
   });
 });

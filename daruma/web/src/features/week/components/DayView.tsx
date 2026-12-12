@@ -1,3 +1,4 @@
+import { useState } from "react";
 import type { AgendaBlockResponse, WeekDayResponse } from "@/api/dtos";
 import { Button } from "@/components/button/Button";
 import { Icon } from "@/components/icon/Icon";
@@ -7,7 +8,7 @@ import { Text } from "@/components/typography/Text";
 import { copy } from "@/copy/pt-BR";
 import { weekdayDayMonth } from "@/lib/dates";
 import { cn } from "@/lib/mergeClasses";
-import { blockTone, hourMarks, placeBlock, timedBlocks, timelineHeight, untimedBlocks } from "../utils/agendaLayout";
+import { blockTone, hourMarks, placeBlock, timedBlocks, timelineHeight, untimedBlocks, wholeBlockRange } from "../utils/agendaLayout";
 import { dayRecords } from "../utils/dayRecords";
 
 type DayViewProps = {
@@ -17,8 +18,47 @@ type DayViewProps = {
   onMove: (block: AgendaBlockResponse) => void;
 };
 
+/** A block that overlaps another one is outlined in the danger colour. */
+const CLASH_OUTLINE = "outline-2 -outline-offset-2 outline-danger";
+
 function blockKey(block: AgendaBlockResponse): string {
   return `${block.eventId ?? `s${block.seriesId}`}-${block.day}-${block.startMinute ?? "x"}`;
+}
+
+/** The title and times of a block; a part that crosses midnight says so and, tapped, shows the whole block. */
+function BlockText({ block }: { block: AgendaBlockResponse }) {
+  const text = copy.week.dayView;
+  const [open, setOpen] = useState(false);
+  const whole = wholeBlockRange(block);
+  const content = (
+    <>
+      <span className="flex items-center gap-1">
+        <Text variant="label" className="truncate">
+          {block.title}
+        </Text>
+        {block.done && (
+          <span className="text-good">
+            <Icon name="check" label={text.done} />
+          </span>
+        )}
+      </span>
+      {block.start && block.end && <Text variant="caption">{text.range(block.start, block.end)}</Text>}
+      {block.continuesNext && <Text variant="caption">{text.continuesTomorrow}</Text>}
+      {block.fromPrevious && <Text variant="caption">{text.cameFromYesterday}</Text>}
+      {open && whole && <Text variant="caption">{text.whole(whole.start, whole.end)}</Text>}
+    </>
+  );
+  if (!whole) return <span className="flex min-w-0 flex-col">{content}</span>;
+  return (
+    <button
+      type="button"
+      aria-expanded={open}
+      onClick={() => setOpen((value) => !value)}
+      className="flex min-w-0 flex-col text-left focus-visible:outline-2 focus-visible:outline-ring"
+    >
+      {content}
+    </button>
+  );
 }
 
 /** A block's name, its times, whether it was done and "Mover" while it can move. */
@@ -26,19 +66,7 @@ function BlockCard({ block, onMove }: { block: AgendaBlockResponse; onMove: DayV
   const text = copy.week.dayView;
   return (
     <div className="flex h-full items-center justify-between gap-2 overflow-hidden px-2">
-      <span className="flex min-w-0 flex-col">
-        <span className="flex items-center gap-1">
-          <Text variant="label" className="truncate">
-            {block.title}
-          </Text>
-          {block.done && (
-            <span className="text-good">
-              <Icon name="check" label={text.done} />
-            </span>
-          )}
-        </span>
-        {block.start && block.end && <Text variant="caption">{text.range(block.start, block.end)}</Text>}
-      </span>
+      <BlockText block={block} />
       {block.movable && (
         <button
           type="button"
@@ -68,7 +96,8 @@ function Timeline({ day, onMove }: { day: WeekDayResponse; onMove: DayViewProps[
           return (
             <li
               key={blockKey(block)}
-              className={cn("absolute border-l-4 bg-surface-sunken", blockTone(block).edge)}
+              className={cn("absolute border-l-4 bg-surface-sunken", blockTone(block).edge, block.clash && CLASH_OUTLINE)}
+              data-clash={block.clash || undefined}
               style={{ top: place.top, height: place.height, left: `${place.leftPercent}%`, width: `${place.widthPercent}%` }}
             >
               <BlockCard block={block} onMove={onMove} />
@@ -113,7 +142,7 @@ function Records({ day }: { day: WeekDayResponse }) {
   );
 }
 
-/** One day alone: what it takes and leaves, its blocks on a timeline of the awake window, and what was recorded in it. */
+/** One day alone: what it takes and leaves, its blocks on a timeline of the 24 hours, and what was recorded in it. */
 export function DayView({ day, onBack, onMove }: DayViewProps) {
   const { agenda } = day;
   const untimed = untimedBlocks(agenda.blocks);
