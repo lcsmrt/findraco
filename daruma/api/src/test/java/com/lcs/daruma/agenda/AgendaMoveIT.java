@@ -91,14 +91,16 @@ class AgendaMoveIT extends AbstractDarumaIT {
         return objectMapper.readTree(body);
     }
 
-    /** The blocks of one day of the week, by title. */
+    /** The blocks of one day of the week, by title; the sleep every day has is left out. */
     private Map<String, JsonNode> blocks(JsonNode week, String day) {
         Map<String, JsonNode> blocks = new LinkedHashMap<>();
         for (JsonNode d : week.path("days")) {
             if (day.equals(d.path("date").asString())) {
-                d.path("agenda")
-                        .path("blocks")
-                        .forEach(b -> blocks.put(b.path("title").asString(), b));
+                d.path("agenda").path("blocks").forEach(b -> {
+                    if (!"Sono".equals(b.path("type").asString())) {
+                        blocks.put(b.path("title").asString(), b);
+                    }
+                });
             }
         }
         return blocks;

@@ -130,7 +130,7 @@ T6 → T7 → T8 → T9 → T10
 
 **Done when**:
 
-- [ ] C8, C9, C10, C11, C15, C16, C26, C27, C28 green
+- [x] C8, C9, C10, C11, C15, C16, C26, C27, C28 green
 
 **Tests**: unit
 **Gate**: build

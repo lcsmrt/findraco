@@ -72,10 +72,35 @@ class AgendaEngineTest {
     }
 
     private static AgendaDayFacts facts(List<@Nullable String> sessions, boolean reading, LocalDate today) {
-        return new AgendaDayFacts(LocalTime.of(7, 0), LocalTime.of(7, 0), sessions, reading, today);
+        return new AgendaDayFacts(
+                LocalTime.of(7, 0), LocalTime.of(7, 0), sessions, reading, today, today.atTime(12, 0));
     }
 
+    /** Facts of a day judged as {@code today} at {@code now}, with the given wake targets. */
+    private static AgendaDayFacts factsAt(
+            LocalDate today, String now, @Nullable String wake, @Nullable String nextWake) {
+        return new AgendaDayFacts(
+                wake == null ? null : LocalTime.parse(wake),
+                nextWake == null ? null : LocalTime.parse(nextWake),
+                List.of(),
+                false,
+                today,
+                today.atTime(LocalTime.parse(now)));
+    }
+
+    /** The day as the engine lays it out, without the sleep blocks (their own tests ask for them). */
     private static DayAgenda day(AgendaInput agenda, AgendaDayFacts facts, LocalDate day) {
+        DayAgenda full = full(agenda, facts, day);
+        return new DayAgenda(
+                full.day(),
+                full.plannedMinutes(),
+                full.freeMinutes(),
+                full.overMinutes(),
+                full.clash(),
+                full.blocks().stream().filter(b -> b.kind() != AgendaKind.SONO).toList());
+    }
+
+    private static DayAgenda full(AgendaInput agenda, AgendaDayFacts facts, LocalDate day) {
         return AgendaEngine.day(agenda, RULES, facts, day);
     }
 
@@ -209,40 +234,175 @@ class AgendaEngineTest {
         assertThat(block(habitDay, AgendaKind.TREINO).durationMinutes()).isEqualTo(80);
     }
 
+    /** A Monday before the Friday under test: the Friday is a future day, so its free time counts the whole day. */
+    private static final LocalDate MONDAY = d("2026-12-07");
+
     @Test
-    void freeTimeIsTheWindowMinusPlannedBlocks() {
+    void freeTimeIsTheDayMinusEveryBlock() {
         EventInput work = single(1, FRIDAY, "Trabalho", AgendaKind.TRABALHO, null, "09:00", 540);
         EventInput workout = single(2, FRIDAY, null, AgendaKind.TREINO, "B", "18:30", 70);
-        EventInput reading = single(3, FRIDAY, null, AgendaKind.LEITURA, null, "22:00", 30);
+        EventInput reading = single(3, FRIDAY, null, AgendaKind.LEITURA, null, null, 30);
         EventInput inside = single(4, FRIDAY, "Reunião", AgendaKind.COMPROMISSO, null, "10:00", 60);
         EventInput pastTheEnd = single(5, FRIDAY, "Jantar", AgendaKind.LAZER, null, "23:30", 60);
-        AgendaDayFacts facts = facts(0, false, FRIDAY);
+        AgendaDayFacts facts = facts(0, false, MONDAY);
 
-        DayAgenda base = day(events(work, workout, reading), facts, FRIDAY);
-        DayAgenda overlapping = day(events(work, workout, reading, inside), facts, FRIDAY);
-        DayAgenda late = day(events(work, workout, reading, pastTheEnd), facts, FRIDAY);
+        DayAgenda base = full(events(work, workout, reading), facts, FRIDAY);
+        DayAgenda overlapping = full(events(work, workout, reading, inside), facts, FRIDAY);
+        DayAgenda late = full(events(work, workout, reading, pastTheEnd), facts, FRIDAY);
 
-        assertThat(base.windowStartMinute()).isEqualTo(420);
-        assertThat(base.windowEndMinute()).isEqualTo(1440);
-        assertThat(base.plannedMinutes()).isEqualTo(640);
+        // Sono 00:00-07:00 (420) + Trabalho (540) + Treino (70) + Leitura without a time (30): 1060 of 1440.
+        assertThat(base.plannedMinutes()).isEqualTo(1060);
         assertThat(base.freeMinutes()).isEqualTo(380);
         assertThat(base.overMinutes()).isZero();
-        assertThat(overlapping.plannedMinutes()).isEqualTo(640);
+        // A block inside another is counted once.
+        assertThat(overlapping.plannedMinutes()).isEqualTo(1060);
         assertThat(overlapping.freeMinutes()).isEqualTo(380);
-        assertThat(late.plannedMinutes()).isEqualTo(670);
+        // A block past midnight counts only its part of the day: 30 of Jantar's 60 minutes.
+        assertThat(late.plannedMinutes()).isEqualTo(1090);
         assertThat(late.freeMinutes()).isEqualTo(350);
     }
 
     @Test
-    void anOverloadedDayReportsHowMuchPassesTheWindow() {
+    void anOverloadedDayReportsHowMuchPassesTheDay() {
         EventInput all = single(1, FRIDAY, "Trabalho", AgendaKind.TRABALHO, null, "07:00", 960);
         EventInput untimed = single(2, FRIDAY, null, AgendaKind.TREINO, "A", null, 120);
 
-        DayAgenda day = day(events(all, untimed), facts(0, false, FRIDAY), FRIDAY);
+        DayAgenda day = full(events(all, untimed), facts(0, false, MONDAY), FRIDAY);
 
-        assertThat(day.plannedMinutes()).isEqualTo(1080);
+        // Sono 00:00-07:00 (420) + Trabalho 07:00-23:00 (960) + 120 untimed = 1500 of 1440.
+        assertThat(day.plannedMinutes()).isEqualTo(1500);
         assertThat(day.freeMinutes()).isZero();
         assertThat(day.overMinutes()).isEqualTo(60);
+    }
+
+    @Test
+    void aBlockAcrossMidnightCountsItsPartOnEachDay() {
+        EventInput shift = single(1, FRIDAY, "Plantão", AgendaKind.TRABALHO, null, "22:00", 240);
+        AgendaInput agenda = events(shift);
+        AgendaDayFacts facts = facts(0, false, MONDAY);
+
+        DayAgenda friday = full(agenda, facts, FRIDAY);
+        DayAgenda saturday = full(agenda, facts, SATURDAY);
+
+        AgendaBlock first = friday.blocks().stream()
+                .filter(b -> b.kind() == AgendaKind.TRABALHO)
+                .findFirst()
+                .orElseThrow();
+        AgendaBlock second = saturday.blocks().stream()
+                .filter(b -> b.kind() == AgendaKind.TRABALHO)
+                .findFirst()
+                .orElseThrow();
+        assertThat(first.startMinute()).isEqualTo(1320);
+        assertThat(first.endMinute()).isEqualTo(1440);
+        assertThat(first.durationMinutes()).isEqualTo(120);
+        assertThat(first.continuesNext()).isTrue();
+        assertThat(first.fromPrevious()).isFalse();
+        assertThat(second.startMinute()).isZero();
+        assertThat(second.endMinute()).isEqualTo(120);
+        assertThat(second.durationMinutes()).isEqualTo(120);
+        assertThat(second.fromPrevious()).isTrue();
+        assertThat(second.continuesNext()).isFalse();
+        assertThat(second.day()).isEqualTo(FRIDAY);
+        assertThat(second.fullStart()).isEqualTo(java.time.LocalDateTime.parse("2026-12-11T22:00"));
+        assertThat(second.fullEnd()).isEqualTo(java.time.LocalDateTime.parse("2026-12-12T02:00"));
+        // Friday: Sono of Thursday's night (420) + 120 of the shift; the night of Friday starts after midnight.
+        assertThat(friday.plannedMinutes()).isEqualTo(540);
+        assertThat(friday.freeMinutes()).isEqualTo(900);
+    }
+
+    @Test
+    void todayCountsFromNow() {
+        EventInput past = single(1, FRIDAY, "Trabalho", AgendaKind.TRABALHO, null, "09:00", 540);
+        AgendaDayFacts facts = factsAt(FRIDAY, "20:00", "07:00", "06:00");
+
+        DayAgenda nothingElse = full(AgendaInput.EMPTY, facts, FRIDAY);
+        DayAgenda withPastBlock = full(events(past), facts, FRIDAY);
+
+        // 20:00 to midnight is 240 minutes, minus the sleep that starts at 23:00 (60).
+        assertThat(nothingElse.freeMinutes()).isEqualTo(180);
+        assertThat(withPastBlock.freeMinutes()).isEqualTo(180);
+    }
+
+    @Test
+    void aPastDayHasNoFreeTime() {
+        EventInput work = single(1, FRIDAY.minusDays(1), "Trabalho", AgendaKind.TRABALHO, null, "09:00", 540);
+
+        DayAgenda thursday = full(events(work), facts(0, false, FRIDAY), FRIDAY.minusDays(1));
+
+        assertThat(thursday.freeMinutes()).isNull();
+        assertThat(thursday.overMinutes()).isZero();
+        assertThat(thursday.blocks()).extracting(AgendaBlock::title).contains("Trabalho");
+    }
+
+    @Test
+    void overlappingBlocksBothClash() {
+        EventInput work = single(1, FRIDAY, "Trabalho", AgendaKind.TRABALHO, null, "09:00", 540);
+        EventInput appointment = single(2, FRIDAY, "Consulta", AgendaKind.COMPROMISSO, null, "17:00", 90);
+        EventInput leisure = single(3, FRIDAY, "Lazer", AgendaKind.LAZER, null, "19:00", 60);
+
+        DayAgenda friday = full(events(work, appointment, leisure), facts(0, false, MONDAY), FRIDAY);
+
+        assertThat(friday.clash()).isTrue();
+        assertThat(friday.blocks())
+                .extracting(AgendaBlock::title, AgendaBlock::clash)
+                .containsExactlyInAnyOrder(
+                        org.assertj.core.groups.Tuple.tuple("Sono", false),
+                        org.assertj.core.groups.Tuple.tuple("Trabalho", true),
+                        org.assertj.core.groups.Tuple.tuple("Consulta", true),
+                        org.assertj.core.groups.Tuple.tuple("Lazer", false));
+    }
+
+    @Test
+    void touchingBlocksDoNotClash() {
+        EventInput work = single(1, FRIDAY, "Trabalho", AgendaKind.TRABALHO, null, "07:00", 180);
+        EventInput appointment = single(2, FRIDAY, "Consulta", AgendaKind.COMPROMISSO, null, "10:00", 60);
+
+        DayAgenda friday = full(events(work, appointment), facts(0, false, MONDAY), FRIDAY);
+
+        // Sono ends at 07:00 where Trabalho begins, and Trabalho ends at 10:00 where Consulta begins.
+        assertThat(friday.blocks()).hasSize(3);
+        assertThat(friday.clash()).isFalse();
+        assertThat(friday.blocks()).extracting(AgendaBlock::clash).containsOnly(false);
+    }
+
+    @Test
+    void aBlockEndingAtMidnightStaysOnItsDay() {
+        EventInput dinner = single(1, FRIDAY, "Jantar", AgendaKind.LAZER, null, "22:00", 120);
+        AgendaInput agenda = events(dinner);
+        AgendaDayFacts facts = facts(0, false, MONDAY);
+
+        AgendaBlock onFriday = block(full(agenda, facts, FRIDAY), AgendaKind.LAZER);
+
+        assertThat(onFriday.endMinute()).isEqualTo(1440);
+        assertThat(onFriday.continuesNext()).isFalse();
+        assertThat(full(agenda, facts, SATURDAY).blocks())
+                .extracting(AgendaBlock::kind)
+                .doesNotContain(AgendaKind.LAZER);
+    }
+
+    @Test
+    void sleepPiecesTouchingDoNotClash() {
+        // Thursday's night runs 22:00 to 14:00 (16 hours) and Friday's starts at 14:00: two pieces of Friday that
+        // touch.
+        EventInput thursdayNight = single(1, FRIDAY.minusDays(1), "Sono", AgendaKind.SONO, null, "22:00", 960);
+        EventInput fridayNight = single(2, FRIDAY, "Sono", AgendaKind.SONO, null, "14:00", 420);
+
+        DayAgenda friday = full(events(thursdayNight, fridayNight), facts(0, false, MONDAY), FRIDAY);
+
+        assertThat(friday.blocks())
+                .extracting(AgendaBlock::startMinute, AgendaBlock::endMinute)
+                .containsExactly(
+                        org.assertj.core.groups.Tuple.tuple(0, 840), org.assertj.core.groups.Tuple.tuple(840, 1260));
+        assertThat(friday.clash()).isFalse();
+    }
+
+    @Test
+    void todayAfterEveryBlockIsTheRestOfTheDay() {
+        EventInput work = single(1, FRIDAY, "Trabalho", AgendaKind.TRABALHO, null, "09:00", 540);
+
+        DayAgenda today = full(events(work), factsAt(FRIDAY, "20:00", "07:00", "07:00"), FRIDAY);
+
+        assertThat(today.freeMinutes()).isEqualTo(240);
     }
 
     @Test

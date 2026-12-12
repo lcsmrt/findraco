@@ -58,20 +58,22 @@ class AgendaToolsIT extends AbstractDarumaIT {
         return arguments;
     }
 
-    /** The blocks of the week that holds {@code day}, by date, as "title start-end" (untimed ones as "title"). */
+    /** The blocks of the week that holds {@code day}, by date, as "title start-end" (untimed ones as "title"); sleep is left out. */
     private Map<String, List<String>> week(McpClient claude, String day) throws Exception {
         JsonNode week = claude.callJson("ver_semana", Map.of("semana", day)).path("result");
         Map<String, List<String>> blocks = new LinkedHashMap<>();
         for (JsonNode d : week.path("days")) {
             List<String> shown = new ArrayList<>();
-            d.path("agenda")
-                    .path("blocks")
-                    .forEach(b -> shown.add(b.path("title").asString()
+            d.path("agenda").path("blocks").forEach(b -> {
+                if (!"Sono".equals(b.path("type").asString())) {
+                    shown.add(b.path("title").asString()
                             + (b.path("untimed").asBoolean()
                                     ? ""
                                     : " " + b.path("start").asString() + "-"
                                             + b.path("end").asString())
-                            + (b.path("series").asBoolean() ? " série" : "")));
+                            + (b.path("series").asBoolean() ? " série" : ""));
+                }
+            });
             blocks.put(d.path("date").asString(), shown);
         }
         return blocks;
@@ -281,15 +283,8 @@ class AgendaToolsIT extends AbstractDarumaIT {
                         List.of(
                                 Map.of("dia", "2026-12-11", "rotina", "A"),
                                 Map.of("dia", "2026-12-18", "rotina", "A"))));
-        long friday = claude.callJson("ver_semana", Map.of("semana", "2026-12-06"))
-                .path("result")
-                .path("days")
-                .path(5)
-                .path("agenda")
-                .path("blocks")
-                .path(0)
-                .path("eventId")
-                .asLong();
+        long friday =
+                blocksOf(claude, "2026-12-11").get("Treino A").path("eventId").asLong();
 
         JsonNode reply =
                 claude.callJson("editar_evento", Map.of("evento", friday, "novo_inicio", "19:00", "nova_duracao", 45));
@@ -306,9 +301,11 @@ class AgendaToolsIT extends AbstractDarumaIT {
         Map<String, JsonNode> blocks = new LinkedHashMap<>();
         for (JsonNode d : week.path("days")) {
             if (day.equals(d.path("date").asString())) {
-                d.path("agenda")
-                        .path("blocks")
-                        .forEach(b -> blocks.put(b.path("title").asString(), b));
+                d.path("agenda").path("blocks").forEach(b -> {
+                    if (!"Sono".equals(b.path("type").asString())) {
+                        blocks.put(b.path("title").asString(), b);
+                    }
+                });
             }
         }
         return blocks;
@@ -345,8 +342,10 @@ class AgendaToolsIT extends AbstractDarumaIT {
         assertThat(friday.get("Dentista").path("end").asString()).isEqualTo("15:00");
         assertThat(friday.get("Dentista").path("series").asBoolean()).isFalse();
         assertThat(reply.path("narracao").asString())
-                .contains("Agenda: seg 07/12: Trabalho 09:00-18:00 (série); livre 8h00. ")
-                .contains("sex 11/12: Trabalho 09:00-18:00 (série), Dentista 14:00-15:00; livre 8h00.");
+                .contains(
+                        "Agenda: dom 06/12: Sono 00:00-07:00. seg 07/12: Sono 00:00-07:00, Trabalho 09:00-18:00 (série). ")
+                .contains("sex 11/12: Sono 00:00-07:00, Trabalho 09:00-18:00 (série), Dentista 14:00-15:00; "
+                        + "livre 6h00; choque.");
     }
 
     @Test
