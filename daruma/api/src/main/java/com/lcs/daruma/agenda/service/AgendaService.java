@@ -1,21 +1,58 @@
 package com.lcs.daruma.agenda.service;
 
+import com.lcs.daruma.agenda.exception.AgendaExceptions;
+import com.lcs.daruma.agenda.model.EventRef;
+import com.lcs.daruma.agenda.model.ScheduleCommand;
 import com.lcs.daruma.agenda.repository.AgendaRepository;
+import com.lcs.daruma.agenda.response.AgendaChangeResponse;
+import com.lcs.daruma.agenda.response.HabitTimeResponse;
 import com.lcs.daruma.character.model.AgendaInput;
+import com.lcs.daruma.character.model.AgendaKind;
+import com.lcs.daruma.character.model.EventInput;
+import com.lcs.daruma.character.model.Habit;
+import com.lcs.daruma.character.model.Rules;
+import com.lcs.daruma.character.model.SeriesInput;
+import com.lcs.daruma.night.model.NightClock;
+import com.lcs.daruma.night.model.Player;
+import com.lcs.daruma.night.service.PlayerService;
 import com.lcs.daruma.shared.config.DarumaTransactional;
+import com.lcs.daruma.shared.error.InvalidValueException;
+import com.lcs.daruma.shared.security.PlayerRef;
+import java.time.Clock;
+import java.time.DayOfWeek;
+import java.time.Instant;
 import java.time.LocalDate;
+import java.time.LocalTime;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
+import java.util.stream.Stream;
 import org.jspecify.annotations.Nullable;
 import org.springframework.stereotype.Service;
 
-/** The agenda of a player: what the engine reads, and the training plan that Claude writes as training events. */
+/**
+ * The agenda of a player: what the engine reads, what Claude schedules (weekly series and single activities, the
+ * change of one occurrence or of a series from a date, the habit times) and the training plan written as training
+ * events. Every write holds the player's row, so the changes of one player run one after another.
+ */
 @Service
 public class AgendaService {
 
-    private final AgendaRepository agenda;
+    private static final int NAME_MAX = 60;
+    private static final Set<AgendaKind> SCHEDULABLE =
+            Set.of(AgendaKind.TRABALHO, AgendaKind.COMPROMISSO, AgendaKind.ESTUDO, AgendaKind.LAZER);
+    private static final List<String> DAY_NAMES = List.of("dom", "seg", "ter", "qua", "qui", "sex", "sáb");
 
-    public AgendaService(AgendaRepository agenda) {
+    private final PlayerService players;
+    private final AgendaRepository agenda;
+    private final Clock clock;
+
+    public AgendaService(PlayerService players, AgendaRepository agenda, Clock clock) {
+        this.players = players;
         this.agenda = agenda;
+        this.clock = clock;
     }
 
     /** Every series, event and habit time of the player. */
@@ -32,5 +69,295 @@ public class AgendaService {
         if (routineCode != null) {
             agenda.insertTrainingSingle(playerId, day, routineCode);
         }
+    }
+
+    /** Schedules a weekly series (weekdays given) or a single activity on one date. */
+    @DarumaTransactional
+    public AgendaChangeResponse schedule(PlayerRef ref, ScheduleCommand command) {
+        return schedule(ref, command, clock.instant());
+    }
+
+    @DarumaTransactional
+    public AgendaChangeResponse schedule(PlayerRef ref, ScheduleCommand command, Instant now) {
+        String name = name(command.name());
+        AgendaKind kind = type(command.type());
+        LocalTime start = start("inicio", command.start());
+        int duration = duration("duracao_min", command.durationMinutes());
+        boolean series = !command.weekdays().isEmpty();
+        if (series == (command.day() != null)) {
+            throw new InvalidValueException(
+                    "dias_semana", "Informe dias_semana (toda semana) ou dia (uma data), um dos dois.");
+        }
+        Player player = players.lockForWrite(ref, null, now);
+        if (!series) {
+            agenda.insertSingle(player.id(), command.day(), name, kind, start, duration);
+            return new AgendaChangeResponse(
+                    "scheduled",
+                    name,
+                    kind.label(),
+                    null,
+                    null,
+                    start.toString(),
+                    duration,
+                    List.of(),
+                    command.day(),
+                    null,
+                    null);
+        }
+        LocalDate from = command.from() != null ? command.from() : today(player, now);
+        long id = agenda.insertSeries(player.id(), name, kind, null, command.weekdays(), start, duration, from, null);
+        return series(id, name, kind, command.weekdays(), start, duration, from, null, "scheduled");
+    }
+
+    /**
+     * Changes one occurrence (its time or length) or cancels it; the rest of its series stays. The occurrence is a
+     * stored event, or the one of a series on a day, which becomes an override.
+     */
+    @DarumaTransactional
+    public AgendaChangeResponse editOccurrence(
+            PlayerRef ref, EventRef occurrence, @Nullable LocalTime start, @Nullable Integer duration, boolean cancel) {
+        if (start == null && duration == null && !cancel) {
+            throw new InvalidValueException("novo_inicio", "Informe novo_inicio, nova_duracao ou cancelar.");
+        }
+        LocalTime newStart = start == null ? null : start("novo_inicio", start);
+        Integer newDuration = duration == null ? null : duration("nova_duracao", duration);
+        Player player = players.lockForWrite(ref, null, clock.instant());
+        AgendaInput stored = inputOf(player.id());
+        if (occurrence.eventId() != null) {
+            EventInput event = event(stored, occurrence.eventId());
+            return changeEvent(player, event, newStart, newDuration, cancel);
+        }
+        SeriesInput series = series(stored, occurrence.seriesId());
+        LocalDate day = occurrence.day();
+        if (day == null) {
+            throw new InvalidValueException("dia", "Informe o dia da ocorrência.");
+        }
+        EventInput override = stored.events().stream()
+                .filter(e -> e.seriesId() != null && e.seriesId() == series.id() && day.equals(e.originalDay()))
+                .findFirst()
+                .orElse(null);
+        if (override != null) {
+            return changeEvent(player, override, newStart, newDuration, cancel);
+        }
+        if (!series.occursOn(day)) {
+            throw new AgendaExceptions.EventNotFoundException();
+        }
+        agenda.insertOverride(player.id(), series, day, day, newStart, newDuration, cancel);
+        return new AgendaChangeResponse(
+                cancel ? "cancelled" : "edited",
+                series.kind().titled(series.title(), series.routineCode()),
+                series.kind().label(),
+                series.id(),
+                null,
+                clockOf(newStart != null ? newStart : series.start()),
+                newDuration != null ? newDuration : series.durationMinutes(),
+                List.of(),
+                day,
+                null,
+                null);
+    }
+
+    /** Changes a series from {@code from} on: the earlier occurrences keep the old time and length. */
+    @DarumaTransactional
+    public AgendaChangeResponse editSeriesFrom(
+            PlayerRef ref, long seriesId, LocalDate from, @Nullable LocalTime start, @Nullable Integer duration) {
+        if (start == null && duration == null) {
+            throw new InvalidValueException("novo_inicio", "Informe novo_inicio ou nova_duracao.");
+        }
+        LocalTime newStart = start == null ? null : start("novo_inicio", start);
+        Integer newDuration = duration == null ? null : duration("nova_duracao", duration);
+        Player player = players.lockForWrite(ref, null, clock.instant());
+        SeriesInput series = series(inputOf(player.id()), seriesId);
+        requireRunningOn(series, from);
+        long id = series.id();
+        LocalDate startsOn = series.startsOn();
+        if (!from.isAfter(series.startsOn())) {
+            agenda.updateSeries(player.id(), series.id(), newStart, newDuration);
+        } else {
+            agenda.endSeries(player.id(), series.id(), from.minusDays(1));
+            id = agenda.insertSeries(
+                    player.id(),
+                    series.title(),
+                    series.kind(),
+                    series.routineCode(),
+                    series.weekdays(),
+                    newStart != null ? newStart : series.start(),
+                    newDuration != null ? newDuration : series.durationMinutes(),
+                    from,
+                    series.endsOn());
+            agenda.handOverOverrides(player.id(), series.id(), id, from);
+            startsOn = from;
+        }
+        return series(
+                id,
+                series.kind().titled(series.title(), series.routineCode()),
+                series.kind(),
+                series.weekdays(),
+                newStart != null ? newStart : series.start(),
+                newDuration != null ? newDuration : series.durationMinutes(),
+                startsOn,
+                series.endsOn(),
+                "edited");
+    }
+
+    /**
+     * Removes an activity: a single is deleted, a series occurrence is cancelled for its day, and a series with
+     * {@code from} ends on the day before it (or goes entirely when it starts on or after {@code from}).
+     */
+    @DarumaTransactional
+    public AgendaChangeResponse remove(PlayerRef ref, EventRef occurrence, @Nullable LocalDate from) {
+        if (from == null) {
+            AgendaChangeResponse cancelled = editOccurrence(ref, occurrence, null, null, true);
+            return cancelled;
+        }
+        Player player = players.lockForWrite(ref, null, clock.instant());
+        SeriesInput series = series(inputOf(player.id()), occurrence.seriesId());
+        requireRunningOn(series, from);
+        if (!from.isAfter(series.startsOn())) {
+            agenda.deleteSeries(player.id(), series.id());
+        } else {
+            agenda.endSeries(player.id(), series.id(), from.minusDays(1));
+        }
+        return series(
+                series.id(),
+                series.kind().titled(series.title(), series.routineCode()),
+                series.kind(),
+                series.weekdays(),
+                series.start(),
+                series.durationMinutes(),
+                series.startsOn(),
+                from.minusDays(1),
+                "ended");
+    }
+
+    /** Where a habit's block sits on every day it is planned or scheduled, and how long it lasts when told. */
+    @DarumaTransactional
+    public HabitTimeResponse setHabitTime(
+            PlayerRef ref, Habit habit, LocalTime start, @Nullable Integer durationMinutes) {
+        if (AgendaKind.of(habit).isEmpty()) {
+            throw new InvalidValueException("habito", "Só treino e leitura têm horário: use treino ou leitura.");
+        }
+        LocalTime time = start("inicio", start);
+        Integer duration = durationMinutes == null ? null : duration("duracao_min", durationMinutes);
+        Player player = players.lockForWrite(ref, null, clock.instant());
+        agenda.upsertHabitTime(player.id(), habit, time, duration);
+        return new HabitTimeResponse(habit.name().toLowerCase(Locale.ROOT), time.toString(), duration);
+    }
+
+    private AgendaChangeResponse changeEvent(
+            Player player, EventInput event, @Nullable LocalTime start, @Nullable Integer duration, boolean cancel) {
+        if (cancel) {
+            if (event.seriesId() == null) {
+                agenda.deleteEvent(player.id(), event.id());
+            } else {
+                agenda.cancelEvent(player.id(), event.id());
+            }
+        } else {
+            agenda.updateEvent(player.id(), event.id(), start, duration);
+        }
+        LocalTime shown = start != null ? start : event.start();
+        return new AgendaChangeResponse(
+                cancel ? "cancelled" : "edited",
+                event.kind().titled(event.title(), event.routineCode()),
+                event.kind().label(),
+                event.seriesId(),
+                cancel && event.seriesId() == null ? null : event.id(),
+                clockOf(shown),
+                duration != null ? duration : event.durationMinutes(),
+                List.of(),
+                event.day(),
+                null,
+                null);
+    }
+
+    private static AgendaChangeResponse series(
+            long id,
+            String title,
+            AgendaKind kind,
+            Set<DayOfWeek> weekdays,
+            @Nullable LocalTime start,
+            @Nullable Integer duration,
+            LocalDate from,
+            @Nullable LocalDate until,
+            String action) {
+        return new AgendaChangeResponse(
+                action,
+                title,
+                kind.label(),
+                id,
+                null,
+                clockOf(start),
+                duration,
+                weekdays.stream()
+                        .sorted(Comparator.comparingInt(d -> d.getValue() % 7))
+                        .map(d -> DAY_NAMES.get(d.getValue() % 7))
+                        .toList(),
+                null,
+                from,
+                until);
+    }
+
+    private static EventInput event(AgendaInput stored, long id) {
+        return stored.events().stream()
+                .filter(e -> e.id() == id && !e.cancelled())
+                .findFirst()
+                .orElseThrow(AgendaExceptions.EventNotFoundException::new);
+    }
+
+    private static SeriesInput series(AgendaInput stored, @Nullable Long id) {
+        return Stream.ofNullable(id)
+                .flatMap(wanted -> stored.series().stream().filter(s -> s.id() == wanted))
+                .findFirst()
+                .orElseThrow(AgendaExceptions.EventNotFoundException::new);
+    }
+
+    private static void requireRunningOn(SeriesInput series, LocalDate from) {
+        if (series.endsOn() != null && from.isAfter(series.endsOn())) {
+            throw new InvalidValueException("a_partir_de", "A série já terminou antes dessa data.");
+        }
+    }
+
+    private static @Nullable String clockOf(@Nullable LocalTime time) {
+        return time == null ? null : time.toString();
+    }
+
+    private LocalDate today(Player player, Instant now) {
+        return new NightClock(now, player.zone()).gameToday();
+    }
+
+    private static String name(String raw) {
+        String name = raw.strip();
+        if (name.isEmpty() || name.length() > NAME_MAX) {
+            throw new InvalidValueException("nome", "Use de 1 a " + NAME_MAX + " caracteres em 'nome'.");
+        }
+        return name;
+    }
+
+    private static AgendaKind type(String word) {
+        String wanted = word.strip().toLowerCase(Locale.ROOT);
+        return SCHEDULABLE.stream()
+                .filter(kind -> kind.label().toLowerCase(Locale.ROOT).equals(wanted))
+                .findFirst()
+                .orElseThrow(() -> new InvalidValueException(
+                        "tipo", "Tipo desconhecido: use Trabalho, Compromisso, Estudo ou Lazer."));
+    }
+
+    private static LocalTime start(String field, LocalTime start) {
+        int step = Rules.CURRENT.agenda().minuteStep();
+        if (start.getMinute() % step != 0 || start.getSecond() != 0 || start.getNano() != 0) {
+            throw new InvalidValueException(
+                    field, "Use um horário de " + step + " em " + step + " minutos em '" + field + "'.");
+        }
+        return start;
+    }
+
+    private static int duration(String field, int minutes) {
+        Rules.Agenda rules = Rules.CURRENT.agenda();
+        if (minutes < rules.minDuration() || minutes > rules.maxDuration()) {
+            throw new InvalidValueException(
+                    field,
+                    "Use de " + rules.minDuration() + " a " + rules.maxDuration() + " minutos em '" + field + "'.");
+        }
+        return minutes;
     }
 }

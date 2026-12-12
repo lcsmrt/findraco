@@ -2,6 +2,7 @@ package com.lcs.daruma.character.model;
 
 import java.util.Locale;
 import java.util.Optional;
+import org.jspecify.annotations.Nullable;
 
 /**
  * What an agenda activity is: the four types a player schedules through Claude, and the two habits the agenda places
@@ -35,6 +36,14 @@ public enum AgendaKind {
 
     public boolean isHabit() {
         return habit != null;
+    }
+
+    /** What a block is called: its own title, else the kind's name with the routine ("Treino B"). */
+    public String titled(@Nullable String title, @Nullable String routineCode) {
+        if (title != null) {
+            return title;
+        }
+        return routineCode == null ? label : label + " " + routineCode;
     }
 
     /** The value stored in the {@code kind} column. */

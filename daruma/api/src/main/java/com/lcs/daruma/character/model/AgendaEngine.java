@@ -159,11 +159,7 @@ public final class AgendaEngine {
     }
 
     private static String titleOf(AgendaOccurrence occurrence) {
-        if (occurrence.title() != null) {
-            return occurrence.title();
-        }
-        String label = occurrence.kind().label();
-        return occurrence.routineCode() == null ? label : label + " " + occurrence.routineCode();
+        return occurrence.kind().titled(occurrence.title(), occurrence.routineCode());
     }
 
     /** Explicit length, else the habit's set length, else the history of the routine (workout) or the default. */

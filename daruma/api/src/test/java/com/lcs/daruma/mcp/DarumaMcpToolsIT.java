@@ -38,7 +38,11 @@ class DarumaMcpToolsIT extends AbstractDarumaIT {
             "cadastrar_academia",
             "definir_rotina",
             "planejar_semana",
-            "cadastrar_livro");
+            "cadastrar_livro",
+            "agendar",
+            "editar_evento",
+            "remover_evento",
+            "horario_habito");
 
     private static final List<String> READ_TOOLS =
             List.of("ver_personagem", "ver_ficha", "ver_semana", "ver_treino", "ver_catalogo");

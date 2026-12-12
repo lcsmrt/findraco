@@ -1,0 +1,264 @@
+package com.lcs.daruma.agenda;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import com.lcs.daruma.support.AbstractDarumaIT;
+import com.lcs.daruma.support.McpClient;
+import java.time.Clock;
+import java.time.Instant;
+import java.time.ZoneOffset;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import org.junit.jupiter.api.Test;
+import org.springframework.boot.test.context.TestConfiguration;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Import;
+import org.springframework.context.annotation.Primary;
+import tools.jackson.databind.JsonNode;
+
+/**
+ * Scheduling through Claude: weekly series and single activities, changing one occurrence or a series from a date,
+ * the bounds and the habit blocks of one date. The clock is pinned to Friday 2026-12-11 at noon in the default zone.
+ */
+@Import(AgendaToolsIT.FixedClockConfig.class)
+class AgendaToolsIT extends AbstractDarumaIT {
+
+    private static final Instant NOW = Instant.parse("2026-12-11T15:00:00Z");
+    private static final List<String> WORKWEEK = List.of("seg", "ter", "qua", "qui", "sex");
+
+    @TestConfiguration(proxyBeanMethods = false)
+    static class FixedClockConfig {
+
+        @Bean
+        @Primary
+        Clock fixedClock() {
+            return Clock.fixed(NOW, ZoneOffset.UTC);
+        }
+    }
+
+    private McpClient claude(String player) {
+        return mcpClient(player, READ_WRITE);
+    }
+
+    private Map<String, Object> work(String start, int minutes) {
+        Map<String, Object> arguments = new LinkedHashMap<>();
+        arguments.put("nome", "Trabalho");
+        arguments.put("tipo", "Trabalho");
+        arguments.put("inicio", start);
+        arguments.put("duracao_min", minutes);
+        return arguments;
+    }
+
+    private Map<String, Object> workSeries(String from) {
+        Map<String, Object> arguments = work("09:00", 540);
+        arguments.put("dias_semana", WORKWEEK);
+        arguments.put("a_partir_de", from);
+        return arguments;
+    }
+
+    /** The blocks of the week that holds {@code day}, by date, as "title start-end" (untimed ones as "title"). */
+    private Map<String, List<String>> week(McpClient claude, String day) throws Exception {
+        JsonNode week = claude.callJson("ver_semana", Map.of("semana", day)).path("result");
+        Map<String, List<String>> blocks = new LinkedHashMap<>();
+        for (JsonNode d : week.path("days")) {
+            List<String> shown = new ArrayList<>();
+            d.path("agenda")
+                    .path("blocks")
+                    .forEach(b -> shown.add(b.path("title").asString()
+                            + (b.path("untimed").asBoolean()
+                                    ? ""
+                                    : " " + b.path("start").asString() + "-"
+                                            + b.path("end").asString())
+                            + (b.path("series").asBoolean() ? " série" : "")));
+            blocks.put(d.path("date").asString(), shown);
+        }
+        return blocks;
+    }
+
+    private long rows(String table, String player) {
+        return darumaJdbc
+                .sql("SELECT count(*) FROM " + table + " WHERE player_id = :player")
+                .param("player", player(player))
+                .query(Long.class)
+                .single();
+    }
+
+    @Test
+    void agendarStoresAWeeklySeries() throws Exception {
+        String player = "player-agenda-series";
+        McpClient claude = claude(player);
+
+        JsonNode reply = claude.callJson("agendar", workSeries("2026-12-09"));
+
+        assertThat(reply.path("narracao").asString())
+                .isEqualTo("Agendado \"Trabalho\" (Trabalho) toda semana (seg, ter, qua, qui, sex) às 09:00 por "
+                        + "540 min, a partir de 09/12.");
+        assertThat(darumaJdbc
+                        .sql("SELECT weekdays || ' ' || starts_on || ' ' || coalesce(ends_on::text, 'open') "
+                                + "FROM agenda_series WHERE player_id = :player")
+                        .param("player", player(player))
+                        .query(String.class)
+                        .list())
+                .containsExactly("62 2026-12-09 open");
+        Map<String, List<String>> thisWeek = week(claude, "2026-12-06");
+        assertThat(thisWeek.get("2026-12-07")).isEmpty();
+        assertThat(thisWeek.get("2026-12-08")).isEmpty();
+        assertThat(thisWeek.get("2026-12-09")).containsExactly("Trabalho 09:00-18:00 série");
+        assertThat(thisWeek.get("2026-12-11")).containsExactly("Trabalho 09:00-18:00 série");
+        assertThat(thisWeek.get("2026-12-12")).isEmpty();
+        Map<String, List<String>> nextWeek = week(claude, "2026-12-13");
+        assertThat(nextWeek.get("2026-12-13")).isEmpty();
+        assertThat(nextWeek.get("2026-12-14")).containsExactly("Trabalho 09:00-18:00 série");
+        assertThat(nextWeek.get("2026-12-18")).containsExactly("Trabalho 09:00-18:00 série");
+    }
+
+    @Test
+    void agendarOnADateStoresASingleActivity() throws Exception {
+        String player = "player-agenda-single";
+        McpClient claude = claude(player);
+        Map<String, Object> dentist = work("14:00", 60);
+        dentist.put("nome", "Dentista");
+        dentist.put("tipo", "Compromisso");
+        dentist.put("dia", "2026-12-14");
+
+        JsonNode reply = claude.callJson("agendar", dentist);
+
+        assertThat(reply.path("narracao").asString())
+                .isEqualTo("Agendado \"Dentista\" (Compromisso) em seg 14/12 às 14:00 por 60 min.");
+        assertThat(rows("agenda_series", player)).isZero();
+        assertThat(rows("agenda_events", player)).isEqualTo(1);
+        assertThat(week(claude, "2026-12-13").get("2026-12-14")).containsExactly("Dentista 14:00-15:00");
+        assertThat(week(claude, "2026-12-20").get("2026-12-21")).isEmpty();
+        assertThat(week(claude, "2026-12-13").get("2026-12-15")).isEmpty();
+    }
+
+    @Test
+    void editingOneOccurrenceKeepsTheSeries() throws Exception {
+        String player = "player-agenda-occurrence";
+        McpClient claude = claude(player);
+        long series = claude.callJson("agendar", workSeries("2026-12-07"))
+                .path("result")
+                .path("seriesId")
+                .asLong();
+
+        claude.callJson("editar_evento", Map.of("serie", series, "dia", "2026-12-09", "novo_inicio", "10:00"));
+        JsonNode cancelled =
+                claude.callJson("editar_evento", Map.of("serie", series, "dia", "2026-12-10", "cancelar", true));
+
+        assertThat(cancelled.path("narracao").asString())
+                .isEqualTo("Cancelado \"Trabalho\" (Trabalho) em qui 10/12; o resto da série segue.");
+        Map<String, List<String>> thisWeek = week(claude, "2026-12-06");
+        assertThat(thisWeek.get("2026-12-09")).containsExactly("Trabalho 10:00-19:00 série");
+        assertThat(thisWeek.get("2026-12-10")).isEmpty();
+        assertThat(thisWeek.get("2026-12-08")).containsExactly("Trabalho 09:00-18:00 série");
+        Map<String, List<String>> nextWeek = week(claude, "2026-12-13");
+        assertThat(nextWeek.get("2026-12-16")).containsExactly("Trabalho 09:00-18:00 série");
+        assertThat(nextWeek.get("2026-12-17")).containsExactly("Trabalho 09:00-18:00 série");
+    }
+
+    @Test
+    void changingASeriesFromADateKeepsEarlierOccurrences() throws Exception {
+        String player = "player-agenda-from";
+        McpClient claude = claude(player);
+        long series = claude.callJson("agendar", workSeries("2026-12-07"))
+                .path("result")
+                .path("seriesId")
+                .asLong();
+
+        JsonNode changed = claude.callJson(
+                "editar_evento", Map.of("serie", series, "a_partir_de", "2026-12-14", "novo_inicio", "10:00"));
+        long continued = changed.path("result").path("seriesId").asLong();
+        JsonNode ended = claude.callJson("remover_evento", Map.of("serie", continued, "a_partir_de", "2026-12-21"));
+
+        assertThat(ended.path("narracao").asString())
+                .isEqualTo("Série \"Trabalho\" (Trabalho) encerrada: a última ocorrência foi em 20/12.");
+        Map<String, List<String>> earlier = week(claude, "2026-12-06");
+        assertThat(earlier.get("2026-12-09")).containsExactly("Trabalho 09:00-18:00 série");
+        Map<String, List<String>> changedWeek = week(claude, "2026-12-13");
+        assertThat(changedWeek.get("2026-12-14")).containsExactly("Trabalho 10:00-19:00 série");
+        assertThat(changedWeek.get("2026-12-18")).containsExactly("Trabalho 10:00-19:00 série");
+        assertThat(week(claude, "2026-12-20").get("2026-12-21")).isEmpty();
+        assertThat(week(claude, "2026-12-27").get("2026-12-28")).isEmpty();
+        assertThat(week(claude, "2026-12-06").get("2026-12-11")).containsExactly("Trabalho 09:00-18:00 série");
+    }
+
+    @Test
+    void refusesOutOfBoundsActivities() throws Exception {
+        String player = "player-agenda-bounds";
+        McpClient claude = claude(player);
+        Map<String, Map<String, Object>> refused = new LinkedHashMap<>();
+        refused.put("duracao_min", with(work("09:00", 4), "dia", "2026-12-14"));
+        refused.put("duracao_min ", with(work("09:00", 961), "dia", "2026-12-14"));
+        refused.put("inicio", with(work("09:10", 60), "dia", "2026-12-14"));
+        refused.put("nome", with(with(work("09:00", 60), "nome", " "), "dia", "2026-12-14"));
+        refused.put("nome ", with(with(work("09:00", 60), "nome", "x".repeat(61)), "dia", "2026-12-14"));
+
+        for (Map.Entry<String, Map<String, Object>> entry : refused.entrySet()) {
+            JsonNode result = claude.callTool("agendar", entry.getValue());
+
+            assertThat(errorText(result))
+                    .as("refusal of %s", entry.getKey())
+                    .contains(entry.getKey().strip());
+        }
+        assertThat(rows("agenda_events", player)).isZero();
+        assertThat(rows("agenda_series", player)).isZero();
+    }
+
+    @Test
+    void acceptsOnlyTheFourTypes() throws Exception {
+        String player = "player-agenda-types";
+        McpClient claude = claude(player);
+
+        for (String type : List.of("Trabalho", "Compromisso", "Estudo", "Lazer")) {
+            JsonNode reply =
+                    claude.callJson("agendar", with(with(work("09:00", 60), "tipo", type), "dia", "2026-12-14"));
+            assertThat(reply.path("result").path("type").asString()).isEqualTo(type);
+        }
+        for (String type : List.of("Treino", "Leitura", "Reunião")) {
+            JsonNode result =
+                    claude.callTool("agendar", with(with(work("09:00", 60), "tipo", type), "dia", "2026-12-14"));
+            assertThat(errorText(result)).contains("tipo");
+        }
+
+        assertThat(rows("agenda_events", player)).isEqualTo(4);
+    }
+
+    @Test
+    void changingAHabitBlockForOneDate() throws Exception {
+        String player = "player-agenda-habit";
+        McpClient claude = claude(player);
+        claude.callJson("horario_habito", Map.of("habito", "treino", "inicio", "18:00"));
+        claude.callJson(
+                "planejar_semana",
+                Map.of(
+                        "dias",
+                        List.of(
+                                Map.of("dia", "2026-12-11", "rotina", "A"),
+                                Map.of("dia", "2026-12-18", "rotina", "A"))));
+        long friday = claude.callJson("ver_semana", Map.of("semana", "2026-12-06"))
+                .path("result")
+                .path("days")
+                .path(5)
+                .path("agenda")
+                .path("blocks")
+                .path(0)
+                .path("eventId")
+                .asLong();
+
+        JsonNode reply =
+                claude.callJson("editar_evento", Map.of("evento", friday, "novo_inicio", "19:00", "nova_duracao", 45));
+
+        assertThat(reply.path("narracao").asString())
+                .isEqualTo("Alterado \"Treino A\" (Treino) em sex 11/12: agora às 19:00 por 45 min.");
+        assertThat(week(claude, "2026-12-06").get("2026-12-11")).containsExactly("Treino A 19:00-19:45");
+        assertThat(week(claude, "2026-12-13").get("2026-12-18")).containsExactly("Treino A 18:00-19:00");
+    }
+
+    private static Map<String, Object> with(Map<String, Object> arguments, String name, Object value) {
+        Map<String, Object> changed = new LinkedHashMap<>(arguments);
+        changed.put(name, value);
+        return changed;
+    }
+}

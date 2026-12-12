@@ -114,11 +114,21 @@ public class AgendaRepository {
                 .update();
     }
 
-    /** Stores the override that moves {@code series}' occurrence of {@code originalDay} to {@code day}, keeping its time and length. */
-    public void insertOverride(long playerId, SeriesInput series, LocalDate originalDay, LocalDate day) {
+    /**
+     * Stores the override of {@code series}' occurrence of {@code originalDay}: on {@code day}, with its own time and
+     * length ({@code start} and {@code duration}, the series' when null), or hidden when {@code cancelled}.
+     */
+    public void insertOverride(
+            long playerId,
+            SeriesInput series,
+            LocalDate originalDay,
+            LocalDate day,
+            @Nullable LocalTime start,
+            @Nullable Integer duration,
+            boolean cancelled) {
         jdbc.sql("INSERT INTO agenda_events (player_id, series_id, original_day, day, title, kind, routine_code, "
-                        + "start_time, duration_minutes) VALUES (:player, :series, :original, :day, :title, :kind, "
-                        + ":code, :start, :duration)")
+                        + "start_time, duration_minutes, cancelled) VALUES (:player, :series, :original, :day, "
+                        + ":title, :kind, :code, :start, :duration, :cancelled)")
                 .param("player", playerId)
                 .param("series", series.id())
                 .param("original", originalDay)
@@ -126,13 +136,140 @@ public class AgendaRepository {
                 .param("title", series.title())
                 .param("kind", series.kind().column())
                 .param("code", series.routineCode())
-                .param("start", series.start())
-                .param("duration", series.durationMinutes())
+                .param("start", start != null ? start : series.start())
+                .param("duration", duration != null ? duration : series.durationMinutes())
+                .param("cancelled", cancelled)
+                .update();
+    }
+
+    public long insertSeries(
+            long playerId,
+            String title,
+            AgendaKind kind,
+            @Nullable String routineCode,
+            Set<DayOfWeek> weekdays,
+            @Nullable LocalTime start,
+            @Nullable Integer duration,
+            LocalDate startsOn,
+            @Nullable LocalDate endsOn) {
+        return jdbc.sql("INSERT INTO agenda_series (player_id, title, kind, routine_code, weekdays, start_time, "
+                        + "duration_minutes, starts_on, ends_on) VALUES (:player, :title, :kind, :code, :weekdays, "
+                        + ":start, :duration, :startsOn, :endsOn) RETURNING id")
+                .param("player", playerId)
+                .param("title", title)
+                .param("kind", kind.column())
+                .param("code", routineCode)
+                .param("weekdays", maskOf(weekdays))
+                .param("start", start)
+                .param("duration", duration)
+                .param("startsOn", startsOn)
+                .param("endsOn", endsOn)
+                .query(Long.class)
+                .single();
+    }
+
+    public void insertSingle(
+            long playerId, LocalDate day, String title, AgendaKind kind, LocalTime start, int duration) {
+        jdbc.sql("INSERT INTO agenda_events (player_id, day, title, kind, start_time, duration_minutes) "
+                        + "VALUES (:player, :day, :title, :kind, :start, :duration)")
+                .param("player", playerId)
+                .param("day", day)
+                .param("title", title)
+                .param("kind", kind.column())
+                .param("start", start)
+                .param("duration", duration)
+                .update();
+    }
+
+    /** Gives the series a new time and length; a null keeps the stored one. */
+    public void updateSeries(long playerId, long seriesId, @Nullable LocalTime start, @Nullable Integer duration) {
+        jdbc.sql("UPDATE agenda_series SET start_time = COALESCE(:start, start_time), "
+                        + "duration_minutes = COALESCE(:duration, duration_minutes), version = version + 1 "
+                        + "WHERE id = :id AND player_id = :player")
+                .param("start", start)
+                .param("duration", duration)
+                .param("id", seriesId)
+                .param("player", playerId)
+                .update();
+    }
+
+    public void endSeries(long playerId, long seriesId, LocalDate endsOn) {
+        jdbc.sql("UPDATE agenda_series SET ends_on = :endsOn, version = version + 1 "
+                        + "WHERE id = :id AND player_id = :player")
+                .param("endsOn", endsOn)
+                .param("id", seriesId)
+                .param("player", playerId)
+                .update();
+    }
+
+    /** Deletes the series; the overrides of its occurrences go with it. */
+    public void deleteSeries(long playerId, long seriesId) {
+        jdbc.sql("DELETE FROM agenda_series WHERE id = :id AND player_id = :player")
+                .param("id", seriesId)
+                .param("player", playerId)
+                .update();
+    }
+
+    /** Hands the overrides of the occurrences from {@code from} on to another series (the one that continues it). */
+    public void handOverOverrides(long playerId, long fromSeries, long toSeries, LocalDate from) {
+        jdbc.sql("UPDATE agenda_events SET series_id = :to WHERE series_id = :from AND original_day >= :day "
+                        + "AND player_id = :player")
+                .param("to", toSeries)
+                .param("from", fromSeries)
+                .param("day", from)
+                .param("player", playerId)
+                .update();
+    }
+
+    /** Gives the event a new time and length; a null keeps the stored one. */
+    public void updateEvent(long playerId, long eventId, @Nullable LocalTime start, @Nullable Integer duration) {
+        jdbc.sql("UPDATE agenda_events SET start_time = COALESCE(:start, start_time), "
+                        + "duration_minutes = COALESCE(:duration, duration_minutes), version = version + 1 "
+                        + "WHERE id = :id AND player_id = :player")
+                .param("start", start)
+                .param("duration", duration)
+                .param("id", eventId)
+                .param("player", playerId)
+                .update();
+    }
+
+    /** Hides the override's occurrence. */
+    public void cancelEvent(long playerId, long eventId) {
+        jdbc.sql("UPDATE agenda_events SET cancelled = true, version = version + 1 "
+                        + "WHERE id = :id AND player_id = :player")
+                .param("id", eventId)
+                .param("player", playerId)
+                .update();
+    }
+
+    public void deleteEvent(long playerId, long eventId) {
+        jdbc.sql("DELETE FROM agenda_events WHERE id = :id AND player_id = :player")
+                .param("id", eventId)
+                .param("player", playerId)
+                .update();
+    }
+
+    public void upsertHabitTime(long playerId, Habit habit, LocalTime start, @Nullable Integer duration) {
+        jdbc.sql("INSERT INTO agenda_habit_times (player_id, habit, start_time, duration_minutes) "
+                        + "VALUES (:player, :habit, :start, :duration) ON CONFLICT (player_id, habit) "
+                        + "DO UPDATE SET start_time = :start, duration_minutes = :duration")
+                .param("player", playerId)
+                .param("habit", habit.name().toLowerCase(Locale.ROOT))
+                .param("start", start)
+                .param("duration", duration)
                 .update();
     }
 
     private static @Nullable Integer integer(ResultSet rs, String column) throws SQLException {
         return rs.getObject(column, Integer.class);
+    }
+
+    private static int maskOf(Set<DayOfWeek> weekdays) {
+        int mask = 0;
+        for (DayOfWeek day : weekdays) {
+            mask |= 1 << (day.getValue() % 7);
+        }
+        return mask;
     }
 
     private static Set<DayOfWeek> weekdaysOf(int mask) {

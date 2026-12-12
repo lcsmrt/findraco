@@ -217,7 +217,7 @@ with web `problems` copy. C35, C37-C39, C41.
 
 **Done when**:
 
-- [ ] Checks listed green
+- [x] Checks listed green
 
 **Tests**: integration
 **Gate**: quick

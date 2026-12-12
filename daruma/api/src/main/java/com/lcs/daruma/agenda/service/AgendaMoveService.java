@@ -63,7 +63,14 @@ public class AgendaMoveService {
                 throw new AgendaExceptions.MoveNotAllowedException();
             }
         } else {
-            agenda.insertOverride(player.id(), series(input.agenda(), block.seriesId()), block.day(), command.toDay());
+            agenda.insertOverride(
+                    player.id(),
+                    series(input.agenda(), block.seriesId()),
+                    block.day(),
+                    command.toDay(),
+                    null,
+                    null,
+                    false);
         }
         CharacterInput moved = characters.view(ref, player.zone().getId(), now).input();
         SettingsHistory settings = new SettingsHistory(moved.settings(), Rules.CURRENT);
