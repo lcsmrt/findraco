@@ -51,33 +51,48 @@ export function barSegments(agenda: DayAgendaResponse): BarSegment[] {
 
 export type Placement = { top: number; height: number; leftPercent: number; widthPercent: number };
 
-/** Where a timed block sits on the timeline: pixels from the window's start, and its lane as a share of the width. */
+/**
+ * The minutes the day's timeline spans: the awake window, stretched to take in any timed block that starts before it
+ * or ends after it, so no block is left off the page. Free and planned minutes still count inside the window only.
+ */
+export function timelineRange(agenda: DayAgendaResponse): { from: number; to: number } {
+  const timed = agenda.blocks.filter(isTimed);
+  return {
+    from: Math.min(agenda.windowStartMinute, ...timed.map((block) => block.startMinute)),
+    to: Math.max(agenda.windowEndMinute, ...timed.map((block) => block.endMinute)),
+  };
+}
+
+/** Where a timed block sits on the timeline: pixels from the range's start, and its lane as a share of the width. */
 export function placeBlock(block: AgendaBlockResponse, agenda: DayAgendaResponse): Placement {
-  const start = Math.max(block.startMinute ?? agenda.windowStartMinute, agenda.windowStartMinute);
-  const end = Math.min(block.endMinute ?? start, agenda.windowEndMinute);
+  const range = timelineRange(agenda);
+  const start = block.startMinute ?? range.from;
+  const end = block.endMinute ?? start;
   const height = Math.max(0, end - start) * PX_PER_MINUTE;
   return {
-    top: (start - agenda.windowStartMinute) * PX_PER_MINUTE,
+    top: (start - range.from) * PX_PER_MINUTE,
     height: block.movable ? Math.max(height, MOVABLE_MIN_HEIGHT) : height,
     leftPercent: (block.lane / block.lanes) * 100,
     widthPercent: 100 / block.lanes,
   };
 }
 
-/** The full height of the timeline of a day's window, in pixels. */
+/** The full height of the timeline of a day, in pixels. */
 export function timelineHeight(agenda: DayAgendaResponse): number {
-  return (agenda.windowEndMinute - agenda.windowStartMinute) * PX_PER_MINUTE;
+  const range = timelineRange(agenda);
+  return (range.to - range.from) * PX_PER_MINUTE;
 }
 
 export type HourMark = { label: string; top: number };
 
-/** A mark at each whole hour inside the window, from its first hour to its last. */
+/** A mark at each whole hour inside the timeline's range, from its first hour to its last. */
 export function hourMarks(agenda: DayAgendaResponse): HourMark[] {
+  const range = timelineRange(agenda);
   const marks: HourMark[] = [];
-  for (let minute = Math.ceil(agenda.windowStartMinute / 60) * 60; minute < agenda.windowEndMinute; minute += 60) {
+  for (let minute = Math.ceil(range.from / 60) * 60; minute < range.to; minute += 60) {
     marks.push({
       label: `${String(Math.floor(minute / 60) % 24).padStart(2, "0")}:00`,
-      top: (minute - agenda.windowStartMinute) * PX_PER_MINUTE,
+      top: (minute - range.from) * PX_PER_MINUTE,
     });
   }
   return marks;
