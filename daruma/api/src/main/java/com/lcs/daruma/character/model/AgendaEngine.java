@@ -75,7 +75,7 @@ public final class AgendaEngine {
     /**
      * The sleep of the night that starts on {@code night} (the evening's date, as a night is named). Precedence: a
      * single sleep on that night (a cancelled one means no sleep), else the sleep series covering it (the latest
-     * started wins), else the sleep derived from the next day's wake target: it ends at that wake target (07:00 when
+     * one set wins, from its own start), else the sleep derived from the next day's wake target: it ends at that wake target (07:00 when
      * none) and lasts {@link Rules.Sleep#durationFromMinutes()}. Never changed by what was recorded.
      */
     public static Optional<PlannedSleep> sleepOf(
@@ -93,7 +93,7 @@ public final class AgendaEngine {
         Optional<SeriesInput> series = agenda.series().stream()
                 .filter(s -> s.kind() == AgendaKind.SONO && s.occursOn(night))
                 .filter(s -> s.start() != null && s.durationMinutes() != null)
-                .max(Comparator.comparing(SeriesInput::startsOn).thenComparingLong(SeriesInput::id));
+                .max(Comparator.comparingLong(SeriesInput::id));
         if (series.isPresent()) {
             SeriesInput found = series.get();
             return Optional.of(

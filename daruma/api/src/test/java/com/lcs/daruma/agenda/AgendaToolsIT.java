@@ -531,6 +531,29 @@ class AgendaToolsIT extends AbstractDarumaIT {
     }
 
     @Test
+    void aLaterSleepChangeWinsFromItsOwnStartEvenWhenItStartsEarlier() throws Exception {
+        McpClient claude = claude("player-sleep-two-series");
+        Map<String, Object> first = sleepArguments("23:00", 480);
+        first.put("dias_semana", WORKWEEK);
+        first.put("a_partir_de", "2026-12-20");
+        claude.callJson("horario_sono", first);
+        Map<String, Object> second = sleepArguments("22:00", 480);
+        second.put("dias_semana", WORKWEEK);
+        second.put("a_partir_de", "2026-12-15");
+        claude.callJson("horario_sono", second);
+
+        Map<String, List<String>> before = sleep(claude, "2026-12-13");
+        Map<String, List<String>> after = sleep(claude, "2026-12-20");
+
+        // The change set last wins from its own start, 15/12: the night of the 16th and the nights after the first
+        // series' start (the 22nd) both read 22:00, none reads 23:00.
+        assertThat(before.get("2026-12-14")).containsExactly("00:00-07:00");
+        assertThat(before.get("2026-12-16")).containsExactly("00:00-06:00", "22:00-24:00");
+        assertThat(after.get("2026-12-22")).containsExactly("00:00-06:00", "22:00-24:00");
+        assertThat(after.get("2026-12-23")).containsExactly("00:00-06:00", "22:00-24:00");
+    }
+
+    @Test
     void horarioSonoOnOneDayChangesOnlyThatNight() throws Exception {
         McpClient claude = claude("player-sleep-single");
         Map<String, Object> arguments = sleepArguments("23:00", 360);
