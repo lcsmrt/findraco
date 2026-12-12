@@ -204,6 +204,50 @@ class AgendaToolsIT extends AbstractDarumaIT {
         }
         assertThat(rows("agenda_events", player)).isZero();
         assertThat(rows("agenda_series", player)).isZero();
+
+        Map<String, Object> shortest = with(work("09:00", 5), "dia", "2026-12-14");
+        Map<String, Object> longest = with(work("09:00", 960), "dia", "2026-12-14");
+        Map<String, Object> longName = with(with(work("09:00", 60), "nome", "x".repeat(60)), "dia", "2026-12-14");
+        Map<String, Object> quarter = with(work("09:15", 60), "dia", "2026-12-14");
+        for (Map<String, Object> accepted : List.of(shortest, longest, longName, quarter)) {
+            assertThat(claude.callJson("agendar", accepted)
+                            .path("result")
+                            .path("action")
+                            .asString())
+                    .isEqualTo("scheduled");
+        }
+        assertThat(rows("agenda_events", player)).isEqualTo(4);
+    }
+
+    @Test
+    void aRetriedCallWithTheSameKeyStoresNothingMore() throws Exception {
+        String player = "player-agenda-retry";
+        McpClient claude = claude(player);
+        Map<String, Object> series = with(workSeries("2026-12-09"), "chave", "key-series");
+        Map<String, Object> single = with(with(work("10:00", 30), "dia", "2026-12-14"), "chave", "key-single");
+        Map<String, Object> reading = new LinkedHashMap<>();
+        reading.put("habito", "leitura");
+        reading.put("dias_semana", List.of("seg", "qua"));
+        reading.put("inicio", "21:00");
+        reading.put("chave", "key-reading");
+        Map<String, Object> readingOnce = new LinkedHashMap<>();
+        readingOnce.put("habito", "leitura");
+        readingOnce.put("dia", "2026-12-14");
+        readingOnce.put("chave", "key-reading-once");
+
+        for (Map<String, Object> call : List.of(series, single)) {
+            JsonNode first = claude.callJson("agendar", call);
+            assertThat(claude.callJson("agendar", call)).isEqualTo(first);
+        }
+        for (Map<String, Object> call : List.of(reading, readingOnce)) {
+            JsonNode first = claude.callJson("agendar_habito", call);
+            assertThat(claude.callJson("agendar_habito", call)).isEqualTo(first);
+        }
+
+        assertThat(rows("agenda_series", player)).isEqualTo(2);
+        assertThat(rows("agenda_events", player)).isEqualTo(2);
+        claude.callJson("agendar", with(workSeries("2026-12-09"), "chave", "key-other"));
+        assertThat(rows("agenda_series", player)).isEqualTo(3);
     }
 
     @Test

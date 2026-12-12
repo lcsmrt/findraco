@@ -15,6 +15,7 @@ import java.util.EnumSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import org.jspecify.annotations.Nullable;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -30,6 +31,13 @@ import org.springframework.stereotype.Repository;
 @DependsOn("darumaMigrations")
 public class AgendaRepository {
 
+    private static final String SERIES_COLUMNS =
+            "SELECT id, title, kind, routine_code, weekdays, start_time, duration_minutes, starts_on, "
+                    + "ends_on, version FROM agenda_series ";
+
+    private static final String EVENT_COLUMNS = "SELECT id, series_id, original_day, day, title, kind, routine_code, "
+            + "start_time, duration_minutes, cancelled, version FROM agenda_events ";
+
     private final JdbcClient jdbc;
 
     public AgendaRepository(@Qualifier("daruma") JdbcClient jdbc) {
@@ -37,41 +45,64 @@ public class AgendaRepository {
     }
 
     public List<SeriesInput> seriesOf(long playerId) {
-        return jdbc.sql("SELECT id, title, kind, routine_code, weekdays, start_time, duration_minutes, starts_on, "
-                        + "ends_on, version FROM agenda_series WHERE player_id = :player ORDER BY id")
+        return jdbc.sql(SERIES_COLUMNS + "WHERE player_id = :player ORDER BY id")
                 .param("player", playerId)
-                .query((rs, row) -> new SeriesInput(
-                        rs.getLong("id"),
-                        rs.getString("title"),
-                        AgendaKind.ofColumn(rs.getString("kind")),
-                        rs.getString("routine_code"),
-                        weekdaysOf(rs.getInt("weekdays")),
-                        rs.getObject("start_time", LocalTime.class),
-                        integer(rs, "duration_minutes"),
-                        rs.getObject("starts_on", LocalDate.class),
-                        rs.getObject("ends_on", LocalDate.class),
-                        rs.getLong("version")))
+                .query(AgendaRepository::seriesRow)
                 .list();
     }
 
-    public List<EventInput> eventsOf(long playerId) {
-        return jdbc.sql("SELECT id, series_id, original_day, day, title, kind, routine_code, start_time, "
-                        + "duration_minutes, cancelled, version FROM agenda_events WHERE player_id = :player "
-                        + "ORDER BY id")
+    /** The series stored under an idempotency key, when the call was made before. */
+    public Optional<SeriesInput> seriesByKey(long playerId, String key) {
+        return jdbc.sql(SERIES_COLUMNS + "WHERE player_id = :player AND idempotency_key = :key")
                 .param("player", playerId)
-                .query((rs, row) -> new EventInput(
-                        rs.getLong("id"),
-                        rs.getObject("series_id", Long.class),
-                        rs.getObject("original_day", LocalDate.class),
-                        rs.getObject("day", LocalDate.class),
-                        rs.getString("title"),
-                        AgendaKind.ofColumn(rs.getString("kind")),
-                        rs.getString("routine_code"),
-                        rs.getObject("start_time", LocalTime.class),
-                        integer(rs, "duration_minutes"),
-                        rs.getBoolean("cancelled"),
-                        rs.getLong("version")))
+                .param("key", key)
+                .query(AgendaRepository::seriesRow)
+                .optional();
+    }
+
+    /** The single activity stored under an idempotency key, when the call was made before. */
+    public Optional<EventInput> eventByKey(long playerId, String key) {
+        return jdbc.sql(EVENT_COLUMNS + "WHERE player_id = :player AND idempotency_key = :key")
+                .param("player", playerId)
+                .param("key", key)
+                .query(AgendaRepository::eventRow)
+                .optional();
+    }
+
+    private static SeriesInput seriesRow(ResultSet rs, int row) throws SQLException {
+        return new SeriesInput(
+                rs.getLong("id"),
+                rs.getString("title"),
+                AgendaKind.ofColumn(rs.getString("kind")),
+                rs.getString("routine_code"),
+                weekdaysOf(rs.getInt("weekdays")),
+                rs.getObject("start_time", LocalTime.class),
+                integer(rs, "duration_minutes"),
+                rs.getObject("starts_on", LocalDate.class),
+                rs.getObject("ends_on", LocalDate.class),
+                rs.getLong("version"));
+    }
+
+    public List<EventInput> eventsOf(long playerId) {
+        return jdbc.sql(EVENT_COLUMNS + "WHERE player_id = :player ORDER BY id")
+                .param("player", playerId)
+                .query(AgendaRepository::eventRow)
                 .list();
+    }
+
+    private static EventInput eventRow(ResultSet rs, int row) throws SQLException {
+        return new EventInput(
+                rs.getLong("id"),
+                rs.getObject("series_id", Long.class),
+                rs.getObject("original_day", LocalDate.class),
+                rs.getObject("day", LocalDate.class),
+                rs.getString("title"),
+                AgendaKind.ofColumn(rs.getString("kind")),
+                rs.getString("routine_code"),
+                rs.getObject("start_time", LocalTime.class),
+                integer(rs, "duration_minutes"),
+                rs.getBoolean("cancelled"),
+                rs.getLong("version"));
     }
 
     public Map<Habit, HabitTime> habitTimesOf(long playerId) {
@@ -151,10 +182,12 @@ public class AgendaRepository {
             @Nullable LocalTime start,
             @Nullable Integer duration,
             LocalDate startsOn,
-            @Nullable LocalDate endsOn) {
+            @Nullable LocalDate endsOn,
+            @Nullable String idempotencyKey) {
         return jdbc.sql("INSERT INTO agenda_series (player_id, title, kind, routine_code, weekdays, start_time, "
-                        + "duration_minutes, starts_on, ends_on) VALUES (:player, :title, :kind, :code, :weekdays, "
-                        + ":start, :duration, :startsOn, :endsOn) RETURNING id")
+                        + "duration_minutes, starts_on, ends_on, idempotency_key) VALUES (:player, :title, :kind, "
+                        + ":code, :weekdays, :start, :duration, :startsOn, :endsOn, :key) RETURNING id")
+                .param("key", idempotencyKey)
                 .param("player", playerId)
                 .param("title", title)
                 .param("kind", kind.column())
@@ -174,9 +207,11 @@ public class AgendaRepository {
             @Nullable String title,
             AgendaKind kind,
             @Nullable LocalTime start,
-            @Nullable Integer duration) {
-        jdbc.sql("INSERT INTO agenda_events (player_id, day, title, kind, start_time, duration_minutes) "
-                        + "VALUES (:player, :day, :title, :kind, :start, :duration)")
+            @Nullable Integer duration,
+            @Nullable String idempotencyKey) {
+        jdbc.sql("INSERT INTO agenda_events (player_id, day, title, kind, start_time, duration_minutes, "
+                        + "idempotency_key) VALUES (:player, :day, :title, :kind, :start, :duration, :key)")
+                .param("key", idempotencyKey)
                 .param("player", playerId)
                 .param("day", day)
                 .param("title", title)

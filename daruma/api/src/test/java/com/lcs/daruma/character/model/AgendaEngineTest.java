@@ -114,10 +114,17 @@ class AgendaEngineTest {
 
     @Test
     void workoutDurationIsTheMeanOfTheLastFiveSessions() {
-        Map<String, List<Integer>> history = Map.of("B", List.of(100, 60, 70, 70, 80, 70));
+        Map<String, List<Integer>> history = Map.of(
+                "B", List.of(100, 60, 70, 70, 80, 70),
+                "D", List.of(40, 65, 65, 70, 70, 65),
+                "E", List.of(70, 65, 70, 70, 65));
         AgendaInput agenda = agenda(
                 List.of(),
-                List.of(workout(1, FRIDAY, "B", "18:30"), workout(2, FRIDAY, "C", "07:00")),
+                List.of(
+                        workout(1, FRIDAY, "B", "18:30"),
+                        workout(2, FRIDAY, "C", "07:00"),
+                        workout(3, FRIDAY, "D", "12:00"),
+                        workout(4, FRIDAY, "E", "15:00")),
                 Map.of(),
                 history);
 
@@ -127,6 +134,8 @@ class AgendaEngineTest {
                 .extracting(AgendaBlock::routineCode, AgendaBlock::durationMinutes, AgendaBlock::endMinute)
                 .containsExactly(
                         org.assertj.core.groups.Tuple.tuple("C", 60, 480),
+                        org.assertj.core.groups.Tuple.tuple("D", 65, 785),
+                        org.assertj.core.groups.Tuple.tuple("E", 70, 970),
                         org.assertj.core.groups.Tuple.tuple("B", 70, 1180));
     }
 

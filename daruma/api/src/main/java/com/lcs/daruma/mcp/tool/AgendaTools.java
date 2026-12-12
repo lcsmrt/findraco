@@ -44,6 +44,11 @@ public class AgendaTools implements DarumaToolSet {
     private static final String TIME = "\"type\":\"string\",\"pattern\":\"^([01][0-9]|2[0-3]):[0-5][0-9]$\"";
     private static final String DATE = "\"type\":\"string\",\"format\":\"date\"";
 
+    private static final String KEY =
+            "\"chave\":{\"type\":\"string\",\"maxLength\":64,\"description\":\"UUID novo para cada "
+                    + "pedido do usuário; repita o mesmo se for tentar de novo o mesmo pedido, assim nada é agendado em "
+                    + "dobro.\"}";
+
     private static final String REF = "\"evento\":{\"type\":\"integer\",\"description\":\"O id do bloco guardado "
             + "(eventId do ver_semana): uma atividade avulsa ou uma ocorrência já alterada.\"},"
             + "\"serie\":{\"type\":\"integer\",\"description\":\"O id da série (seriesId do ver_semana), quando o "
@@ -64,7 +69,8 @@ public class AgendaTools implements DarumaToolSet {
             + "\"a_partir_de\":{" + DATE + ",\"description\":\"Quando a série começa (com 'dias_semana'); sem ele "
             + "vale hoje.\"},"
             + "\"dia\":{" + DATE + ",\"description\":\"A data de uma atividade avulsa, AAAA-MM-DD. Use este ou "
-            + "'dias_semana'.\"}},"
+            + "'dias_semana'.\"},"
+            + KEY + "},"
             + "\"required\":[\"nome\",\"tipo\",\"inicio\",\"duracao_min\"],\"additionalProperties\":false}";
 
     private static final String EDIT_SCHEMA = "{\"type\":\"object\",\"properties\":{" + REF
@@ -93,7 +99,8 @@ public class AgendaTools implements DarumaToolSet {
             + "\"inicio\":{" + TIME + ",\"description\":\"O horário, HH:mm, de 15 em 15 minutos; sem ele vale o "
             + "horário do hábito (horario_habito) ou fica sem horário.\"},"
             + "\"duracao_min\":{\"type\":\"integer\",\"minimum\":5,\"maximum\":960,\"description\":\"A duração em "
-            + "minutos; sem ela vale a do hábito ou 30 min.\"}},"
+            + "minutos; sem ela vale a do hábito ou 30 min.\"},"
+            + KEY + "},"
             + "\"required\":[\"habito\"],\"additionalProperties\":false}";
 
     private static final String MOVE_SCHEMA = "{\"type\":\"object\",\"properties\":{" + REF
@@ -144,7 +151,8 @@ public class AgendaTools implements DarumaToolSet {
                                                     arguments, "duracao_min", Integer.MIN_VALUE, Integer.MAX_VALUE),
                                             weekdays(arguments),
                                             DarumaToolArguments.date(arguments, "dia"),
-                                            DarumaToolArguments.date(arguments, "a_partir_de")));
+                                            DarumaToolArguments.date(arguments, "a_partir_de"),
+                                            DarumaToolArguments.key(arguments)));
                             return new McpNarratedResponse<>(change, DarumaNarration.agendaChange(change));
                         })),
                 new DarumaTool(
@@ -171,7 +179,8 @@ public class AgendaTools implements DarumaToolSet {
                                     DarumaToolArguments.date(arguments, "a_partir_de"),
                                     DarumaToolArguments.time(arguments, "inicio"),
                                     DarumaToolArguments.integer(
-                                            arguments, "duracao_min", Integer.MIN_VALUE, Integer.MAX_VALUE));
+                                            arguments, "duracao_min", Integer.MIN_VALUE, Integer.MAX_VALUE),
+                                    DarumaToolArguments.key(arguments));
                             return new McpNarratedResponse<>(change, DarumaNarration.agendaChange(change));
                         })),
                 new DarumaTool(

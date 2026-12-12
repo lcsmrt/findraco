@@ -27,6 +27,7 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Stream;
 import org.jspecify.annotations.Nullable;
@@ -41,6 +42,7 @@ import org.springframework.stereotype.Service;
 public class AgendaService {
 
     private static final int NAME_MAX = 60;
+    private static final int KEY_MAX = 64;
     private static final Set<AgendaKind> SCHEDULABLE =
             Set.of(AgendaKind.TRABALHO, AgendaKind.COMPROMISSO, AgendaKind.ESTUDO, AgendaKind.LAZER);
     private static final List<String> DAY_NAMES = List.of("dom", "seg", "ter", "qua", "qui", "sex", "sáb");
@@ -86,9 +88,14 @@ public class AgendaService {
             throw new InvalidValueException(
                     "dias_semana", "Informe dias_semana (toda semana) ou dia (uma data), um dos dois.");
         }
+        String key = key(command.idempotencyKey());
         Player player = players.lockForWrite(ref, null, now);
+        Optional<AgendaChangeResponse> replay = replay(player.id(), key);
+        if (replay.isPresent()) {
+            return replay.get();
+        }
         if (!series) {
-            agenda.insertSingle(player.id(), command.day(), name, kind, start, duration);
+            agenda.insertSingle(player.id(), command.day(), name, kind, start, duration, key);
             return new AgendaChangeResponse(
                     "scheduled",
                     name,
@@ -103,7 +110,8 @@ public class AgendaService {
                     null);
         }
         LocalDate from = command.from() != null ? command.from() : today(player, now);
-        long id = agenda.insertSeries(player.id(), name, kind, null, command.weekdays(), start, duration, from, null);
+        long id = agenda.insertSeries(
+                player.id(), name, kind, null, command.weekdays(), start, duration, from, null, key);
         return series(id, name, kind, command.weekdays(), start, duration, from, null, "scheduled");
     }
 
@@ -118,7 +126,8 @@ public class AgendaService {
             @Nullable LocalDate day,
             @Nullable LocalDate from,
             @Nullable LocalTime start,
-            @Nullable Integer durationMinutes) {
+            @Nullable Integer durationMinutes,
+            @Nullable String idempotencyKey) {
         LocalTime time = start == null ? null : start("inicio", start);
         Integer duration = durationMinutes == null ? null : duration("duracao_min", durationMinutes);
         boolean series = !weekdays.isEmpty();
@@ -126,11 +135,16 @@ public class AgendaService {
             throw new InvalidValueException(
                     "dias_semana", "Informe dias_semana (toda semana) ou dia (uma data), um dos dois.");
         }
+        String key = key(idempotencyKey);
         Instant now = clock.instant();
         Player player = players.lockForWrite(ref, null, now);
+        Optional<AgendaChangeResponse> replay = replay(player.id(), key);
+        if (replay.isPresent()) {
+            return replay.get();
+        }
         AgendaKind kind = AgendaKind.LEITURA;
         if (!series) {
-            agenda.insertSingle(player.id(), day, null, kind, time, duration);
+            agenda.insertSingle(player.id(), day, null, kind, time, duration, key);
             return new AgendaChangeResponse(
                     "scheduled",
                     kind.label(),
@@ -145,7 +159,7 @@ public class AgendaService {
                     null);
         }
         LocalDate startsOn = from != null ? from : today(player, now);
-        long id = agenda.insertSeries(player.id(), null, kind, null, weekdays, time, duration, startsOn, null);
+        long id = agenda.insertSeries(player.id(), null, kind, null, weekdays, time, duration, startsOn, null, key);
         return series(id, kind.label(), kind, weekdays, time, duration, startsOn, null, "scheduled");
     }
 
@@ -224,7 +238,8 @@ public class AgendaService {
                     newStart != null ? newStart : series.start(),
                     newDuration != null ? newDuration : series.durationMinutes(),
                     from,
-                    series.endsOn());
+                    series.endsOn(),
+                    null);
             agenda.handOverOverrides(player.id(), series.id(), id, from);
             startsOn = from;
         }
@@ -308,6 +323,47 @@ public class AgendaService {
                 event.day(),
                 null,
                 null);
+    }
+
+    /** What the first call with this key scheduled, as it answered then; empty for a new key. */
+    private Optional<AgendaChangeResponse> replay(long playerId, @Nullable String key) {
+        if (key == null) {
+            return Optional.empty();
+        }
+        Optional<SeriesInput> series = agenda.seriesByKey(playerId, key);
+        if (series.isPresent()) {
+            SeriesInput stored = series.get();
+            return Optional.of(series(
+                    stored.id(),
+                    stored.kind().titled(stored.title(), stored.routineCode()),
+                    stored.kind(),
+                    stored.weekdays(),
+                    stored.start(),
+                    stored.durationMinutes(),
+                    stored.startsOn(),
+                    stored.endsOn(),
+                    "scheduled"));
+        }
+        return agenda.eventByKey(playerId, key)
+                .map(event -> new AgendaChangeResponse(
+                        "scheduled",
+                        event.kind().titled(event.title(), event.routineCode()),
+                        event.kind().label(),
+                        null,
+                        null,
+                        clockOf(event.start()),
+                        event.durationMinutes(),
+                        List.of(),
+                        event.day(),
+                        null,
+                        null));
+    }
+
+    private static @Nullable String key(@Nullable String key) {
+        if (key != null && (key.isBlank() || key.length() > KEY_MAX)) {
+            throw new InvalidValueException("chave", "A chave deve ter de 1 a " + KEY_MAX + " caracteres.");
+        }
+        return key;
     }
 
     private static AgendaChangeResponse series(

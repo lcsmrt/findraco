@@ -16,12 +16,16 @@ CREATE TABLE agenda_series (
   starts_on date NOT NULL,
   ends_on date,
   version bigint NOT NULL DEFAULT 0,
+  idempotency_key varchar(64),
   CONSTRAINT ck_agenda_series_title CHECK (title IS NOT NULL OR kind IN ('treino', 'leitura')),
   CONSTRAINT ck_agenda_series_routine_code CHECK (routine_code IS NULL OR kind = 'treino'),
   CONSTRAINT ck_agenda_series_ends_on CHECK (ends_on IS NULL OR ends_on >= starts_on)
 );
 
 CREATE INDEX idx_agenda_series_player_id ON agenda_series (player_id);
+
+CREATE UNIQUE INDEX uk_agenda_series_player_id_idempotency_key ON agenda_series (player_id, idempotency_key)
+  WHERE idempotency_key IS NOT NULL;
 
 CREATE TABLE agenda_events (
   id bigint GENERATED ALWAYS AS IDENTITY CONSTRAINT pk_agenda_events PRIMARY KEY,
@@ -37,12 +41,16 @@ CREATE TABLE agenda_events (
   duration_minutes smallint CONSTRAINT ck_agenda_events_duration_minutes CHECK (duration_minutes BETWEEN 5 AND 960),
   cancelled boolean NOT NULL DEFAULT false,
   version bigint NOT NULL DEFAULT 0,
+  idempotency_key varchar(64),
   CONSTRAINT ck_agenda_events_title CHECK (title IS NOT NULL OR kind IN ('treino', 'leitura')),
   CONSTRAINT ck_agenda_events_routine_code CHECK (routine_code IS NULL OR kind = 'treino'),
   CONSTRAINT ck_agenda_events_override CHECK ((series_id IS NULL) = (original_day IS NULL))
 );
 
 CREATE INDEX idx_agenda_events_player_id_day ON agenda_events (player_id, day);
+
+CREATE UNIQUE INDEX uk_agenda_events_player_id_idempotency_key ON agenda_events (player_id, idempotency_key)
+  WHERE idempotency_key IS NOT NULL;
 
 CREATE UNIQUE INDEX uk_agenda_events_series_id_original_day ON agenda_events (series_id, original_day)
   WHERE series_id IS NOT NULL;
