@@ -244,6 +244,14 @@ class AgendaMoveIT extends AbstractDarumaIT {
 
         assertThat(blocks(week(player), SATURDAY)).containsOnlyKeys("Treino A");
         assertThat(blocks(week(player), FRIDAY)).isEmpty();
+
+        long series = fridaySeries(player, "B");
+        Map<String, Object> occurrence = Map.of("seriesId", series, "day", FRIDAY);
+        move(player, occurrence, SATURDAY).andExpect(status().isOk());
+        move(player, occurrence, SATURDAY).andExpect(problem(HttpStatus.CONFLICT, "move-not-allowed"));
+
+        assertThat(blocks(week(player), SATURDAY)).containsKey("Treino B");
+        assertThat(blocks(week(player), FRIDAY)).doesNotContainKey("Treino B");
     }
 
     @Test

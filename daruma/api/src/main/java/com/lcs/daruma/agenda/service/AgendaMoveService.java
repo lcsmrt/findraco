@@ -83,7 +83,7 @@ public class AgendaMoveService {
                 DayAgendaResponse.of(AgendaEngine.dayOf(moved, settings, command.toDay())));
     }
 
-    /** The block the command names, as the engine lays out its day; a stale version is a refused move. */
+    /** The block the command names, as the engine lays out its day; a stale version, or a series occurrence already moved away, is a refused move. */
     private static AgendaBlock find(CharacterInput input, MoveCommand command) {
         Long eventId = command.eventId();
         Long seriesId = command.seriesId();
@@ -98,6 +98,7 @@ public class AgendaMoveService {
             }
             day = event.day();
         } else if (seriesId != null && command.day() != null) {
+            series(input.agenda(), seriesId);
             day = command.day();
         } else {
             throw new InvalidValueException("eventId", "Informe eventId, ou seriesId com day.");
@@ -108,7 +109,9 @@ public class AgendaMoveService {
                         ? eventId.equals(b.eventId())
                         : b.eventId() == null && seriesId.equals(b.seriesId()))
                 .findFirst()
-                .orElseThrow(AgendaExceptions.EventNotFoundException::new);
+                .orElseThrow(() -> eventId != null
+                        ? new AgendaExceptions.EventNotFoundException()
+                        : new AgendaExceptions.MoveNotAllowedException());
     }
 
     private static SeriesInput series(AgendaInput stored, Long seriesId) {
