@@ -63,7 +63,7 @@ describe("AppRouter", () => {
     const titles = [
       [PATHS.home, "Início"],
       [PATHS.sheet, "Ficha"],
-      [PATHS.week, "Semana"],
+      [PATHS.week, "Agenda"],
       [PATHS.account, "Conta"],
       [PATHS.training, "Treino"],
       [PATHS.profile, "Perfil"],

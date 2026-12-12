@@ -18,7 +18,7 @@ export const copy = {
       label: "Navegação",
       home: "Início",
       sheet: "Ficha",
-      week: "Semana",
+      week: "Agenda",
       account: "Conta",
       backTo: (label: string) => `Voltar para ${label}`,
     },
@@ -285,7 +285,8 @@ export const copy = {
     names: { sleep: "sono", training: "treino", reading: "leitura" },
   },
   week: {
-    title: "Semana",
+    title: "Agenda",
+    loadFailed: "Não deu para carregar a agenda.",
     previous: "Semana anterior",
     next: "Próxima semana",
     range: (start: string, end: string) => `${start} a ${end}`,
@@ -316,7 +317,6 @@ export const copy = {
     },
     day: {
       checkin: "check-in feito",
-      routine: (code: string) => `rotina ${code}`,
       wake: (time: string) => `acordar ${time}`,
       night: (points: string) => `noite: ${points}`,
       woke: (time: string) => `acordou ${time}`,
@@ -329,9 +329,7 @@ export const copy = {
       workouts: (count: number) => (count === 1 ? "1 treino" : `${count} treinos`),
       pages: pagesText,
       folga: (habit: string) => `folga de ${habit}`,
-      nothing: "nada planejado",
     },
-    columns: { night: "Noite", checkin: "Check-in", training: "Treino", reading: "Leitura" },
     habits: { title: "Hábitos da semana" },
     suggestions: { title: "Sugestões" },
     summary: {

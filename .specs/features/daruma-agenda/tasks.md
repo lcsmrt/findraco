@@ -327,7 +327,7 @@ sheet → `useMoveEvent` → reply and the week; empty and load-error states; go
 
 **Done when**:
 
-- [ ] Checks listed green
+- [x] Checks listed green
 
 **Tests**: integration
 **Gate**: quick
