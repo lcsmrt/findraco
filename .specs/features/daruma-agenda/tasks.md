@@ -344,7 +344,7 @@ sheet → `useMoveEvent` → reply and the week; empty and load-error states; go
 
 **Done when**:
 
-- [ ] Phase build green
+- [x] Phase build green
 
 **Tests**: none
 **Gate**: build
