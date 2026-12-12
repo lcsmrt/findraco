@@ -111,8 +111,8 @@ T5 → T6
 
 **Done when**:
 
-- [ ] `ExerciseTest` and `DarumaMcpToolsIT` tests for C6, C9, C10 pass
-- [ ] Gate passes
+- [x] `ExerciseTest` and `DarumaMcpToolsIT` tests for C6, C9, C10 pass
+- [x] Gate passes
 
 **Tests**: integration
 **Gate**: quick

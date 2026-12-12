@@ -73,6 +73,11 @@ public enum Exercise {
         return equipment;
     }
 
+    /** Whether a set of the exercise starts "por lado": every dumbbell exercise does, the rest start both sides together. */
+    public boolean perSide() {
+        return equipment == Equipment.HALTER;
+    }
+
     public boolean rulerLift() {
         return rulerLift;
     }
