@@ -147,7 +147,7 @@ T5 → T6
 
 **Done when**:
 
-- [x] `DarumaMigrationsIT` tests for C12-C14 pass; `DarumaIsolationIT` lists "12"
+- [x] `DarumaMigrationsIT` tests for C12-C13 and `TrainingReadIT` for C14 pass; `DarumaIsolationIT` lists "12"
 - [x] Build gate passes (phase end)
 
 **Tests**: integration
@@ -233,7 +233,10 @@ Proof: cd daruma/api && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -
 Proof: cd daruma/api && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -Dit.test='DarumaMigrationsIT#aMachineSetStoredTogetherStaysTogetherAfterV12' -Dsurefire.skip=true -Dfailsafe.failIfNoSpecifiedTests=true
 
 **C14** - After V12, Elevação lateral 4 kg together (01/12) and 5 kg per side (12/12) form one per-side progression 4 → 5 (PAST-03, AC 3)
-Proof: cd daruma/api && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -Dit.test='DarumaMigrationsIT#elevacaoLateralBecomesOnePerSideLineAfterV12' -Dsurefire.skip=true -Dfailsafe.failIfNoSpecifiedTests=true
+Proof: cd daruma/api && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -Dit.test='TrainingReadIT#elevacaoLateralBecomesOnePerSideLineAfterV12' -Dsurefire.skip=true -Dfailsafe.failIfNoSpecifiedTests=true
+
+**C15** - The register plan says Elevação lateral is per side and Puxada frontal is not (SIDE-06 is the catalog; SIDE-02, AC 2 is the field the form reads)
+Proof: cd daruma/api && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -Dit.test='TrainingRegisterIT#theRegisterPlanSaysWhichExercisesArePerSide' -Dsurefire.skip=true -Dfailsafe.failIfNoSpecifiedTests=true
 
 ---
 

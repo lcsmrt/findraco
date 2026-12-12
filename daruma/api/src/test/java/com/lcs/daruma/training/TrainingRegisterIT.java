@@ -94,6 +94,16 @@ class TrainingRegisterIT extends AbstractDarumaIT {
     }
 
     @Test
+    void theRegisterPlanSaysWhichExercisesArePerSide() throws Exception {
+        JsonNode bundle = register(PLAYER + "-per-side", "");
+
+        assertThat(exercise(bundle, "ELEVACAO_LATERAL").path("perSide").asBoolean(false))
+                .isTrue();
+        assertThat(exercise(bundle, "PUXADA_FRONTAL").path("perSide").asBoolean(true))
+                .isFalse();
+    }
+
+    @Test
     void withoutGymsTheBundleHasNoGymButStillListsTheCatalog() throws Exception {
         JsonNode bundle = register(PLAYER + "-none", "");
 

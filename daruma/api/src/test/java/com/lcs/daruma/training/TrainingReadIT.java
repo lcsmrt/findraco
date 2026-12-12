@@ -6,6 +6,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import com.lcs.daruma.support.AbstractDarumaIT;
 import com.lcs.daruma.training.controller.TrainingRoutes;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
@@ -117,5 +119,72 @@ class TrainingReadIT extends AbstractDarumaIT {
             assertThat(exercise.path("points")).hasSize(1);
             assertThat(exercise.path("points").path(0).path("kg").asDouble()).isEqualTo(expected);
         }
+    }
+
+    private void lateralRaise(LocalDate day, double kg, boolean perSide) throws Exception {
+        call(
+                "registrar_treino",
+                Map.of(
+                        "academia",
+                        "Halteres",
+                        "minutos",
+                        40,
+                        "esforco",
+                        7,
+                        "dia",
+                        day.toString(),
+                        "series",
+                        List.of(Map.of(
+                                "exercicio",
+                                "Elevação lateral",
+                                "carga_kg",
+                                kg,
+                                "series",
+                                3,
+                                "repeticoes",
+                                10,
+                                "unilateral",
+                                perSide))));
+    }
+
+    private JsonNode lateralLines() throws Exception {
+        JsonNode training = objectMapper.readTree(
+                mockMvc.perform(get(TrainingRoutes.TRAINING).with(asPlayer(PLAYER)))
+                        .andExpect(status().isOk())
+                        .andReturn()
+                        .getResponse()
+                        .getContentAsString());
+        List<JsonNode> lines = training.path("progression")
+                .valueStream()
+                .filter(line -> "Elevação lateral".equals(line.path("name").asString()))
+                .toList();
+        return objectMapper.valueToTree(lines);
+    }
+
+    @Test
+    void elevacaoLateralBecomesOnePerSideLineAfterV12() throws Exception {
+        call(
+                "cadastrar_academia",
+                Map.of(
+                        "nome",
+                        "Halteres",
+                        "equipamentos",
+                        List.of(Map.of("exercicio", "Elevação lateral", "peso_base_kg", 0))));
+        lateralRaise(gameToday().minusDays(11), 4, false);
+        lateralRaise(gameToday(), 5, true);
+        assertThat(lateralLines()).hasSize(2);
+
+        darumaJdbc
+                .sql(Files.readString(Path.of("src/main/resources/db/daruma/V12__dumbbell_sets_per_side.sql")))
+                .update();
+
+        JsonNode lines = lateralLines();
+        assertThat(lines).hasSize(1);
+        assertThat(lines.path(0).path("unilateral").asBoolean()).isTrue();
+        assertThat(lines.path(0)
+                        .path("points")
+                        .valueStream()
+                        .map(point -> point.path("kg").asDouble()))
+                .containsExactly(4.0, 5.0);
     }
 }

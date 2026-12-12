@@ -232,36 +232,6 @@ class DarumaMigrationsIT extends AbstractIntegrationTest {
         }
     }
 
-    @Test
-    void elevacaoLateralBecomesOnePerSideLineAfterV12() {
-        String schema = "daruma_v12_lateral_it";
-        JdbcTemplate jdbc = new JdbcTemplate(dataSource);
-        jdbc.execute("DROP SCHEMA IF EXISTS " + schema + " CASCADE");
-        try {
-            flyway(schema, "11").migrate();
-            sets(jdbc, schema, "ELEVACAO_LATERAL|2026-12-01|4|false");
-            jdbc.update("INSERT INTO " + schema + ".workout_sessions (player_id, entry_key, recorded_at, time_zone, "
-                    + "schema_version, rules_version, source, day, gym_id, minutes, effort) SELECT player_id, 'last', "
-                    + "now(), 'America/Sao_Paulo', 2, 1, 'mcp', date '2026-12-12', gym_id, 60, 7 FROM " + schema
-                    + ".workout_sessions");
-            jdbc.update("INSERT INTO " + schema + ".workout_sets (session_id, position, exercise, machine_id, base_kg, "
-                    + "added_kg, sets, reps, unilateral) SELECT s.id, 0, 'ELEVACAO_LATERAL', w.machine_id, 0, 5, 3, "
-                    + "10, true FROM " + schema + ".workout_sessions s, " + schema + ".workout_sets w "
-                    + "WHERE s.entry_key = 'last'");
-
-            flyway(schema, "12").migrate();
-
-            assertThat(jdbc.queryForList(
-                            "SELECT count(DISTINCT w.machine_id || ' ' || w.unilateral) || ' ' || string_agg("
-                                    + "w.added_kg::text, ' > ' ORDER BY s.day) FROM " + schema + ".workout_sets w JOIN "
-                                    + schema + ".workout_sessions s ON s.id = w.session_id",
-                            String.class))
-                    .containsExactly("1 4.00 > 5.00");
-        } finally {
-            jdbc.execute("DROP SCHEMA IF EXISTS " + schema + " CASCADE");
-        }
-    }
-
     private void settings(JdbcTemplate jdbc, String schema, String from, String recordedAt, int training) {
         jdbc.update(
                 "INSERT INTO " + schema + ".player_settings (player_id, effective_from, recorded_at, "
