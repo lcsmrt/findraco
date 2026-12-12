@@ -88,6 +88,7 @@ not counted as free.
 4. WHILE the day is past the system SHALL show no free time on its row.
 5. IF a day's untimed blocks need more time than its timed blocks leave free THEN the system SHALL show on its row "Não cabe: passa <h>h<mm>" instead of the free time.
 6. The system SHALL show on each day row a bar of the 24 hours filled by its blocks.
+7. WHILE the day is today the system SHALL leave a done untimed block out of what it takes from the time left. (Added 2026-12-12 from Verifier finding 1)
 
 **Independent Test**: A future Friday with Sono 00:00-07:00, Trabalho 09:00-18:00, Treino 18:30-19:40 and an untimed 30-minute Leitura reads "livre 6h20".
 
@@ -188,6 +189,7 @@ what I did.
 | DAY-04 | P1: The day is 24 hours | Design | Pending |
 | DAY-05 | P1: The day is 24 hours | Design | Pending |
 | DAY-06 | P1: The day is 24 hours | Design | Pending |
+| DAY-07 | P1: The day is 24 hours | Design | Pending |
 | CLASH-01 | P1: Clash | Design | Pending |
 | CLASH-02 | P1: Clash | Design | Pending |
 | CLASH-03 | P1: Clash | Design | Pending |
@@ -201,7 +203,7 @@ what I did.
 | HIST-03 | P1: The plan keeps its history | Design | Pending |
 | HIST-04 | P1: The plan keeps its history | Design | Pending |
 
-**Coverage:** 25 total, 0 mapped to tasks.
+**Coverage:** 26 total, 0 mapped to tasks.
 
 ---
 

@@ -316,7 +316,8 @@ public final class AgendaEngine {
     /** What the blocks take of the day and what is left; a past day has no free number. */
     private static DayAgenda capacity(LocalDate day, AgendaDayFacts facts, List<AgendaBlock> blocks, boolean clash) {
         boolean past = day.isBefore(facts.today());
-        int from = day.equals(facts.today())
+        boolean today = day.equals(facts.today());
+        int from = today
                 ? (int) Math.max(
                         0,
                         Math.min(
@@ -324,8 +325,9 @@ public final class AgendaEngine {
                                 Duration.between(day.atStartOfDay(), facts.now())
                                         .toMinutes()))
                 : 0;
+        // Today a done untimed block needs no more time, so it is not taken from what is left.
         int planned = blocks.stream()
-                .filter(AgendaBlock::untimed)
+                .filter(b -> b.untimed() && !(today && b.done()))
                 .mapToInt(AgendaBlock::durationMinutes)
                 .sum();
         int coveredUntil = from;

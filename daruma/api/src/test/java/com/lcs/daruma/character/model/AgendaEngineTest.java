@@ -324,6 +324,24 @@ class AgendaEngineTest {
     }
 
     @Test
+    void todayLeavesOutADoneUntimedBlock() {
+        EventInput reading = single(1, FRIDAY, null, AgendaKind.LEITURA, null, null, 30);
+        AgendaDayFacts lateAndDone = new AgendaDayFacts(
+                LocalTime.of(7, 0), LocalTime.of(7, 0), List.of(), true, FRIDAY, FRIDAY.atTime(23, 45));
+        AgendaDayFacts lateAndOpen = new AgendaDayFacts(
+                LocalTime.of(7, 0), LocalTime.of(7, 0), List.of(), false, FRIDAY, FRIDAY.atTime(23, 45));
+
+        DayAgenda done = full(events(reading), lateAndDone, FRIDAY);
+        DayAgenda open = full(events(reading), lateAndOpen, FRIDAY);
+
+        // 15 minutes to midnight: the done reading needs none of them, the open one does not fit.
+        assertThat(done.freeMinutes()).isEqualTo(15);
+        assertThat(done.overMinutes()).isZero();
+        assertThat(open.freeMinutes()).isZero();
+        assertThat(open.overMinutes()).isEqualTo(15);
+    }
+
+    @Test
     void aPastDayHasNoFreeTime() {
         EventInput work = single(1, FRIDAY.minusDays(1), "Trabalho", AgendaKind.TRABALHO, null, "09:00", 540);
 
