@@ -4,7 +4,7 @@
 **Proofs**: `proofs.md` at c4ed64a5
 **Verifier**: independent sub-agent (author != verifier)
 
-Diff read: `git diff ea93099d..c4ed64a5 -- daruma/`. Own examples run at HEAD as throwaway tests (removed afterwards):
+Diff read: `git diff ea93099d..c4ed64a5 -- daruma/`; round 2 read the fix commits c77aaddb..7a351c73 (HEAD dc841abd). Own examples run at HEAD as throwaway tests (removed afterwards):
 `AgendaEngine.day` with a 73-min and a 72-min history (75 and 70: rounding right), a block today on Saturday
 (movable with no days), a 05:30 workout and a 23:15 reading against a 07:00-23:00 window (planned 0, both
 outside), five blocks in a lane chain (lanes right), an empty day woken 10:00 with next wake 04:00 (window
@@ -47,7 +47,7 @@ outside), five blocks in a lane chain (lanes right), an empty day woken 10:00 wi
 | C31 | `WeekPage.test.tsx` `shows the records of the day` | yes |
 | C32 | `AgendaEngineTest#overlappingBlocksShareLanes` | yes |
 | C33 | `WeekPage.test.tsx` `returns to the same week` | yes |
-| C34 | `AgendaEngineTest#movableDaysRunFromTodayToSaturday` | yes |
+| C34 | `AgendaEngineTest#movableDaysRunFromTodayToSaturday` | yes - round 2 (ae3c0f1a): a later week's block offers its own week (13/12 to 19/12 but its day), a Saturday block on Saturday has no day and is not movable; the criterion text still says "today to Saturday" (finding 10) |
 | C35 | `AgendaMoveIT#movesAnOccurrenceToTheDayAtTheSameTime` | yes - series occurrence (own 19:30) and single (habit 18:00) |
 | C36 | `WeekPage.test.tsx` `shows the Daruma reply after a move` | yes |
 | C37 | `AgendaMoveIT#movingOntoADayWithAWorkoutKeepsBoth` | yes |
@@ -57,6 +57,9 @@ outside), five blocks in a lane chain (lanes right), an empty day woken 10:00 wi
 | C41 | `AgendaMoveIT#concurrentMoveIsRefused` | partly - holds for a single event only; the same race on a series occurrence answers 404 (finding 1) |
 | C42 | `AgendaEngineTest#aSeriesShowsFromItsStartDate` | yes |
 | C43 | `AgendaToolsIT#agendarHabitoSchedulesReading` | yes |
+| C44 | `agendaLayout.test.ts` `stretches the timeline to show blocks before and after the awake window` | yes - a 05:30-06:30 and a 00:15-00:45 block get their real top and height, the range and hour marks stretch |
+| C45 | `AgendaToolsIT#aRetriedCallWithTheSameKeyStoresNothingMore` | yes - same key twice on series, single, reading series and reading date: identical reply, 2 + 2 rows; a new key stores a third |
+| C46 | `WeekPage.test.tsx` `refreshes the week after a refused move` | yes - a 409 shows its detail and the week is read again (404 takes the same `isStaleMove` path, not exercised) |
 
 ## Findings
 
@@ -70,3 +73,5 @@ outside), five blocks in a lane chain (lanes right), an empty day woken 10:00 wi
 | 6. Low - with two workouts on a day, the done mark ignores which routine was done | `AgendaEngine.java:114-116` marks the n-th block by session count; sessions carry `routineCode`. Scenario: Friday Treino A 08:00 and Treino B 18:00, only B recorded: A shows done and B shows "Mover" though it was done; `HomeResponse` and `DailyQuestions` also read only `routines.get(0)` | match sessions to blocks by routine first, then by order for sessions without one | 9db00af5 - C30 `aHabitBlockIsDoneWhenRecorded` asserts only B recorded marks B, and a session without routine falls back to order |
 | 7. Low - a refused move does not refresh the agenda, and a 404 shows the generic error | design Error Handling: "Toast; the week refreshes"; `useRecordMutation` invalidates only on success and `recordErrorMessage` maps only 409/422 to the problem copy. `agendaHandlers.moveRefused` is used by no test. Scenario: a block moved by Claude meanwhile: the sheet shows the error, Cancel returns to the stale day with the same block still offering "Mover" | invalidate the week on a 409/404 from the move and test the refusal path | fc48ae50 - C46 `WeekPage > refreshes the week after a refused move` |
 | 8. Low - two checks prove their rule on the easy side only | C14: means of exactly 70 never exercise "rounded to 5"; C9: only out-of-range values, no accepted 5, 960, 60-char name or 09:15 start (the code is right today: probes gave 73 to 75, 72 to 70) | add a non-multiple mean to C14 and the accepted edges to C9 | 04f61d14 - C14 `workoutDurationIsTheMeanOfTheLastFiveSessions` (67 to 65, 68 to 70); C9 `refusesOutOfBoundsActivities` accepts 5, 960, a 60-char name and 09:15 |
+| 9. Low - since 9db00af5 a session of an unplanned routine finishes no block | `AgendaEngine.java` `trainingDone`: a session with a routine only matches a block of that routine, and a session with a routine never falls back to order. Scenario: Treino A planned on Friday, the player records routine C that day: the week goal counts it but the block stays not done and offers "Mover", so A can be planned again for Saturday. Before the fix the count marked it done; DAY-03 says a block is done "when that habit was recorded on that day" | after matching by routine, let leftover sessions (any routine) finish the remaining open workout blocks in order; a test with an unplanned routine | |
+| 10. Low - ae3c0f1a widens "Mover" beyond the approved criterion without amending the spec | MOVE-01 and C34 still read "the days from today to Saturday"; a block of a later week now moves within its own week (`AgendaEngine.movableDays`). The behaviour came from the walk and is reasonable, but no criterion or check text names it | append a criterion (new ID) for moving a later week's block within its week, or record the departure with the user's confirmation, and update C34's text | |
