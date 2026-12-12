@@ -14,6 +14,11 @@ export function formatDuration(minutes: number): string {
   return `${withUnit(hours, "h")} ${rest}`;
 }
 
+/** Minutes as the agenda reads them: 380 → "6h20", 60 → "1h00". */
+export function formatHourMinute(minutes: number): string {
+  return `${Math.floor(minutes / 60)}h${String(minutes % 60).padStart(2, "0")}`;
+}
+
 function minutesOfDay(time: string): number {
   const [hours, minutes] = time.split(":").map(Number);
   return hours * 60 + minutes;

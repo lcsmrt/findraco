@@ -1,4 +1,4 @@
-import { withUnit } from "@/lib/duration";
+import { formatHourMinute, withUnit } from "@/lib/duration";
 import { formatNumber } from "@/lib/numbers";
 
 /** "1 página", "30 páginas", "1.234 páginas". */
@@ -289,7 +289,13 @@ export const copy = {
     previous: "Semana anterior",
     next: "Próxima semana",
     range: (start: string, end: string) => `${start} a ${end}`,
-    agenda: { title: "Agenda" },
+    agenda: {
+      title: "Dias da semana",
+      today: "hoje",
+      free: (minutes: number) => `livre ${formatHourMinute(minutes)}`,
+      over: (minutes: number) => `Não cabe: passa ${formatHourMinute(minutes)}`,
+      empty: "Nada planejado. Peça ao Claude para colocar seu trabalho e seus compromissos.",
+    },
     day: {
       routine: (code: string) => `rotina ${code}`,
       wake: (time: string) => `acordar ${time}`,

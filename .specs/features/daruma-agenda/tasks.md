@@ -271,7 +271,7 @@ handler; `problems` copy for the new slugs.
 
 **Done when**:
 
-- [ ] Stories render; lint green
+- [x] Stories render; lint green
 
 **Tests**: unit
 **Gate**: quick
