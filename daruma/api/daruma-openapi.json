@@ -1120,6 +1120,9 @@
       },
       "ProgressionResponse" : {
         "properties" : {
+          "bodyweight" : {
+            "type" : "boolean"
+          },
           "exercise" : {
             "$ref" : "#/components/schemas/Exercise"
           },
@@ -1244,6 +1247,9 @@
       },
       "RecordResponse" : {
         "properties" : {
+          "bodyweight" : {
+            "type" : "boolean"
+          },
           "date" : {
             "format" : "date",
             "type" : "string"
@@ -2292,6 +2298,9 @@
           "baseKg" : {
             "format" : "double",
             "type" : "number"
+          },
+          "bodyweight" : {
+            "type" : "boolean"
           },
           "exercise" : {
             "type" : "string"

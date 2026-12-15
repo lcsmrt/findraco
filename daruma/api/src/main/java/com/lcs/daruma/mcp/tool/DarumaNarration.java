@@ -574,13 +574,15 @@ public final class DarumaNarration {
 
     /**
      * Set entries in words: "<exercise> em <machine> <added> kg por lado 3x10", the machine named only when it is not
-     * the exercise's own name and "por lado" only for a unilateral set (TRR-03 AC4).
+     * the exercise's own name, "por lado" only for a unilateral set (TRR-03 AC4) and a "+" before the load added to the
+     * body.
      */
     static String sets(List<WorkoutSetResponse> sets) {
         return sets.stream()
                 .map(set -> set.exercise()
                         + (set.machine().equalsIgnoreCase(set.exercise()) ? "" : " em " + set.machine())
-                        + " " + Kg.format(set.addedKg()) + " kg" + (set.unilateral() ? " por lado" : "") + " "
+                        + (set.bodyweight() ? " +" : " ") + Kg.format(set.addedKg()) + " kg"
+                        + (set.unilateral() ? " por lado" : "") + " "
                         + set.sets() + "x" + set.reps())
                 .collect(Collectors.joining(", "));
     }

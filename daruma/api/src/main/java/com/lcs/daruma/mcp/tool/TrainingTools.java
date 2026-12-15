@@ -171,8 +171,9 @@ public class TrainingTools implements DarumaToolSet {
                         DarumaTool.WRITE,
                         "Registrar treino",
                         "Registra um treino: a academia, a duração, o esforço (0 a 10) e as séries feitas, cada uma "
-                                + "com a carga colocada. Cada série guarda o peso base da academia naquele "
-                                + "exercício, então trocar de academia não distorce a progressão. Uma série sem "
+                                + "com a carga colocada. O total de cada série soma a carga ao peso base atual da "
+                                + "máquina: corrigir o peso base corrige também as séries antigas dela. Cada série "
+                                + "fica na sua máquina, então trocar de academia não distorce a progressão. Uma série sem "
                                 + "'maquina' vai para a máquina usada por último naquela academia para o exercício; "
                                 + "um nome que a academia não tem recusa o treino. A resposta traz a chave da "
                                 + "sessão; mandá-la de novo em 'sessao' corrige a sessão.",

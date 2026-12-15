@@ -5,7 +5,7 @@ import { Panel } from "@/components/panel/Panel";
 import { Heading } from "@/components/typography/Heading";
 import { copy } from "@/copy/pt-BR";
 import { dayMonth } from "@/lib/dates";
-import { formatNumber } from "@/lib/numbers";
+import { formatLoad } from "@/lib/load";
 
 type ProgressionPanelProps = {
   progression: TrainingResponse["progression"];
@@ -27,7 +27,7 @@ export function ProgressionPanel({ progression }: ProgressionPanelProps) {
               line.points.map((point) => dayMonth(point.day)),
               line.points.map((point) => point.kg),
             )}
-            format={(value) => copy.chart.kg(formatNumber(value))}
+            format={(value) => formatLoad(value, line.bodyweight)}
           />
         </div>
       ))}

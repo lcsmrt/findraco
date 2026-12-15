@@ -245,6 +245,8 @@ export type RecordResponse = {
   unit: string;
   /** The reps of a heaviest set. */
   reps?: number | null;
+  /** A heaviest set whose load is what was added to the body. */
+  bodyweight: boolean;
   date: string;
 };
 
@@ -375,6 +377,8 @@ export type TrainingSetResponse = {
   reps: number;
   /** Done one side at a time: the load is per side. */
   unilateral: boolean;
+  /** The load is what was added to the body (barra fixa). */
+  bodyweight: boolean;
 };
 
 export type MachineResponse = {
@@ -429,6 +433,8 @@ export type TrainingResponse = {
     machine?: string | null;
     gym?: string | null;
     unilateral: boolean;
+    /** The load is what was added to the body. */
+    bodyweight: boolean;
     points: { day: string; kg: number }[];
   }[];
   equivalences: EquivalenceResponse[];

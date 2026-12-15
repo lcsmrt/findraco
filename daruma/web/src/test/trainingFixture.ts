@@ -40,6 +40,7 @@ export function buildTraining(overrides: Partial<TrainingResponse> = {}): Traini
             sets: 4,
             reps: 8,
             unilateral: false,
+            bodyweight: false,
           },
         ],
       },
@@ -62,6 +63,7 @@ export function buildTraining(overrides: Partial<TrainingResponse> = {}): Traini
         machine: null,
         gym: null,
         unilateral: false,
+        bodyweight: false,
         points: [
           { day: "2026-11-28", kg: 70 },
           { day: "2026-12-05", kg: 76 },
