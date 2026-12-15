@@ -177,7 +177,7 @@ export const copy = {
       area: (name: string, pages: number) => `${name}: ${pages}`,
     },
     records: { title: "Recordes", row: (label: string, value: string, unit: string, date: string) => `${label}: ${withUnit(value, unit)} · ${date}`,
-      heaviestSet: (label: string, kg: string, reps: number, date: string) => `${label}: ${withUnit(kg, "kg")} × ${reps} · ${date}`,
+      heaviestSet: (label: string, load: string, reps: number, date: string) => `${label}: ${load} × ${reps} · ${date}`,
     },
     chart: {
       label: (name: string) => `${name} nos últimos 12 meses`,
@@ -272,7 +272,7 @@ export const copy = {
     progression: {
       title: "Evolução",
       heading: (name: string, machine: string | null, gym: string | null, unilateral: boolean) =>
-        `${machine ? `${name} · ${machine}` : name}${gym ? ` (${gym})` : ""}${unilateral ? " · unilateral" : ""}`,
+        `${machine && machine !== name ? `${name} · ${machine}` : name}${gym ? ` (${gym})` : ""}${unilateral ? " · unilateral" : ""}`,
       chart: (name: string) => `Evolução da carga de ${name}`,
     },
   },
@@ -343,7 +343,7 @@ export const copy = {
       milestone: (label: string, weeks: number) => `${label}: ${weeks} semanas boas seguidas`,
     },
   },
-  chart: { point: (label: string, value: string) => `${label}: ${value}`, range: (first: string, last: string) => `${first} → ${last}`, kg: (value: string) => withUnit(value, "kg") },
+  chart: { point: (label: string, value: string) => `${label}: ${value}`, range: (first: string, last: string) => `${first} → ${last}`, kg: (value: string) => withUnit(value, "kg"), aboveBody: (value: string) => `+${withUnit(value, "kg")}`, bodyOnly: "peso do corpo" },
   companion: {
     alt: (animal: string, mood: string) => `${animal === "dog" ? "Cachorro" : "Gatinho"}, ${mood}`,
   },

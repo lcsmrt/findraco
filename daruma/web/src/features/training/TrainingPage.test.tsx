@@ -65,7 +65,9 @@ describe("TrainingPage", () => {
                 sets: 3,
                 reps: 8,
                 unilateral: true,
+                bodyweight: false,
               },
+              { exercise: "Barra fixa", machine: "Barra fixa", baseKg: 0, addedKg: 5, totalKg: 5, sets: 3, reps: 6, unilateral: false, bodyweight: true },
             ],
           },
         ],
@@ -74,6 +76,7 @@ describe("TrainingPage", () => {
     renderWithProviders(<TrainingPage />);
 
     expect(await screen.findByText("Panturrilha em pé: 3 × 8 com 40 kg por lado · Smith")).toBeTruthy();
+    expect(screen.getByText("Barra fixa: 3 × 6 com +5 kg")).toBeTruthy();
   });
 
   it("names the machine, the gym and the side of each progression line", async () => {
@@ -82,9 +85,10 @@ describe("TrainingPage", () => {
       trainingHandlers.get({
         ...training,
         progression: [
-          { exercise: "CADEIRA_FLEXORA", name: "Cadeira flexora", machine: "Flexora B", gym: "Smart Fit", unilateral: false, points: [{ day: "2026-12-05", kg: 50 }] },
-          { exercise: "PANTURRILHA_EM_PE", name: "Panturrilha em pé", machine: "Smith", gym: "Smart Fit", unilateral: true, points: [{ day: "2026-12-05", kg: 60 }] },
-          { exercise: "SUPINO_RETO_BARRA", name: "Supino reto com barra", machine: null, gym: null, unilateral: false, points: [{ day: "2026-12-05", kg: 76 }] },
+          { exercise: "CADEIRA_FLEXORA", name: "Cadeira flexora", machine: "Flexora B", gym: "Smart Fit", unilateral: false, bodyweight: false, points: [{ day: "2026-12-05", kg: 50 }] },
+          { exercise: "PANTURRILHA_EM_PE", name: "Panturrilha em pé", machine: "Smith", gym: "Smart Fit", unilateral: true, bodyweight: false, points: [{ day: "2026-12-05", kg: 60 }] },
+          { exercise: "SUPINO_RETO_BARRA", name: "Supino reto com barra", machine: null, gym: null, unilateral: false, bodyweight: false, points: [{ day: "2026-12-05", kg: 76 }] },
+          { exercise: "PUXADA_FRONTAL", name: "Puxada frontal", machine: "Puxada frontal", gym: "Bulk Fit", unilateral: false, bodyweight: false, points: [{ day: "2026-12-05", kg: 40 }] },
         ],
       }),
     );
@@ -93,6 +97,7 @@ describe("TrainingPage", () => {
     await screen.findByText("Cadeira flexora · Flexora B (Smart Fit)");
     expect(screen.getByText("Panturrilha em pé · Smith (Smart Fit) · unilateral")).toBeTruthy();
     expect(screen.getByText("Supino reto com barra")).toBeTruthy();
+    expect(screen.getByText("Puxada frontal (Bulk Fit)")).toBeTruthy();
   });
 
   it("opens the register screen from Treino, also when nothing is registered", async () => {

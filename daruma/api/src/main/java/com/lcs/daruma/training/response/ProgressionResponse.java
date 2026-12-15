@@ -7,7 +7,8 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * An exercise's heaviest total load from session to session on one machine ({@code machine}, in {@code gym}) and side; a bilateral
- * ruler lift compares across gyms ({@code gym} and {@code machine} null). {@code unilateral}: per side.
+ * ruler lift compares across gyms ({@code gym} and {@code machine} null). {@code unilateral}: per side. {@code bodyweight}:
+ * the load is what was added to the body.
  */
 public record ProgressionResponse(
         Exercise exercise,
@@ -15,6 +16,7 @@ public record ProgressionResponse(
         @Nullable String gym,
         @Nullable String machine,
         boolean unilateral,
+        boolean bodyweight,
         List<ProgressPointResponse> points) {
 
     public static ProgressionResponse of(ExerciseProgression progression) {
@@ -24,6 +26,7 @@ public record ProgressionResponse(
                 progression.gym(),
                 progression.machine(),
                 progression.unilateral(),
+                progression.exercise().bodyweight(),
                 progression.points().stream()
                         .map(point -> new ProgressPointResponse(point.day(), point.kg()))
                         .toList());

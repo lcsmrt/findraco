@@ -67,7 +67,7 @@ export function buildSheet(overrides: Partial<SheetResponse> = {}): SheetRespons
       level: buildLevel("Praticante III", 6, 28.4, "Praticante II"),
       nextPages: 875,
     },
-    records: [{ kind: "HEAVIEST_SET", label: "Panturrilha em pé", value: 60, unit: "kg", reps: 12, date: "2026-12-05" }],
+    records: [{ kind: "HEAVIEST_SET", label: "Panturrilha em pé", value: 60, unit: "kg", reps: 12, bodyweight: false, date: "2026-12-05" }],
     series: {
       months: MONTHS,
       vigor: [

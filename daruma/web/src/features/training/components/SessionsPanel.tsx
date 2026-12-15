@@ -4,7 +4,7 @@ import { Heading } from "@/components/typography/Heading";
 import { Text } from "@/components/typography/Text";
 import { copy } from "@/copy/pt-BR";
 import { dayMonth } from "@/lib/dates";
-import { formatNumber } from "@/lib/numbers";
+import { formatLoad } from "@/lib/load";
 
 type SessionsPanelProps = {
   sessions: TrainingResponse["sessions"];
@@ -36,7 +36,7 @@ export function SessionsPanel({ sessions }: SessionsPanelProps) {
                     set.exercise,
                     set.sets,
                     set.reps,
-                    copy.chart.kg(formatNumber(set.totalKg)),
+                    formatLoad(set.totalKg, set.bodyweight),
                     set.machine === set.exercise ? null : set.machine,
                     set.unilateral,
                   )}

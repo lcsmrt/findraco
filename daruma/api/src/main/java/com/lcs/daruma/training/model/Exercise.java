@@ -73,6 +73,11 @@ public enum Exercise {
         return equipment;
     }
 
+    /** Whether the load of a set is what was added to the body (barra fixa, paralelas). */
+    public boolean bodyweight() {
+        return equipment == Equipment.PESO_CORPORAL;
+    }
+
     /** Whether a set of the exercise starts "por lado": every dumbbell exercise does, the rest start both sides together. */
     public boolean perSide() {
         return equipment == Equipment.HALTER;
