@@ -792,6 +792,23 @@ class AttributeEngineTest {
     }
 
     @Test
+    void forcaAndHeaviestSetRecordsSkipWarmUps() {
+        // The warm-up is marked as such even though it would estimate and weigh more: it must not count.
+        SetInput warmup =
+                new SetInput(Exercise.SUPINO_RETO_BARRA, 20, 40, 1, 5, 0, "Supino reto com barra", false, true);
+        List<WorkoutInput> sessions =
+                List.of(session("2026-12-05", "Bulk", warmup, set(Exercise.SUPINO_RETO_BARRA, 20, 10, 3, 8)));
+        AttributeEngine engine = engine(MAN_OF_28, sessions, AT_62, List.of());
+
+        assertThat(liftOf(engine.forca(TODAY), Exercise.SUPINO_RETO_BARRA).source())
+                .contains(new SourceSet(30, 8, false));
+        assertThat(engine.records(TODAY))
+                .filteredOn(r -> r.exercise() == Exercise.SUPINO_RETO_BARRA)
+                .extracting(PersonalRecord::value, PersonalRecord::reps)
+                .containsExactly(tuple(30.0, 8));
+    }
+
+    @Test
     void recordIsTheHeaviestSetWithTiesBrokenByMoreReps() {
         List<WorkoutInput> sessions = List.of(
                 session(

@@ -96,7 +96,7 @@ T6 → T7 → T8 → T9 → T10 → T11
 
 **Done when**:
 
-- [ ] C32, C33, C34 pass
+- [x] C32, C33, C34 pass
 
 **Tests**: unit
 **Gate**: quick

@@ -279,7 +279,7 @@ public final class AttributeEngine {
         double body = bodyweightLift ? bodyweightOn(session.day()) : 0;
         Estimate best = null;
         for (SetInput set : session.sets()) {
-            if (set.exercise() != exercise || set.unilateral()) {
+            if (set.exercise() != exercise || set.unilateral() || set.warmup()) {
                 continue;
             }
             OptionalDouble value =
@@ -297,7 +297,8 @@ public final class AttributeEngine {
     private Optional<LocalDate> lastBilateralSet(Exercise lift, LocalDate asOf) {
         return sessions.stream()
                 .filter(s -> !s.day().isAfter(asOf))
-                .filter(s -> s.sets().stream().anyMatch(set -> set.exercise() == lift && !set.unilateral()))
+                .filter(s ->
+                        s.sets().stream().anyMatch(set -> set.exercise() == lift && !set.unilateral() && !set.warmup()))
                 .map(WorkoutInput::day)
                 .max(Comparator.naturalOrder());
     }
@@ -479,11 +480,14 @@ public final class AttributeEngine {
     /** A set as lifted: its total load and reps. */
     private record Lifted(double kg, int reps) {}
 
-    /** The session's heaviest set per line, ties broken by more reps; unilateral sets on lines of their own. */
+    /**
+     * The session's heaviest working set per line, ties broken by more reps; unilateral sets on lines of their own,
+     * warm-ups left out.
+     */
     private static Map<Line, Lifted> bestPerLine(WorkoutInput session) {
         Map<Line, Lifted> best = new LinkedHashMap<>();
         for (SetInput set : session.sets()) {
-            if (set.totalKg() <= 0) {
+            if (set.totalKg() <= 0 || set.warmup()) {
                 continue;
             }
             best.merge(

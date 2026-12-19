@@ -45,10 +45,12 @@ public final class NextLoad {
 
     /**
      * The suggestion from the exercise's sets in its last session on the machine: only the sets at the heaviest total
-     * load are judged, a unilateral set by its reps per side. A bodyweight exercise or no sets give none.
+     * load are judged, a unilateral set by its reps per side; warm-ups are left out. A bodyweight exercise or no
+     * working sets give none.
      */
     public static Optional<Suggestion> suggest(
-            List<SetInput> lastSets, Equipment equipment, int targetReps, Optional<String> holdBack, Rules rules) {
+            List<SetInput> told, Equipment equipment, int targetReps, Optional<String> holdBack, Rules rules) {
+        List<SetInput> lastSets = told.stream().filter(set -> !set.warmup()).toList();
         if (lastSets.isEmpty() || equipment == Equipment.PESO_CORPORAL) {
             return Optional.empty();
         }
