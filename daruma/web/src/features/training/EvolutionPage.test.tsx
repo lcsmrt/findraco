@@ -61,6 +61,11 @@ async function renderEvolution(overrides: Partial<TrainingResponse> = {}) {
   return userEvent.setup();
 }
 
+/** Text as read, with the non-breaking space between a number and its unit as a plain one. */
+function textOf(element: Element): string {
+  return (element.textContent ?? "").replace(/\u00a0/g, " ");
+}
+
 function card(name: string): HTMLElement {
   const heading = screen.getByRole("heading", { name });
   const section = heading.closest("section");
@@ -175,5 +180,59 @@ describe("EvolutionPage", () => {
     expect(screen.getByText("Registre um treino para ver sua evolução.")).toBeTruthy();
     await user.click(screen.getByRole("button", { name: "Recordes" }));
     expect(screen.getByText("Registre um treino para ver sua evolução.")).toBeTruthy();
+  });
+
+  it("Recordes shows the five newest records", async () => {
+    const records = [
+      { reps: 6, kg: 32.5, day: "2026-12-11" },
+      { reps: 8, kg: 30, day: "2026-12-09" },
+      { reps: 10, kg: 30, day: "2026-12-05" },
+      { reps: 12, kg: 25, day: "2026-12-03" },
+      { reps: 15, kg: 20, day: "2026-12-01" },
+    ];
+    const recent = records.map((record) => ({ name: "Supino reto com barra", machine: null, gym: null, unilateral: false, rulerLift: true, bodyweight: false, ...record }));
+    const user = await renderEvolution({ evolution: [buildEvolutionLine({ records })], recentRecords: recent });
+
+    await user.click(screen.getByRole("button", { name: "Recordes" }));
+
+    const recentPanel = within(screen.getByRole("region", { name: "Recordes recentes" }));
+    const items = recentPanel.getAllByRole("listitem");
+    expect(items).toHaveLength(5);
+    expect(textOf(items[0])).toBe("Supino reto com barra32,5 kg × 6 · 11/12");
+    expect(textOf(items[4])).toBe("Supino reto com barra20 kg × 15 · 01/12");
+  });
+
+  it("Recordes lists each line with its count and last day", async () => {
+    const user = await renderEvolution({ evolution: [buildEvolutionLine(), pullUp()] });
+
+    await user.click(screen.getByRole("button", { name: "Recordes" }));
+
+    const byExercise = within(screen.getByRole("region", { name: "Por exercício" }));
+    expect(textOf(byExercise.getByRole("button", { name: /Supino reto com barra/ }))).toBe("Supino reto com barra2 recordes · último 05/12");
+    expect(textOf(byExercise.getByRole("button", { name: /Barra fixa/ }))).toBe("Barra fixa2 recordes · último 03/12");
+  });
+
+  it("a line row opens its record table", async () => {
+    const user = await renderEvolution();
+    await user.click(screen.getByRole("button", { name: "Recordes" }));
+    expect(screen.queryByRole("table")).toBeNull();
+
+    await user.click(screen.getByRole("button", { name: /Supino reto com barra/ }));
+
+    const rows = within(screen.getByRole("table")).getAllByRole("row").slice(1);
+    expect(rows.map(textOf)).toEqual(["632,5 kg05/12", "1030 kg28/11"]);
+  });
+
+  it("bodyweight records show the added load", async () => {
+    const user = await renderEvolution({
+      evolution: [pullUp()],
+      recentRecords: [{ name: "Barra fixa", machine: null, gym: null, unilateral: false, rulerLift: false, bodyweight: true, reps: 8, kg: 5, day: "2026-12-03" }],
+    });
+    await user.click(screen.getByRole("button", { name: "Recordes" }));
+
+    expect(within(screen.getByRole("region", { name: "Recordes recentes" })).getByText("+5 kg × 8 · 03/12")).toBeTruthy();
+    await user.click(screen.getByRole("button", { name: /Barra fixa/ }));
+    const rows = within(screen.getByRole("table")).getAllByRole("row").slice(1);
+    expect(rows.map(textOf)).toEqual(["8+5 kg03/12", "10peso do corpo01/12"]);
   });
 });

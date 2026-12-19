@@ -1,4 +1,4 @@
-import type { EvolutionLineResponse, EvolutionViewResponse } from "@/api/dtos";
+import type { EvolutionLineResponse, EvolutionViewResponse, RepRecordResponse } from "@/api/dtos";
 import { copy } from "@/copy/pt-BR";
 import { formatNumber } from "@/lib/numbers";
 import type { RepFilterValue } from "../components/RepFilter";
@@ -13,4 +13,9 @@ export function sourceSetText(kg: number, bodyweight: boolean): string {
 /** The line's view under the chosen filter. */
 export function viewOf(line: EvolutionLineResponse, filter: RepFilterValue): EvolutionViewResponse {
   return filter === "upToTen" ? line.upToTen : line.all;
+}
+
+/** The day of a line's newest record; records are never empty for a line with sets. */
+export function latestRecordDay(records: RepRecordResponse[]): string {
+  return records.reduce((latest, record) => (record.day > latest ? record.day : latest), records[0]?.day ?? "");
 }

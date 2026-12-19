@@ -3,6 +3,7 @@ import type { TrainingResponse } from "@/api/dtos";
 import { Panel } from "@/components/panel/Panel";
 import { Text } from "@/components/typography/Text";
 import { copy } from "@/copy/pt-BR";
+import { RecordsTab } from "./components/RecordsTab";
 import { RepFilter, type RepFilterValue } from "./components/RepFilter";
 import { StrengthCard } from "./components/StrengthCard";
 import { ToggleGroup } from "./components/ToggleGroup";
@@ -15,7 +16,7 @@ type EvolutionViewProps = {
 };
 
 /** Evolução: the Força tab (estimated strength per line under a rep filter) and the Recordes tab. */
-export function EvolutionView({ evolution }: EvolutionViewProps) {
+export function EvolutionView({ evolution, recentRecords }: EvolutionViewProps) {
   const [tab, setTab] = useState<EvolutionTab>("forca");
   const [filter, setFilter] = useState<RepFilterValue>("upToTen");
   const text = copy.evolution;
@@ -36,15 +37,15 @@ export function EvolutionView({ evolution }: EvolutionViewProps) {
             {text.empty}
           </Text>
         </Panel>
+      ) : tab === "forca" ? (
+        <>
+          <RepFilter value={filter} onChange={setFilter} />
+          {evolution.map((line) => (
+            <StrengthCard key={`${line.exercise}-${line.machine ?? ""}-${line.gym ?? ""}-${line.unilateral}`} line={line} filter={filter} />
+          ))}
+        </>
       ) : (
-        tab === "forca" && (
-          <>
-            <RepFilter value={filter} onChange={setFilter} />
-            {evolution.map((line) => (
-              <StrengthCard key={`${line.exercise}-${line.machine ?? ""}-${line.gym ?? ""}-${line.unilateral}`} line={line} filter={filter} />
-            ))}
-          </>
-        )
+        <RecordsTab evolution={evolution} recentRecords={recentRecords} />
       )}
     </div>
   );

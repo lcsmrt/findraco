@@ -215,7 +215,7 @@ T6 → T7 → T8 → T9 → T10 → T11
 
 **Done when**:
 
-- [ ] C36, C37, C38, C41 pass
+- [x] C36, C37, C38, C41 pass
 
 **Tests**: unit
 **Gate**: build

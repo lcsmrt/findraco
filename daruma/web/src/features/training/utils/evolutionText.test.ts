@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { buildEvolutionLine } from "@/test/trainingFixture";
-import { sourceSetText, viewOf } from "./evolutionText";
+import { latestRecordDay, sourceSetText, viewOf } from "./evolutionText";
 
 describe("evolutionText", () => {
   it("writes the source set as told", () => {
@@ -14,5 +14,15 @@ describe("evolutionText", () => {
 
     expect(viewOf(line, "upToTen")).toBe(line.upToTen);
     expect(viewOf(line, "all")).toBe(line.all);
+  });
+
+  it("finds the newest record day", () => {
+    expect(
+      latestRecordDay([
+        { reps: 6, kg: 32.5, day: "2026-12-05" },
+        { reps: 8, kg: 30, day: "2026-12-11" },
+        { reps: 10, kg: 30, day: "2026-11-28" },
+      ]),
+    ).toBe("2026-12-11");
   });
 });
