@@ -98,6 +98,7 @@ class DarumaNarrationTest {
                 List.of(new TrainingSessionResponse(
                         "k", LocalDate.of(2026, 12, 1), "Bernal", null, 50, 7, 350, 100, sets)),
                 List.of(),
+                List.of(),
                 List.of());
         String expected =
                 "Panturrilha em pé 40 kg por lado 1x8, Panturrilha em pé 60 kg 2x12, Cadeira flexora em Mesa flexora 42,5 kg 3x10";

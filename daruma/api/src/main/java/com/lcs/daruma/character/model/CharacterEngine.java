@@ -78,7 +78,6 @@ public final class CharacterEngine {
                 attributes.sabedoria(today),
                 records,
                 attributes.monthlySeries(today),
-                attributes.progression(),
                 evolution,
                 EvolutionEngine.recentRecords(evolution),
                 weeks,

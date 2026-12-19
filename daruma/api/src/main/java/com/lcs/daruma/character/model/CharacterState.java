@@ -25,7 +25,6 @@ public record CharacterState(
         Sabedoria sabedoria,
         List<PersonalRecord> records,
         MonthlySeries series,
-        List<ExerciseProgression> progression,
         List<ExerciseEvolution> evolution,
         List<RecentRecord> recentRecords,
         WeekEngine weeks,

@@ -22,13 +22,13 @@ public final class EvolutionEngine {
     static final int RECENT_RECORDS = 5;
 
     private final List<WorkoutInput> sessions;
-    private final List<WeightInput> weights;
+    private final TreeMap<LocalDate, Double> weights = new TreeMap<>();
 
     public EvolutionEngine(List<WorkoutInput> sessions, List<WeightInput> weights) {
         this.sessions = sessions.stream()
                 .sorted(Comparator.comparing(WorkoutInput::day))
                 .toList();
-        this.weights = weights;
+        weights.forEach(weight -> this.weights.put(weight.day(), weight.kg()));
     }
 
     /** A working set as the line reads it: its day, as told, and the total its estimate weighs. */
@@ -101,12 +101,13 @@ public final class EvolutionEngine {
         }
         List<Lifted> days = new ArrayList<>(bestPerDay.values());
         List<StrengthPoint> points = new ArrayList<>();
-        for (Lifted set : days) {
-            double line = days.stream()
-                    .filter(other -> !other.day().isAfter(set.day()) && inWindow(other.day(), set.day()))
-                    .mapToDouble(EvolutionEngine::estimate)
-                    .max()
-                    .orElseThrow();
+        for (int i = 0; i < days.size(); i++) {
+            Lifted set = days.get(i);
+            // Days are in order: look back only while still inside the window.
+            double line = estimate(set);
+            for (int j = i - 1; j >= 0 && inWindow(days.get(j).day(), set.day()); j--) {
+                line = Math.max(line, estimate(days.get(j)));
+            }
             points.add(new StrengthPoint(
                     set.day(),
                     estimate(set),
@@ -160,11 +161,7 @@ public final class EvolutionEngine {
 
     /** The bodyweight in force on the day, else the first one recorded after it. */
     private double bodyweightOn(LocalDate day) {
-        return weights.stream()
-                .filter(weight -> !weight.day().isAfter(day))
-                .max(Comparator.comparing(WeightInput::day))
-                .or(() -> weights.stream().min(Comparator.comparing(WeightInput::day)))
-                .map(WeightInput::kg)
-                .orElseThrow();
+        Map.Entry<LocalDate, Double> before = weights.floorEntry(day);
+        return before != null ? before.getValue() : weights.firstEntry().getValue();
     }
 }

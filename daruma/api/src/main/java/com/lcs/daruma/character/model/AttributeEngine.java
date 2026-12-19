@@ -534,30 +534,6 @@ public final class AttributeEngine {
         return new MonthlySeries(vigor, forca, resistencia, sabedoria);
     }
 
-    /**
-     * The heaviest total load per session day of each exercise, one line per machine and side; a bilateral ruler lift
-     * keeps one line across gyms (TRR-02 AC6, TRR-03 AC2).
-     */
-    public List<ExerciseProgression> progression() {
-        Map<ProgressionLine, Map<LocalDate, Double>> series = new LinkedHashMap<>();
-        for (WorkoutInput session : sessions) {
-            bestPerLine(session)
-                    .forEach((line, set) -> series.computeIfAbsent(line, k -> new TreeMap<>())
-                            .merge(session.day(), set.kg(), Math::max));
-        }
-        List<ExerciseProgression> result = new ArrayList<>();
-        series.forEach((line, days) -> {
-            List<ProgressPoint> points = new ArrayList<>();
-            days.forEach((day, kg) -> points.add(new ProgressPoint(day, kg)));
-            result.add(new ExerciseProgression(line.exercise(), line.gym(), line.machine(), line.unilateral(), points));
-        });
-        result.sort(Comparator.comparing(ExerciseProgression::exercise)
-                .thenComparing(p -> String.valueOf(p.gym()))
-                .thenComparing(p -> String.valueOf(p.machine()))
-                .thenComparing(ExerciseProgression::unilateral));
-        return result;
-    }
-
     private OptionalDouble latestWeight(LocalDate asOf) {
         WeightInput latest = null;
         for (WeightInput weight : weights) {

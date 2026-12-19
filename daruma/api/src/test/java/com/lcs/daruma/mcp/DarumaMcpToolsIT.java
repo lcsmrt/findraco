@@ -724,7 +724,7 @@ class DarumaMcpToolsIT extends AbstractDarumaIT {
         assertThat(narration)
                 .contains(
                         "Supino reto com barra Iniciante III, ×0,54 do peso, estimado de 25 kg × 10; 27,5 kg × 10 → Iniciante II")
-                .contains("Panturrilha em pé (Bernal) 60 kg × 12 em ")
+                .doesNotContain("Panturrilha em pé (Bernal) 60 kg × 12")
                 .doesNotContain("33,3")
                 .doesNotContain("84");
     }

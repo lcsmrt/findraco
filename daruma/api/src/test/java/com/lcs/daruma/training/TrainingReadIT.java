@@ -1,6 +1,7 @@
 package com.lcs.daruma.training;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.within;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -109,15 +110,16 @@ class TrainingReadIT extends AbstractDarumaIT {
         assertThat(training.path("sessions").path(1).path("gym").asString()).isEqualTo("Bulk");
         assertThat(training.path("sessions").path(1).path("rendimentoPercent").asInt())
                 .isEqualTo(100);
-        JsonNode progression = training.path("progression");
-        assertThat(progression).hasSize(2);
-        assertThat(progression.valueStream().map(p -> p.path("gym").asString()))
+        JsonNode evolution = training.path("evolution");
+        assertThat(evolution).hasSize(2);
+        assertThat(evolution.valueStream().map(p -> p.path("gym").asString()))
                 .containsExactlyInAnyOrder("Bulk", "Smart");
-        for (JsonNode exercise : progression) {
+        for (JsonNode exercise : evolution) {
             assertThat(exercise.path("name").asString()).isEqualTo("Remada baixa");
             double expected = "Bulk".equals(exercise.path("gym").asString()) ? 40 : 50;
-            assertThat(exercise.path("points")).hasSize(1);
-            assertThat(exercise.path("points").path(0).path("kg").asDouble()).isEqualTo(expected);
+            assertThat(exercise.path("all").path("points")).hasSize(1);
+            assertThat(exercise.path("all").path("points").path(0).path("kg").asDouble())
+                    .isEqualTo(expected);
         }
     }
 
@@ -154,7 +156,7 @@ class TrainingReadIT extends AbstractDarumaIT {
                         .andReturn()
                         .getResponse()
                         .getContentAsString());
-        List<JsonNode> lines = training.path("progression")
+        List<JsonNode> lines = training.path("evolution")
                 .valueStream()
                 .filter(line -> "Elevação lateral".equals(line.path("name").asString()))
                 .toList();
@@ -182,9 +184,110 @@ class TrainingReadIT extends AbstractDarumaIT {
         assertThat(lines).hasSize(1);
         assertThat(lines.path(0).path("unilateral").asBoolean()).isTrue();
         assertThat(lines.path(0)
+                        .path("all")
                         .path("points")
                         .valueStream()
                         .map(point -> point.path("kg").asDouble()))
                 .containsExactly(4.0, 5.0);
+    }
+
+    @Test
+    void trainingCarriesEvolutionAndRecentRecords() throws Exception {
+        call(
+                "cadastrar_academia",
+                Map.of(
+                        "nome",
+                        "Barras",
+                        "equipamentos",
+                        List.of(Map.of("exercicio", "Supino reto com barra", "peso_base_kg", 20))));
+        bench(gameToday().minusDays(14), 10, 10);
+        bench(gameToday().minusDays(7), 12.5, 6);
+
+        JsonNode line = evolutionOf("Supino reto com barra");
+
+        // 30 kg x 10 estimates 40 kg (margin 7%); 32,5 kg x 6 estimates 39 kg and leaves the line at 40.
+        JsonNode view = line.path("upToTen");
+        assertThat(view.path("points")).hasSize(2);
+        assertThat(view.path("points").path(0).path("estimateKg").asDouble()).isCloseTo(40.0, within(1e-9));
+        assertThat(view.path("points").path(0).path("lowKg").asDouble()).isCloseTo(37.119, within(1e-3));
+        assertThat(view.path("points").path(0).path("highKg").asDouble()).isCloseTo(42.881, within(1e-3));
+        assertThat(view.path("points").path(1).path("lineKg").asDouble()).isCloseTo(40.0, within(1e-9));
+        assertThat(view.path("headline").path("estimateKg").asDouble()).isCloseTo(40.0, within(1e-9));
+        assertThat(view.path("headline").path("marginPercent").asInt()).isEqualTo(7);
+        assertThat(view.path("headline").path("kg").asDouble()).isEqualTo(30.0);
+        assertThat(view.path("headline").path("reps").asInt()).isEqualTo(10);
+        assertThat(view.path("headline").path("day").asString())
+                .isEqualTo(gameToday().minusDays(14).toString());
+        assertThat(view.path("stale").asBoolean()).isFalse();
+        assertThat(view.path("changeKg").asDouble()).isCloseTo(0.0, within(1e-9));
+        assertThat(line.path("records")
+                        .valueStream()
+                        .map(r -> r.path("reps").asInt() + "x" + r.path("kg").asDouble()))
+                .containsExactly("6x32.5", "10x30.0");
+        JsonNode recent = objectMapperRead().path("recentRecords");
+        assertThat(recent.path(0).path("name").asString()).isEqualTo("Supino reto com barra");
+        assertThat(recent.path(0).path("reps").asInt()).isEqualTo(6);
+        assertThat(recent.path(0).path("day").asString())
+                .isEqualTo(gameToday().minusDays(7).toString());
+    }
+
+    @Test
+    void evolutionMarksRulerLifts() throws Exception {
+        call(
+                "cadastrar_academia",
+                Map.of(
+                        "nome",
+                        "Barras",
+                        "equipamentos",
+                        List.of(Map.of("exercicio", "Supino reto com barra", "peso_base_kg", 20))));
+        bench(gameToday().minusDays(7), 10, 10);
+
+        assertThat(evolutionOf("Supino reto com barra").path("rulerLift").asBoolean())
+                .isTrue();
+        assertThat(evolutionOf("Remada baixa").path("rulerLift").asBoolean()).isFalse();
+    }
+
+    private void bench(LocalDate day, double kg, int reps) throws Exception {
+        call(
+                "registrar_treino",
+                Map.of(
+                        "academia",
+                        "Barras",
+                        "minutos",
+                        40,
+                        "esforco",
+                        7,
+                        "dia",
+                        day.toString(),
+                        "series",
+                        List.of(
+                                Map.of(
+                                        "exercicio",
+                                        "Supino reto com barra",
+                                        "carga_kg",
+                                        kg,
+                                        "series",
+                                        3,
+                                        "repeticoes",
+                                        reps),
+                                Map.of("exercicio", "Remada baixa", "carga_kg", 40, "series", 3, "repeticoes", 10))));
+    }
+
+    private JsonNode objectMapperRead() throws Exception {
+        return objectMapper.readTree(
+                mockMvc.perform(get(TrainingRoutes.TRAINING).with(asPlayer(PLAYER)))
+                        .andExpect(status().isOk())
+                        .andReturn()
+                        .getResponse()
+                        .getContentAsString());
+    }
+
+    private JsonNode evolutionOf(String name) throws Exception {
+        return objectMapperRead()
+                .path("evolution")
+                .valueStream()
+                .filter(line -> name.equals(line.path("name").asString()))
+                .findFirst()
+                .orElseThrow();
     }
 }

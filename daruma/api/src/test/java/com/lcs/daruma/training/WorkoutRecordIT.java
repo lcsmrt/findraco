@@ -371,15 +371,22 @@ class WorkoutRecordIT extends AbstractDarumaIT {
                         .path("totalKg")
                         .asDouble())
                 .isEqualTo(23.0);
-        assertThat(training.path("progression")
+        assertThat(training.path("evolution")
                         .path(0)
+                        .path("all")
                         .path("points")
                         .path(0)
                         .path("kg")
                         .asDouble())
                 .isEqualTo(23.0);
+        assertThat(training.path("evolution")
+                        .path(0)
+                        .path("records")
+                        .path(0)
+                        .path("kg")
+                        .asDouble())
+                .isEqualTo(23.0);
         JsonNode sheet = read(CharacterRoutes.SHEET);
-        assertThat(sheet.path("records").path(0).path("value").asDouble()).isEqualTo(23.0);
         assertThat(sheet.path("forca").path("lifts").path(0).path("setKg").asDouble())
                 .isEqualTo(23.0);
     }

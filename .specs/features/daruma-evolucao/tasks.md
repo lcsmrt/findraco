@@ -130,7 +130,7 @@ T6 → T7 → T8 → T9 → T10 → T11
 
 **Done when**:
 
-- [ ] C11, C42, C43, C49 pass; `DarumaOpenApiSnapshotIT` green with the regenerated file
+- [x] C11, C42, C43, C49 pass; `DarumaOpenApiSnapshotIT` green with the regenerated file
 
 **Tests**: integration
 **Gate**: full
