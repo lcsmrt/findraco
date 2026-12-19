@@ -147,7 +147,7 @@ T6 → T7 → T8 → T9 → T10 → T11
 
 **Done when**:
 
-- [ ] C47, C48 pass; full API gate passes
+- [x] C47, C48 pass; full API gate passes
 
 **Tests**: unit
 **Gate**: full
