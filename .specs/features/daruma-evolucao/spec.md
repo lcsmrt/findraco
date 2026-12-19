@@ -219,13 +219,13 @@ The Treino page's progress panel draws the heaviest load per session, so a sessi
 
 | Requirement ID | Story | Phase | Status |
 | --- | --- | --- | --- |
-| EVO-01 | P1: Strength per exercise | Design | Pending |
-| EVO-02 | P1: Rep filter | Design | Pending |
-| EVO-03 | P1: Bodyweight exercises | Design | Pending |
-| EVO-04 | P1: Warm-up sets | Design | Pending |
-| EVO-05 | P1: Recordes tab | Design | Pending |
-| EVO-06 | P2: Força transparency in the Ficha | Design | Pending |
-| EVO-07 | P2: Claude tells the same numbers | Design | Pending |
+| EVO-01 | P1: Strength per exercise | Execute | Done |
+| EVO-02 | P1: Rep filter | Execute | Done |
+| EVO-03 | P1: Bodyweight exercises | Execute | Done |
+| EVO-04 | P1: Warm-up sets | Execute | Done |
+| EVO-05 | P1: Recordes tab | Execute | Done |
+| EVO-06 | P2: Força transparency in the Ficha | Execute | Done |
+| EVO-07 | P2: Claude tells the same numbers | Execute | Done |
 | EVO-08 | P2: Rules settled by verification | Execute | Done |
 
 **Coverage:** 8 total, 0 mapped to tasks, 7 unmapped ⚠️
