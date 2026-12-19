@@ -1305,6 +1305,9 @@
           },
           "unilateral" : {
             "type" : "boolean"
+          },
+          "warmup" : {
+            "type" : "boolean"
           }
         },
         "required" : [ "exercise" ],
@@ -2321,6 +2324,9 @@
             "type" : "number"
           },
           "unilateral" : {
+            "type" : "boolean"
+          },
+          "warmup" : {
             "type" : "boolean"
           }
         },

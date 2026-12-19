@@ -78,8 +78,8 @@ T6 → T7 → T8 → T9 → T10 → T11
 
 **Done when**:
 
-- [ ] C28, C30, C31 pass
-- [ ] Full gate passes
+- [x] C28, C30, C31 pass
+- [x] Full gate passes
 
 **Tests**: integration
 **Gate**: full
@@ -342,16 +342,16 @@ Proof: run daruma | ✓ RegisterWorkoutPage > offers Aquecimento on each set, of
 Proof: run daruma | ✓ RegisterWorkoutPage > sends a set marked Aquecimento as a warm-up
 
 **C28** - The API stores and returns a warm-up set (EVO-04, AC 2)
-Proof: cd daruma/api && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -Dit.test='WorkoutRecordIT#warmUpSetIsStoredAndReturned' -Dsurefire.skip=true
+Proof: cd daruma/api && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -Dit.test='WorkoutAppIT#warmUpSetIsStoredAndReturned' -Dsurefire.skip=true
 
 **C29** - The session list marks warm-up sets (EVO-04, AC 2)
 Proof: run daruma | ✓ TrainingPage > marks warm-up sets in the session list
 
 **C30** - registrar_treino with aquecimento: true stores a warm-up (EVO-04, AC 3)
-Proof: cd daruma/api && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -Dit.test='DarumaMcpToolsIT#registrarTreinoStoresAquecimentoAsAWarmUp' -Dsurefire.skip=true
+Proof: cd daruma/api && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -Dit.test='WorkoutRecordIT#registrarTreinoStoresAquecimentoAsAWarmUp' -Dsurefire.skip=true
 
 **C31** - A set told without warmup is a working set (old rows default false) (EVO-04, AC 4)
-Proof: cd daruma/api && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -Dit.test='WorkoutRecordIT#setWithoutWarmupIsAWorkingSet' -Dsurefire.skip=true
+Proof: cd daruma/api && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -Dit.test='WorkoutAppIT#setWithoutWarmupIsAWorkingSet' -Dsurefire.skip=true
 
 **C32** - Força and heaviest-set records skip warm-ups (EVO-04, AC 5)
 Proof: cd daruma/api && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q test -Dtest='AttributeEngineTest#forcaAndHeaviestSetRecordsSkipWarmUps' -Dsurefire.failIfNoSpecifiedTests=true

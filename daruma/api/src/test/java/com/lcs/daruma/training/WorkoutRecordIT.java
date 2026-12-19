@@ -59,6 +59,29 @@ class WorkoutRecordIT extends AbstractDarumaIT {
     }
 
     @Test
+    void registrarTreinoStoresAquecimentoAsAWarmUp() throws Exception {
+        bulk(20);
+        Map<String, Object> warmup = new java.util.HashMap<>(set("Supino reto com barra", 0, 1, 15));
+        warmup.put("aquecimento", true);
+
+        JsonNode reply =
+                call("registrar_treino", session("bulk", List.of(warmup, set("Supino reto com barra", 10, 3, 8))));
+
+        assertThat(reply.path("result").path("sets").path(0).path("warmup").asBoolean())
+                .isTrue();
+        assertThat(reply.path("result").path("sets").path(1).path("warmup").asBoolean())
+                .isFalse();
+        assertThat(darumaJdbc
+                        .sql("SELECT w.warmup FROM workout_sets w JOIN workout_sessions s ON s.id = w.session_id "
+                                + "JOIN players p ON p.id = s.player_id WHERE p.subject = :subject "
+                                + "ORDER BY w.position")
+                        .param("subject", PLAYER)
+                        .query(Boolean.class)
+                        .list())
+                .containsExactly(true, false);
+    }
+
+    @Test
     void sessionStoresSetsWithSnapshottedBase() throws Exception {
         bulk(20);
 
@@ -213,7 +236,7 @@ class WorkoutRecordIT extends AbstractDarumaIT {
     @Test
     void claudeWithoutMachineUsesTheLastUsedInThatGym() throws Exception {
         flexoras();
-        recordAs("Bernal", new WorkoutSetEntry("Cadeira flexora", null, "Flexora verde", 30, 3, 10, false));
+        recordAs("Bernal", new WorkoutSetEntry("Cadeira flexora", null, "Flexora verde", 30, 3, 10, false, null));
 
         call("registrar_treino", session("Bernal", List.of(set("Cadeira flexora", 32.5, 3, 10))));
 
@@ -239,7 +262,7 @@ class WorkoutRecordIT extends AbstractDarumaIT {
     void unilateralSetIsStoredPerSide() throws Exception {
         bulk(20);
 
-        recordAs("Bulk", new WorkoutSetEntry("Supino reto com barra", null, null, 12.5, 3, 10, true));
+        recordAs("Bulk", new WorkoutSetEntry("Supino reto com barra", null, null, 12.5, 3, 10, true, null));
 
         assertThat(darumaJdbc
                         .sql("SELECT unilateral || ' ' || added_kg || ' ' || sets || 'x' || reps FROM workout_sets")
@@ -282,7 +305,7 @@ class WorkoutRecordIT extends AbstractDarumaIT {
                         .sql("SELECT schema_version FROM workout_sessions WHERE entry_key <> 'old'")
                         .query(Integer.class)
                         .single())
-                .isEqualTo(2);
+                .isEqualTo(3);
     }
 
     private List<Double> totals() {

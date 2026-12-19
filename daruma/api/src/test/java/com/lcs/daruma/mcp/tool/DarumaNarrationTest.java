@@ -78,7 +78,7 @@ class DarumaNarrationTest {
     @Test
     void setsMarkTheLoadAddedToTheBody() {
         List<WorkoutSetResponse> sets =
-                List.of(new WorkoutSetResponse("Barra fixa", "Barra fixa", false, true, 0, 5, 5, 3, 8));
+                List.of(new WorkoutSetResponse("Barra fixa", "Barra fixa", false, true, 0, 5, 5, 3, 8, false));
 
         assertThat(DarumaNarration.sets(sets)).isEqualTo("Barra fixa +5 kg 3x8");
     }
@@ -86,9 +86,9 @@ class DarumaNarrationTest {
     @Test
     void setsSayPorLadoWhenUnilateral() {
         List<WorkoutSetResponse> sets = List.of(
-                new WorkoutSetResponse("Panturrilha em pé", "Panturrilha em pé", true, false, 0, 40, 40, 1, 8),
-                new WorkoutSetResponse("Panturrilha em pé", "Panturrilha em pé", false, false, 0, 60, 60, 2, 12),
-                new WorkoutSetResponse("Cadeira flexora", "Mesa flexora", false, false, 0, 42.5, 42.5, 3, 10));
+                new WorkoutSetResponse("Panturrilha em pé", "Panturrilha em pé", true, false, 0, 40, 40, 1, 8, false),
+                new WorkoutSetResponse("Panturrilha em pé", "Panturrilha em pé", false, false, 0, 60, 60, 2, 12, false),
+                new WorkoutSetResponse("Cadeira flexora", "Mesa flexora", false, false, 0, 42.5, 42.5, 3, 10, false));
         WorkoutRecordedResponse workout =
                 new WorkoutRecordedResponse("k", LocalDate.of(2026, 12, 1), "Bernal", null, 50, 7, 350, sets);
         TrainingResponse training = new TrainingResponse(

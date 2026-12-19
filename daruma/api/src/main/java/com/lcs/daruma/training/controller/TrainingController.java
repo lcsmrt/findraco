@@ -107,7 +107,8 @@ public class TrainingController {
                                         set.addedKg(),
                                         set.sets(),
                                         set.reps(),
-                                        set.unilateral()))
+                                        set.unilateral(),
+                                        set.warmup()))
                                 .toList(),
                         request.idempotencyKey(),
                         PlayerZones.parse(timeZone).orElse(null),

@@ -15,7 +15,7 @@ SheetResponse ─► records without HEAVIEST_SET; ForcaResponse{+measuredCount,
 
 ### Warm-up storage (EVO-04)
 
-- `V10__warmup_sets.sql`: `ALTER TABLE workout_sets ADD COLUMN warmup boolean NOT NULL DEFAULT false` (old rows are working sets, AC4).
+- `V13__warmup_sets.sql`: `ALTER TABLE workout_sets ADD COLUMN warmup boolean NOT NULL DEFAULT false` (old rows are working sets, AC4).
 - `SetInput` gains `boolean warmup` as its last component; the 8- and 5-argument constructors stay and pass `false`, so existing callers and tests keep compiling.
 - `RecordSetRequest`, `WorkoutSetEntry` gain `@Nullable Boolean warmup`; `WorkoutService` stores `Boolean.TRUE.equals(entry.warmup())`; `WORKOUT_SCHEMA_VERSION` 3.
 - `registrar_treino` set schema gains `aquecimento` (boolean); `TrainingTools` maps it.
