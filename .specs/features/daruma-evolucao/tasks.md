@@ -181,7 +181,7 @@ T6 → T7 → T8 → T9 → T10 → T11
 
 **Done when**:
 
-- [ ] C5, C7 pass
+- [x] C5, C7 pass
 
 **Tests**: unit
 **Gate**: quick

@@ -270,11 +270,48 @@ export const copy = {
       set: (exercise: string, sets: number, reps: number, load: string, machine: string | null, unilateral: boolean, warmup: boolean) =>
         `${exercise}: ${sets} × ${reps} com ${load}${unilateral ? " por lado" : ""}${machine ? ` · ${machine}` : ""}${warmup ? " · aquecimento" : ""}`,
     },
-    progression: {
-      title: "Evolução",
-      heading: (name: string, machine: string | null, gym: string | null, unilateral: boolean) =>
-        `${machine && machine !== name ? `${name} · ${machine}` : name}${gym ? ` (${gym})` : ""}${unilateral ? " · unilateral" : ""}`,
-      chart: (name: string) => `Evolução da carga de ${name}`,
+    evolution: "Evolução",
+  },
+  evolution: {
+    title: "Evolução",
+    tabs: { forca: "Força", records: "Recordes" },
+    empty: "Registre um treino para ver sua evolução.",
+    heading: (name: string, machine: string | null, gym: string | null, unilateral: boolean) =>
+      `${machine && machine !== name ? `${name} · ${machine}` : name}${gym ? ` (${gym})` : ""}${unilateral ? " · unilateral" : ""}`,
+    rulerTag: "Força",
+    filter: { label: "Séries", upToTen: "Até 10 reps", all: "Todas" },
+    warning:
+      "Séries com mais de 10 repetições medem também resistência, não só força máxima. A estimativa fica menos precisa: a margem vai de ±7% em 10 reps a ±10% em 30.",
+    chart: {
+      label: (name: string) => `Força estimada de ${name}`,
+      point: (day: string, kg: number) => `${day}: ${withUnit(formatNumber(kg), "kg")}`,
+    },
+    headline: {
+      estimate: (kg: string) => withUnit(kg, "kg"),
+      estimateLabel: (set: string, reps: number, day: string) => `força estimada · de ${set} × ${reps} em ${day}`,
+      change: (kg: string) => withUnit(kg, "kg"),
+      changeLabel: (day: string) => `desde ${day}`,
+      margin: (percent: number) => `±${percent}%`,
+      marginLabel: "margem",
+      stale: (kg: string, day: string) => `Sem treino nos últimos 60 dias. A última estimativa foi ${withUnit(kg, "kg")} em ${day}.`,
+    },
+    set: { body: "peso do corpo", bodyPlus: (kg: string) => `corpo + ${withUnit(kg, "kg")}`, kg: (kg: string) => withUnit(kg, "kg") },
+    hidden: (count: number) =>
+      count === 1 ? "1 série com mais de 10 reps ficou de fora (filtro)." : `${count} séries com mais de 10 reps ficaram de fora (filtro).`,
+    onlyAbove: 'Nenhuma série de até 10 repetições ainda. Mude o filtro para "Todas" para ver uma estimativa menos precisa.',
+    bodyweightMissing: "Registre seu peso para estimar a força neste exercício.",
+    howEstimated: {
+      summary: "Como foi estimado",
+      text: (kg: string, day: string) =>
+        `Peso do corpo de ${withUnit(kg, "kg")} registrado em ${day}, mais a carga extra. Se o seu peso mudar, a estimativa muda junto.`,
+    },
+    records: {
+      recent: "Recordes recentes",
+      byExercise: "Por exercício",
+      hint: "Toque num exercício para ver o maior peso em cada número de repetições.",
+      row: (load: string, reps: number) => `${load} × ${reps}`,
+      summary: (count: number, day: string) => `${count === 1 ? "1 recorde" : `${count} recordes`} · último ${day}`,
+      columns: { reps: "Reps", load: "Maior peso", day: "Quando" },
     },
   },
   habits: {
