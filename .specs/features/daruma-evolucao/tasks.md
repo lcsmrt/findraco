@@ -113,7 +113,7 @@ T6 → T7 → T8 → T9 → T10 → T11
 
 **Done when**:
 
-- [ ] C2–C4, C6, C8, C11, C13, C16, C18, C21, C24, C35, C39, C40, C50–C52 pass
+- [x] C2–C4, C6, C8, C13, C16, C18, C21, C24, C35, C39, C40, C50–C52 pass
 
 **Tests**: unit
 **Gate**: quick
@@ -130,7 +130,7 @@ T6 → T7 → T8 → T9 → T10 → T11
 
 **Done when**:
 
-- [ ] C42, C43, C49 pass; `DarumaOpenApiSnapshotIT` green with the regenerated file
+- [ ] C11, C42, C43, C49 pass; `DarumaOpenApiSnapshotIT` green with the regenerated file
 
 **Tests**: integration
 **Gate**: full
@@ -291,7 +291,7 @@ Proof: run daruma | ✓ EvolutionPage > shows each line with its headline, sourc
 Proof: run daruma | ✓ EvolutionPage > shows the last estimate with its date when no session in 60 days
 
 **C11** - The six ruler lifts are flagged rulerLift (EVO-01, AC 8)
-Proof: cd daruma/api && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q test -Dtest='EvolutionEngineTest#rulerLiftsAreMarked' -Dsurefire.failIfNoSpecifiedTests=true
+Proof: cd daruma/api && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -Dit.test='TrainingReadIT#evolutionMarksRulerLifts' -Dsurefire.skip=true
 
 **C12** - Ruler-lift cards carry the "Força" tag (EVO-01, AC 8)
 Proof: run daruma | ✓ EvolutionPage > marks ruler lifts with Força

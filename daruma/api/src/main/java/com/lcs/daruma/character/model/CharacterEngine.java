@@ -56,6 +56,7 @@ public final class CharacterEngine {
         List<Habit> foci = FocusEngine.foci(input.focus(), maturity);
 
         List<PersonalRecord> records = attributes.records(today);
+        List<ExerciseEvolution> evolution = new EvolutionEngine(input.sessions(), input.weights()).lines(today);
         List<Achievement> achievements = achievements(today, weeks, records, attributes.records(today.minusDays(2)));
         Map<LocalDate, OptionalInt> drift = new TreeMap<>();
         nights.values().forEach(n -> drift.put(n.night().night(), NightScoring.wakeDrift(n.night(), settings)));
@@ -78,6 +79,8 @@ public final class CharacterEngine {
                 records,
                 attributes.monthlySeries(today),
                 attributes.progression(),
+                evolution,
+                EvolutionEngine.recentRecords(evolution),
                 weeks,
                 rendimentos(input, nights, status, conditionEngine, rules),
                 achievements,

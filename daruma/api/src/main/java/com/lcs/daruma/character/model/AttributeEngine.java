@@ -420,7 +420,7 @@ public final class AttributeEngine {
      * broken by more reps, the longest run of good nights and the most pages in a day.
      */
     public List<PersonalRecord> records(LocalDate asOf) {
-        Map<Line, PersonalRecord> best = new LinkedHashMap<>();
+        Map<ProgressionLine, PersonalRecord> best = new LinkedHashMap<>();
         List<WorkoutInput> ordered = sessions.stream()
                 .filter(s -> !s.day().isAfter(asOf))
                 .sorted(Comparator.comparing(WorkoutInput::day))
@@ -458,25 +458,6 @@ public final class AttributeEngine {
         return kg > otherKg || (kg == otherKg && reps > otherReps);
     }
 
-    /**
-     * One progression line: an exercise on one machine and side; a bilateral ruler lift is one line across gyms
-     * ({@code gym}, {@code machineId} and {@code machine} unset) (TRR-02 AC6, TRR-03 AC2, D17).
-     */
-    private record Line(
-            Exercise exercise,
-            @Nullable String gym,
-            long machineId,
-            @Nullable String machine,
-            boolean unilateral) {
-
-        static Line of(WorkoutInput session, SetInput set) {
-            if (set.exercise().rulerLift() && !set.unilateral()) {
-                return new Line(set.exercise(), null, 0, null, false);
-            }
-            return new Line(set.exercise(), session.gym(), set.machineId(), set.machine(), set.unilateral());
-        }
-    }
-
     /** A set as lifted: its total load and reps. */
     private record Lifted(double kg, int reps) {}
 
@@ -484,14 +465,14 @@ public final class AttributeEngine {
      * The session's heaviest working set per line, ties broken by more reps; unilateral sets on lines of their own,
      * warm-ups left out.
      */
-    private static Map<Line, Lifted> bestPerLine(WorkoutInput session) {
-        Map<Line, Lifted> best = new LinkedHashMap<>();
+    private static Map<ProgressionLine, Lifted> bestPerLine(WorkoutInput session) {
+        Map<ProgressionLine, Lifted> best = new LinkedHashMap<>();
         for (SetInput set : session.sets()) {
             if (set.totalKg() <= 0 || set.warmup()) {
                 continue;
             }
             best.merge(
-                    Line.of(session, set),
+                    ProgressionLine.of(session, set),
                     new Lifted(set.totalKg(), set.reps()),
                     (a, c) -> heavier(c.kg(), c.reps(), a.kg(), a.reps()) ? c : a);
         }
@@ -558,7 +539,7 @@ public final class AttributeEngine {
      * keeps one line across gyms (TRR-02 AC6, TRR-03 AC2).
      */
     public List<ExerciseProgression> progression() {
-        Map<Line, Map<LocalDate, Double>> series = new LinkedHashMap<>();
+        Map<ProgressionLine, Map<LocalDate, Double>> series = new LinkedHashMap<>();
         for (WorkoutInput session : sessions) {
             bestPerLine(session)
                     .forEach((line, set) -> series.computeIfAbsent(line, k -> new TreeMap<>())
