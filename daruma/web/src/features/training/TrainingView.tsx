@@ -6,7 +6,6 @@ import { Text } from "@/components/typography/Text";
 import { copy } from "@/copy/pt-BR";
 import { EquivalenceProposals, type EquivalenceProposalsProps } from "./components/EquivalenceProposals";
 import { MachinesPanel, type MachinesPanelProps } from "./components/MachinesPanel";
-import { ProgressionPanel } from "./components/ProgressionPanel";
 import { RoutinesPanel } from "./components/RoutinesPanel";
 import { SessionsPanel } from "./components/SessionsPanel";
 
@@ -19,7 +18,7 @@ type TrainingViewProps = {
 };
 
 export function TrainingView({ training, proposals, machines }: TrainingViewProps) {
-  const { routines, sessions, progression } = training;
+  const { routines, sessions } = training;
   const isEmpty = routines.length === 0 && sessions.length === 0;
   return (
     <div className="flex flex-col gap-6">
@@ -36,7 +35,6 @@ export function TrainingView({ training, proposals, machines }: TrainingViewProp
       <EquivalenceProposals {...proposals} />
       <RoutinesPanel routines={routines} />
       <SessionsPanel sessions={sessions} />
-      <ProgressionPanel progression={progression} />
       <MachinesPanel gyms={training.gyms} {...machines} />
     </div>
   );

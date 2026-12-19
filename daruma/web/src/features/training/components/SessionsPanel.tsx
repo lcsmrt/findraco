@@ -29,8 +29,8 @@ export function SessionsPanel({ sessions }: SessionsPanelProps) {
             ].join(" · ")}
           </Text>
           <ul className="flex flex-col gap-1">
-            {session.sets.map((set) => (
-              <li key={`${set.exercise}-${set.machine}-${set.unilateral}`}>
+            {session.sets.map((set, index) => (
+              <li key={`${index}-${set.exercise}-${set.machine}`}>
                 <Text variant="body">
                   {text.set(
                     set.exercise,
@@ -39,6 +39,7 @@ export function SessionsPanel({ sessions }: SessionsPanelProps) {
                     formatLoad(set.totalKg, set.bodyweight),
                     set.machine === set.exercise ? null : set.machine,
                     set.unilateral,
+                    set.warmup,
                   )}
                 </Text>
               </li>

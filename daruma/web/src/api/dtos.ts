@@ -209,7 +209,16 @@ export type SheetResponse = {
     level?: LevelResponse | null;
     nextValue?: number | null;
   };
-  forca: { level?: LevelResponse | null; missing?: LevelMissing | null; lifts: LiftResponse[] };
+  forca: {
+    level?: LevelResponse | null;
+    missing?: LevelMissing | null;
+    lifts: LiftResponse[];
+    /** How many of the ruler lifts have a level: the mean of Força is over these. */
+    measuredCount: number;
+    rulerLiftCount: number;
+    /** Ruler lifts with no set yet. */
+    unmeasured: { exercise: string; name: string }[];
+  };
   resistencia: {
     vo2max?: number | null;
     source?: string | null;
@@ -379,6 +388,8 @@ export type TrainingSetResponse = {
   unilateral: boolean;
   /** The load is what was added to the body (barra fixa). */
   bodyweight: boolean;
+  /** A warm-up set: shown, never counted toward strength, records or suggestions. */
+  warmup: boolean;
 };
 
 export type MachineResponse = {
@@ -427,17 +438,75 @@ export type TrainingResponse = {
     rendimentoPercent: number;
     sets: TrainingSetResponse[];
   }[];
-  progression: {
-    exercise: string;
-    name: string;
-    machine?: string | null;
-    gym?: string | null;
-    unilateral: boolean;
-    /** The load is what was added to the body. */
-    bodyweight: boolean;
-    points: { day: string; kg: number }[];
-  }[];
+  evolution: EvolutionLineResponse[];
+  /** The five newest records across lines, newest first. */
+  recentRecords: RecentRecordResponse[];
   equivalences: EquivalenceResponse[];
+};
+
+/** A session day of a line: its estimated strength, the error band, the 60-day best line there and the set as told. */
+export type StrengthPointResponse = {
+  day: string;
+  estimateKg: number;
+  lowKg: number;
+  highKg: number;
+  lineKg: number;
+  /** The load as told: the added load for a bodyweight exercise. */
+  kg: number;
+  reps: number;
+};
+
+export type StrengthHeadlineResponse = {
+  day: string;
+  estimateKg: number;
+  marginPercent: number;
+  kg: number;
+  reps: number;
+  /** For a bodyweight exercise, the bodyweight in force that day. */
+  bodyweightKg?: number | null;
+};
+
+/** One line's strength under one rep filter. */
+export type EvolutionViewResponse = {
+  points: StrengthPointResponse[];
+  headline?: StrengthHeadlineResponse | null;
+  /** No session of the last 60 days backs the headline: it is the last estimate. */
+  stale: boolean;
+  changeKg?: number | null;
+  /** Sets the filter left out. */
+  hiddenSets: number;
+};
+
+export type RepRecordResponse = { reps: number; kg: number; day: string };
+
+export type EvolutionLineResponse = {
+  exercise: string;
+  name: string;
+  machine?: string | null;
+  gym?: string | null;
+  unilateral: boolean;
+  /** The load is what was added to the body. */
+  bodyweight: boolean;
+  /** It counts toward Força. */
+  rulerLift: boolean;
+  /** A bodyweight exercise with no weight recorded: no estimate. */
+  bodyweightMissing: boolean;
+  upToTen: EvolutionViewResponse;
+  all: EvolutionViewResponse;
+  /** Fewest reps first. */
+  records: RepRecordResponse[];
+};
+
+export type RecentRecordResponse = {
+  name: string;
+  machine?: string | null;
+  gym?: string | null;
+  unilateral: boolean;
+  rulerLift: boolean;
+  bodyweight: boolean;
+  reps: number;
+  kg: number;
+  day: string;
 };
 
 export type PrefillKind = "OWN" | "CHAIN" | "CARRY" | "HINT" | "NONE";
@@ -481,6 +550,8 @@ export type RecordSetRequest = {
   sets: number;
   reps: number;
   unilateral: boolean;
+  /** A warm-up set. */
+  warmup: boolean;
 };
 
 export type RecordWorkoutRequest = {

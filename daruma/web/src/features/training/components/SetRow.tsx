@@ -29,7 +29,7 @@ function loadUnit(equipment: ExercisePlanResponse["equipment"], baseKg: number |
   return baseKg > 0 ? text.loadWithoutBase(formatNumber(baseKg)) : text.loadKg;
 }
 
-/** One set of the workout: done, load, reps, the side mark and the way to drop it. */
+/** One set of the workout: done, load, reps, the side and warm-up marks and the way to drop it. */
 export function SetRow({ control, base, equipment, baseKg, repsPlaceholder, onRemove }: SetRowProps) {
   const text = copy.training.form.set;
   const unilateral = useWatch({ control, name: `${base}.unilateral` });
@@ -55,7 +55,7 @@ export function SetRow({ control, base, equipment, baseKg, repsPlaceholder, onRe
           <FormField control={control} name={`${base}.reps`} label={text.reps} inputMode="numeric" placeholder={repsPlaceholder} />
         </div>
       </div>
-      <div className="flex items-center justify-between gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <Controller
           control={control}
           name={`${base}.unilateral`}
@@ -63,6 +63,16 @@ export function SetRow({ control, base, equipment, baseKg, repsPlaceholder, onRe
             <div className="flex items-center gap-2">
               <CheckToggle label={text.unilateral} checked={field.value} onChange={field.onChange} />
               <Text variant="label">{text.unilateral}</Text>
+            </div>
+          )}
+        />
+        <Controller
+          control={control}
+          name={`${base}.warmup`}
+          render={({ field }) => (
+            <div className="flex items-center gap-2">
+              <CheckToggle label={text.warmup} checked={field.value ?? false} onChange={field.onChange} />
+              <Text variant="label">{text.warmup}</Text>
             </div>
           )}
         />

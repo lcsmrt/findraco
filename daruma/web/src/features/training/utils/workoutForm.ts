@@ -15,7 +15,8 @@ function bounded(text: string, min: number, max: number, integer: boolean): bool
   return Number.isFinite(value) && value >= min && value <= max && (!integer || Number.isInteger(value));
 }
 
-const setRowShape = z.object({ done: z.boolean(), load: z.string(), reps: z.string(), unilateral: z.boolean() });
+/** `warmup` is missing in a draft stored before warm-ups were marked: read as a working set. */
+const setRowShape = z.object({ done: z.boolean(), load: z.string(), reps: z.string(), unilateral: z.boolean(), warmup: z.boolean().optional() });
 
 const setRowSchema = setRowShape.superRefine((row, ctx) => {
   if (!row.done) return;
@@ -61,7 +62,7 @@ export type RoutineTarget = { sets: number; reps: number };
 
 /** A row with nothing typed, per side or not as the exercise defaults. */
 function emptyRow(perSide: boolean): WorkoutSetRow {
-  return { done: false, load: "", reps: "", unilateral: perSide };
+  return { done: false, load: "", reps: "", unilateral: perSide, warmup: false };
 }
 
 function kgText(kg: number): string {
@@ -81,6 +82,7 @@ function rowsOf(prefill: PrefillResponse, target: RoutineTarget | null, routine:
     load: hinted || set.addedKg == null ? "" : kgText(set.addedKg),
     reps: String(set.reps),
     unilateral: set.unilateral,
+    warmup: false,
   }));
 }
 
@@ -141,8 +143,8 @@ export function addExercise(entries: WorkoutExerciseEntry[], plan: ExercisePlanR
 }
 
 /**
- * The request body: only the checked rows, each exercise on its machine; consecutive equal rows (same load, reps
- * and side) become one entry with `sets = n`. An exercise with no checked row is left out.
+ * The request body: only the checked rows, each exercise on its machine; consecutive equal rows (same load, reps,
+ * side and warm-up mark) become one entry with `sets = n`. An exercise with no checked row is left out.
  */
 export function toRequest(values: WorkoutFormValues): RecordWorkoutRequest["body"] {
   const sets: RecordSetRequest[] = [];
@@ -151,11 +153,12 @@ export function toRequest(values: WorkoutFormValues): RecordWorkoutRequest["body
     for (const row of entry.rows.filter((candidate) => candidate.done)) {
       const addedKg = parseKg(row.load);
       const reps = parseKg(row.reps);
-      if (last && last.addedKg === addedKg && last.reps === reps && last.unilateral === row.unilateral) {
+      const warmup = row.warmup ?? false;
+      if (last && last.addedKg === addedKg && last.reps === reps && last.unilateral === row.unilateral && last.warmup === warmup) {
         last.sets += 1;
         continue;
       }
-      last = { exercise: entry.exercise, machineId: entry.machineId, addedKg, sets: 1, reps, unilateral: row.unilateral };
+      last = { exercise: entry.exercise, machineId: entry.machineId, addedKg, sets: 1, reps, unilateral: row.unilateral, warmup };
       sets.push(last);
     }
   }

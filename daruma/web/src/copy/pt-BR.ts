@@ -212,6 +212,7 @@ export const copy = {
         perSide: "por lado",
         reps: "Repetições",
         unilateral: "Unilateral",
+        warmup: "Aquecimento",
         remove: "Remover série",
       },
       exercise: {
@@ -266,8 +267,8 @@ export const copy = {
       effort: (effort: number) => `esforço ${effort}`,
       load: (load: number) => `carga ${load}`,
       rendimento: (percent: number) => `rendimento ${percent}%`,
-      set: (exercise: string, sets: number, reps: number, load: string, machine: string | null, unilateral: boolean) =>
-        `${exercise}: ${sets} × ${reps} com ${load}${unilateral ? " por lado" : ""}${machine ? ` · ${machine}` : ""}`,
+      set: (exercise: string, sets: number, reps: number, load: string, machine: string | null, unilateral: boolean, warmup: boolean) =>
+        `${exercise}: ${sets} × ${reps} com ${load}${unilateral ? " por lado" : ""}${machine ? ` · ${machine}` : ""}${warmup ? " · aquecimento" : ""}`,
     },
     progression: {
       title: "Evolução",

@@ -164,7 +164,7 @@ T6 → T7 → T8 → T9 → T10 → T11
 
 **Done when**:
 
-- [ ] C26, C27, C29 pass
+- [x] C26, C27, C29 pass
 
 **Tests**: unit
 **Gate**: build
@@ -420,7 +420,7 @@ Proof: run daruma | ✓ EvolutionPage > no sessions shows the empty message on b
 
 ## Handoff
 
-**Settled mid-build:** none
+**Settled mid-build:** user, 2026-12-18: "Só faz" - executed inline, no sub-agent offer; the progress panel and its Treino tests left in T6 because the API field was gone (their line heading is retested on the Evolução page in T8).
 **Dispatched:** none
 **Walked:** none
 

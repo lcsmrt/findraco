@@ -1,6 +1,41 @@
-import type { RegisterResponse, TrainingResponse } from "@/api/dtos";
+import type { EvolutionLineResponse, EvolutionViewResponse, RegisterResponse, TrainingResponse } from "@/api/dtos";
 
-/** Treino as the API answers it: one gym, one routine, one session and the progression of its lift. */
+/** Supino from 30 kg × 10 (40 kg) on 28/11 and 32,5 kg × 6 (39 kg) on 05/12, as the API estimates them. */
+function supinoView(): EvolutionViewResponse {
+  return {
+    points: [
+      { day: "2026-11-28", estimateKg: 40, lowKg: 37.12, highKg: 42.88, lineKg: 40, kg: 30, reps: 10 },
+      { day: "2026-12-05", estimateKg: 39, lowKg: 36.98, highKg: 41.18, lineKg: 40, kg: 32.5, reps: 6 },
+    ],
+    headline: { day: "2026-11-28", estimateKg: 40, marginPercent: 7, kg: 30, reps: 10, bodyweightKg: null },
+    stale: false,
+    changeKg: -1,
+    hiddenSets: 0,
+  };
+}
+
+/** One Evolução line: the supino across gyms unless overridden. */
+export function buildEvolutionLine(overrides: Partial<EvolutionLineResponse> = {}): EvolutionLineResponse {
+  return {
+    exercise: "SUPINO_RETO_BARRA",
+    name: "Supino reto com barra",
+    machine: null,
+    gym: null,
+    unilateral: false,
+    bodyweight: false,
+    rulerLift: true,
+    bodyweightMissing: false,
+    upToTen: supinoView(),
+    all: supinoView(),
+    records: [
+      { reps: 6, kg: 32.5, day: "2026-12-05" },
+      { reps: 10, kg: 30, day: "2026-11-28" },
+    ],
+    ...overrides,
+  };
+}
+
+/** Treino as the API answers it: one gym, one routine, one session and the Evolução of its lift. */
 export function buildTraining(overrides: Partial<TrainingResponse> = {}): TrainingResponse {
   return {
     rulesVersion: 3,
@@ -41,6 +76,7 @@ export function buildTraining(overrides: Partial<TrainingResponse> = {}): Traini
             reps: 8,
             unilateral: false,
             bodyweight: false,
+            warmup: false,
           },
         ],
       },
@@ -56,19 +92,10 @@ export function buildTraining(overrides: Partial<TrainingResponse> = {}): Traini
         sets: [],
       },
     ],
-    progression: [
-      {
-        exercise: "SUPINO_RETO_BARRA",
-        name: "Supino reto com barra",
-        machine: null,
-        gym: null,
-        unilateral: false,
-        bodyweight: false,
-        points: [
-          { day: "2026-11-28", kg: 70 },
-          { day: "2026-12-05", kg: 76 },
-        ],
-      },
+    evolution: [buildEvolutionLine()],
+    recentRecords: [
+      { name: "Supino reto com barra", machine: null, gym: null, unilateral: false, rulerLift: true, bodyweight: false, reps: 6, kg: 32.5, day: "2026-12-05" },
+      { name: "Supino reto com barra", machine: null, gym: null, unilateral: false, rulerLift: true, bodyweight: false, reps: 10, kg: 30, day: "2026-11-28" },
     ],
     equivalences: [],
     ...overrides,

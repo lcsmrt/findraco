@@ -50,6 +50,15 @@ export function buildSheet(overrides: Partial<SheetResponse> = {}): SheetRespons
           lastSetOn: "2026-12-05",
         },
       ],
+      measuredCount: 1,
+      rulerLiftCount: 6,
+      unmeasured: [
+        { exercise: "AGACHAMENTO_LIVRE", name: "Agachamento livre" },
+        { exercise: "LEVANTAMENTO_TERRA", name: "Levantamento terra" },
+        { exercise: "DESENVOLVIMENTO_BARRA", name: "Desenvolvimento com barra" },
+        { exercise: "REMADA_CURVADA_BARRA", name: "Remada curvada com barra" },
+        { exercise: "BARRA_FIXA", name: "Barra fixa" },
+      ],
     },
     resistencia: {
       vo2max: 42.5,

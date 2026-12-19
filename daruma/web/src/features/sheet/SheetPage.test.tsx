@@ -121,7 +121,7 @@ describe("SheetPage", () => {
       ...sheet,
       profile: { animal: "cat" },
       vigor: { value: null, nights: 3, minNights: 7, level: null, nextValue: null },
-      forca: { level: null, missing: "PROFILE", lifts: [] },
+      forca: { level: null, missing: "PROFILE", lifts: [], measuredCount: 0, rulerLiftCount: 6, unmeasured: [{ exercise: "AGACHAMENTO_LIVRE", name: "Agachamento livre" }, { exercise: "SUPINO_RETO_BARRA", name: "Supino reto com barra" }, { exercise: "LEVANTAMENTO_TERRA", name: "Levantamento terra" }, { exercise: "DESENVOLVIMENTO_BARRA", name: "Desenvolvimento com barra" }, { exercise: "REMADA_CURVADA_BARRA", name: "Remada curvada com barra" }, { exercise: "BARRA_FIXA", name: "Barra fixa" }] },
       resistencia: { stale: false, level: null, missing: "PROFILE" },
       sabedoria: { ...sheet.sabedoria, totalPages: 0, pagesYear: 0, booksFinished: 0, byArea: [], level: buildLevel("Iniciante IV", 1, 0, "Iniciante III"), nextPages: 63 },
     });
@@ -139,7 +139,7 @@ describe("SheetPage", () => {
     const sheet = buildSheet();
     await renderSheet({
       ...sheet,
-      forca: { level: null, missing: "RULER_SET", lifts: [] },
+      forca: { level: null, missing: "RULER_SET", lifts: [], measuredCount: 0, rulerLiftCount: 6, unmeasured: [{ exercise: "AGACHAMENTO_LIVRE", name: "Agachamento livre" }, { exercise: "SUPINO_RETO_BARRA", name: "Supino reto com barra" }, { exercise: "LEVANTAMENTO_TERRA", name: "Levantamento terra" }, { exercise: "DESENVOLVIMENTO_BARRA", name: "Desenvolvimento com barra" }, { exercise: "REMADA_CURVADA_BARRA", name: "Remada curvada com barra" }, { exercise: "BARRA_FIXA", name: "Barra fixa" }] },
       resistencia: { stale: false, level: null, missing: "VO2MAX" },
     });
 

@@ -47,9 +47,9 @@ describe("workoutForm", () => {
       }),
     );
     expect(body.sets).toEqual([
-      { exercise: "SUPINO_RETO_BARRA", machineId: 1, addedKg: 40, sets: 2, reps: 8, unilateral: false },
-      { exercise: "SUPINO_RETO_BARRA", machineId: 1, addedKg: 42.5, sets: 1, reps: 6, unilateral: false },
-      { exercise: "SUPINO_RETO_BARRA", machineId: 1, addedKg: 42.5, sets: 1, reps: 6, unilateral: true },
+      { exercise: "SUPINO_RETO_BARRA", machineId: 1, addedKg: 40, sets: 2, reps: 8, unilateral: false, warmup: false },
+      { exercise: "SUPINO_RETO_BARRA", machineId: 1, addedKg: 42.5, sets: 1, reps: 6, unilateral: false, warmup: false },
+      { exercise: "SUPINO_RETO_BARRA", machineId: 1, addedKg: 42.5, sets: 1, reps: 6, unilateral: true, warmup: false },
     ]);
     expect(body).toMatchObject({ day: "2026-12-08", gym: "Smart Fit", routine: "A", minutes: 60, effort: 7 });
   });
@@ -71,7 +71,7 @@ describe("workoutForm", () => {
   it("prefills each set of the machine's last session, one row per set", () => {
     const register = buildRegister();
     const plan = register.exercises[0]!;
-    expect(exerciseRows(plan, 1, null)).toEqual([{ done: false, load: "40", reps: "8", unilateral: false }]);
+    expect(exerciseRows(plan, 1, null)).toEqual([{ done: false, load: "40", reps: "8", unilateral: false, warmup: false }]);
     expect(exerciseRows(plan, null, { sets: 2, reps: 8 })).toHaveLength(2);
   });
 
@@ -84,7 +84,7 @@ describe("workoutForm", () => {
     const withPlan = { ...register, exercises: [plan, ...register.exercises.slice(1)] };
 
     const [listed] = listFor(register.routines[0], withPlan);
-    expect(listed?.rows).toEqual([{ done: false, load: "42,5", reps: "8", unilateral: false }]);
+    expect(listed?.rows).toEqual([{ done: false, load: "42,5", reps: "8", unilateral: false, warmup: false }]);
     expect(listed?.routine).toBe("A");
     expect(suggestionLine(plan, 1, listed?.routine)).toBe("Bateu 4×8 com 40 kg: sobe para 42,5 kg");
 
