@@ -162,6 +162,8 @@ export const copy = {
       bodyweightBare: (reps: number) => `peso do corpo × ${reps}`,
       estimatedFrom: (ratio: string, source: string) => `×${ratio} do peso, estimado de ${source}`,
       needsShortSet: "Faça uma série de até 10 repetições para medir",
+      unmeasured: (name: string) => `${name} · Ainda não medido`,
+      mean: (measured: number, total: number) => `Média de ${measured} dos ${total} levantamentos`,
     },
     resistencia: {
       name: "VO2max",

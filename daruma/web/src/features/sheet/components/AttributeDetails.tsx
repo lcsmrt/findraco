@@ -80,9 +80,19 @@ export function ForcaDetail({ sheet, level }: DetailProps) {
       why={copy.sheet.why.forca(percentAbove(level))}
       points={sheet.series.forca}
     >
+      {sheet.forca.measuredCount > 0 && (
+        <Text variant="secondary" as="p">
+          {copy.sheet.forca.mean(sheet.forca.measuredCount, sheet.forca.rulerLiftCount)}
+        </Text>
+      )}
       <ul className="flex flex-col gap-2">
         {sheet.forca.lifts.map((lift) => (
           <LiftItem key={lift.exercise} lift={lift} />
+        ))}
+        {sheet.forca.unmeasured.map((lift) => (
+          <li key={lift.exercise}>
+            <Text variant="body">{copy.sheet.forca.unmeasured(lift.name)}</Text>
+          </li>
         ))}
       </ul>
     </Frame>

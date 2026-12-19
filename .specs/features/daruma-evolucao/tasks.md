@@ -232,7 +232,7 @@ T6 → T7 → T8 → T9 → T10 → T11
 
 **Done when**:
 
-- [ ] C44, C45 pass
+- [x] C44, C45 pass
 
 **Tests**: unit
 **Gate**: build

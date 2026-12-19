@@ -103,6 +103,31 @@ describe("SheetPage", () => {
     expect(screen.getByText("Levantamento terra · Faça uma série de até 10 repetições para medir")).toBeTruthy();
   });
 
+  it("Força lists unmeasured lifts as Ainda não medido", async () => {
+    await renderSheet();
+
+    await userEvent.setup().click(screen.getByRole("button", { name: LINE.forca }));
+
+    for (const name of ["Agachamento livre", "Levantamento terra", "Desenvolvimento com barra", "Remada curvada com barra", "Barra fixa"]) {
+      expect(screen.getByText(`${name} · Ainda não medido`)).toBeTruthy();
+    }
+    expect(screen.queryByText("Supino reto com barra · Ainda não medido")).toBeNull();
+  });
+
+  it("Força says how many of the six lifts make the mean", async () => {
+    const sheet = buildSheet();
+    const [bench] = sheet.forca.lifts;
+    const squat = { ...bench, exercise: "AGACHAMENTO_LIVRE", name: "Agachamento livre" };
+    await renderSheet({
+      ...sheet,
+      forca: { ...sheet.forca, lifts: [bench, squat], measuredCount: 2, unmeasured: sheet.forca.unmeasured.filter((lift) => lift.exercise !== "AGACHAMENTO_LIVRE") },
+    });
+
+    await userEvent.setup().click(screen.getByRole("button", { name: LINE.forca }));
+
+    expect(screen.getByText("Média de 2 dos 6 levantamentos")).toBeTruthy();
+  });
+
   it("each detail shows its measure and the measure that reaches the next division", async () => {
     await renderSheet();
 
