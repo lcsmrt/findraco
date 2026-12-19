@@ -44,8 +44,8 @@ public class WorkoutService {
 
     private static final int KEY_MAX = 64;
 
-    /** The stored shape that carries the machine and the unilateral mark (the first one had neither). */
-    static final int WORKOUT_SCHEMA_VERSION = 2;
+    /** The stored shape that carries the machine, the unilateral and the warm-up marks (1: neither; 2: no warm-up). */
+    static final int WORKOUT_SCHEMA_VERSION = 3;
 
     private final PlayerService players;
     private final WorkoutRepository workouts;
@@ -104,7 +104,8 @@ public class WorkoutService {
                     machine.name(),
                     entry.unilateral() != null
                             ? entry.unilateral()
-                            : exercises.get(i).perSide()));
+                            : exercises.get(i).perSide(),
+                    Boolean.TRUE.equals(entry.warmup())));
         }
         long sessionId = workouts.insertSession(
                 FactStamp.of(

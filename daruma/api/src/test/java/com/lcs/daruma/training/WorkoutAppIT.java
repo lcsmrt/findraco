@@ -79,6 +79,47 @@ class WorkoutAppIT extends AbstractDarumaIT {
                 .getContentAsString());
     }
 
+    private List<Boolean> storedWarmups(String player) {
+        return darumaJdbc
+                .sql("SELECT w.warmup FROM workout_sets w JOIN workout_sessions s ON s.id = w.session_id "
+                        + "JOIN players p ON p.id = s.player_id WHERE p.subject = :subject ORDER BY w.position")
+                .param("subject", player)
+                .query(Boolean.class)
+                .list();
+    }
+
+    @Test
+    void warmUpSetIsStoredAndReturned() throws Exception {
+        String player = PLAYER + "-warmup";
+        gym(player, "Bulk", "Mesa azul");
+        long machine = machine(player, "Mesa azul");
+        Map<String, Object> warmup = set(machine, 5, 1, 15, false);
+        warmup.put("warmup", true);
+        Map<String, Object> working = set(machine, 20, 3, 10, false);
+        working.put("warmup", false);
+
+        JsonNode saved = save(player, workout("Bulk", null, List.of(warmup, working), null));
+
+        assertThat(saved.path("session").path("sets").path(0).path("warmup").asBoolean())
+                .isTrue();
+        assertThat(saved.path("session").path("sets").path(1).path("warmup").asBoolean())
+                .isFalse();
+        assertThat(storedWarmups(player)).containsExactly(true, false);
+    }
+
+    @Test
+    void setWithoutWarmupIsAWorkingSet() throws Exception {
+        String player = PLAYER + "-no-warmup";
+        gym(player, "Bulk", "Mesa azul");
+        long machine = machine(player, "Mesa azul");
+
+        JsonNode saved = save(player, workout("Bulk", null, List.of(set(machine, 20, 3, 10, false)), null));
+
+        assertThat(saved.path("session").path("sets").path(0).path("warmup").asBoolean())
+                .isFalse();
+        assertThat(storedWarmups(player)).containsExactly(false);
+    }
+
     @Test
     void appRecordStoresDayGymRoutineMinutesEffortAndSets() throws Exception {
         String player = PLAYER + "-store";

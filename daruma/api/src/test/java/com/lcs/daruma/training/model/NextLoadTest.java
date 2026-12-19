@@ -71,6 +71,17 @@ class NextLoadTest {
     }
 
     @Test
+    void warmUpsAreLeftOutOfTheSuggestion() {
+        SetInput warmup = new SetInput(Exercise.PUXADA_FRONTAL, 0, 40, 1, 5, 1, "Puxada frontal", false, true);
+
+        Suggestion suggestion = suggest(List.of(warmup, puxada(30, 3, 10)), Equipment.CABO, Optional.empty());
+
+        assertThat(suggestion.sets())
+                .containsExactlyElementsOf(Collections.nCopies(3, new PrefillSet(32.5, 10, false)));
+        assertThat(suggestion.line()).isEqualTo("Bateu 3×10 com 30 kg: sobe para 32,5 kg");
+    }
+
+    @Test
     void aShortSetAtTheTopLoadKeepsTheLoad() {
         Suggestion suggestion = suggest(List.of(puxada(30, 2, 10), puxada(30, 1, 8)), Equipment.CABO, Optional.empty());
 

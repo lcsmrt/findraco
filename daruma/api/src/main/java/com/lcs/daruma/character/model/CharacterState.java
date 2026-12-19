@@ -7,7 +7,7 @@ import java.util.OptionalInt;
 
 /**
  * What the engine derives from the facts: the status, conditions, attributes, weeks, mood, suggestions and the
- * rendimento of each session (by session key). The week and condition engines stay available for the questions a
+ * rendimento of each session (by session key), and the Evolução of each training line with the newest records. The week and condition engines stay available for the questions a
  * screen asks of one day or one week.
  */
 public record CharacterState(
@@ -25,7 +25,8 @@ public record CharacterState(
         Sabedoria sabedoria,
         List<PersonalRecord> records,
         MonthlySeries series,
-        List<ExerciseProgression> progression,
+        List<ExerciseEvolution> evolution,
+        List<RecentRecord> recentRecords,
         WeekEngine weeks,
         Map<String, Double> rendimentoBySession,
         List<Achievement> achievements,

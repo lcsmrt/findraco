@@ -38,8 +38,10 @@ import com.lcs.daruma.training.model.Kg;
 import com.lcs.daruma.training.response.CatalogAreaResponse;
 import com.lcs.daruma.training.response.CatalogResponse;
 import com.lcs.daruma.training.response.EquivalenceResponse;
+import com.lcs.daruma.training.response.EvolutionLineResponse;
 import com.lcs.daruma.training.response.GymResponse;
 import com.lcs.daruma.training.response.RoutineResponse;
+import com.lcs.daruma.training.response.StrengthHeadlineResponse;
 import com.lcs.daruma.training.response.TrainingResponse;
 import com.lcs.daruma.training.response.WeekPlanResponse;
 import com.lcs.daruma.training.response.WorkoutRecordedResponse;
@@ -533,8 +535,9 @@ public final class DarumaNarration {
     }
 
     /**
-     * Treino in words: the routines, the gyms with their machines, the equivalences and the latest sessions with their
-     * rendimento and sets.
+     * Treino in words: the routines, the gyms with their machines, the equivalences, the latest sessions with their
+     * rendimento and sets, the força estimada of each line with a session in the last 60 days (sets of up to 10 reps)
+     * and each line's records.
      */
     public static String training(TrainingResponse training) {
         List<String> parts = new ArrayList<>();
@@ -569,7 +572,61 @@ public final class DarumaNarration {
                                 + s.rendimentoPercent() + "%"
                                 + (s.sets().isEmpty() ? "" : " (" + sets(s.sets()) + ")"))
                         .collect(Collectors.joining("; "))
-                + ".";
+                + "." + evolution(training.evolution());
+    }
+
+    /**
+     * Each line's força estimada (up to 10 reps, a session in the last 60 days) with its margin and source set, then
+     * each line's record table: " Força estimada: Supino reto com barra: força estimada 40 kg ±7%, de 30 kg × 10 em
+     * 03/12. Recordes: Supino reto com barra 6×32,5 kg, 10×30 kg."
+     */
+    static String evolution(List<EvolutionLineResponse> lines) {
+        String strength = lines.stream()
+                .filter(line ->
+                        line.upToTen().headline() != null && !line.upToTen().stale())
+                .map(line -> {
+                    StrengthHeadlineResponse h = line.upToTen().headline();
+                    return lineName(line) + ": força estimada " + Kg.format(tenth(h.estimateKg())) + " kg ±"
+                            + h.marginPercent() + "%, de " + sourceSet(line.bodyweight(), h.kg()) + " × " + h.reps()
+                            + " em " + dayAndMonth(h.day());
+                })
+                .collect(Collectors.joining("; "));
+        String records = lines.stream()
+                .filter(line -> !line.records().isEmpty())
+                .map(line -> lineName(line) + " "
+                        + line.records().stream()
+                                .map(r -> r.reps() + "×" + recordLoad(line.bodyweight(), r.kg()))
+                                .collect(Collectors.joining(", ")))
+                .collect(Collectors.joining("; "));
+        return (strength.isEmpty() ? "" : " Força estimada (até 10 reps): " + strength + ".")
+                + (records.isEmpty() ? "" : " Recordes: " + records + ".");
+    }
+
+    private static String lineName(EvolutionLineResponse line) {
+        return line.name()
+                + (line.machine() == null || line.machine().equalsIgnoreCase(line.name())
+                        ? ""
+                        : " em " + line.machine())
+                + (line.gym() == null ? "" : " (" + line.gym() + ")")
+                + (line.unilateral() ? " por lado" : "");
+    }
+
+    private static String sourceSet(boolean bodyweight, double kg) {
+        if (!bodyweight) {
+            return Kg.format(kg) + " kg";
+        }
+        return kg == 0 ? "peso do corpo" : "corpo + " + Kg.format(kg) + " kg";
+    }
+
+    private static String recordLoad(boolean bodyweight, double kg) {
+        if (!bodyweight) {
+            return Kg.format(kg) + " kg";
+        }
+        return kg == 0 ? "peso do corpo" : "+" + Kg.format(kg) + " kg";
+    }
+
+    private static double tenth(double kg) {
+        return Math.round(kg * 10) / 10.0;
     }
 
     /**
@@ -583,7 +640,8 @@ public final class DarumaNarration {
                         + (set.machine().equalsIgnoreCase(set.exercise()) ? "" : " em " + set.machine())
                         + (set.bodyweight() ? " +" : " ") + Kg.format(set.addedKg()) + " kg"
                         + (set.unilateral() ? " por lado" : "") + " "
-                        + set.sets() + "x" + set.reps())
+                        + set.sets() + "x" + set.reps()
+                        + (set.warmup() ? " (aquecimento)" : ""))
                 .collect(Collectors.joining(", "));
     }
 

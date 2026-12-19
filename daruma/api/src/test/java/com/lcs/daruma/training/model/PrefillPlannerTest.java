@@ -83,6 +83,21 @@ class PrefillPlannerTest {
     }
 
     @Test
+    void prefillLeavesWarmUpsOut() {
+        Machine flexora = machine(10, BERNAL, Exercise.CADEIRA_FLEXORA, "Cadeira flexora");
+        SetInput warmup = new SetInput(Exercise.CADEIRA_FLEXORA, 0, 10, 1, 15, 10, "Cadeira flexora", false, true);
+        List<WorkoutInput> history = List.of(
+                session("2026-11-01", flexora, warmup, set(flexora, 40, 2, 10, false)),
+                session("2026-11-08", flexora, warmup));
+
+        Prefill prefill = prefillOf(
+                planOf(plan(BERNAL, List.of(flexora), history, List.of()), Exercise.CADEIRA_FLEXORA), flexora);
+
+        assertThat(prefill.kind()).isEqualTo(Kind.OWN);
+        assertThat(prefill.sets()).containsExactly(new PrefillSet(40.0, 10, false), new PrefillSet(40.0, 10, false));
+    }
+
+    @Test
     void defaultMachineIsTheLastUsedInThatGym() {
         Machine cadeira = machine(10, BERNAL, Exercise.CADEIRA_FLEXORA, "Cadeira flexora");
         Machine mesa = machine(11, BERNAL, Exercise.CADEIRA_FLEXORA, "Mesa flexora");

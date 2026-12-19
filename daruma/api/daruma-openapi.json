@@ -521,6 +521,72 @@
         },
         "type" : "object"
       },
+      "EvolutionLineResponse" : {
+        "properties" : {
+          "all" : {
+            "$ref" : "#/components/schemas/EvolutionViewResponse"
+          },
+          "bodyweight" : {
+            "type" : "boolean"
+          },
+          "bodyweightMissing" : {
+            "type" : "boolean"
+          },
+          "exercise" : {
+            "$ref" : "#/components/schemas/Exercise"
+          },
+          "gym" : {
+            "type" : "string"
+          },
+          "machine" : {
+            "type" : "string"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "records" : {
+            "items" : {
+              "$ref" : "#/components/schemas/RepRecordResponse"
+            },
+            "type" : "array"
+          },
+          "rulerLift" : {
+            "type" : "boolean"
+          },
+          "unilateral" : {
+            "type" : "boolean"
+          },
+          "upToTen" : {
+            "$ref" : "#/components/schemas/EvolutionViewResponse"
+          }
+        },
+        "type" : "object"
+      },
+      "EvolutionViewResponse" : {
+        "properties" : {
+          "changeKg" : {
+            "format" : "double",
+            "type" : "number"
+          },
+          "headline" : {
+            "$ref" : "#/components/schemas/StrengthHeadlineResponse"
+          },
+          "hiddenSets" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "points" : {
+            "items" : {
+              "$ref" : "#/components/schemas/StrengthPointResponse"
+            },
+            "type" : "array"
+          },
+          "stale" : {
+            "type" : "boolean"
+          }
+        },
+        "type" : "object"
+      },
       "Exercise" : {
         "enum" : [ "AGACHAMENTO_LIVRE", "SUPINO_RETO_BARRA", "LEVANTAMENTO_TERRA", "DESENVOLVIMENTO_BARRA", "REMADA_CURVADA_BARRA", "SUPINO_INCLINADO_HALTERES", "SUPINO_RETO_HALTERES", "CRUCIFIXO_MAQUINA", "PUXADA_FRONTAL", "REMADA_BAIXA", "REMADA_UNILATERAL_HALTER", "BARRA_FIXA", "ELEVACAO_LATERAL", "DESENVOLVIMENTO_HALTERES", "ROSCA_DIRETA", "ROSCA_ALTERNADA", "TRICEPS_CORDA", "TRICEPS_TESTA", "MERGULHO", "LEG_PRESS", "CADEIRA_EXTENSORA", "CADEIRA_FLEXORA", "MESA_FLEXORA", "STIFF", "ELEVACAO_PELVICA", "AFUNDO", "PANTURRILHA_EM_PE", "ABDOMINAL_SUPRA", "PRANCHA", "DESENVOLVIMENTO_MAQUINA", "SUPINO_MAQUINA", "ROSCA_MARTELO", "ROSCA_DIRETA_HALTERES", "ABDOMINAL_INFRA", "ABDOMINAL_MAQUINA", "ABDOMINAL_ARGOLAS", "PANTURRILHA_SENTADA" ],
         "type" : "string"
@@ -631,8 +697,22 @@
             },
             "type" : "array"
           },
+          "measuredCount" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
           "missing" : {
             "$ref" : "#/components/schemas/LevelMissing"
+          },
+          "rulerLiftCount" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "unmeasured" : {
+            "items" : {
+              "$ref" : "#/components/schemas/UnmeasuredLiftResponse"
+            },
+            "type" : "array"
           }
         },
         "type" : "object"
@@ -1105,48 +1185,6 @@
         },
         "type" : "object"
       },
-      "ProgressPointResponse" : {
-        "properties" : {
-          "day" : {
-            "format" : "date",
-            "type" : "string"
-          },
-          "kg" : {
-            "format" : "double",
-            "type" : "number"
-          }
-        },
-        "type" : "object"
-      },
-      "ProgressionResponse" : {
-        "properties" : {
-          "bodyweight" : {
-            "type" : "boolean"
-          },
-          "exercise" : {
-            "$ref" : "#/components/schemas/Exercise"
-          },
-          "gym" : {
-            "type" : "string"
-          },
-          "machine" : {
-            "type" : "string"
-          },
-          "name" : {
-            "type" : "string"
-          },
-          "points" : {
-            "items" : {
-              "$ref" : "#/components/schemas/ProgressPointResponse"
-            },
-            "type" : "array"
-          },
-          "unilateral" : {
-            "type" : "boolean"
-          }
-        },
-        "type" : "object"
-      },
       "ReadingRecordedResponse" : {
         "properties" : {
           "bookId" : {
@@ -1166,6 +1204,41 @@
           },
           "title" : {
             "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "RecentRecordResponse" : {
+        "properties" : {
+          "bodyweight" : {
+            "type" : "boolean"
+          },
+          "day" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "gym" : {
+            "type" : "string"
+          },
+          "kg" : {
+            "format" : "double",
+            "type" : "number"
+          },
+          "machine" : {
+            "type" : "string"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "reps" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "rulerLift" : {
+            "type" : "boolean"
+          },
+          "unilateral" : {
+            "type" : "boolean"
           }
         },
         "type" : "object"
@@ -1304,6 +1377,9 @@
             "type" : "integer"
           },
           "unilateral" : {
+            "type" : "boolean"
+          },
+          "warmup" : {
             "type" : "boolean"
           }
         },
@@ -1450,6 +1526,23 @@
               "$ref" : "#/components/schemas/RoutineResponse"
             },
             "type" : "array"
+          }
+        },
+        "type" : "object"
+      },
+      "RepRecordResponse" : {
+        "properties" : {
+          "day" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "kg" : {
+            "format" : "double",
+            "type" : "number"
+          },
+          "reps" : {
+            "format" : "int32",
+            "type" : "integer"
           }
         },
         "type" : "object"
@@ -1786,6 +1879,68 @@
         },
         "type" : "object"
       },
+      "StrengthHeadlineResponse" : {
+        "properties" : {
+          "bodyweightKg" : {
+            "format" : "double",
+            "type" : "number"
+          },
+          "day" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "estimateKg" : {
+            "format" : "double",
+            "type" : "number"
+          },
+          "kg" : {
+            "format" : "double",
+            "type" : "number"
+          },
+          "marginPercent" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "reps" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "type" : "object"
+      },
+      "StrengthPointResponse" : {
+        "properties" : {
+          "day" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "estimateKg" : {
+            "format" : "double",
+            "type" : "number"
+          },
+          "highKg" : {
+            "format" : "double",
+            "type" : "number"
+          },
+          "kg" : {
+            "format" : "double",
+            "type" : "number"
+          },
+          "lineKg" : {
+            "format" : "double",
+            "type" : "number"
+          },
+          "lowKg" : {
+            "format" : "double",
+            "type" : "number"
+          },
+          "reps" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "type" : "object"
+      },
       "SuggestionResponse" : {
         "properties" : {
           "line" : {
@@ -1919,15 +2074,21 @@
             },
             "type" : "array"
           },
+          "evolution" : {
+            "items" : {
+              "$ref" : "#/components/schemas/EvolutionLineResponse"
+            },
+            "type" : "array"
+          },
           "gyms" : {
             "items" : {
               "$ref" : "#/components/schemas/GymResponse"
             },
             "type" : "array"
           },
-          "progression" : {
+          "recentRecords" : {
             "items" : {
-              "$ref" : "#/components/schemas/ProgressionResponse"
+              "$ref" : "#/components/schemas/RecentRecordResponse"
             },
             "type" : "array"
           },
@@ -1986,6 +2147,17 @@
               "$ref" : "#/components/schemas/WorkoutSetResponse"
             },
             "type" : "array"
+          }
+        },
+        "type" : "object"
+      },
+      "UnmeasuredLiftResponse" : {
+        "properties" : {
+          "exercise" : {
+            "$ref" : "#/components/schemas/Exercise"
+          },
+          "name" : {
+            "type" : "string"
           }
         },
         "type" : "object"
@@ -2321,6 +2493,9 @@
             "type" : "number"
           },
           "unilateral" : {
+            "type" : "boolean"
+          },
+          "warmup" : {
             "type" : "boolean"
           }
         },

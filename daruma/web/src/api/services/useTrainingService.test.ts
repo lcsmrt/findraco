@@ -61,7 +61,7 @@ describe("useTrainingService", () => {
       routine: "A",
       minutes: 60,
       effort: 7,
-      sets: [{ exercise: "SUPINO_RETO_BARRA", machineId: 1, addedKg: 40, sets: 4, reps: 8, unilateral: false }],
+      sets: [{ exercise: "SUPINO_RETO_BARRA", machineId: 1, addedKg: 40, sets: 4, reps: 8, unilateral: false, warmup: false }],
       idempotencyKey: "draft-key",
     };
 

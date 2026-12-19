@@ -32,7 +32,7 @@ public class WorkoutRepository {
 
     private static final String SELECT = "SELECT e.id, e.entry_key, e.day, g.name AS gym, e.routine_code, e.minutes, "
             + "e.effort, e.schema_version, w.exercise, m.base_kg, w.added_kg, w.sets, w.reps, w.machine_id, "
-            + "m.name AS machine, w.unilateral, e.time_zone, e.first_recorded FROM ";
+            + "m.name AS machine, w.unilateral, w.warmup, e.time_zone, e.first_recorded FROM ";
 
     /** Each session once, with the first recording of its key (computed per session, not per joined set). */
     private static final String WITH_FIRST_RECORDED = ", e AS (SELECT v.*, (SELECT min(x.recorded_at) FROM "
@@ -91,8 +91,8 @@ public class WorkoutRepository {
 
     public void insertSet(long sessionId, int position, SetInput set) {
         jdbc.sql("INSERT INTO workout_sets (session_id, position, exercise, machine_id, base_kg, added_kg, sets, "
-                        + "reps, unilateral) VALUES (:session, :position, :exercise, :machine, :base, :added, "
-                        + ":sets, :reps, :unilateral)")
+                        + "reps, unilateral, warmup) VALUES (:session, :position, :exercise, :machine, :base, :added, "
+                        + ":sets, :reps, :unilateral, :warmup)")
                 .param("session", sessionId)
                 .param("position", position)
                 .param("exercise", set.exercise().name())
@@ -102,6 +102,7 @@ public class WorkoutRepository {
                 .param("sets", set.sets())
                 .param("reps", set.reps())
                 .param("unilateral", set.unilateral())
+                .param("warmup", set.warmup())
                 .update();
     }
 
@@ -157,7 +158,8 @@ public class WorkoutRepository {
                         rs.getString("machine") == null
                                 ? Exercise.valueOf(exercise).displayName()
                                 : rs.getString("machine"),
-                        rs.getBoolean("unilateral"));
+                        rs.getBoolean("unilateral"),
+                        rs.getBoolean("warmup"));
         return new Row(
                 rs.getLong("id"),
                 rs.getString("entry_key"),

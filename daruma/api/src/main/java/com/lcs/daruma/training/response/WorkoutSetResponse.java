@@ -4,7 +4,7 @@ import com.lcs.daruma.character.model.SetInput;
 
 /**
  * A set entry: the machine's base weight, the load added, their sum and sets x reps; a unilateral set's load and reps
- * are per side. {@code bodyweight}: the load is what was added to the body.
+ * are per side. {@code bodyweight}: the load is what was added to the body. {@code warmup}: a warm-up set.
  */
 public record WorkoutSetResponse(
         String exercise,
@@ -15,7 +15,8 @@ public record WorkoutSetResponse(
         double addedKg,
         double totalKg,
         int sets,
-        int reps) {
+        int reps,
+        boolean warmup) {
 
     public static WorkoutSetResponse of(SetInput set) {
         return new WorkoutSetResponse(
@@ -27,6 +28,7 @@ public record WorkoutSetResponse(
                 set.addedKg(),
                 set.totalKg(),
                 set.sets(),
-                set.reps());
+                set.reps(),
+                set.warmup());
     }
 }

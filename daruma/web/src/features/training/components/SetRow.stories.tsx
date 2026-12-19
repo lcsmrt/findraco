@@ -45,3 +45,4 @@ export const EmptyWithPlaceholder: Story = { args: { row: { done: false, load: "
 export const Unilateral: Story = { args: { row: { done: true, load: "40", reps: "8", unilateral: true } } };
 export const Dumbbell: Story = { args: { row: { done: false, load: "17,5", reps: "10", unilateral: false }, equipment: "HALTER" } };
 export const WithErrors: Story = { args: { row: { done: true, load: "", reps: "", unilateral: false }, errors: true } };
+export const WarmUp: Story = { args: { row: { done: true, load: "0", reps: "15", unilateral: false, warmup: true } } };

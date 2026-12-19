@@ -647,89 +647,6 @@ class AttributeEngineTest {
     }
 
     @Test
-    void progressionIsPerGymExceptForRulerLiftsWhichCompareTotalLoadAcrossGyms() {
-        List<WorkoutInput> sessions = List.of(
-                session("2026-11-01", "Bulk", set(Exercise.SUPINO_RETO_BARRA, 20, 10, 3, 5)),
-                session("2026-11-08", "Bernal", set(Exercise.SUPINO_RETO_BARRA, 10, 20, 3, 5)),
-                session("2026-11-01", "Bulk", set(Exercise.LEG_PRESS, 0, 100, 3, 10)),
-                session("2026-11-08", "Bernal", set(Exercise.LEG_PRESS, 0, 200, 3, 10)));
-
-        List<ExerciseProgression> progression =
-                engine(MAN_OF_30, sessions, List.of(), List.of()).progression();
-
-        assertThat(progression)
-                .filteredOn(p -> p.exercise() == Exercise.SUPINO_RETO_BARRA)
-                .singleElement()
-                .satisfies(p -> {
-                    assertThat(p.gym()).isNull();
-                    assertThat(p.points()).extracting(ProgressPoint::kg).containsExactly(30.0, 30.0);
-                });
-        assertThat(progression)
-                .filteredOn(p -> p.exercise() == Exercise.LEG_PRESS)
-                .hasSize(2)
-                .allSatisfy(p -> {
-                    assertThat(p.gym()).isNotNull();
-                    assertThat(p.points()).hasSize(1);
-                });
-    }
-
-    @Test
-    void progressionIsPerMachineAndRulerLiftsStayAcrossGyms() {
-        List<WorkoutInput> sessions = List.of(
-                session("2026-11-01", "Bernal", on(1, "Cadeira flexora", Exercise.CADEIRA_FLEXORA, 40, 3, 10, false)),
-                session("2026-11-03", "Bernal", on(2, "Mesa flexora", Exercise.CADEIRA_FLEXORA, 30, 3, 10, false)),
-                session(
-                        "2026-11-05",
-                        "Bulk",
-                        on(3, "Supino reto com barra", Exercise.SUPINO_RETO_BARRA, 40, 3, 5, false)),
-                session(
-                        "2026-11-07",
-                        "Bernal",
-                        on(4, "Supino reto com barra", Exercise.SUPINO_RETO_BARRA, 50, 3, 5, false)));
-
-        List<ExerciseProgression> progression =
-                engine(MAN_OF_30, sessions, List.of(), List.of()).progression();
-
-        assertThat(progression)
-                .filteredOn(p -> p.exercise() == Exercise.CADEIRA_FLEXORA)
-                .extracting(ExerciseProgression::gym, ExerciseProgression::machine)
-                .containsExactlyInAnyOrder(tuple("Bernal", "Cadeira flexora"), tuple("Bernal", "Mesa flexora"));
-        assertThat(progression)
-                .filteredOn(p -> p.exercise() == Exercise.SUPINO_RETO_BARRA)
-                .singleElement()
-                .satisfies(p -> {
-                    assertThat(p.gym()).isNull();
-                    assertThat(p.machine()).isNull();
-                    assertThat(p.points()).hasSize(2);
-                });
-    }
-
-    @Test
-    void unilateralSetsMakeTheirOwnLine() {
-        List<WorkoutInput> sessions = List.of(session(
-                "2026-11-10",
-                "Bernal",
-                on(5, "Panturrilha em pé", Exercise.PANTURRILHA_EM_PE, 40, 1, 8, true),
-                on(5, "Panturrilha em pé", Exercise.PANTURRILHA_EM_PE, 60, 2, 12, false)));
-
-        List<ExerciseProgression> progression =
-                engine(MAN_OF_30, sessions, List.of(), List.of()).progression();
-
-        assertThat(progression)
-                .filteredOn(p -> p.exercise() == Exercise.PANTURRILHA_EM_PE)
-                .hasSize(2)
-                .satisfiesExactlyInAnyOrder(
-                        p -> {
-                            assertThat(p.unilateral()).isTrue();
-                            assertThat(p.points()).extracting(ProgressPoint::kg).containsExactly(40.0);
-                        },
-                        p -> {
-                            assertThat(p.unilateral()).isFalse();
-                            assertThat(p.points()).extracting(ProgressPoint::kg).containsExactly(60.0);
-                        });
-    }
-
-    @Test
     void unilateralSetsAreLeftOutOfForca() {
         SetInput bilateral = new SetInput(Exercise.AGACHAMENTO_LIVRE, 20, 60, 3, 5, 7, "Agachamento livre", false);
         SetInput unilateral = new SetInput(Exercise.AGACHAMENTO_LIVRE, 20, 120, 1, 5, 7, "Agachamento livre", true);
@@ -792,6 +709,23 @@ class AttributeEngineTest {
     }
 
     @Test
+    void forcaAndHeaviestSetRecordsSkipWarmUps() {
+        // The warm-up is marked as such even though it would estimate and weigh more: it must not count.
+        SetInput warmup =
+                new SetInput(Exercise.SUPINO_RETO_BARRA, 20, 40, 1, 5, 0, "Supino reto com barra", false, true);
+        List<WorkoutInput> sessions =
+                List.of(session("2026-12-05", "Bulk", warmup, set(Exercise.SUPINO_RETO_BARRA, 20, 10, 3, 8)));
+        AttributeEngine engine = engine(MAN_OF_28, sessions, AT_62, List.of());
+
+        assertThat(liftOf(engine.forca(TODAY), Exercise.SUPINO_RETO_BARRA).source())
+                .contains(new SourceSet(30, 8, false));
+        assertThat(engine.records(TODAY))
+                .filteredOn(r -> r.exercise() == Exercise.SUPINO_RETO_BARRA)
+                .extracting(PersonalRecord::value, PersonalRecord::reps)
+                .containsExactly(tuple(30.0, 8));
+    }
+
+    @Test
     void recordIsTheHeaviestSetWithTiesBrokenByMoreReps() {
         List<WorkoutInput> sessions = List.of(
                 session(
@@ -829,37 +763,6 @@ class AttributeEngineTest {
                         tuple(RecordKind.HEAVIEST_SET, "Panturrilha em pé", false, 60.0, 12, d("2026-11-30")),
                         tuple(RecordKind.HEAVIEST_SET, "Panturrilha em pé", true, 40.0, 8, d("2026-11-04")),
                         tuple(RecordKind.HEAVIEST_SET, "Panturrilha em pé 2", false, 90.0, 10, d("2026-11-30")));
-    }
-
-    @Test
-    void progressionIsTheHeaviestLoadPerSessionPerMachineAndSide() {
-        List<WorkoutInput> sessions = List.of(
-                session(
-                        "2026-11-04",
-                        "Bernal",
-                        on(5, "Panturrilha em pé", Exercise.PANTURRILHA_EM_PE, 50, 3, 15, false),
-                        on(5, "Panturrilha em pé", Exercise.PANTURRILHA_EM_PE, 55, 2, 10, false),
-                        on(5, "Panturrilha em pé", Exercise.PANTURRILHA_EM_PE, 30, 1, 8, true)),
-                session(
-                        "2026-11-30",
-                        "Bernal",
-                        on(5, "Panturrilha em pé", Exercise.PANTURRILHA_EM_PE, 60, 2, 12, false),
-                        on(5, "Panturrilha em pé", Exercise.PANTURRILHA_EM_PE, 40, 1, 8, true),
-                        on(6, "Panturrilha em pé 2", Exercise.PANTURRILHA_EM_PE, 90, 3, 10, false)));
-
-        List<ExerciseProgression> progression =
-                engine(MAN_OF_30, sessions, List.of(), List.of()).progression();
-
-        assertThat(progression)
-                .filteredOn(p -> p.exercise() == Exercise.PANTURRILHA_EM_PE)
-                .extracting(
-                        ExerciseProgression::machine,
-                        ExerciseProgression::unilateral,
-                        p -> p.points().stream().map(ProgressPoint::kg).toList())
-                .containsExactlyInAnyOrder(
-                        tuple("Panturrilha em pé", false, List.of(55.0, 60.0)),
-                        tuple("Panturrilha em pé", true, List.of(30.0, 40.0)),
-                        tuple("Panturrilha em pé 2", false, List.of(90.0)));
     }
 
     @Test

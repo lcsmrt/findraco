@@ -207,7 +207,7 @@ class MachineIT extends AbstractDarumaIT {
                         .path("machine")
                         .asString())
                 .isEqualTo(FLEXORA);
-        assertThat(training.path("progression").path(0).path("machine").asString())
+        assertThat(training.path("evolution").path(0).path("machine").asString())
                 .isEqualTo(FLEXORA);
         JsonNode pair = training.path("equivalences").path(0);
         assertThat(List.of(

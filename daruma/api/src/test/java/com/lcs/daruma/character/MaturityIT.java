@@ -101,7 +101,7 @@ class MaturityIT extends AbstractDarumaIT {
                                 "Bulk",
                                 "equipamentos",
                                 List.of(Map.of("exercicio", "Supino reto com barra", "peso_base_kg", 20))));
-        WorkoutSetEntry bench = new WorkoutSetEntry("Supino reto com barra", null, null, 10, 3, 8, false);
+        WorkoutSetEntry bench = new WorkoutSetEntry("Supino reto com barra", null, null, 10, 3, 8, false, null);
         workouts.record(
                 ref,
                 new RecordWorkoutCommand(null, day, "Bulk", null, 60, 8, List.of(bench), null, null, NightSource.MCP),

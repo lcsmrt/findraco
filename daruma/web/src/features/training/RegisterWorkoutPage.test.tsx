@@ -279,7 +279,7 @@ describe("RegisterWorkoutPage", () => {
 
     await screen.findByText("proposals:0");
     const body = await lastBody(requests.filter((request) => request.url.endsWith("/workouts")));
-    expect(body.sets).toEqual([{ exercise: "SUPINO_RETO_BARRA", machineId: 9, addedKg: 30, sets: 1, reps: 8, unilateral: false }]);
+    expect(body.sets).toEqual([{ exercise: "SUPINO_RETO_BARRA", machineId: 9, addedKg: 30, sets: 1, reps: 8, unilateral: false, warmup: false }]);
   });
 
   it("Adicionar exercício appends any catalog exercise", async () => {
@@ -315,7 +315,43 @@ describe("RegisterWorkoutPage", () => {
 
     await screen.findByText("proposals:0");
     const body = await lastBody(requests);
-    expect(body.sets).toEqual([{ exercise: "SUPINO_RETO_BARRA", machineId: 1, addedKg: 40, sets: 1, reps: 8, unilateral: false }]);
+    expect(body.sets).toEqual([{ exercise: "SUPINO_RETO_BARRA", machineId: 1, addedKg: 40, sets: 1, reps: 8, unilateral: false, warmup: false }]);
+  });
+
+  it("offers Aquecimento on each set, off by default", async () => {
+    await renderRegister();
+
+    const warmups = screen.getAllByRole("button", { name: "Aquecimento" });
+    expect(warmups).toHaveLength(screen.getAllByRole("button", { name: "Feita" }).length);
+    expect(warmups.every((toggle) => toggle.getAttribute("aria-pressed") === "false")).toBe(true);
+  });
+
+  it("sends a set marked Aquecimento as a warm-up", async () => {
+    server.use(trainingHandlers.recordWorkout(saved));
+    const requests = recordRequests();
+    const base = buildBundle();
+    const bench = { ...base.exercises[0] };
+    bench.machines = [
+      { id: 1, name: "Barra olímpica", baseKg: 20, prefill: { kind: "OWN", sets: [{ addedKg: 0, reps: 15, unilateral: false }, { addedKg: 40, reps: 8, unilateral: false }], hint: null, suggestions: [] } },
+    ];
+    const { user } = await renderRegister(buildBundle({ exercises: [bench, ...base.exercises.slice(1)] }));
+    await user.type(screen.getByLabelText("Minutos"), "60");
+    await user.click(screen.getByRole("radio", { name: "5" }));
+    const done = screen.getAllByRole("button", { name: "Feita" });
+    await user.click(done[0]);
+    await user.click(done[1]);
+    const warmup = screen.getAllByRole("button", { name: "Aquecimento" })[0];
+    await user.click(warmup);
+    expect(warmup.getAttribute("aria-pressed")).toBe("true");
+
+    await user.click(screen.getByRole("button", { name: "Salvar treino" }));
+
+    await screen.findByText("proposals:0");
+    const body = await lastBody(requests);
+    expect(body.sets).toEqual([
+      { exercise: "SUPINO_RETO_BARRA", machineId: 1, addedKg: 0, sets: 1, reps: 15, unilateral: false, warmup: true },
+      { exercise: "SUPINO_RETO_BARRA", machineId: 1, addedKg: 40, sets: 1, reps: 8, unilateral: false, warmup: false },
+    ]);
   });
 
   it("saves the workout and shows Treino with it on top", async () => {

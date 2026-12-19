@@ -21,7 +21,7 @@ public final class ProposalPlanner {
     public static List<EquivalenceProposal> proposals(WorkoutInput saved, List<WorkoutInput> before) {
         Map<Long, List<SetInput>> savedPerMachine = new LinkedHashMap<>();
         for (SetInput set : saved.sets()) {
-            if (set.exercise().equipment().convertible()) {
+            if (set.exercise().equipment().convertible() && !set.warmup()) {
                 savedPerMachine
                         .computeIfAbsent(set.machineId(), k -> new ArrayList<>())
                         .add(set);
@@ -88,7 +88,7 @@ public final class ProposalPlanner {
         Long other = null;
         List<SetInput> sets = new ArrayList<>();
         for (SetInput set : session.sets()) {
-            if (set.exercise() != exercise || set.machineId() == machineId) {
+            if (set.exercise() != exercise || set.machineId() == machineId || set.warmup()) {
                 continue;
             }
             if (other == null) {

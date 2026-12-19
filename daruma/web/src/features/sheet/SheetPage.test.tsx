@@ -103,6 +103,31 @@ describe("SheetPage", () => {
     expect(screen.getByText("Levantamento terra · Faça uma série de até 10 repetições para medir")).toBeTruthy();
   });
 
+  it("Força lists unmeasured lifts as Ainda não medido", async () => {
+    await renderSheet();
+
+    await userEvent.setup().click(screen.getByRole("button", { name: LINE.forca }));
+
+    for (const name of ["Agachamento livre", "Levantamento terra", "Desenvolvimento com barra", "Remada curvada com barra", "Barra fixa"]) {
+      expect(screen.getByText(`${name} · Ainda não medido`)).toBeTruthy();
+    }
+    expect(screen.queryByText("Supino reto com barra · Ainda não medido")).toBeNull();
+  });
+
+  it("Força says how many of the six lifts make the mean", async () => {
+    const sheet = buildSheet();
+    const [bench] = sheet.forca.lifts;
+    const squat = { ...bench, exercise: "AGACHAMENTO_LIVRE", name: "Agachamento livre" };
+    await renderSheet({
+      ...sheet,
+      forca: { ...sheet.forca, lifts: [bench, squat], measuredCount: 2, unmeasured: sheet.forca.unmeasured.filter((lift) => lift.exercise !== "AGACHAMENTO_LIVRE") },
+    });
+
+    await userEvent.setup().click(screen.getByRole("button", { name: LINE.forca }));
+
+    expect(screen.getByText("Média de 2 dos 6 levantamentos")).toBeTruthy();
+  });
+
   it("each detail shows its measure and the measure that reaches the next division", async () => {
     await renderSheet();
 
@@ -121,7 +146,7 @@ describe("SheetPage", () => {
       ...sheet,
       profile: { animal: "cat" },
       vigor: { value: null, nights: 3, minNights: 7, level: null, nextValue: null },
-      forca: { level: null, missing: "PROFILE", lifts: [] },
+      forca: { level: null, missing: "PROFILE", lifts: [], measuredCount: 0, rulerLiftCount: 6, unmeasured: [{ exercise: "AGACHAMENTO_LIVRE", name: "Agachamento livre" }, { exercise: "SUPINO_RETO_BARRA", name: "Supino reto com barra" }, { exercise: "LEVANTAMENTO_TERRA", name: "Levantamento terra" }, { exercise: "DESENVOLVIMENTO_BARRA", name: "Desenvolvimento com barra" }, { exercise: "REMADA_CURVADA_BARRA", name: "Remada curvada com barra" }, { exercise: "BARRA_FIXA", name: "Barra fixa" }] },
       resistencia: { stale: false, level: null, missing: "PROFILE" },
       sabedoria: { ...sheet.sabedoria, totalPages: 0, pagesYear: 0, booksFinished: 0, byArea: [], level: buildLevel("Iniciante IV", 1, 0, "Iniciante III"), nextPages: 63 },
     });
@@ -139,7 +164,7 @@ describe("SheetPage", () => {
     const sheet = buildSheet();
     await renderSheet({
       ...sheet,
-      forca: { level: null, missing: "RULER_SET", lifts: [] },
+      forca: { level: null, missing: "RULER_SET", lifts: [], measuredCount: 0, rulerLiftCount: 6, unmeasured: [{ exercise: "AGACHAMENTO_LIVRE", name: "Agachamento livre" }, { exercise: "SUPINO_RETO_BARRA", name: "Supino reto com barra" }, { exercise: "LEVANTAMENTO_TERRA", name: "Levantamento terra" }, { exercise: "DESENVOLVIMENTO_BARRA", name: "Desenvolvimento com barra" }, { exercise: "REMADA_CURVADA_BARRA", name: "Remada curvada com barra" }, { exercise: "BARRA_FIXA", name: "Barra fixa" }] },
       resistencia: { stale: false, level: null, missing: "VO2MAX" },
     });
 

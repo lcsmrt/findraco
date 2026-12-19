@@ -9,6 +9,7 @@ import com.lcs.daruma.character.model.Level;
 import com.lcs.daruma.character.model.LevelMissing;
 import com.lcs.daruma.character.model.LiftResult;
 import com.lcs.daruma.character.model.MonthlySeries;
+import com.lcs.daruma.character.model.RecordKind;
 import com.lcs.daruma.character.model.Resistencia;
 import com.lcs.daruma.character.model.Rules;
 import com.lcs.daruma.character.model.Sabedoria;
@@ -16,10 +17,12 @@ import com.lcs.daruma.character.model.SourceSet;
 import com.lcs.daruma.character.model.Vigor;
 import com.lcs.daruma.character.model.WeightInput;
 import com.lcs.daruma.profile.model.Animal;
+import com.lcs.daruma.training.model.Exercise;
 import java.time.LocalDate;
 import java.time.YearMonth;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
@@ -27,8 +30,8 @@ import java.util.OptionalDouble;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Ficha: the ladder, the four attributes with their level and the measure that reaches the next division, the personal
- * records and the 12-month series of levels. An attribute with no level says why ({@link LevelMissing}).
+ * Ficha: the ladder, the four attributes with their level and the measure that reaches the next division, the sleep
+ * and reading records (training records live in Evolução) and the 12-month series of levels. An attribute with no level says why ({@link LevelMissing}).
  */
 public record SheetResponse(
         int rulesVersion,
@@ -53,7 +56,10 @@ public record SheetResponse(
                 forca(state.forca()),
                 resistencia(state.resistencia()),
                 sabedoria(state.sabedoria()),
-                state.records().stream().map(RecordResponse::of).toList(),
+                state.records().stream()
+                        .filter(record -> record.kind() != RecordKind.HEAVIEST_SET)
+                        .map(RecordResponse::of)
+                        .toList(),
                 series(input.today(), state.series()));
     }
 
@@ -87,10 +93,21 @@ public record SheetResponse(
         } else if (forca.level().isEmpty()) {
             missing = LevelMissing.RULER_SET;
         }
+        List<Exercise> listed = forca.lifts().stream().map(LiftResult::exercise).toList();
+        List<Exercise> rulerLifts =
+                Arrays.stream(Exercise.values()).filter(Exercise::rulerLift).toList();
         return new ForcaResponse(
                 level(forca.level()),
                 missing,
-                forca.lifts().stream().map(SheetResponse::lift).toList());
+                forca.lifts().stream().map(SheetResponse::lift).toList(),
+                (int) forca.lifts().stream()
+                        .filter(lift -> lift.level().isPresent())
+                        .count(),
+                rulerLifts.size(),
+                rulerLifts.stream()
+                        .filter(lift -> !listed.contains(lift))
+                        .map(lift -> new UnmeasuredLiftResponse(lift, lift.displayName()))
+                        .toList());
     }
 
     private static LiftResponse lift(LiftResult lift) {

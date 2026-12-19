@@ -6,6 +6,7 @@ const PARENT: Record<string, TabPath> = {
   "/checkin": "/",
   "/treino": "/ficha",
   "/treino/registrar": "/ficha",
+  "/treino/evolucao": "/ficha",
   "/perfil": "/conta",
 };
 

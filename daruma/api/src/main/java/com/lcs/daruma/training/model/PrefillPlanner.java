@@ -247,7 +247,7 @@ public final class PrefillPlanner {
         for (WorkoutInput session : history) {
             Map<Long, List<SetInput>> perMachine = new HashMap<>();
             for (SetInput set : session.sets()) {
-                if (set.exercise() == exercise) {
+                if (set.exercise() == exercise && !set.warmup()) {
                     perMachine
                             .computeIfAbsent(set.machineId(), k -> new ArrayList<>())
                             .add(set);
@@ -263,12 +263,12 @@ public final class PrefillPlanner {
         return last;
     }
 
-    /** The exercise's sets in its most recent session on any machine. */
+    /** The exercise's working sets in its most recent session on any machine. */
     private static Optional<Done> lastOf(Exercise exercise, List<WorkoutInput> history) {
         Done last = null;
         for (WorkoutInput session : history) {
             List<SetInput> sets = session.sets().stream()
-                    .filter(set -> set.exercise() == exercise)
+                    .filter(set -> set.exercise() == exercise && !set.warmup())
                     .toList();
             if (!sets.isEmpty()
                     && (last == null || !session.day().isBefore(last.session().day()))) {

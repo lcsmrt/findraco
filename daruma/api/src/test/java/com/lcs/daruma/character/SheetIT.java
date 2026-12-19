@@ -159,24 +159,58 @@ class SheetIT extends AbstractDarumaIT {
     }
 
     @Test
-    void recordsAreTheHeaviestSetsWithTheirReps() throws Exception {
+    void sheetRecordsLeaveTrainingOut() throws Exception {
         LocalDate day = gameToday().minusDays(3);
         calfSession(day);
+        long book = call(
+                        "cadastrar_livro",
+                        Map.of(
+                                "titulo",
+                                "Meditações",
+                                "autor",
+                                "Marco Aurélio",
+                                "paginas",
+                                100,
+                                "area",
+                                "filosofia",
+                                "genero",
+                                "Estoicismo"))
+                .path("result")
+                .path("id")
+                .asLong();
+        call("registrar_leitura", Map.of("livro", book, "paginas", 30, "dia", day.toString()));
 
         JsonNode sheet = sheet();
 
-        assertThat(sheet.path("records")
+        assertThat(sheet.path("records").valueStream().map(r -> r.path("kind").asString()))
+                .containsExactly("PAGES_IN_A_DAY");
+        assertThat(sheet.toString()).doesNotContain("Panturrilha");
+    }
+
+    @Test
+    void forcaListsUnmeasuredLiftsAndTheMeasuredCount() throws Exception {
+        LocalDate day = gameToday().minusDays(3);
+        benchSession(day, 45, 5);
+        call(
+                "configurar_perfil",
+                Map.of("nascimento", gameToday().minusYears(30).toString(), "sexo", "M"));
+        call("registrar_peso", Map.of("kg", 80, "dia", day.toString()));
+
+        JsonNode forca = sheet().path("forca");
+
+        assertThat(forca.path("measuredCount").asInt()).isEqualTo(1);
+        assertThat(forca.path("rulerLiftCount").asInt()).isEqualTo(6);
+        assertThat(forca.path("lifts").valueStream().map(l -> l.path("name").asString()))
+                .containsExactly("Supino reto com barra");
+        assertThat(forca.path("unmeasured")
                         .valueStream()
-                        .filter(r -> "HEAVIEST_SET".equals(r.path("kind").asString()))
-                        .map(r -> r.path("label").asString() + " "
-                                + r.path("value").asDouble() + " "
-                                + r.path("unit").asString() + " x "
-                                + r.path("reps").asInt() + " "
-                                + r.path("date").asString()))
-                .containsExactlyInAnyOrder(
-                        "Panturrilha em pé (Bernal) 60.0 kg x 12 " + day,
-                        "Panturrilha em pé (Bernal) · unilateral 40.0 kg x 8 " + day);
-        assertThat(sheet.toString()).doesNotContain("84");
+                        .map(l -> l.path("name").asString()))
+                .containsExactly(
+                        "Agachamento livre",
+                        "Levantamento terra",
+                        "Desenvolvimento com barra",
+                        "Remada curvada com barra",
+                        "Barra fixa");
     }
 
     @Test
@@ -263,7 +297,7 @@ class SheetIT extends AbstractDarumaIT {
         assertThat(sheet.path("sabedoria").path("nextPages").asInt()).isEqualTo(63);
         assertThat(sheet.path("sabedoria").path("byArea").path(0).path("name").asString())
                 .isEqualTo("Filosofia");
-        assertThat(sheet.path("records").path(0).path("label").asString()).isEqualTo("Supino reto com barra");
+        assertThat(sheet.path("records").path(0).path("label").asString()).isEqualTo("Páginas em um dia");
         assertThat(sheet.path("series").path("months")).hasSize(12);
         assertThat(sheet.path("series").path("forca")).hasSize(12);
         assertThat(sheet.path("series").path("forca").path(11).path("name").asString())

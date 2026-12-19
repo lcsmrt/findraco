@@ -68,6 +68,7 @@ describe("AppRouter", () => {
       [PATHS.training, "Treino"],
       [PATHS.profile, "Perfil"],
       [PATHS.registerWorkout, "Registrar treino"],
+      [PATHS.evolution, "Evolução"],
       [PATHS.night, "Registrar a noite"],
       [PATHS.checkin, "Check-in"],
     ];

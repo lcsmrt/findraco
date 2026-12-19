@@ -19,6 +19,11 @@ class ProposalPlannerTest {
         return new SetInput(exercise, base, kg, sets, reps, machineId, exercise.displayName(), false);
     }
 
+    private static SetInput warmup(Exercise exercise, long machineId, double kg, int sets, int reps) {
+        double base = machineId == 30 ? 5 : 4;
+        return new SetInput(exercise, base, kg, sets, reps, machineId, exercise.displayName(), false, true);
+    }
+
     private static WorkoutInput session(String key, String day, String gym, SetInput... sets) {
         return new WorkoutInput(
                 key,
@@ -48,6 +53,20 @@ class ProposalPlannerTest {
         assertThat(ProposalPlanner.proposals(saved, before))
                 .containsExactly(new EquivalenceProposal(
                         extensora, 30, "Cadeira extensora", BERNAL, 25, 10, 31, "Cadeira extensora", BULK, 19, 10));
+    }
+
+    @Test
+    void warmUpsAreLeftOutOfProposals() {
+        Exercise extensora = Exercise.CADEIRA_EXTENSORA;
+        List<WorkoutInput> onlyWarmUpBefore =
+                List.of(session("b", "2026-11-20", BERNAL, warmup(extensora, 30, 10, 1, 15)));
+        WorkoutInput working = session("now", "2026-12-01", BULK, set(extensora, 31, 15, 3, 10));
+        List<WorkoutInput> workingBefore = List.of(session("b", "2026-11-20", BERNAL, set(extensora, 30, 20, 3, 10)));
+        WorkoutInput onlyWarmUpNow = session("now", "2026-12-01", BULK, warmup(extensora, 31, 10, 1, 15));
+
+        assertThat(ProposalPlanner.proposals(working, onlyWarmUpBefore)).isEmpty();
+        assertThat(ProposalPlanner.proposals(onlyWarmUpNow, workingBefore)).isEmpty();
+        assertThat(ProposalPlanner.proposals(working, workingBefore)).hasSize(1);
     }
 
     @Test

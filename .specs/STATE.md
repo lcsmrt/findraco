@@ -306,6 +306,14 @@
 - **Date**: 2026-12-08
 - **Status**: active
 
+### AD-039
+- **Decision**: Daruma's Evolução shows each exercise's estimated 1RM in kg ("força estimada"), always with its error margin, per session, with a 60-day best line; records become a per-rep-count table without dominated rows. Reverses the Força-progressão goal "no screen or tool shows an estimated 1RM in kilograms" and its heaviest-load progress chart.
+- **Reason**: Lucas (2026-12-15): "Vamos ter então uma visão de progresso da 1RM, com um gráfico que mostra os pontos com as margens de erro"; the margin makes the estimate honest.
+- **Trade-off**: an estimate in kg can be read as a lift done; the label and margin carry that.
+- **Scope**: Daruma Evolução page, ver_treino narration, the Ficha's records panel.
+- **Date**: 2026-12-18
+- **Status**: active
+
 ## Handoff
 
 - **Run**: 2026-11-18/19. Design refactor plan: `.specs/project/DESIGN-PLAN.md` (owner answers, phases 0–7, R17 contacts). Phases 0 and 1 shipped: the stacked PRs #35–#39 merged into their bases, so #40 (`feat/neutral-movements` → `main`) carried them; merged 2026-11-20, deploy green, production at `1.0.0-beta.36` with V27–V29. Stack branches deleted locally and on GitHub (2026-11-22).

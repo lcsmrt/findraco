@@ -1,6 +1,6 @@
 import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { useLocation } from "react-router-dom";
+import { Route, Routes, useLocation } from "react-router-dom";
 import { describe, expect, it } from "vitest";
 import type { EquivalenceProposalResponse } from "@/api/dtos";
 import { trainingHandlers } from "@/api/services/training.handlers";
@@ -8,6 +8,8 @@ import { recordRequests } from "@/test/recordRequests";
 import { renderWithProviders } from "@/test/renderWithProviders";
 import { server } from "@/test/server";
 import { buildTraining } from "@/test/trainingFixture";
+import { PATHS } from "@/app/routing/paths";
+import { EvolutionPage } from "./EvolutionPage";
 import { TrainingPage } from "./TrainingPage";
 
 describe("TrainingPage", () => {
@@ -27,22 +29,13 @@ describe("TrainingPage", () => {
     expect(within(sessions).getByText("Supino reto com barra: 4 × 8 com 60 kg · Barra olímpica")).toBeTruthy();
     expect(within(sessions).getByRole("heading", { name: "02/12 · Smart Fit" })).toBeTruthy();
 
-    const progression = screen.getByRole("region", { name: "Evolução" });
-    expect(within(progression).getByRole("heading", { name: "Supino reto com barra" })).toBeTruthy();
-    const chart = within(progression).getByRole("img", { name: "Evolução da carga de Supino reto com barra" });
-    expect(chart.textContent).toContain("05/12: 76");
-    expect(chart.textContent).toContain("28/11: 70");
   });
 
-  it("draws each progression with its first and last heaviest load in kg", async () => {
+  it("keeps each load's unit with its number", async () => {
     server.use(trainingHandlers.get(buildTraining()));
     renderWithProviders(<TrainingPage />);
 
-    const progression = await screen.findByRole("region", { name: "Evolução" });
-    expect(within(progression).getByText("70 kg → 76 kg")).toBeTruthy();
-    // The unit never breaks away from its number.
-    expect(within(progression).getByText("70 kg → 76 kg").textContent).toBe("70\u00a0kg → 76\u00a0kg");
-    const sessions = screen.getByRole("region", { name: "Sessões recentes" });
+    const sessions = await screen.findByRole("region", { name: "Sessões recentes" });
     expect(within(sessions).getByText("Supino reto com barra: 4 × 8 com 60 kg · Barra olímpica").textContent).toContain("60\u00a0kg");
   });
 
@@ -66,8 +59,9 @@ describe("TrainingPage", () => {
                 reps: 8,
                 unilateral: true,
                 bodyweight: false,
+                warmup: false,
               },
-              { exercise: "Barra fixa", machine: "Barra fixa", baseKg: 0, addedKg: 5, totalKg: 5, sets: 3, reps: 6, unilateral: false, bodyweight: true },
+              { exercise: "Barra fixa", machine: "Barra fixa", baseKg: 0, addedKg: 5, totalKg: 5, sets: 3, reps: 6, unilateral: false, bodyweight: true, warmup: false },
             ],
           },
         ],
@@ -79,25 +73,53 @@ describe("TrainingPage", () => {
     expect(screen.getByText("Barra fixa: 3 × 6 com +5 kg")).toBeTruthy();
   });
 
-  it("names the machine, the gym and the side of each progression line", async () => {
+  it("marks warm-up sets in the session list", async () => {
     const training = buildTraining();
+    const session = training.sessions[0];
+    const working = session.sets[0];
     server.use(
       trainingHandlers.get({
         ...training,
-        progression: [
-          { exercise: "CADEIRA_FLEXORA", name: "Cadeira flexora", machine: "Flexora B", gym: "Smart Fit", unilateral: false, bodyweight: false, points: [{ day: "2026-12-05", kg: 50 }] },
-          { exercise: "PANTURRILHA_EM_PE", name: "Panturrilha em pé", machine: "Smith", gym: "Smart Fit", unilateral: true, bodyweight: false, points: [{ day: "2026-12-05", kg: 60 }] },
-          { exercise: "SUPINO_RETO_BARRA", name: "Supino reto com barra", machine: null, gym: null, unilateral: false, bodyweight: false, points: [{ day: "2026-12-05", kg: 76 }] },
-          { exercise: "PUXADA_FRONTAL", name: "Puxada frontal", machine: "Puxada frontal", gym: "Bulk Fit", unilateral: false, bodyweight: false, points: [{ day: "2026-12-05", kg: 40 }] },
-        ],
+        sessions: [{ ...session, sets: [{ ...working, addedKg: 0, totalKg: 20, sets: 1, reps: 15, warmup: true }, working] }],
       }),
     );
     renderWithProviders(<TrainingPage />);
 
-    await screen.findByText("Cadeira flexora · Flexora B (Smart Fit)");
-    expect(screen.getByText("Panturrilha em pé · Smith (Smart Fit) · unilateral")).toBeTruthy();
-    expect(screen.getByText("Supino reto com barra")).toBeTruthy();
-    expect(screen.getByText("Puxada frontal (Bulk Fit)")).toBeTruthy();
+    expect(await screen.findByText("Supino reto com barra: 1 × 15 com 20 kg · Barra olímpica · aquecimento")).toBeTruthy();
+    expect(screen.getByText("Supino reto com barra: 4 × 8 com 60 kg · Barra olímpica")).toBeTruthy();
+  });
+
+  it("Evolução is offered with no sessions and opens on the empty message", async () => {
+    server.use(trainingHandlers.get(buildTraining({ routines: [], sessions: [], evolution: [], recentRecords: [] })));
+    renderWithProviders(
+      <Routes>
+        <Route path={PATHS.training} element={<TrainingPage />} />
+        <Route path={PATHS.evolution} element={<EvolutionPage />} />
+      </Routes>,
+      { route: PATHS.training },
+    );
+    const user = userEvent.setup();
+
+    await user.click(await screen.findByRole("link", { name: "Evolução" }));
+
+    expect(await screen.findByText("Registre um treino para ver sua evolução.")).toBeTruthy();
+  });
+
+  it("Evolução opens the Evolução page on the Força tab", async () => {
+    server.use(trainingHandlers.get(buildTraining()));
+    renderWithProviders(
+      <Routes>
+        <Route path={PATHS.training} element={<TrainingPage />} />
+        <Route path={PATHS.evolution} element={<EvolutionPage />} />
+      </Routes>,
+      { route: PATHS.training },
+    );
+    const user = userEvent.setup();
+
+    await user.click(await screen.findByRole("link", { name: "Evolução" }));
+
+    expect((await screen.findByRole("button", { name: "Força" })).getAttribute("aria-pressed")).toBe("true");
+    expect(screen.getByRole("heading", { name: "Supino reto com barra" })).toBeTruthy();
   });
 
   it("opens the register screen from Treino, also when nothing is registered", async () => {
@@ -108,14 +130,14 @@ describe("TrainingPage", () => {
     expect(link.getAttribute("href")).toBe("/treino/registrar");
     unmount();
 
-    server.use(trainingHandlers.get(buildTraining({ gyms: [], routines: [], sessions: [], progression: [] })));
+    server.use(trainingHandlers.get(buildTraining({ gyms: [], routines: [], sessions: [], evolution: [], recentRecords: [] })));
     renderWithProviders(<TrainingPage />);
     await screen.findByText("Cadastre academia e rotina conversando com o Claude.");
     expect(screen.getByRole("link", { name: "Registrar treino" }).getAttribute("href")).toBe("/treino/registrar");
   });
 
   it("points to Claude when nothing is registered", async () => {
-    server.use(trainingHandlers.get(buildTraining({ gyms: [], routines: [], sessions: [], progression: [] })));
+    server.use(trainingHandlers.get(buildTraining({ gyms: [], routines: [], sessions: [], evolution: [], recentRecords: [] })));
     renderWithProviders(<TrainingPage />);
 
     expect(await screen.findByText("Cadastre academia e rotina conversando com o Claude.")).toBeTruthy();
