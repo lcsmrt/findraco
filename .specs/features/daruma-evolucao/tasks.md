@@ -198,7 +198,7 @@ T6 → T7 → T8 → T9 → T10 → T11
 
 **Done when**:
 
-- [ ] C1, C9, C10, C12, C14, C15, C17, C19, C20, C22, C23, C25, C53 pass
+- [x] C1, C9, C10, C12, C14, C15, C17, C19, C20, C22, C23, C25, C53 pass
 
 **Tests**: unit
 **Gate**: build

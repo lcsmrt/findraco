@@ -1,6 +1,6 @@
 import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { useLocation } from "react-router-dom";
+import { Route, Routes, useLocation } from "react-router-dom";
 import { describe, expect, it } from "vitest";
 import type { EquivalenceProposalResponse } from "@/api/dtos";
 import { trainingHandlers } from "@/api/services/training.handlers";
@@ -8,6 +8,8 @@ import { recordRequests } from "@/test/recordRequests";
 import { renderWithProviders } from "@/test/renderWithProviders";
 import { server } from "@/test/server";
 import { buildTraining } from "@/test/trainingFixture";
+import { PATHS } from "@/app/routing/paths";
+import { EvolutionPage } from "./EvolutionPage";
 import { TrainingPage } from "./TrainingPage";
 
 describe("TrainingPage", () => {
@@ -85,6 +87,23 @@ describe("TrainingPage", () => {
 
     expect(await screen.findByText("Supino reto com barra: 1 × 15 com 20 kg · Barra olímpica · aquecimento")).toBeTruthy();
     expect(screen.getByText("Supino reto com barra: 4 × 8 com 60 kg · Barra olímpica")).toBeTruthy();
+  });
+
+  it("Evolução opens the Evolução page on the Força tab", async () => {
+    server.use(trainingHandlers.get(buildTraining()));
+    renderWithProviders(
+      <Routes>
+        <Route path={PATHS.training} element={<TrainingPage />} />
+        <Route path={PATHS.evolution} element={<EvolutionPage />} />
+      </Routes>,
+      { route: PATHS.training },
+    );
+    const user = userEvent.setup();
+
+    await user.click(await screen.findByRole("link", { name: "Evolução" }));
+
+    expect((await screen.findByRole("button", { name: "Força" })).getAttribute("aria-pressed")).toBe("true");
+    expect(screen.getByRole("heading", { name: "Supino reto com barra" })).toBeTruthy();
   });
 
   it("opens the register screen from Treino, also when nothing is registered", async () => {

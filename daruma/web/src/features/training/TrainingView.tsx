@@ -25,6 +25,11 @@ export function TrainingView({ training, proposals, machines }: TrainingViewProp
       <LinkButton to={PATHS.registerWorkout} variant="primary" block>
         {copy.training.register}
       </LinkButton>
+      {sessions.length > 0 && (
+        <LinkButton to={PATHS.evolution} variant="outline" block>
+          {copy.training.evolution}
+        </LinkButton>
+      )}
       {isEmpty && (
         <Panel>
           <Text variant="body" as="p">
