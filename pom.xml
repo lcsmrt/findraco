@@ -28,7 +28,7 @@
 
     <properties>
         <java.version>25</java.version>
-        <error-prone.version>2.53.0</error-prone.version>
+        <error-prone.version>2.54.0</error-prone.version>
         <jjwt.version>0.13.0</jjwt.version>
         <spring-ai.version>2.1.0</spring-ai.version>
     </properties>
@@ -80,7 +80,7 @@
             <dependency>
                 <groupId>org.springdoc</groupId>
                 <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
-                <version>3.2.1</version>
+                <version>3.3.0</version>
             </dependency>
         </dependencies>
     </dependencyManagement>
