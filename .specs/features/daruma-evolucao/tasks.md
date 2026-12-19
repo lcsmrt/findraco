@@ -249,7 +249,7 @@ T6 → T7 → T8 → T9 → T10 → T11
 
 **Done when**:
 
-- [ ] version is `0.2.0-beta.13`
+- [x] version is `0.2.0-beta.13`
 
 **Tests**: none
 **Gate**: build
