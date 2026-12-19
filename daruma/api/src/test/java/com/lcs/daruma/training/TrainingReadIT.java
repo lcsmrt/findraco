@@ -241,9 +241,44 @@ class TrainingReadIT extends AbstractDarumaIT {
                         "equipamentos",
                         List.of(Map.of("exercicio", "Supino reto com barra", "peso_base_kg", 20))));
         bench(gameToday().minusDays(7), 10, 10);
+        call(
+                "registrar_treino",
+                Map.of(
+                        "academia",
+                        "Barras",
+                        "minutos",
+                        20,
+                        "esforco",
+                        6,
+                        "dia",
+                        gameToday().minusDays(3).toString(),
+                        "series",
+                        List.of(Map.of(
+                                "exercicio",
+                                "Supino reto com barra",
+                                "carga_kg",
+                                8,
+                                "series",
+                                3,
+                                "repeticoes",
+                                10,
+                                "unilateral",
+                                true))));
 
-        assertThat(evolutionOf("Supino reto com barra").path("rulerLift").asBoolean())
-                .isTrue();
+        JsonNode lines = objectMapperRead().path("evolution");
+        JsonNode bilateral = lines.valueStream()
+                .filter(line -> "Supino reto com barra".equals(line.path("name").asString())
+                        && !line.path("unilateral").asBoolean())
+                .findFirst()
+                .orElseThrow();
+        JsonNode unilateral = lines.valueStream()
+                .filter(line -> "Supino reto com barra".equals(line.path("name").asString())
+                        && line.path("unilateral").asBoolean())
+                .findFirst()
+                .orElseThrow();
+        assertThat(bilateral.path("rulerLift").asBoolean()).isTrue();
+        // Força leaves unilateral sets out, so their line is not tagged Força.
+        assertThat(unilateral.path("rulerLift").asBoolean()).isFalse();
         assertThat(evolutionOf("Remada baixa").path("rulerLift").asBoolean()).isFalse();
     }
 

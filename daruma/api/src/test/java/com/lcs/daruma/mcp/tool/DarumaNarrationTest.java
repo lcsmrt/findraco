@@ -89,6 +89,18 @@ class DarumaNarrationTest {
     }
 
     @Test
+    void setsMarkWarmUps() {
+        List<WorkoutSetResponse> sets = List.of(
+                new WorkoutSetResponse(
+                        "Supino reto com barra", "Supino reto com barra", false, false, 0, 20, 20, 1, 15, true),
+                new WorkoutSetResponse(
+                        "Supino reto com barra", "Supino reto com barra", false, false, 0, 40, 40, 3, 8, false));
+
+        assertThat(DarumaNarration.sets(sets))
+                .isEqualTo("Supino reto com barra 20 kg 1x15 (aquecimento), Supino reto com barra 40 kg 3x8");
+    }
+
+    @Test
     void setsSayPorLadoWhenUnilateral() {
         List<WorkoutSetResponse> sets = List.of(
                 new WorkoutSetResponse("Panturrilha em pé", "Panturrilha em pé", true, false, 0, 40, 40, 1, 8, false),

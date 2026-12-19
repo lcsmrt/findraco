@@ -158,7 +158,8 @@ class EvolutionEngineTest {
     @Test
     void headlineIsTheBestPointOfTheLast60DaysWithItsChangeAndMargin() {
         ExerciseEvolution line = only(List.of(
-                session("2026-08-01", "Bulk", set(Exercise.SUPINO_RETO_BARRA, 25, 3, 10)),
+                // Heavier than the headline but older than 60 days: it must not be the headline.
+                session("2026-08-01", "Bulk", set(Exercise.SUPINO_RETO_BARRA, 45, 3, 10)),
                 session("2026-11-01", "Bulk", set(Exercise.SUPINO_RETO_BARRA, 30, 3, 10)),
                 session("2026-12-01", "Bulk", set(Exercise.SUPINO_RETO_BARRA, 32.5, 3, 6))));
 
@@ -171,7 +172,15 @@ class EvolutionEngineTest {
             assertThat(h.estimateKg()).isCloseTo(40.0, within(1e-9));
             assertThat(h.margin()).isCloseTo(0.072, within(5e-4));
         });
-        assertThat(view.changeKg().getAsDouble()).isCloseTo(40 - 25 * (1 + 10 / 30.0), within(1e-9));
+        assertThat(view.changeKg().getAsDouble()).isCloseTo(40 - 45 * (1 + 10 / 30.0), within(1e-9));
+
+        // The window is today and the 59 days before: 60 days ago is out, 59 days ago is in.
+        StrengthView edge = only(List.of(
+                        session(TODAY.minusDays(60), set(Exercise.SUPINO_RETO_BARRA, 45, 3, 10)),
+                        session(TODAY.minusDays(59), set(Exercise.SUPINO_RETO_BARRA, 30, 3, 10))))
+                .upToTen();
+        assertThat(edge.stale()).isFalse();
+        assertThat(edge.headline()).hasValueSatisfying(h -> assertThat(h.day()).isEqualTo(TODAY.minusDays(59)));
     }
 
     @Test
@@ -256,6 +265,18 @@ class EvolutionEngineTest {
         assertThat(point.estimateKg()).isCloseTo(67 * (1 + 8 / 30.0), within(1e-9));
         assertThat(point.kg()).isEqualTo(5.0);
         assertThat(point.bodyweightKg().getAsDouble()).isEqualTo(62.0);
+    }
+
+    @Test
+    void bodyweightBeforeTheFirstWeighInUsesTheFirstWeight() {
+        List<WeightInput> weights = List.of(new WeightInput(d("2026-12-01"), 64), new WeightInput(d("2026-12-05"), 70));
+        ExerciseEvolution line = lines(
+                        List.of(session("2026-11-20", "Bulk", set(Exercise.BARRA_FIXA, 0, 3, 8))), weights)
+                .getFirst();
+
+        StrengthPoint point = line.upToTen().points().getFirst();
+        assertThat(point.bodyweightKg().getAsDouble()).isEqualTo(64.0);
+        assertThat(point.estimateKg()).isCloseTo(64 * (1 + 8 / 30.0), within(1e-9));
     }
 
     @Test
@@ -349,10 +370,13 @@ class EvolutionEngineTest {
     @Test
     void bandAbove30RepsUsesTheSameFormula() {
         ExerciseEvolution line =
-                only(List.of(session("2026-12-01", "Bulk", set(Exercise.SUPINO_RETO_BARRA, 15, 1, 30))));
+                only(List.of(session("2026-12-01", "Bulk", set(Exercise.SUPINO_RETO_BARRA, 15, 1, 40))));
 
+        // sd(40) = exp(3.129 - 2.761 / (1 + 40/30)) = 7.0: the band runs from 15 x 33 reps to 15 x 47 reps.
         StrengthPoint point = line.all().points().getFirst();
-        assertThat(point.margin()).isCloseTo(0.0958, within(5e-4));
-        assertThat(point.estimateKg()).isEqualTo(30.0);
+        assertThat(point.estimateKg()).isCloseTo(35.0, within(1e-9));
+        assertThat(point.lowKg()).isCloseTo(31.5007, within(1e-3));
+        assertThat(point.highKg()).isCloseTo(38.4993, within(1e-3));
+        assertThat(point.margin()).isCloseTo(0.1000, within(5e-4));
     }
 }

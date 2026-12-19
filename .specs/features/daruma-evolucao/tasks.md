@@ -416,13 +416,31 @@ Proof: cd daruma/api && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q test -Dt
 **C52** - No sessions shows "Registre um treino para ver sua evolução." on both tabs (edge)
 Proof: run daruma | ✓ EvolutionPage > no sessions shows the empty message on both tabs
 
+**C53** - A session before the first weigh-in uses the first weight (EVO-08, AC 1)
+Proof: cd daruma/api && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q test -Dtest='EvolutionEngineTest#bodyweightBeforeTheFirstWeighInUsesTheFirstWeight' -Dsurefire.failIfNoSpecifiedTests=true
+
+**C54** - A unilateral line is not tagged Força (EVO-08, AC 2)
+Proof: cd daruma/api && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q verify -Dit.test='TrainingReadIT#evolutionMarksRulerLifts' -Dsurefire.skip=true
+
+**C55** - Warm-ups are left out of equivalence proposals (EVO-08, AC 3)
+Proof: cd daruma/api && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q test -Dtest='ProposalPlannerTest#warmUpsAreLeftOutOfProposals' -Dsurefire.failIfNoSpecifiedTests=true
+
+**C56** - A warm-up row is not merged with an equal working row (EVO-08, AC 4)
+Proof: run daruma | ✓ workoutForm > keeps a warm-up apart from an equal working set
+
+**C57** - ver_treino marks warm-up sets "(aquecimento)" (EVO-08, AC 5)
+Proof: cd daruma/api && JAVA_HOME=$HOME/.jdks/jdk-25.0.5+8 ./mvnw -B -q test -Dtest='DarumaNarrationTest#setsMarkWarmUps' -Dsurefire.failIfNoSpecifiedTests=true
+
+**C58** - Treino offers Evolução with no sessions, opening on the empty message (EVO-08, AC 6)
+Proof: run daruma | ✓ TrainingPage > Evolução is offered with no sessions and opens on the empty message
+
 ---
 
 ## Handoff
 
 **Settled mid-build:** user, 2026-12-18: "Só faz" - executed inline, no sub-agent offer; the progress panel and its Treino tests left in T6 because the API field was gone (their line heading is retested on the Evolução page in T8).
-**Dispatched:** none
-**Walked:** none
+**Dispatched:** Verifier (independent sub-agent), 2026-12-18, over HEAD 2e117845
+**Walked:** 2026-12-18 - Storybook at 390×844: Força tab, card states (left out, stale, only above 10, no weight), Todas warning, Recordes with table open, empty page
 
 ---
 

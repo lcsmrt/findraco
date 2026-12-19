@@ -11,8 +11,8 @@ import {
   type WorkoutFormValues,
 } from "./workoutForm";
 
-function row(load: string, reps: string, done: boolean, unilateral = false) {
-  return { done, load, reps, unilateral };
+function row(load: string, reps: string, done: boolean, unilateral = false, warmup = false) {
+  return { done, load, reps, unilateral, warmup };
 }
 
 function values(overrides: Partial<WorkoutFormValues> = {}): WorkoutFormValues {
@@ -52,6 +52,14 @@ describe("workoutForm", () => {
       { exercise: "SUPINO_RETO_BARRA", machineId: 1, addedKg: 42.5, sets: 1, reps: 6, unilateral: true, warmup: false },
     ]);
     expect(body).toMatchObject({ day: "2026-12-08", gym: "Smart Fit", routine: "A", minutes: 60, effort: 7 });
+  });
+
+  it("keeps a warm-up apart from an equal working set", () => {
+    const body = toRequest(values({ exercises: [entry([row("20", "10", true, false, true), row("20", "10", true), row("20", "10", true)])] }));
+    expect(body.sets).toEqual([
+      { exercise: "SUPINO_RETO_BARRA", machineId: 1, addedKg: 20, sets: 1, reps: 10, unilateral: false, warmup: true },
+      { exercise: "SUPINO_RETO_BARRA", machineId: 1, addedKg: 20, sets: 2, reps: 10, unilateral: false, warmup: false },
+    ]);
   });
 
   it("leaves an exercise with no checked set out of the request", () => {

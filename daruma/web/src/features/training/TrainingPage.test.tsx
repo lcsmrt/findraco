@@ -89,6 +89,22 @@ describe("TrainingPage", () => {
     expect(screen.getByText("Supino reto com barra: 4 × 8 com 60 kg · Barra olímpica")).toBeTruthy();
   });
 
+  it("Evolução is offered with no sessions and opens on the empty message", async () => {
+    server.use(trainingHandlers.get(buildTraining({ routines: [], sessions: [], evolution: [], recentRecords: [] })));
+    renderWithProviders(
+      <Routes>
+        <Route path={PATHS.training} element={<TrainingPage />} />
+        <Route path={PATHS.evolution} element={<EvolutionPage />} />
+      </Routes>,
+      { route: PATHS.training },
+    );
+    const user = userEvent.setup();
+
+    await user.click(await screen.findByRole("link", { name: "Evolução" }));
+
+    expect(await screen.findByText("Registre um treino para ver sua evolução.")).toBeTruthy();
+  });
+
   it("Evolução opens the Evolução page on the Força tab", async () => {
     server.use(trainingHandlers.get(buildTraining()));
     renderWithProviders(

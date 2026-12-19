@@ -24,7 +24,7 @@ public record RecentRecordResponse(
                 line.gym(),
                 line.machine(),
                 line.unilateral(),
-                line.exercise().rulerLift(),
+                line.exercise().rulerLift() && !line.unilateral(),
                 line.exercise().bodyweight(),
                 recent.record().reps(),
                 recent.record().kg(),

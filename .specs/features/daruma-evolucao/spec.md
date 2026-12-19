@@ -186,6 +186,25 @@ The Treino page's progress panel draws the heaviest load per session, so a sessi
 
 ---
 
+### P2: Rules settled by verification
+
+**User Story**: As Lucas, I want the rules the build had to settle written down so that the page, Força and Claude keep agreeing.
+
+**Why P2**: The Verifier found these rules in the code with no criterion; each follows a rule already approved elsewhere.
+
+**Acceptance Criteria**:
+
+1. IF a bodyweight exercise's session comes before the first weight recorded THEN the system SHALL use that first weight, as Força does.
+2. The system SHALL tag a unilateral line without "Força", since Força leaves unilateral sets out.
+3. The system SHALL leave warm-up sets out of the equivalence proposals after a workout.
+4. WHEN the register form sends a warm-up row next to an equal working row THEN the system SHALL keep them as separate sets.
+5. WHEN ver_treino lists a session's sets THEN the system SHALL mark each warm-up set "(aquecimento)".
+6. The Treino screen SHALL offer "Evolução" with or without sessions.
+
+**Independent Test**: A unilateral supino line shows no "Força" tag.
+
+---
+
 ## Edge Cases
 
 - WHEN a line has a single point THEN the system SHALL omit the change since the first point.
@@ -207,8 +226,9 @@ The Treino page's progress panel draws the heaviest load per session, so a sessi
 | EVO-05 | P1: Recordes tab | Design | Pending |
 | EVO-06 | P2: Força transparency in the Ficha | Design | Pending |
 | EVO-07 | P2: Claude tells the same numbers | Design | Pending |
+| EVO-08 | P2: Rules settled by verification | Execute | Done |
 
-**Coverage:** 7 total, 0 mapped to tasks, 7 unmapped ⚠️
+**Coverage:** 8 total, 0 mapped to tasks, 7 unmapped ⚠️
 
 ---
 
